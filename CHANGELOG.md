@@ -4,9 +4,11 @@
 
 - LM Pack 测完血糖后，在角色状态窗显示本次读数及近三天平均值。读数随存档保留。
 - 照护动作结束时保留需求的计算归属，避免内置规则额外推进一次。
+- 游戏改到 family.careforyou.dev，中文名改为灯火阑珊。第一次打开新地址时，浏览器里原先在 careforyou.dev 的存档会自动带过来。关于页的作者链接改为作者主页，主站链接指向 careforyou.dev 门户。
 
 - Display the latest glucose measurement and three-day average from LM Pack in the character status panel, and keep the measured values in the save.
 - Preserve backend ownership of needs when a care action completes to avoid an extra step of built-in need growth.
+- The game moves to family.careforyou.dev, with the Chinese title 灯火阑珊. On the first visit to the new address, a save kept in the browser at careforyou.dev is brought over. The author link in About points to the author page, and the main site link to the careforyou.dev portal.
 
 ## 1.2.0, 2026-12-10
 

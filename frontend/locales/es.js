@@ -1,7 +1,6 @@
 /* Paquete de idioma español. Los diálogos, la biblioteca de frases y las preguntas siguen en inglés hasta que exista un paquete de contenido en español. */
 CY.i18n.register("es", {
   'au.contrib': "Colaboración",
-  'author.past': "También creé {past}, un juego de gestión sobre viajes en el tiempo.",
   'about.tab_updates': "Notas de actualización",
   'about.preview_title': "Versión temprana",
   'about.preview_changes': "A medida que añadamos funciones, pueden cambiar las reglas, los efectos de los objetos y los resultados de las acciones. Intentaremos conservar tu progreso, pero una actualización importante puede volver incompatible una partida guardada.",

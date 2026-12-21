@@ -1,7 +1,6 @@
 /* Pack de langue français. Les dialogues, la bibliothèque de phrases et les questions reviennent à l'anglais tant qu'il n'y a pas de pack de contenu français. */
 CY.i18n.register("fr", {
   'au.contrib': "Contribuer",
-  'author.past': "J’ai aussi créé {past}, un jeu de gestion sur le voyage dans le temps.",
   'about.tab_updates': "Notes de mise à jour",
   'about.preview_title': "Version préliminaire",
   'about.preview_changes': "À mesure que nous ajoutons des fonctionnalités, les règles, les effets des objets et les résultats des actions peuvent changer. Nous ferons notre possible pour préserver votre progression, mais une mise à jour importante peut rendre une ancienne sauvegarde inutilisable.",

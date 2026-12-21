@@ -1,7 +1,6 @@
 /* Deutsches Sprachpaket. Dialoge, Satzsammlung und Fragen bleiben Englisch, bis es ein deutsches Inhaltspaket gibt. */
 CY.i18n.register("de", {
   'au.contrib': "Mitwirken",
-  'author.past': "Ich habe auch {past} entwickelt, ein Managementspiel rund um Zeitreisen.",
   'about.tab_updates': "Versionshinweise",
   'about.preview_title': "Frühe Version",
   'about.preview_changes': "Mit neuen Funktionen können sich Regeln, Gegenstandseffekte und die Folgen von Aktionen ändern. Wir versuchen, deinen Fortschritt zu bewahren, aber nach einem größeren Update kann ein alter Spielstand unbrauchbar sein.",

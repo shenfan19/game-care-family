@@ -339,6 +339,5 @@ CY.i18n.register("zh-CN", {"lbl.play.lead_auto":"主控角色自动行动","ini.
 
 CY.i18n.register("zh-CN", {"au.contrib": "贡献", "au.contrib_p1": "游戏里的角色、台词和情境是有意倾斜地选的：偏向日常照护里的小事，比如一杯水、一句话、一点陪伴，少写戏剧性的医疗场面。这是第一版的取舍，不代表照护里什么更重要。", "au.contrib_p2": "非常欢迎您提出建议和批评，也欢迎推荐新内容，或提供能让内容更贴近生活的数据和出处。角色、台词、角色卡、来客和翻译都是数据文件夹里的普通文件，不用写代码就能添加。", "au.contrib_p3": "被采用的内容会以您的署名在本页发布，姓名或笔名由您决定，作品的权利仍属于您。内容与游戏一样以 MIT 许可证发布，方便大家继续使用和改进。"});
 
-CY.i18n.register("zh-CN", {"author.past": "我还做了时间旅行经营游戏 {past}。"});
 
 CY.i18n.register("zh-CN", {"care.queue":"照护队列","care.remove":"移除{action} · 还需{time}","nav.travel_queue":"前往{place} · {time}","about.how":"点角色查看需求，点动作加入队列，再点队列里的动作即可移除。点击右上角的时钟可以切换速度。","cond.frequent_stool":"便意频繁","act.stool_lead":"陪着去厕所","act.stool_selftoilet":"自己去厕所","selfact.stool_selftoilet":"自己去厕所"});

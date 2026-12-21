@@ -1,7 +1,6 @@
 /* 繁體中文語言包，由簡體中文轉換並按台灣用語調整。 */
 CY.i18n.register("zh-TW", {
   'au.contrib': "貢獻",
-  'author.past': "我還做了時間旅行經營遊戲 {past}。",
   'about.tab_updates': "更新日誌",
   'about.preview_title': "關於早期版本",
   'about.preview_changes': "隨著功能增加，遊戲規則、道具效果和操作結果都可能改變。我們會盡量保留你的進度，但遇到較大的更新，舊存檔可能無法繼續使用。",
