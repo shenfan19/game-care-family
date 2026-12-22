@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.3.1, 2026-12-22
+
+- 代码仓库改名为 game-care-family，关于页与 README 的仓库链接随之更新。
+
+- The code repository is renamed game-care-family; the repository links in About and the README follow.
+
 ## 1.3.0, 2026-12-21
 
 - LM Pack 测完血糖后，在角色状态窗显示本次读数及近三天平均值。读数随存档保留。

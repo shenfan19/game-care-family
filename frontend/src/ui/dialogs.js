@@ -156,7 +156,7 @@
     const M = CY.meta, tabs = ['about', 'data', 'author', 'updates'];
     const para = keys => keys.map(k => `<p>${esc(t(k))}</p>`).join('');
     const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${esc(text || href)}</a>`;
-    const ISSUES = 'https://github.com/shenfan19/care-for-you/issues', GH = 'https://github.com/shenfan19/care-for-you';
+    const ISSUES = 'https://github.com/shenfan19/game-care-family/issues', GH = 'https://github.com/shenfan19/game-care-family';
     const sep = /^(zh|ja)/.test(CY.i18n.lang) ? '' : ' ';   /* 中日文句子之间不加空格，其他语言加 */
     const releases = () => `<div class="release-notes">${CY.releaseHistory.slice(0, 3).map(({ version, date, notes }) =>
       `<section><h4>v${esc(version)} · ${esc(date)}</h4><pre>${esc(notes)}</pre></section>`).join('')}</div>`;

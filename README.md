@@ -51,7 +51,7 @@ Everything is stored on your own device as plain files. No account is needed, an
 
 ## Status
 
-Version 1.2.0. See the [changelog](CHANGELOG.md). Expect rough edges, especially on phone-sized screens. Feedback and bug reports are welcome as [issues](https://github.com/shenfan19/care-for-you/issues).
+Version 1.2.0. See the [changelog](CHANGELOG.md). Expect rough edges, especially on phone-sized screens. Feedback and bug reports are welcome as [issues](https://github.com/shenfan19/game-care-family/issues).
 
 ## Not a health product
 
