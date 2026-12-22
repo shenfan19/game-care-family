@@ -88,7 +88,7 @@ CARE uses Cloudflare Workers Builds with static assets, like Past. Cloudflare ru
 
 | Setting | Value |
 | --- | --- |
-| Worker name | `care-for-you` |
+| Worker name | `care-family` |
 | Production branch | `main` |
 | Root directory | Repository root |
 | Build command | `node tools/predeploy.js` |
