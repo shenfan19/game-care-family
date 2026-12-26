@@ -1,0 +1,284 @@
+# Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
+# Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
+version: 1
+id: house
+hard: hard
+title: 一屋子人
+who: 你是妈妈
+intro: 丈夫工伤，在家养着。公公得了阿尔茨海默病，会走出门去。婆婆从早念到晚。孩子上小学。现在家里只有你挣钱。
+fact:
+  text: 全世界约有 5700 万人患失智症，每年新增近一千万。照护他们的时间里，七成由女性付出。
+  sources:
+    - name: 世界卫生组织
+      url: https://www.who.int/news-room/fact-sheets/detail/dementia
+slots:
+  - 周一晚
+  - 周二晚
+  - 周三晚
+  - 周四晚
+  - 周五晚
+  - 周六上午
+  - 周六下午
+  - 周日上午
+  - 周日下午
+acts:
+  kid: 孩子
+  man: 丈夫
+  dad: 公公
+  gran: 婆婆
+  work: 挣钱
+  rest: 歇着
+people:
+  kid:
+    name: 孩子
+    start: 3
+    hold: 1
+    up: 3
+    far: 孩子在屋里画画，画上没有你。
+    say:
+      - 「妈妈你别生气，我自己写。」
+      - 举着画等你回头。
+      - 抱着你的腰，不撒手。
+    low:
+      slot: 0
+      text: 老师来电话，说孩子最近不说话
+  man:
+    name: 丈夫
+    start: 3
+    hold: 1
+    up: 2
+    far: 丈夫背对着大家坐着。
+    say:
+      - 「我现在就是个废人。」
+      - 自己练了两下，没吭声。
+      - 单手把碗洗了。
+  gran:
+    name: 婆婆
+    start: 2
+    hold: 1
+    up: 2
+    far: 婆婆在里屋，还在说。
+    say:
+      - 「这个家没有我早散了。」从早说到晚。
+      - 叹了口气，把菜择了。
+      - 「你坐着，我来。」
+me:
+  start: 3
+  tire: 1
+  gain:
+    rest: 3
+  lost: 你把自己关在厕所里，坐了很久
+  say:
+    - 水龙头开着，你在哭。
+    - 你深呼吸，再推开门。
+    - 你在公交车上睡着了，睡得很香。
+meters:
+  lost:
+    name: 公公没人看着
+    unit: 次
+    limit: 4
+    type: count
+    from: dad
+    end:
+      title: 他走出去了
+      text: 找了一夜。天亮时，环卫工人在桥下陪他坐着。他说他在等下班。医生建议先住进照护机构。
+  drill:
+    name: 丈夫落下的复健
+    unit: 次
+    limit: 3
+    type: count
+    from: man
+    end:
+      title: 他不肯练了
+      text: 关节僵住了，要重新做手术。他说，别花这个钱。
+  down:
+    name: 你连着崩溃
+    unit: 周
+    limit: 2
+    type: streak
+    of: me
+    at: 1
+    end:
+      title: 你走到了楼下
+      text: 你在长椅上坐到半夜，手机响了十几次。第二天，你打了求助电话。有人接了。
+  cash:
+    name: 还缺的钱
+    unit: 份
+    limit: 6
+    type: debt
+    from: work
+    end:
+      title: 房租到期了
+      text: 你们搬去了亲戚家的一间屋。六个人，两张床。
+night_name: 夜里看门
+nights:
+  me:
+    label: 我守
+    me: 2
+  turns:
+    label: 和婆婆轮
+    me: 1
+    who:
+      gran: 1
+  gran:
+    label: 婆婆守
+    who:
+      gran: 2
+    need: gran
+  bell:
+    label: 装个门铃就睡
+    add:
+      lost: 1
+help:
+  label: 送公公去日间照料（多花 1 份钱，婆婆舍不得）
+  sup:
+    lost: 1
+  add:
+    cash: 1
+  cost:
+    gran: 1
+quirks:
+  - when:
+      person_max:
+        gran: 2
+    me: -1
+net:
+  - from: gran
+    min: 3
+    sup:
+      lost: 1
+    say: 婆婆拉着公公的手，在楼下走了一圈。
+  - from: man
+    to: kid
+    say: 丈夫单手给孩子检查作业。
+  - from: kid
+    to: man
+    say: 孩子数着数，陪爸爸练腿。
+guest:
+  week: 2
+  card: du_fu
+  come: 有人推开大门走进来，衣裳单薄，问能不能避避风。
+  bye: 「暖和了，诗里才有力气。」
+tip: 公公每周要 2 格有人看着，丈夫复健要 1 格，挣钱要 2 格。婆婆疏远时整天念叨，你每周多累 1 格；她不疏远，会替你看公公 1 格。
+weeks:
+  - title: 早饭
+    text: 六点半，四个人同时叫你。
+    need:
+      lost: 2
+      drill: 1
+      cash: 2
+    events:
+      - slot: 3
+        note: 周四晚：孩子的家长会，店里也缺人，加班给双倍。
+        opts:
+          - act: kid
+            bond:
+              kid: 1
+          - act: work
+            sup:
+              cash: 1
+  - title: 当着亲戚
+    text: 婆婆当着一桌亲戚说，你不会照顾人。
+    need:
+      lost: 2
+      drill: 1
+      cash: 2
+    events:
+      - slot: 2
+        note: 周三晚：丈夫说腿疼，想要你在。店里也排了你的班。
+        opts:
+          - act: man
+            bond:
+              man: 1
+            add:
+              cash: 1
+          - act: work
+      - name: 婆婆
+        note: 她照顾公公四十年，现在他不认得她了。听她说完要一个晚上，少挣 2 份。
+        opts:
+          - label: 顶回去
+            me: 1
+            miss:
+              gran: 1
+          - label: 忍着
+            me: -1
+          - label: 听她说完
+            bond:
+              gran: 2
+            add:
+              cash: 2
+  - title: 一起来
+    text: 孩子发烧了。同一天，丈夫要复查。
+    need:
+      lost: 2
+      drill: 1
+      cash: 2
+    events:
+      - slot: 1
+        note: 周二晚：守着孩子，还是陪丈夫去医院。
+        opts:
+          - act: kid
+            bond:
+              kid: 1
+            miss:
+              man: 1
+          - act: man
+            bond:
+              man: 1
+            miss:
+              kid: 1
+  - title: 记忆门诊
+    text: 排了两个月的号，终于到了。
+    need:
+      lost: 2
+      drill: 1
+      cash: 2
+    events:
+      - slot: 5
+        note: 周六上午：带公公去看，还是去上那个双倍工资的班。
+        opts:
+          - act: dad
+            bond:
+              gran: 1
+          - act: work
+            sup:
+              cash: 1
+            miss:
+              gran: 1
+done:
+  title: 一桌饭
+  text: 公公忽然认出了婆婆，给她夹了一筷子菜。没有人说话。
+badges:
+  - id: a
+    name: 听她说完
+    text: 那天晚上，你听了婆婆四十年的事
+    if:
+      choice:
+        - 1
+        - 1
+        - 2
+  - id: b
+    name: 门一直有人看
+    text: 公公没有一次没人看着
+    if:
+      meter_zero: lost
+  - id: c
+    name: 单手洗碗
+    text: 丈夫的复健一次没落下
+    if:
+      meter_zero: drill
+  - id: d
+    name: 推开门
+    text: 四周过去，你还站得住
+    if:
+      me_min: 3
+look:
+  sky: '#e9d2b4'
+  ground: '#a98a68'
+  prop: table
+  me: '#8c5a78'
+  extra: dad
+  people:
+    kid: '#d39a37'
+    man: '#5b6f8c'
+    gran: '#9a8aa0'

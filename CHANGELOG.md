@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 1.4.0, 2026-12-26
+
+- 新增启动界面：打开游戏先看到一幅夜里亮着灯的家，从这里进故事关、平常日子、相册、设置和关于，右上角可以换语言。房间右上角的小房子回到这里。
+- 新增故事关「别人家的几周」：九户人家，每关三到四周，排这一周陪谁、赶工还是歇着。家人够亲近就会互相照顾，时空旅者会来做客。红线看得见，到头这一关就失败，可以从这一周重来。没有分数和星星，结局收进相册。
+- 故事关的内容有简体中文、繁体中文和英文，其余语言暂时显示英文。原来的家庭玩法不变，两边的钱和来客互不相通。
+
+- Add a title screen: a house with its lamps lit at night, leading to the stories, the everyday home, the album, settings and about, with a language menu at the top right. The house button in the room returns to it.
+- Add story levels, "A Few Weeks in Another Home": nine families, three or four weeks each. Plan who gets your time this week. Family members who are close enough look after each other, and a visitor drops in. Limits are visible; reaching one ends the level, and the week can be tried again. No score and no stars; endings go into an album.
+- The levels are written in Simplified Chinese, Traditional Chinese and English; other languages show the English text for now. The everyday household is unchanged, and money and visitors do not cross between the two.
+
 ## 1.3.1, 2026-12-22
 
 - 代码仓库改名为 game-care-family，关于页与 README 的仓库链接随之更新。

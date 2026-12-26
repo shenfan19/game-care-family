@@ -1,0 +1,233 @@
+# Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
+# Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
+version: 1
+id: granny
+hard: mid
+title: 白天归我
+who: 你是奶奶
+intro: 产假休完，女儿回去上班了。白天宝宝归你。你六十一岁，腰不好，老伴从没换过尿布。
+fact:
+  text: 在一项覆盖十个省的调查里，三岁前的孩子有四成多由亲戚帮着带，其中九成是爷爷奶奶、姥姥姥爷。
+  sources:
+    - name: 洪秀敏等，2022
+      url: https://www.frontiersin.org/articles/10.3389/fpsyg.2021.822104/full
+slots:
+  - 周一下午
+  - 周二下午
+  - 周三下午
+  - 周四下午
+  - 周五下午
+  - 周六上午
+  - 周六下午
+  - 周日上午
+  - 周日下午
+acts:
+  baby: 宝宝
+  girl: 女儿
+  pa: 老伴
+  cook: 做饭
+  self: 顾自己的腰
+  rest: 歇着
+people:
+  girl:
+    name: 女儿
+    start: 3
+    hold: 1
+    up: 2
+    far: 女儿站在门口，还在回工作消息。
+    say:
+      - 「妈，不是跟你说了别这么抱吗。」
+      - 进门先洗手，抱起宝宝就不说话了。
+      - 「妈，今天我来，你坐。」
+  pa:
+    name: 老伴
+    start: 3
+    hold: 1
+    up: 2
+    far: 老伴一个人在楼下看人下棋。
+    say:
+      - 拎着收音机出去了，到饭点才回。
+      - 在旁边看着，手不知道往哪儿放。
+      - 一边换尿布一边哼样板戏。
+me:
+  start: 3
+  tire: 1
+  gain:
+    rest: 2
+    self: 1
+  lost: 你直不起腰，躺了一天
+  say:
+    - 抱着宝宝蹲下去，起不来了。
+    - 贴着膏药，还能动。
+    - 早上你去跳了一支舞。
+meters:
+  baby:
+    name: 宝宝没人盯
+    unit: 次
+    limit: 4
+    type: count
+    from: baby
+    end:
+      title: 他从床上翻下来
+      text: 就转身倒了一杯水。医生说没事，留下来看一晚。女儿没有怪你，你宁愿她怪你。
+  meal:
+    name: 将就的饭
+    unit: 顿
+    limit: 5
+    type: count
+    from: cook
+    end:
+      title: 谁也没吃上饭
+      text: 女儿胃疼，在公司蹲了下去。她请了长假。她说，妈，我们都别撑了。
+  back:
+    name: 没顾自己的腰
+    unit: 次
+    limit: 3
+    type: count
+    from: self
+    end:
+      title: 你起不来了
+      text: 早上你想坐起来，动不了。宝宝在哭，你只能伸手拍着他。女儿跑回来，先抱的是你。
+  down:
+    name: 你连着累垮
+    unit: 周
+    limit: 2
+    type: streak
+    of: me
+    at: 1
+    end:
+      title: 你也倒下了
+      text: 你坐在沙发上睡着了，叫不醒。老伴慌着打了电话。
+night_name: 夜里他醒了
+nights:
+  me:
+    label: 我去
+    me: 2
+  turns:
+    label: 跟女儿轮
+    me: 1
+    who:
+      girl: 1
+  girl:
+    label: 女儿自己来
+    who:
+      girl: 2
+    need: girl
+help:
+  who: pa
+  label: 教老伴带一格宝宝（比自己带还累）
+  sup:
+    baby: 1
+  me: 1
+net:
+  - from: pa
+    sup:
+      meal: 1
+    say: 老伴自己去买了菜，还下了锅。
+  - from: girl
+    me: 1
+    say: 女儿给你贴膏药，贴歪了。
+  - from: girl
+    to: pa
+    say: 女儿给爸爸买了副新象棋。
+guest:
+  week: 1
+  card: tagore
+  come: 有人推开大门走进来，看着摇篮，说想在这里住几天。
+  bye: 「别急着长大，也别急着变老。」
+tip: 宝宝每周要 3 格，女儿出差那周要 4 格；做饭 2 格，顾自己的腰 1 格。你歇着一周最多补 2 格。
+weeks:
+  - title: 第一天
+    text: 女儿出门前回了三次头。
+    need:
+      baby: 3
+      meal: 2
+      back: 1
+    events:
+      - slot: 3
+        note: 周四下午：宝宝打疫苗，老伴约了体检，也想你陪。
+        opts:
+          - act: baby
+            miss:
+              pa: 1
+          - act: pa
+            bond:
+              pa: 1
+            add:
+              baby: 1
+  - title: 辅食
+    text: 女儿买了一本书。你带大过两个孩子。
+    need:
+      baby: 3
+      meal: 2
+      back: 1
+    events:
+      - name: 喂盐还是不喂
+        note: 女儿说一岁前不加盐，你说你们小时候都这么吃。
+        opts:
+          - label: 照我的来
+            miss:
+              girl: 1
+            me: 1
+          - label: 听她的
+            bond:
+              girl: 1
+            me: -1
+          - label: 一起去问社区医生
+            bond:
+              girl: 1
+            add:
+              meal: 1
+  - title: 出差
+    text: 女儿要出差四天。她在行李箱前坐了很久。
+    need:
+      baby: 4
+      meal: 2
+      back: 1
+    events:
+      - slot: 5
+        note: 周六上午：女儿想你们一起送她去车站。你的舞队今天比赛。
+        opts:
+          - act: girl
+            bond:
+              girl: 1
+          - act: self
+            me: 1
+            miss:
+              girl: 1
+done:
+  title: 她回来了
+  text: 宝宝朝门口伸手，先叫了一声，不知道叫的是谁。
+badges:
+  - id: a
+    name: 老伴的第一片尿布
+    text: 你教他，他学会了
+    if:
+      helped: true
+  - id: b
+    name: 问过医生
+    text: 你和女儿谁也没赢，一起去问了
+    if:
+      choice:
+        - 1
+        - 0
+        - 2
+  - id: c
+    name: 膏药贴歪了
+    text: 你一次没落下自己的腰
+    if:
+      meter_zero: back
+  - id: d
+    name: 尿布大师
+    text: 三周，宝宝一刻没离人
+    if:
+      meter_zero: baby
+look:
+  sky: '#e6dcc6'
+  ground: '#b7a07c'
+  prop: window
+  me: '#9a8aa0'
+  extra: crib
+  people:
+    girl: '#a5563f'
+    pa: '#6d7a86'

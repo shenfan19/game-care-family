@@ -134,6 +134,7 @@ Every interface uses Care for You for the game header, browser tab and the title
 | --- | --- |
 | What a player can do for others and for themselves | [actions.md](actions.md) |
 | Outings | [outings.md](outings.md) |
+| Story levels | [levels.md](levels.md) |
 | State bars, work efficiency, money | [state_and_income.md](state_and_income.md) |
 | Fields of the backend interface, writing your own back end | [README_backend_protocol.md](../README_backend_protocol.md) |
 

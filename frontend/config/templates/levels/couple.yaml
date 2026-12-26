@@ -1,0 +1,230 @@
+# Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
+# Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
+version: 1
+id: couple
+hard: mid
+title: 老两口
+who: 你是爷爷
+intro: 奶奶中风后走路要人扶，孙子放在你们这儿上学。你七十三岁，血压也高。没有人能替你起夜。
+fact:
+  text: 一项研究估计，中国有四千多万孩子跟父母至少一方分开生活，约 27% 跟着爷爷奶奶、姥姥姥爷。
+  sources:
+    - name: 牛津大学论文，转引 Lyu 等，2024
+      url: https://ora.ox.ac.uk/objects/uuid:de0f691e-6f57-4a2a-8f3d-96fef67a2830/files/r3x816q40f
+slots:
+  - 周一下午
+  - 周二下午
+  - 周三下午
+  - 周四下午
+  - 周五下午
+  - 周六上午
+  - 周六下午
+  - 周日上午
+  - 周日下午
+acts:
+  wife: 奶奶
+  kid: 孙子
+  cook: 买菜做饭
+  self: 顾自己身体
+  rest: 歇着
+people:
+  wife:
+    name: 奶奶
+    start: 3
+    hold: 2
+    up: 3
+    far: 奶奶坐在窗边，没有下楼。
+    say:
+      - 她说：「把我送走吧，你轻省点。」
+      - 她自己扶着桌子，站了一会儿。
+      - 她嫌你菜切得太粗，笑了。
+  kid:
+    name: 孙子
+    start: 3
+    hold: 1
+    up: 3
+    far: 孙子抱着手机，在等妈妈的电话。
+    say:
+      - 问妈妈什么时候回来，问完就不说话了。
+      - 趴在饭桌上写作业。
+      - 「爷爷，我给奶奶捶腿了。」
+me:
+  start: 3
+  tire: 1
+  gain:
+    rest: 2
+    self: 1
+  lost: 你起不来，中午才下床
+  say:
+    - 上到三楼，你扶着墙站了很久。
+    - 膝盖响，还走得动。
+    - 早上去公园，走了整整一圈。
+meters:
+  meal:
+    name: 将就的饭
+    unit: 顿
+    limit: 4
+    type: count
+    from: cook
+    end:
+      title: 冰箱空了
+      text: 老师打来电话，说孩子中午只带了一个馒头。女儿请了假，连夜赶回来。
+  body:
+    name: 没顾自己身体
+    unit: 次
+    limit: 3
+    type: count
+    from: self
+    end:
+      title: 你被送进医院
+      text: 血压太高，你在菜市场门口坐下，没有站起来。你会好的，但这段日子，家里要换人撑了。
+  slip:
+    name: 她夜里没人扶
+    unit: 次
+    limit: 4
+    type: count
+    hurt: wife
+    end:
+      title: 她摔了一跤
+      text: 她不想叫醒你，自己去厕所。她得住一阵医院。
+  down:
+    name: 你连着累垮
+    unit: 周
+    limit: 2
+    type: streak
+    of: me
+    at: 1
+    end:
+      title: 你也倒下了
+      text: 孙子放学敲门，没有人应。邻居有钥匙。
+night_name: 夜里扶她
+nights:
+  me:
+    label: 每次都起
+    me: 2
+  half:
+    label: 睡着就算了
+    me: 1
+    add:
+      slip: 1
+  none:
+    label: 让她自己来
+    add:
+      slip: 2
+help:
+  once: true
+  from: 1
+  label: 给女儿打电话，请她回来两天（只能一次）
+  sup:
+    meal: 2
+net:
+  - from: wife
+    to: kid
+    say: 奶奶教孙子认字，认的是药盒上的。
+  - from: kid
+    to: wife
+    say: 孙子给奶奶捶腿，数到了两百。
+  - from: kid
+    min: 5
+    me: 1
+    say: 孙子把你的老花镜擦干净，放在枕边。
+guest:
+  week: 1
+  card: su_shi
+  come: 有人推开大门走进来，闻了闻，问锅里是什么。
+  bye: 「日子好不好，先看这一顿。」
+tip: 每周要做 3 格饭，顾自己身体 1 格。你年纪大了，歇着一周最多补 2 格。
+weeks:
+  - title: 照常
+    text: 女儿在电话里问家里怎么样。你说：都好。
+    need:
+      meal: 3
+      body: 1
+    events:
+      - slot: 3
+        note: 周四下午：奶奶的康复课，孙子的家长会。
+        opts:
+          - act: wife
+            bond:
+              wife: 1
+            miss:
+              kid: 1
+          - act: kid
+            bond:
+              kid: 1
+            miss:
+              wife: 1
+  - title: 头晕
+    text: 早上起来，屋子转了一下。
+    need:
+      meal: 3
+      body: 1
+    events:
+      - slot: 2
+        note: 周三下午：孙子发烧，要人守着。你也想躺一会儿。
+        opts:
+          - act: kid
+            bond:
+              kid: 1
+          - act: rest
+      - name: 你头晕
+        note: 去社区医院要排一上午，少做 1 顿饭。
+        opts:
+          - label: 去看看
+            add:
+              meal: 1
+          - label: 忍一忍
+            add:
+              body: 1
+  - title: 饺子
+    text: 孙子说，学校要交一篇作文，写家里最拿手的菜。
+    need:
+      meal: 3
+      body: 1
+    events:
+      - slot: 6
+        note: 周六下午：孙子想学包饺子。奶奶的老姐妹在公园等她，要你推着去。
+        opts:
+          - act: kid
+            bond:
+              kid: 1
+            miss:
+              wife: 1
+          - act: wife
+            bond:
+              wife: 1
+            miss:
+              kid: 1
+done:
+  title: 三副碗筷
+  text: 饺子有大有小。她吃了七个。
+badges:
+  - id: a
+    name: 拨出去的电话
+    text: 你开口请女儿帮忙了
+    if:
+      helped: true
+  - id: b
+    name: 拿手菜
+    text: 三周，没有一顿将就
+    if:
+      meter_zero: meal
+  - id: c
+    name: 量过血压
+    text: 你把自己也当成要照顾的人
+    if:
+      meter_zero: body
+  - id: d
+    name: 她笑了
+    text: 奶奶又嫌你菜切得粗
+    if:
+      person_min:
+        wife: 4
+look:
+  sky: '#f0dcc0'
+  ground: '#b08f6a'
+  prop: table
+  me: '#5f6b58'
+  people:
+    wife: '#9a8aa0'
+    kid: '#d39a37'

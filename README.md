@@ -4,6 +4,8 @@
 
 Pause for a moment and look after the people at home.
 
+![Title screen](media/screenshot_title.png)
+
 ![Care for You](media/screenshot_home.png)
 
 In work-life balance, the life is the people at home. Care for You is a quiet game in a browser tab, played beside real work, where the cost of looking after them shows up as small interruptions. There are no scores, no failing, no download and no account, and no choice is judged.
@@ -12,13 +14,14 @@ In work-life balance, the life is the people at home. Care for You is a quiet ga
 
 Care for You is a small game that runs in your browser. A household of people, pets and plants lives in an isometric house. While you work, they call out to you at random: a glass of water, a word, some company, a pill to remember. You stop, look after them, and go back to what you were doing.
 
-It is meant to sit in a tab beside your work. Nothing is urgent, nothing is punished, and nobody keeps score.
+It is meant to sit in a tab beside your work. In the everyday home nothing is urgent, nothing is punished, and nobody keeps score.
 
 ## Features
 
 - A household you build: more than 40 kinds of people (babies to grandparents, relatives, friends), 16 kinds of animals and 6 kinds of plants, with 14 health conditions and 20 personality traits that change how they behave and talk.
 - Every character is a small agent. They move between rooms on a daily routine, eat at mealtimes, sleep at night, and help each other. Needs push them off their routine.
-- Care is done by pressing and holding an action. There are no countdown penalties and no failure states.
+- Care is done by pressing and holding an action. In the everyday household there are no countdown penalties and no failure states.
+- Story levels, "A Few Weeks in Another Home": nine families, three or four weeks each. Plan who gets your time this week; family members look after each other, and a visible limit reached ends the level. No score. See [docs/levels.md](docs/levels.md).
 - A calm, quiet loop: questions you can answer in your own words, small events, festivals and anniversaries on an in-game calendar, and a shop where the money you earn at the desk buys beds, daily goods, decorations and gifts for visitors.
 - A front door in the house: historical and literary visitors stay for a few days, you try to work out what they need, and they leave a keepsake for the cabinet. A short summary of every day goes into a calendar you can browse. See [docs/visitors.md](docs/visitors.md).
 - Nine interface languages: English, 简体中文, 繁體中文, Français, 日本語, 한국어, Español, Deutsch and Русский. Dialogue and visitors are written in the first eight; Russian reads them in English for now.
@@ -26,6 +29,7 @@ It is meant to sit in a tab beside your work. Nothing is urgent, nothing is puni
 
 ## How to play
 
+- The title screen leads to the stories and to your everyday home. The house button at the top right of the room returns to it.
 - Click a person to see their needs, then click an action to queue it. Click a queued action to remove it.
 - A day runs from the afternoon to midnight and takes about five minutes. At midnight you get a short summary, and the calendar button keeps every day. Settings and sharing are at the top right of the page.
 - The people button opens the household: add, edit, archive or remove characters.
@@ -39,7 +43,7 @@ On other systems, run `node tools/serve_local.js` from the project root and open
 
 URL options for trying it out:
 
-- `?onboard=0` skips the first-run screen.
+- `?onboard=0` skips the title screen and the first-run screens.
 - `?freq=test` makes interruptions very frequent. It is not saved.
 - `?lang=en` forces a language.
 
@@ -101,12 +105,13 @@ CARE uses Cloudflare Workers Builds with static assets, like Past. Cloudflare ru
 ```
 cd frontend
 node tests/logic_test.js
+node tests/level_test.js
 node tests/sim_eval.js 3 120 family
 cd ..
 python frontend/tests/backend_compare.py 1 3
 ```
 
-`logic_test.js` covers loading, characters, rules, time, dialogue, saves and language completeness. `sim_eval.js` runs a household for a few virtual days with a simple attention strategy and checks invariants. The interface itself has no automated tests yet.
+`logic_test.js` covers loading, characters, rules, time, dialogue, saves and language completeness. `level_test.js` checks the story levels. `sim_eval.js` runs a household for a few virtual days with a simple attention strategy and checks invariants. The interface itself has no automated tests yet.
 
 ### Project layout
 

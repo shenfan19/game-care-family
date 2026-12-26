@@ -607,3 +607,48 @@ header .tagline, #tagline { transition: opacity .6s; }
 .room .roster { max-width:46%; }
 .roster-needs { display:flex; flex-wrap:wrap; justify-content:center; gap:1px; }
 .roster-needs button { padding:0 1px; font-size:12px; border:0; background:none; }
+
+/* 故事关：盖在房间上的一整页 */
+#levels { position:fixed; inset:0; z-index:50; overflow:auto; background:var(--bg); }
+body.lvopen { overflow:hidden; }
+.lvwrap { max-width:680px; margin:0 auto; padding:12px 16px 48px; }
+.lvtop { margin-bottom:8px; }
+#levels h1 { font-size:24px; margin:8px 0; outline:none; } #levels h2 { font-size:17px; margin:22px 0 8px; } #levels p { margin:8px 0; }
+.lvlist { display:grid; gap:10px; }
+.lvcard { display:block; text-align:left; padding:12px 14px; border-radius:12px; } .lvcard b { font-size:17px; } .lvcard span { display:block; }
+.lvrow { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:6px 0; border-bottom:1px solid var(--line); } .lvrow:last-child { border:0; }
+.lvrow > b { flex:0 0 84px; font-weight:600; font-size:14px; } .lvrow > span, .lvrow > .lvopts { flex:1; min-width:180px; }
+.lvopts { display:flex; flex-wrap:wrap; gap:4px; } .lvopts button { min-height:38px; padding:5px 9px; }
+#levels button[aria-pressed=true] { background:#35584f; border-color:#35584f; color:#fff; }
+#levels button:disabled { opacity:.45; cursor:default; } #levels button:focus-visible, #levels a:focus-visible { outline:3px solid var(--accent); outline-offset:1px; }
+.lvgo { display:block; width:100%; padding:11px; margin-top:10px; }
+.lvline { display:flex; justify-content:space-between; gap:12px; } .lvwarn { color:#a8412b; font-weight:600; } :root[data-theme=dark] .lvwarn { color:#f0957f; }
+.lvfact { border-left:3px solid var(--accent); padding-left:12px; margin:16px 0; }
+.lvpic { width:100%; height:auto; display:block; border-radius:10px; }
+.lvgal { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; } .lvgal figure { margin:0; }
+.cornerbox .tools .levelbtn { width:auto; padding:0 9px; gap:5px; white-space:nowrap; } .levelbtn span { font-size:13px; }
+@media (max-width:480px) { .cornerbox .tools .levelbtn { width:30px; padding:0; } .lvrow { gap:6px; } .lvrow > b { flex-basis:64px; } .lvopts button { padding:5px 6px; font-size:14px; } .levelbtn span { display:none; } }
+
+/* 启动界面 */
+#title { position:fixed; inset:0; z-index:45; overflow:auto; display:flex; align-items:center; color:#fff4dc; background:#16213c url(../assets/home.svg) 60% center / cover no-repeat; }
+body.tiopen { overflow:hidden; }
+.tiart { width:clamp(300px,36vw,560px); margin:auto auto auto 5vw; padding:24px 0; text-align:center; text-shadow:0 1px 10px #0b1226cc; }
+.tiart h1 { margin:0; font:600 clamp(44px,5.4vw,88px)/1.1 Georgia,"Songti SC","SimSun",serif; white-space:nowrap; } .tiart h1 em { font-size:.62em; font-weight:400; color:#ffc37c; }
+.tisub { display:block; margin-top:.35em; font-size:.42em; font-weight:500; letter-spacing:.42em; padding-left:.42em; color:#ffd9a0; }
+.tiart p { margin:18px 0 3.4vh; font-size:clamp(14px,1.2vw,18px); text-wrap:balance; }
+.tiart nav { display:grid; gap:8px; width:min(100%,300px); margin:auto; }
+.tiart nav button { color:#fff4dc; background:#1a2340a6; border:1px solid #ffe2ad38; border-radius:12px; padding:9px 14px; font-size:16px; text-shadow:none; }
+.tiart nav button b { display:block; font-size:20px; line-height:1.35; } .tiart nav button small { display:block; font-size:13px; opacity:.88; }
+.tiart nav button:hover { background:#2c3860d9; border-color:#ffd08a; }
+.tiart nav .begin { background:#b9552f; border-color:#ffce8c; padding:13px 14px; } .tiart nav .begin:hover { background:#a44624; }
+#title :is(button,select):focus-visible { outline:3px solid #ffd08a; outline-offset:2px; }
+#tilang { position:absolute; top:14px; right:16px; color:#fff4dc; background:#1a2340c7; border-color:#ffe2ad55; }
+.tiver { position:absolute; left:18px; bottom:12px; font:12px Georgia,serif; letter-spacing:.1em; color:#fff4dcb8; }
+@media (max-aspect-ratio:1/1) {
+  #title { background-size:auto 62%; background-position:84% 0; background-color:#292537; align-items:flex-end; }
+  #title::before { content:''; position:absolute; inset:48% 0 38%; background:linear-gradient(#29253700,#292537); pointer-events:none; }
+  .tiart { position:relative; width:min(88vw,420px); margin:0 auto; min-height:100%; display:flex; flex-direction:column; padding:58px 0 36px; }
+  .tiart h1 { font-size:clamp(38px,12vw,60px); } .tiart p { margin:10px 0 auto; } .tiart nav { margin:36vh auto 0; grid-template-columns:repeat(3,1fr); width:min(100%,340px); } .tiart nav button { padding:9px 4px; } .tiart nav button:nth-child(-n+2) { grid-column:1/-1; }
+  .tiver { left:0; right:0; text-align:center; }
+}
+@media (max-height:560px) { .tiart { padding:8px 0; } .tiart p { margin:6px 0 10px; } .tiart nav { gap:5px; } .tiart nav button { padding:4px 12px; } }

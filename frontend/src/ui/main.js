@@ -44,13 +44,14 @@
     CY.world.enforce = true;
     $('shareBtn').setAttribute('aria-label', t('settle.share'));
     $('shareBtn').onclick = e => { e.stopPropagation(); U.sharePopover(e.currentTarget); };
+    $('levelBtn').setAttribute('aria-label', t('title.home'));
+    $('levelBtn').onclick = () => U.openTitle();
     $('gearBtn').onclick = () => U.settingsDialog();
     if (G.DEVTOOLS) { const b = document.createElement('button'); b.id = 'devBtn'; b.className = 'icon'; b.textContent = '🛠'; b.title = '开发者面板'; $('gearBtn').parentNode.insertBefore(b, $('gearBtn')); b.onclick = () => U.devDialog(); }
     $('aboutBtn').onclick = () => U.aboutDialog();
     document.addEventListener('visibilitychange', () => { if (document.hidden) G.save(true); });
     window.addEventListener('pagehide', () => G.save(true));
-    if (!G.people.length && q.get('onboard') !== '0') U.onboard();
-    else if (G.people.length && !G.world.intro_done && q.get('onboard') !== '0') U.introDialog();
+    if (q.get('onboard') !== '0') await U.openTitle();   /* 先到启动界面，开局在进「平常日子」时走 */
     else if (U.afterStart) U.afterStart();
   }
 

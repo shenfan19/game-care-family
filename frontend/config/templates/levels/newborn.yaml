@@ -1,0 +1,235 @@
+# Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
+# Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
+version: 1
+id: newborn
+hard: mid
+title: 月子
+who: 你是爸爸
+intro: 妈妈剖宫产后第三天出院。她伤口疼，抱不久。宝宝一天要喂八次以上，夜里也一样。
+fact:
+  text: 全世界约五次分娩里有一次是剖宫产；约六位产妇里，有一位会经历产后抑郁。那不是她不够坚强。
+  sources:
+    - name: 565 项研究的汇总，2021
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8528847
+    - name: 世界卫生组织，2021
+      url: https://www.who.int/news/item/16-06-2021-caesarean-section-rates-continue-to-rise-amid-growing-inequalities-in-access-who
+slots:
+  - 周一晚
+  - 周二晚
+  - 周三晚
+  - 周四晚
+  - 周五晚
+  - 周六上午
+  - 周六下午
+  - 周日上午
+  - 周日下午
+acts:
+  mom: 妈妈
+  baby: 宝宝
+  home: 家务
+  work: 赶工
+  rest: 歇着
+people:
+  mom:
+    name: 妈妈
+    start: 2
+    hold: 1
+    up: 2
+    far: 她还坐在屋里，窗帘开了一半。
+    say:
+      - 她看着宝宝，说：「我是不是做不好。」
+      - 她说有点累，问你几点了。
+      - 她抱着宝宝晃，哼了半首歌。
+me:
+  start: 3
+  tire: 1
+  gain:
+    rest: 3
+  lost: 你抱着奶瓶睡着了，躺了一天
+  say:
+    - 奶粉放了几勺，你数到一半忘了。
+    - 眼睛是涩的，手没停。
+    - 三个小时整觉，像过年。
+meters:
+  baby:
+    name: 漏喂漏换
+    unit: 次
+    limit: 5
+    type: count
+    from: baby
+    end:
+      title: 夜里的急诊
+      text: 宝宝尿得很少，一直睡，叫不醒。医生留他住院观察。他会好的，你们坐在走廊里等。
+  wound:
+    name: 她硬撑着干活
+    unit: 次
+    limit: 4
+    type: count
+    from: home
+    end:
+      title: 伤口发炎
+      text: 她弯腰端了一盆衣服。晚上发烧，回了医院。
+  low:
+    name: 她一直低落
+    unit: 周
+    limit: 2
+    type: streak
+    of: mom
+    at: 2
+    end:
+      title: 她说不想抱了
+      text: 她哭了一整夜。天亮你带她去了医院，医生说，早该来的，但现在也不晚。姥姥先把宝宝接过去几天。
+  down:
+    name: 你连着累垮
+    unit: 周
+    limit: 2
+    type: streak
+    of: me
+    at: 1
+    end:
+      title: 你也倒下了
+      text: 你抱着宝宝，在楼梯上晃了一下。邻居扶住了你们。姥姥当晚就来了。
+  owed:
+    name: 欠活
+    unit: 份
+    limit: 6
+    type: debt
+    from: work
+    end:
+      title: 电话响了一夜
+      text: 公司让你明天就回来。家里只剩她和宝宝。
+night_name: 夜里喂奶
+nights:
+  me:
+    label: 我冲奶粉
+    me: 2
+  turns:
+    label: 轮流
+    me: 1
+    who:
+      mom: 1
+  mom:
+    label: 她来
+    who:
+      mom: 2
+    need: mom
+help:
+  label: 请姥姥来帮 1 份家务
+  sup:
+    wound: 1
+  me: 1
+net:
+  - from: mom
+    min: 3
+    sup:
+      baby: 1
+    say: 她靠着枕头，自己喂了宝宝一次，喂得很慢。
+  - from: mom
+    min: 4
+    me: 1
+    say: 她让你去睡，说这一觉她守着。
+guest:
+  week: 1
+  card: seacole
+  come: 有人推开大门走进来，背着一包草药，说想住两天。
+  bye: 「哪里有人需要，哪里就是我的地方。」
+tip: 宝宝每周要你 3 格，家务要 1 格；家务没人做，她就自己起来做。连着低落要看医生，光靠陪不够。姥姥来了，你会少睡一点。
+weeks:
+  - title: 出院
+    text: 你还有一周陪产假。
+    need:
+      baby: 3
+      wound: 1
+    events:
+      - slot: 1
+        note: 周二晚：亲戚要来看宝宝。让他们来，能帮着做饭抱孩子，她就得坐着陪客。
+        opts:
+          - act: home
+            miss:
+              mom: 1
+            sup:
+              wound: 1
+              baby: 1
+          - act: mom
+  - title: 她哭了
+    text: 她说没事。夜里你听见她在哭。
+    need:
+      baby: 3
+      wound: 1
+      owed: 2
+    events:
+      - slot: 2
+        note: 周三晚：当晚要交活。她问你能不能坐一会儿，陪她就多欠 1 份。
+        opts:
+          - act: mom
+            bond:
+              mom: 1
+            add:
+              owed: 1
+          - act: work
+            miss:
+              mom: 1
+      - name: 看医生
+        note: 请半天假陪她去，多欠 1 份活。
+        opts:
+          - label: 陪她去
+            bond:
+              mom: 1
+            add:
+              owed: 1
+            reset: low
+          - label: 再等等看
+  - title: 假休完了
+    text: 你要上班了。宝宝第一次盯着你看。
+    need:
+      baby: 3
+      wound: 1
+      owed: 2
+    events:
+      - slot: 3
+        note: 周四晚：她第一次说想下楼走走。当晚也要交活，去了多欠 1 份。
+        opts:
+          - act: mom
+            bond:
+              mom: 1
+            add:
+              owed: 1
+          - act: work
+            miss:
+              mom: 1
+done:
+  title: 满月之前
+  text: 宝宝睡着了。这一刻，家里没有声音。
+badges:
+  - id: a
+    name: 尿布大师
+    text: 三周，一次没漏喂漏换
+    if:
+      meter_zero: baby
+  - id: b
+    name: 挂了号
+    text: 她低落的时候，你陪她去看了医生
+    if:
+      choice:
+        - 1
+        - 1
+        - 0
+  - id: c
+    name: 半首歌
+    text: 她又哼歌了
+    if:
+      person_min:
+        mom: 4
+  - id: d
+    name: 她没有弯腰
+    text: 重活一次没让她碰
+    if:
+      meter_zero: wound
+look:
+  sky: '#e8d6cf'
+  ground: '#c4a68c'
+  prop: window
+  me: '#4d6b63'
+  extra: crib
+  people:
+    mom: '#a5563f'

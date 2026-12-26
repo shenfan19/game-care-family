@@ -13,6 +13,7 @@ A save is a folder of plain text files, YAML for records and CSV for series. An 
 | `manifest.json` | format, app version, schema, min_reader, file list |
 | `world/<world id>/world.yaml` | the shared world: clock, money, focus, owned things, visitors |
 | `world/<world id>/calendar.yaml` | one summary per game day |
+| `world/<world id>/levels.yaml` | story levels: weekly choices of levels in progress, endings seen, small things done, keepsakes, see [levels.md](levels.md) |
 | `world/<world id>/tasks.yaml` | the task table, see Time and tasks |
 | `world/<world id>/curves_world.csv` | money, focus, efficiency and family bonus, last 600 rows |
 | `people/<id>/person.yaml`, `state.yaml`, `story.yaml`, `sayings.yaml` | one folder per character |

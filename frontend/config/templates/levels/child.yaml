@@ -1,0 +1,217 @@
+# Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
+# Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
+version: 1
+id: child
+hard: easy
+title: 我来看家
+who: 你八岁
+intro: 放寒假了。爸爸跑长途车，过几天才回。奶奶扭了腰，躺着起不来。妹妹四岁。你会煮面，会按电话。
+fact:
+  text: 2021 年的人口普查里，英格兰有大约 12 万个五到十七岁的孩子在照顾家人。这还只是家里大人填了表的。
+  sources:
+    - name: 英国国家统计局
+      url: https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/socialcare/articles/unpaidcarebyagesexanddeprivationenglandandwales/census2021
+slots:
+  - 周一下午
+  - 周二下午
+  - 周三下午
+  - 周四下午
+  - 周五下午
+  - 周六上午
+  - 周六下午
+  - 周日上午
+  - 周日下午
+acts:
+  gran: 奶奶
+  sis: 妹妹
+  home: 家务
+  work: 作业
+  play: 玩
+people:
+  gran:
+    name: 奶奶
+    start: 3
+    hold: 1
+    up: 2
+    far: 奶奶隔着窗户朝你招手。
+    say:
+      - 她睡着，叫了两声才答应。
+      - 「乖，奶奶躺一会儿就好。」
+      - 她坐起来，喝了半碗粥。
+  sis:
+    name: 妹妹
+    start: 3
+    hold: 1
+    up: 2
+    far: 妹妹抱着布娃娃，躲在门后。
+    say:
+      - 她要爸爸，哭到打嗝。
+      - 她跟在你后面，一步不落。
+      - 她给奶奶盖上了自己的小毯子。
+me:
+  start: 3
+  tire: 1
+  gain:
+    play: 3
+  lost: 你躲在被子里，不想出来
+  say:
+    - 你想哭，可是妹妹在看着。
+    - 你数了数，爸爸还要几天回来。
+    - 雪停了，你堆了一个很小的雪人。
+meters:
+  alone:
+    name: 还没有大人知道
+    unit: 周
+    limit: 3
+    type: count
+    end:
+      title: 你拨了 120
+      text: 奶奶叫不醒了。你说清楚了门牌号，一个字都没错。叔叔阿姨来得很快。爸爸连夜往回开。
+  home:
+    name: 家里没人收拾
+    unit: 份
+    limit: 6
+    type: debt
+    from: home
+    end:
+      title: 爸爸提前回来了
+      text: 他站在门口，看见一水池的碗，和踩着凳子的你。他蹲下来，抱了很久。
+  work:
+    name: 欠下的寒假作业
+    unit: 份
+    limit: 6
+    type: debt
+    from: work
+    end:
+      title: 开学那天
+      text: 老师问作业呢。你说，我在看家。老师放下了红笔。
+  down:
+    name: 你连着不开心
+    unit: 周
+    limit: 2
+    type: streak
+    of: me
+    at: 1
+    end:
+      title: 你给爸爸打了电话
+      text: 你什么也没说，只是哭。爸爸说，不用你撑着，爸爸现在就回来。
+help:
+  once: true
+  label: 去敲邻居阿姨的门
+  sup:
+    alone: 1
+    home: 1
+  cost:
+    gran: 1
+quirks:
+  - when:
+      helped: true
+    sup:
+      alone: 1
+      home: 1
+net:
+  - from: gran
+    to: sis
+    say: 奶奶躺着给妹妹讲故事，讲到一半自己睡着了。
+  - from: sis
+    to: gran
+    say: 妹妹把自己的苹果给了奶奶。
+  - from: sis
+    me: 1
+    say: 妹妹把你画成了超人。
+guest:
+  week: 2
+  card: scheherazade
+  come: 有人推开大门走进来，提着一盏灯，问能不能在这里过夜。
+  bye: 「故事讲给愿意听的人，就不会断。」
+tip: 每周新增 2 份家务、2 份作业。奶奶怕麻烦人，敲了邻居的门，她起初会不高兴。敲过以后，阿姨每周都来。你一直不说，到第三周这一关就结束。
+weeks:
+  - title: 放假
+    text: 爸爸走之前说：你是家里的大人了。
+    need:
+      alone: 1
+      home: 2
+      work: 2
+    events:
+      - slot: 3
+        note: 周四下午：楼下在打雪仗。妹妹不肯睡午觉。
+        opts:
+          - act: play
+            miss:
+              sis: 1
+          - act: sis
+            bond:
+              sis: 1
+  - title: 发烧
+    text: 奶奶腰还没好，又发起烧来。
+    need:
+      alone: 1
+      home: 2
+      work: 2
+    events:
+      - name: 爸爸来电话
+        note: 爸爸问：家里都好吧？
+        opts:
+          - label: 说都好
+            me: -1
+            bond:
+              gran: 1
+          - label: 说奶奶发烧了
+            sup:
+              alone: 1
+            me: 1
+            miss:
+              gran: 1
+  - title: 快过年了
+    text: 奶奶退烧了，能坐起来了。楼道里有人贴了春联。
+    need:
+      alone: 1
+      home: 2
+      work: 2
+    events:
+      - slot: 6
+        note: 周六下午：妹妹想贴窗花。你的作业还剩一大本。
+        opts:
+          - act: sis
+            bond:
+              sis: 1
+          - act: work
+            miss:
+              sis: 1
+done:
+  title: 爸爸的车
+  text: 车灯照进院子，妹妹先跑出去。爸爸说：辛苦了，后面交给我。
+badges:
+  - id: a
+    name: 敲了门
+    text: 你去找了大人帮忙
+    if:
+      helped: true
+  - id: b
+    name: 说了实话
+    text: 你告诉爸爸，奶奶发烧了
+    if:
+      choice:
+        - 1
+        - 0
+        - 1
+  - id: c
+    name: 很小的雪人
+    text: 你也好好放了一次寒假
+    if:
+      me_min: 4
+  - id: d
+    name: 小毯子
+    text: 妹妹学会了照顾奶奶
+    if:
+      person_min:
+        sis: 4
+look:
+  sky: '#c9d6e3'
+  ground: '#e9eef2'
+  prop: house
+  me: '#4f7391'
+  tall: 62
+  people:
+    gran: '#9a8aa0'
+    sis: '#d98a6a'

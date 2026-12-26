@@ -1,0 +1,258 @@
+# Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
+# Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
+version: 1
+id: grandpa
+hard: easy
+title: 爷爷回家
+who: 你是爸爸
+intro: 爷爷髋部骨折，手术后要护理两周。你有工作，妈妈也上班。好在儿子十五岁了，搭得上手。
+fact:
+  text: 全世界一年有一千多万人髋部骨折，大约每三秒一个。他们出院那天，也有人在楼下等。
+  sources:
+    - name: 国际髋部骨折研究，2023，引用的常用估计
+      url: https://academic.oup.com/jbmr/article/38/8/1064/7610444
+slots:
+  - 周一晚
+  - 周二晚
+  - 周三晚
+  - 周四晚
+  - 周五晚
+  - 周六上午
+  - 周六下午
+  - 周日上午
+  - 周日下午
+acts:
+  elder: 爷爷
+  son: 儿子
+  wife: 妈妈
+  work: 赶工
+  rest: 歇着
+people:
+  elder:
+    name: 爷爷
+    start: 3
+    hold: 2
+    up: 3
+    far: 爷爷走两步就要坐下，说不用扶。
+    say:
+      - 水杯是满的。他说：「不用管我。」
+      - 说昨晚醒过，声音不大。
+      - 扶着门框问：「今天还走不走？」
+  son:
+    name: 儿子
+    start: 3
+    hold: 1
+    up: 2
+    far: 儿子戴着耳机，走在最后。
+    say:
+      - 戴着耳机，「嗯」了一声。
+      - 问了一句晚上吃什么。
+      - 自己把爷爷的拐杖擦干净了。
+  wife:
+    name: 妈妈
+    start: 3
+    hold: 1
+    up: 2
+    far: 妈妈站在楼门口，没有过来。
+    say:
+      - 话很少，吃完饭就回屋了。
+      - 把饭热好了，自己先睡了。
+      - 「今晚你睡，我听着。」
+me:
+  start: 3
+  tire: 1
+  gain:
+    rest: 3
+  lost: 你起不来，躺了一天
+  say:
+    - 同一行字，你看了三遍。
+    - 打着哈欠，还撑得住。
+    - 睡醒了，窗外已经亮了。
+meters:
+  skin:
+    name: 漏换纸尿裤
+    unit: 次
+    limit: 4
+    type: count
+    hurt: elder
+    end:
+      title: 又住院了
+      text: 皮肤破了，医生要他回医院。他一路没有说话，手抓着你的袖子。
+  walk:
+    name: 少走
+    unit: 趟
+    limit: 4
+    type: count
+    from: elder
+    end:
+      title: 又住院了
+      text: 躺得太久，他站不起来，开始咳嗽。医生让他回来住几天。
+  down:
+    name: 你连着累垮
+    unit: 周
+    limit: 2
+    type: streak
+    of: me
+    at: 1
+    end:
+      title: 你也倒下了
+      text: 你在厨房坐到地上，起不来。姑姑连夜过来，把爷爷接走了。
+  owed:
+    name: 欠活
+    unit: 份
+    limit: 8
+    type: debt
+    from: work
+    end:
+      title: 假没有了
+      text: 公司不再等你。你得回去坐班，爷爷先住进护理院。
+night_name: 夜里换洗
+nights:
+  me:
+    label: 我起
+    me: 2
+  turns:
+    label: 轮流
+    me: 1
+    who:
+      wife: 1
+  wife:
+    label: 妈妈起
+    who:
+      wife: 2
+    need: wife
+  none:
+    label: 没人专门起
+    add:
+      skin: 2
+help:
+  who: son
+  from: 1
+  label: 叫儿子陪爷爷走 1 趟
+  sup:
+    walk: 1
+quirks:
+  - when:
+      from_week: 1
+      person_max:
+        elder: 2
+    add:
+      skin: 1
+net:
+  - from: son
+    sup:
+      walk: 1
+    say: 儿子自己扶爷爷走了一趟。
+  - from: elder
+    to: son
+    say: 爷爷给儿子讲你小时候的糗事，两个人笑了很久。
+  - from: wife
+    me: 1
+    say: 妈妈把你的闹钟关了，让你多睡一会儿。
+guest:
+  week: 1
+  card: nightingale
+  come: 有人推开大门走进来，说自己照顾了太多人，想借一张床。
+  bye: 「你把家人照顾得很好，请继续好好照顾他们。」
+tip: 每周至少陪爷爷走 2 趟，排给他的每格算 1 趟。没人专门起，漏换 2 次；他疏远时不肯叫人，再多漏 1 次。
+weeks:
+  - title: 手术
+    text: 周四手术。医院有护士，夜里不用你换洗，只要排好家里。
+    quiet: true
+    need:
+      owed: 2
+    events:
+      - slot: 3
+        note: 周四晚：儿子的家长会，爷爷刚出手术室。只能去一边。
+        opts:
+          - act: son
+            bond:
+              son: 1
+            miss:
+              elder: 1
+          - act: elder
+            bond:
+              elder: 1
+            miss:
+              son: 1
+  - title: 回家
+    text: 夜里还要穿纸尿裤，白天要有人扶着走几趟。
+    need:
+      owed: 2
+      walk: 2
+    events:
+      - slot: 2
+        note: 周三晚：姥姥过生日，妈妈等你一起去。当晚也要交活，去了多欠 1 份。
+        opts:
+          - act: wife
+            bond:
+              wife: 1
+            add:
+              owed: 1
+          - act: work
+            miss:
+              wife: 1
+  - title: 复查
+    text: 他能自己坐起来了。周五复查，看能不能不再住院。
+    need:
+      owed: 2
+      walk: 2
+    events:
+      - slot: 3
+        note: 周四晚：儿子明天考试，想找你说说话。当晚也要交活，陪他就多欠 1 份。
+        opts:
+          - act: son
+            bond:
+              son: 1
+            add:
+              owed: 1
+          - act: work
+            miss:
+              son: 1
+      - name: 周五复查
+        note: 请假带他去，多欠 1 份活，算陪了他 2 格，不算走路。
+        opts:
+          - label: 请假带他去
+            bond:
+              elder: 2
+            add:
+              owed: 1
+          - label: 改期
+            miss:
+              elder: 1
+done:
+  title: 走到楼下
+  text: 复查过了，不用再住院。爷爷撑着拐杖，走到了楼下。
+badges:
+  - id: a
+    name: 尿布大师
+    text: 回家两周，一次都没漏换
+    if:
+      meter_zero: skin
+  - id: b
+    name: 楼道里的脚步声
+    text: 该陪他走的，一趟没少
+    if:
+      meter_zero: walk
+  - id: c
+    name: 考试前一晚
+    text: 你坐在他床边，听他说完
+    if:
+      choice:
+        - 2
+        - 0
+        - 0
+  - id: d
+    name: 睡醒天亮了
+    text: 护理了两周，你自己还有精神
+    if:
+      me_min: 4
+look:
+  sky: '#f3d9b1'
+  ground: '#a9b18a'
+  prop: house
+  me: '#4d6b63'
+  people:
+    elder: '#777d86'
+    son: '#d39a37'
+    wife: '#a5563f'

@@ -1,0 +1,262 @@
+# Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
+# Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
+version: 1
+id: summer
+hard: mid
+title: 整个暑假
+who: 你十二岁
+intro: 放暑假了。妈妈天不亮就去出摊，爸爸在外地。白天家里只有你、六岁的弟弟，和记性不太好的外公。村口有一条河。
+fact:
+  text: 2021 年，全世界约有 30 万人溺水去世，近四分之一是五岁以下的孩子。有大人看着的托管班，能让这个数字变小。
+  sources:
+    - name: 世界卫生组织
+      url: https://www.who.int/news-room/fact-sheets/detail/drowning
+slots:
+  - 周一
+  - 周二
+  - 周三
+  - 周四
+  - 周五
+  - 周六上午
+  - 周六下午
+  - 周日上午
+  - 周日下午
+acts:
+  bro: 弟弟
+  gpa: 外公
+  mom: 妈妈
+  home: 家务
+  study: 作业
+  play: 玩
+people:
+  bro:
+    name: 弟弟
+    start: 3
+    hold: 1
+    up: 3
+    far: 弟弟自己跑到前面去了。
+    say:
+      - 「你又不是我爸！」
+      - 跟在你后面，问为什么知了会叫。
+      - 「哥，我作业写完了，你检查。」
+  gpa:
+    name: 外公
+    start: 3
+    hold: 1
+    up: 2
+    far: 外公坐在门口，等一个想不起来的人。
+    say:
+      - 叫了你三次，叫的都是舅舅的名字。
+      - 摇着蒲扇，说今天是不是礼拜天。
+      - 他记得你爱吃西瓜的尖儿。
+  mom:
+    name: 妈妈
+    start: 3
+    hold: 1
+    up: 2
+    far: 妈妈还在收摊。
+    say:
+      - 回来倒头就睡，鞋都没脱。
+      - 数着零钱，问你们吃了没有。
+      - 「今天早收摊，妈妈做饭。」
+me:
+  start: 3
+  tire: 1
+  gain:
+    play: 3
+  lost: 你中暑了，躺了一天
+  say:
+    - 你冲弟弟吼了一句，吼完自己先哭了。
+    - 晒黑了一圈，晚上倒头就睡。
+    - 你学会了一个新招，投进了三个球。
+meters:
+  water:
+    name: 弟弟没人看着
+    unit: 次
+    limit: 4
+    type: count
+    from: bro
+    end:
+      title: 河边
+      text: 弟弟滑下去的时候，有个大人在。人没事，喝了几口水。妈妈赶来，把你们两个一起抱住。她说，是大人不好。
+  chores:
+    name: 堆着的家务
+    unit: 份
+    limit: 6
+    type: debt
+    from: home
+    end:
+      title: 妈妈收了摊
+      text: 她看见一屋子的碗和睡在地上的你们。第二天她没有出摊。
+  study:
+    name: 欠下的暑假作业
+    unit: 份
+    limit: 7
+    type: debt
+    from: study
+    end:
+      title: 一整本空白
+      text: 开学前三天，你把作业本藏到了柜子后面。老师打来电话，问的第一句是：你暑假怎么过的？
+  down:
+    name: 你连着撑不住
+    unit: 周
+    limit: 2
+    type: streak
+    of: me
+    at: 1
+    end:
+      title: 你跑出去了
+      text: 你在球场坐到天黑。妈妈打着手电找来，没有骂你。她说，明天我们去问问暑托班。
+help:
+  once: true
+  label: 跟妈妈说，给弟弟报暑托班
+  sup:
+    water: 1
+  cost:
+    mom: 1
+  add:
+    chores: 1
+quirks:
+  - when:
+      helped: true
+    sup:
+      water: 2
+net:
+  - from: gpa
+    to: bro
+    say: 外公教弟弟用草编蚂蚱。
+  - from: bro
+    to: gpa
+    say: 弟弟给外公扇扇子，扇到自己睡着。
+  - from: mom
+    me: 1
+    say: 妈妈收摊回来，给你留了一块西瓜。
+  - from: mom
+    sup:
+      chores: 1
+    say: 妈妈早收了摊，把衣服都洗了。
+guest:
+  week: 1
+  card: basho
+  come: 有人推开大门走进来，鞋上都是土，说走了很远，想歇歇脚。
+  bye: 「路上遇见的，都是诗。」
+tip: 弟弟每周要你看着 4 格。每周新增 2 份家务、2 份作业，最后一周作业 3 份。报暑托班要妈妈歇半天摊，当周只顶 1 格；以后每周顶 2 格。
+weeks:
+  - title: 放假
+    text: 弟弟把书包扔到了柜顶上。
+    need:
+      water: 4
+      chores: 2
+      study: 2
+    events:
+      - slot: 3
+        note: 周四：同学约你去打球。弟弟说他也要去，去了你就打不成。
+        opts:
+          - act: play
+            miss:
+              bro: 1
+          - act: bro
+            bond:
+              bro: 1
+  - title: 河边
+    text: 三十八度。村里的大孩子都往河边跑。
+    need:
+      water: 4
+      chores: 2
+      study: 2
+    events:
+      - slot: 2
+        note: 周三：外公去买盐，忘了回家的路。家里的衣服堆了三天。
+        opts:
+          - act: gpa
+            bond:
+              gpa: 1
+          - act: home
+            miss:
+              gpa: 1
+      - name: 他们叫你下河
+        note: 去了，弟弟会跟着来，算 2 次没人看着。
+        opts:
+          - label: 去，就一会儿
+            me: 1
+            add:
+              water: 2
+          - label: 带弟弟回家
+            me: -1
+            bond:
+              bro: 1
+  - title: 最热的一天
+    text: 妈妈在摊上晕了一下，喝了口水又站起来。
+    need:
+      water: 4
+      chores: 2
+      study: 2
+    events:
+      - slot: 5
+        note: 周六上午：去摊上帮妈妈，还是陪外公去医院复查。
+        opts:
+          - act: mom
+            bond:
+              mom: 1
+            miss:
+              gpa: 1
+          - act: gpa
+            bond:
+              gpa: 1
+            miss:
+              mom: 1
+  - title: 开学前
+    text: 知了少了。你翻开作业本。
+    need:
+      water: 4
+      chores: 2
+      study: 3
+    events:
+      - slot: 8
+        note: 周日下午：球队最后一场。弟弟的手工还没做。
+        opts:
+          - act: play
+            me: 1
+            miss:
+              bro: 1
+          - act: bro
+            bond:
+              bro: 1
+done:
+  title: 开学前一晚
+  text: 竹床搬到了院子里。弟弟数星星，数到十七就睡着了。
+badges:
+  - id: a
+    name: 暑托班
+    text: 你开了口，弟弟白天有大人看着了
+    if:
+      helped: true
+  - id: b
+    name: 没有下河
+    text: 你带着弟弟回了家
+    if:
+      choice:
+        - 1
+        - 1
+        - 1
+  - id: c
+    name: 三个球
+    text: 这个暑假，也有你的一份
+    if:
+      me_min: 4
+  - id: d
+    name: 记得你
+    text: 外公没有叫错你的名字
+    if:
+      person_min:
+        gpa: 4
+look:
+  sky: '#33475f'
+  ground: '#4f6349'
+  prop: tree
+  me: '#5b8fa8'
+  tall: 74
+  people:
+    bro: '#d39a37'
+    gpa: '#777d86'
+    mom: '#a5563f'

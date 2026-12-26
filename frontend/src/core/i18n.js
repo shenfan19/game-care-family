@@ -33,6 +33,12 @@
     }
     I.register(lang, d);
   };
+  /* 故事关的译文：结构和 templates/levels 下的 YAML 一样，只写文字；摊平成 level.<关>.<路径> 的键 */
+  I.levels = (lang, tree) => {
+    const d = {}, walk = (o, p) => { if (typeof o === 'string') d[p] = o; else for (const k in o) walk(o[k], p + '.' + k); };
+    for (const id in tree) walk(tree[id], 'level.' + id);
+    I.register(lang, d);
+  };
   I.detect = pref => {
     if (pref && pref !== 'auto' && I.packs[pref]) return pref;
     const low = (typeof navigator !== 'undefined' && navigator.language || 'zh-CN').toLowerCase();

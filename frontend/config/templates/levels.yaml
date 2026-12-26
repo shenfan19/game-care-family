@@ -1,0 +1,18 @@
+version: 1
+# Shared rules of the story levels. One file per level in templates/levels.
+order: [grandpa, afternoon, newborn, couple, house, granny, teen, child, summer]
+# Closeness of a person and the state of the lead both run from min to max.
+scale: { min: 1, max: 5 }
+# Which of the three sentences a person shows: up to low the first, up to mid the second, above that the third.
+mood: { low: 2, mid: 3 }
+# The lead at or below this state loses these slots the following week.
+lost: { at: 1, slots: [7, 8] }
+# A person at or above this closeness can be asked to help, or to take the night.
+ask_min: 3
+# People who are at least this close look after each other on their own; a level may set its own min.
+net_min: 4
+# Most the lead can recover in one week, and most a missed care can cost the person it hurts.
+gain_cap: 3
+hurt_cap: 2
+# What the family member who looks after the visitor gains.
+host_gain: 1

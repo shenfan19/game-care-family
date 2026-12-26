@@ -1,0 +1,212 @@
+# Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
+# Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
+version: 1
+id: teen
+hard: mid
+title: 放学以后
+who: 你十五岁
+intro: 妈妈一周要做三次透析，回来就躺下。爸爸在外地工地。弟弟七岁。你初三，书包放下，先进厨房。没有人知道，你也没说过。
+fact:
+  text: 在发达国家，估计有 2% 到 8% 的孩子和年轻人在照顾家人。一个四十人的班里，大约有一到三个。
+  sources:
+    - name: 青少年照顾者研究综述，2020
+      url: https://link.springer.com/article/10.1007/s40894-019-00119-9
+slots:
+  - 周一放学
+  - 周二放学
+  - 周三放学
+  - 周四放学
+  - 周五放学
+  - 周六上午
+  - 周六下午
+  - 周日上午
+  - 周日下午
+acts:
+  mom: 妈妈
+  bro: 弟弟
+  home: 家务
+  study: 作业
+  rest: 玩
+people:
+  mom:
+    name: 妈妈
+    start: 3
+    hold: 1
+    up: 2
+    far: 妈妈扶着门，没有力气下楼。
+    say:
+      - 「是妈拖累你了。」
+      - 她闭着眼，手搭在你的手上。
+      - 她坐起来，要给你扎头发。
+  bro:
+    name: 弟弟
+    start: 3
+    hold: 1
+    up: 2
+    far: 弟弟一个人在踢石子。
+    say:
+      - 把门摔上了，在里面哭。
+      - 「姐，今天吃什么？」
+      - 自己洗了红领巾，挂得歪歪的。
+me:
+  start: 3
+  tire: 1
+  gain:
+    rest: 3
+  lost: 你趴在桌上睡着了，醒来天都黑了
+  say:
+    - 上课时老师叫了你三遍。
+    - 校服袖口是湿的。
+    - 同学讲了个笑话，你笑出了声。
+meters:
+  clinic:
+    name: 妈妈一个人去透析
+    unit: 次
+    limit: 3
+    type: count
+    from: mom
+    end:
+      title: 她在路上坐下了
+      text: 有人叫了车。护士认得她，也认得你。护士问：家里还有没有大人？
+  chores:
+    name: 堆着的家务
+    unit: 份
+    limit: 5
+    type: debt
+    from: home
+    end:
+      title: 弟弟去敲了邻居的门
+      text: 他说饿了。邻居站在你们家厨房里，很久没说话，然后打了几个电话。
+  study:
+    name: 欠下的作业
+    unit: 份
+    limit: 7
+    type: debt
+    from: study
+    end:
+      title: 老师来家访了
+      text: 她在门口看见你系着围裙。她没有提作业。第二天，学校来了人。
+  down:
+    name: 你连着撑不住
+    unit: 周
+    limit: 2
+    type: streak
+    of: me
+    at: 1
+    end:
+      title: 你在课上晕倒了
+      text: 醒来时，班主任坐在床边。你第一次把家里的事说了出来。
+help:
+  once: true
+  label: 把家里的事告诉班主任
+  sup:
+    study: 2
+  cost:
+    mom: 1
+quirks:
+  - when:
+      helped: true
+    sup:
+      chores: 1
+      study: 1
+net:
+  - from: bro
+    to: mom
+    say: 弟弟把拖鞋摆好，等妈妈回来。
+  - from: mom
+    to: bro
+    say: 妈妈靠在床上，听弟弟念课文。
+  - from: mom
+    me: 1
+    say: 妈妈给你留了灯，还有一张纸条。
+guest:
+  week: 1
+  card: ramanujan
+  come: 有人推开大门走进来，看见桌上的数学题，坐下就不走了。
+  bye: 「数字是有感情的，你只要肯陪它们。」
+tip: 妈妈一周透析 3 次，每次都要你陪 1 格，新增 3 份家务、3 份作业。告诉班主任以后，作业可以缓交，之后每周都有人来搭把手。妈妈起初会难过。
+weeks:
+  - title: 月考
+    text: 桌角贴着倒计时。
+    need:
+      clinic: 3
+      chores: 3
+      study: 3
+    events:
+      - slot: 3
+        note: 周四放学：最好的朋友过生日，弟弟等你接。
+        opts:
+          - act: rest
+            me: 1
+            miss:
+              bro: 1
+          - act: bro
+            bond:
+              bro: 1
+  - title: 家长会
+    text: 通知单在书包里放了三天。
+    need:
+      clinic: 3
+      chores: 3
+      study: 3
+    events:
+      - name: 家长会
+        note: 要不要让妈妈知道？她会撑着去。
+        opts:
+          - label: 告诉她
+            bond:
+              mom: 1
+            add:
+              clinic: 1
+          - label: 说没有这回事
+            me: -1
+  - title: 周末
+    text: 爸爸打电话说，这个月还是回不来。
+    need:
+      clinic: 3
+      chores: 3
+      study: 3
+    events:
+      - slot: 6
+        note: 周六下午：同学约你去图书馆。弟弟想让你看他踢球。
+        opts:
+          - act: study
+            me: 1
+            miss:
+              bro: 1
+          - act: bro
+            bond:
+              bro: 1
+done:
+  title: 灯还亮着
+  text: 你在写作业，妈妈在旁边剥橘子，弟弟睡着了。
+badges:
+  - id: a
+    name: 说出来了
+    text: 你告诉了一个大人
+    if:
+      helped: true
+  - id: b
+    name: 笑出了声
+    text: 这几周，你也当过十五岁
+    if:
+      me_min: 4
+  - id: c
+    name: 没让她一个人
+    text: 每一次透析，都有你
+    if:
+      meter_zero: clinic
+  - id: d
+    name: 交上了
+    text: 作业一份没欠
+    if:
+      meter_zero: study
+look:
+  sky: '#d9d3e3'
+  ground: '#a89a86'
+  prop: window
+  me: '#4f7391'
+  tall: 84
+  people:
+    mom: '#a5563f'
+    bro: '#d39a37'

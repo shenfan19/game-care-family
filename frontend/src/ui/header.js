@@ -41,10 +41,11 @@
     I.applyDom(document);
     document.title = U.pageTitle();
     U.renderBrand();
-    for (const [id, k] of [['shareBtn', 'settle.share'], ['gearBtn', 'hdr.settings'], ['aboutBtn', 'hdr.about']]) $(id).setAttribute('aria-label', t(k));
+    for (const [id, k] of [['levelBtn', 'title.home'], ['shareBtn', 'settle.share'], ['gearBtn', 'hdr.settings'], ['aboutBtn', 'hdr.about']]) $(id).setAttribute('aria-label', t(k));
     for (const k of ['feed', 'roomBar']) delete $(k).dataset.sig;
     if (U.room) { U.renderRoom(true); }
     U.renderClock(); U.renderBar(); U.renderFeed(true);
+    U.drawTitle && U.drawTitle();
   };
   async function saveCfg() { await store.write('settings.ini', ini.stringify(G.cfg)); }
 
