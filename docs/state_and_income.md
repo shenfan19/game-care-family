@@ -45,6 +45,7 @@ Prices follow a play day of about five minutes: a toy 80, fruit 200, a bookshelf
 
 ## Standard and fast time
 
+- The title screen, the calendar menu and each level's page state the speed in the same form, real seconds per game hour and real minutes per game week, computed from the rules. Stories have their own clock, see [levels.md](levels.md).
 - Standard mode runs one real second as one game minute, so a game day takes 24 real minutes, and it can sit open beside your own work. Fast mode (2, 4 or 6 times standard) speeds the game up to feel the rhythm of caring quickly. Choose in the calendar menu (click the clock). Switching to fast asks you to confirm and says plainly that earning does not speed up.
 - Money is earned at the standard pace per real second in both modes. Work focus climbs over 20 game minutes, which is 20 real seconds in standard mode.
 - Rough pace in standard mode: the first guest bed after about half an hour, the second around an hour and a quarter, and a gift about every minute or two of full-load income.

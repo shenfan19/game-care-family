@@ -29,9 +29,17 @@ It is meant to sit in a tab beside your work. In the everyday home nothing is ur
 
 ## How to play
 
+The two modes run at different speeds. The title screen shows both.
+
+| Mode | One game hour | One game week |
+|---|---|---|
+| Everyday home, standard | 60 s | 168 min |
+| Everyday home, fast ×2 / ×4 / ×6 | 30 / 15 / 10 s | 84 / 42 / 28 min |
+| Stories | 5 s, nights 1 s | about 10 min |
+
 - The title screen leads to the stories and to your everyday home. The house button at the top right of the room returns to it.
 - Click a person to see their needs, then click an action to queue it. Click a queued action to remove it.
-- A day runs from the afternoon to midnight and takes about five minutes. At midnight you get a short summary, and the calendar button keeps every day. Settings and sharing are at the top right of the page.
+- At midnight you get a short summary, and the calendar button keeps every day. Settings and sharing are at the top right of the page.
 - The people button opens the household: add, edit, archive or remove characters.
 - You play one adult in the household, and you can switch to anyone grown-up from the people menu. Couples earn money at the desk during work hours, or you do if there is no couple.
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.0, 2026-12-26
+
+- 故事关按钟点走：5 秒是一小时，夜里大家睡着时快进，一周约十分钟。画框上看得见星期几、几点。「放学以后」平日上课的时间也快进。
+- 喊你的事多了，话也多了，一周里不再反复听同一句。每件小事算四分之一份，红线的圆点一点点填满。
+- 两种模式的速率都标清楚了：启动界面、日历里的时间菜单和每一关的开头，都写着游戏一小时是现实几秒、一周约几分钟。平常日子的速率没有变。
+- 正在过的那一周要从周头重来，走到第几周和相册不受影响。
+
+- Story levels run by the clock: an hour takes 5 seconds, nights pass quickly while everyone sleeps, and a week takes about ten minutes. The frame shows the day and the hour. In "After School", school hours pass quickly too.
+- People call more often and have more to say, so the same line no longer comes round again and again. Each small thing counts for a quarter, and the dots of a limit fill up bit by bit.
+- Both modes now state their speed: the title screen, the time menu in the calendar and the start of every level show how many real seconds make a game hour and how many minutes a week takes. The everyday home runs at the same speed as before.
+- A week left half way starts again from its beginning; the week you had reached and the album are kept.
+
 ## 1.5.0, 2026-12-26
 
 - 故事关改成和平常日子一样随时触发、随时响应：时间自己往前走，家人头上冒出话，点一下就过去，去晚了那件事就过去了。每次开局，谁先开口、说什么、什么时候来，都不一样，还会碰上下雨、跳闸、邻居送汤这样的小事。

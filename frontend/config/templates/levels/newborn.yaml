@@ -13,6 +13,7 @@ fact:
       url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8528847
     - name: 世界卫生组织，2021
       url: https://www.who.int/news/item/16-06-2021-caesarean-section-rates-continue-to-rise-amid-growing-inequalities-in-access-who
+weekday: 19
 slots:
   - 周一晚
   - 周二晚
@@ -40,6 +41,10 @@ people:
       - 「我伤口疼，扶我一下。」
       - 她抱着膝盖，看着窗外。
       - 「你觉得他像谁？」
+      - 「帮我倒杯温水。」
+      - 她抱着宝宝，手臂在抖。
+      - 「我想洗个头。」
+      - 「你也坐会儿。」
     say:
       - 她看着宝宝，说：「我是不是做不好。」
       - 她说有点累，问你几点了。
@@ -57,7 +62,10 @@ me:
 meters:
   baby:
     name: 漏喂漏换
-    ask: 宝宝哭了。
+    ask:
+      - 宝宝哭了。
+      - 宝宝的尿布鼓起来了。
+      - 宝宝咂着嘴，到处找奶。
     unit: 次
     limit: 5
     type: count
@@ -67,7 +75,10 @@ meters:
       text: 宝宝尿得很少，一直睡，叫不醒。医生留他住院观察。他会好的，你们坐在走廊里等。
   wound:
     name: 她硬撑着干活
-    ask: 她弯下腰，要去捡脏衣服。
+    ask:
+      - 她弯下腰，要去捡脏衣服。
+      - 她扶着墙，往厨房走。
+      - 她说：「碗我来洗。」
     unit: 次
     limit: 4
     type: count
@@ -97,7 +108,10 @@ meters:
       text: 你抱着宝宝，在楼梯上晃了一下。邻居扶住了你们。姥姥当晚就来了。
   owed:
     name: 欠活
-    ask: 同事问：那份东西今天能给吗？
+    ask:
+      - 同事问：那份东西今天能给吗？
+      - 邮箱里又多了三封信。
+      - 群里有人点了你的名字。
     unit: 份
     limit: 6
     type: debt

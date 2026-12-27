@@ -19,6 +19,9 @@
   /* 开发者模式：网址带 ?devtools，或者带 ?dev= 的内部测试入口，界面上多出开发面板和状态曲线，普通玩家看不到 */
   Object.defineProperty(G, 'DEVTOOLS', { get: () => { try { return G.DEV > 0 || /[?&]devtools/.test(globalThis.location && location.search || ''); } catch (e) { return false; } } });
   G.speed = () => { if (G.DEV) return G.DEV; const raw = (G.cfg.time || {}).speed; if (raw !== undefined && raw !== '') { const v = parseFloat(raw); return isFinite(v) ? Math.min(G.E('time').speed_max, Math.max(1, v)) : 1; } return G.STD_SPEED * (G.timeModeSetting() === 'fast' ? G.fastSpeed() : 1); };
+  /* 写给玩家看的速率：游戏一小时是现实几秒，一周几分钟。平常日子和故事关用同一种写法，好比较；数从规则算，不另写 */
+  G.paceHour = (speed = G.speed()) => CY.t('pace.hour', { s: Math.round(3600 / speed) });   /* const-ok 单位换算 */
+  G.paceText = (speed = G.speed()) => G.paceHour(speed) + ' · ' + CY.t('pace.week', { m: Math.round(7 * 24 * 60 / speed) });   /* const-ok 单位换算 */
   G.isFast = () => G.speed() > G.STD_SPEED;
   /* 工资、退休金和外出收入按游戏小时计算。 */
   G.econHours = gmin => gmin / 60;

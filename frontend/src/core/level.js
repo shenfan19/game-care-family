@@ -35,32 +35,55 @@
   /* ---------- 过一周 ---------- */
   V.rnd = () => Math.random();
   const between = a => a[0] + V.rnd() * (a[1] - a[0]), any = a => a[Math.floor(V.rnd() * a.length)];
-  V.length = L => L.slots.length * V.rules().live.slot;
-  V.slotOf = (L, r) => Math.min(L.slots.length - 1, Math.floor(r.t / V.rules().live.slot));
+  /* 钟点和秒数的换算：从周一早上到周日夜里，醒着在家时一小时 hour 秒；夜里、出门上学的时候一小时 fast 秒，快快过去 */
+  const spans = L => {
+    const T = V.rules().live, [up, bed] = T.day, out = []; let t = 0;
+    const add = (day, from, to, fast, away) => { const sec = (to - from) * (fast ? T.fast : T.hour); out.push({ day, from, to, fast, away: !!away, t, end: t + sec }); t += sec; };
+    for (let d = 0; d < 7; d++) {   /* const-ok 一周七天 */
+      if (L.away && d < 5) { add(d, up, L.away[0], false); add(d, ...L.away, true, true); add(d, L.away[1], bed, false); } else add(d, up, bed, false);   /* const-ok 周一到周五 */
+      if (d < 6) add(d, bed, up + 24, true);   /* const-ok 周日夜里就结束；一天 24 小时 */
+    }
+    return out;
+  };
+  const memo = new Map(), week = L => { const T = V.rules().live, key = L.id + T.hour + '/' + T.fast; if (!memo.has(key)) memo.set(key, spans(L)); return memo.get(key); };
+  V.length = L => week(L)[week(L).length - 1].end;
+  /* 写给玩家看的速率，和平常日子同一种写法；不给关就用第一关 */
+  V.pace = L => { const x = L || V.get(V.ids()[0]); return [CY.t('pace.hour', { s: V.rules().live.hour }), CY.t('pace.night'), CY.t('pace.week', { m: Math.round(V.length(x) / 60) })].join(' · '); };   /* const-ok 单位换算 */
+  /* 第 t 秒是星期几几点；fast 是正在快进，away 是你在学校，家里的事做不了 */
+  V.clock = (L, t) => { const x = week(L).find(q => t < q.end) || week(L)[week(L).length - 1], h = x.from + Math.min(1, (t - x.t) / (x.end - x.t)) * (x.to - x.from); return { day: (x.day + (h >= 24 ? 1 : 0)) % 7, hour: h % 24, fast: x.fast && t < x.end, away: x.away }; };   /* const-ok 日历 */
+  V.at = (L, day, hour) => { const x = week(L).find(q => q.day === day && hour >= q.from && hour < q.to); return x.t + (hour - x.from) / (x.to - x.from) * (x.end - x.t); };
+  /* 约定写在日历的第几格，换成那一格的钟点 */
+  V.slotAt = (L, i) => { const W = V.rules().live.weekend; return i < 5 ? V.at(L, i, L.weekday) : V.at(L, ...W[i - 5]); };   /* const-ok 前五格是周一到周五 */
+  /* 醒着在家的时间过到 f 时是第几秒：喊你的事只在这些时候来 */
+  const awake = (L, f) => { const on = week(L).filter(q => !q.fast); let left = Math.max(0, Math.min(1, f)) * on.reduce((s, q) => s + q.end - q.t, 0); for (const q of on) { if (left <= q.end - q.t) return q.t + left; left -= q.end - q.t; } return on[on.length - 1].end; };
   const say = (r, kind, x) => { r.log.push(Object.assign({ n: ++r.uid, kind }, x)); if (r.log.length > 24) r.log.shift(); };   /* const-ok 只留最近的几条，够界面显示 */
   /* 同一类事在一周里均匀散开，每段里随机挑时刻，不会全挤在一起 */
-  const scatter = (n, range, len) => Array.from({ length: n }, (_, i) => between([range[0] + (range[1] - range[0]) * i / n, range[0] + (range[1] - range[0]) * (i + 1) / n]) * len);
+  const scatter = (L, n, range) => Array.from({ length: n }, (_, i) => awake(L, between([range[0] + (range[1] - range[0]) * i / n, range[0] + (range[1] - range[0]) * (i + 1) / n])));
+  /* 洗好的一叠下标，用完再洗，同一句话不会接连出现 */
+  const deck = n => { let left = [], last = -1; return () => { if (!left.length) left = Array.from({ length: n }, (_, i) => i); const can = left.filter(i => i !== last || n === 1), pick = any(can.length ? can : left); left.splice(left.indexOf(pick), 1); last = pick; return pick; }; };
+  /* 一件平常的事只算 part 份，几件合起来才是 YAML 里写的一份；meter 写了 whole 的一件就是一份 */
+  const part = (L, m) => (m && L.meters[m].whole ? 1 : V.rules().live.part);
+  V.part = part;
 
   /* 排出这一周会发生什么。什么时候、谁先开口、说哪句，每次都不一样 */
   V.start = (L, s, w) => {
-    const R = V.rules(), T = R.live, len = V.length(L), W = L.weeks[w], plan = [], put = (at, kind, x) => plan.push(Object.assign({ at, kind }, x));
-    const r = { v: 1, w, t: 0, s: JSON.parse(JSON.stringify(s)), meters: { ...s.meters }, n: {}, idle: {}, bond: {}, near: {}, bank: {}, me: 0, reset: [], choice: W.events.map(() => null), did: [], host: null, help: false, out: null, open: [], q: [], cur: null, card: null, log: [], uid: 0, over: null };
+    const R = V.rules(), T = R.live, W = L.weeks[w], plan = [], put = (at, kind, x) => plan.push(Object.assign({ at, kind }, x)), once = range => awake(L, between(range));
+    const r = { v: 2, w, t: 0, s: JSON.parse(JSON.stringify(s)), meters: { ...s.meters }, n: {}, idle: {}, bond: {}, near: {}, bank: {}, me: 0, reset: [], choice: W.events.map(() => null), did: [], host: null, help: false, out: null, open: [], q: [], cur: null, card: null, log: [], uid: 0, over: null };   /* const-ok 半周存档的格式号，见 goodWeek */
     for (const k in L.acts) r.n[k] = 0;
-    for (const m in W.need) { const M = L.meters[m]; if (M.from) for (const at of scatter(W.need[m], T.when[M.type], len)) put(at, 'task', { m }); }
+    for (const m in W.need) { const M = L.meters[m]; if (M.from) { const line = deck(M.ask.length); for (const at of scatter(L, Math.round(W.need[m] / part(L, m)), T.when[M.type])) put(at, 'task', { m, line: line() }); } }
     for (const p in L.people) {
-      const own = Object.keys(W.need).filter(m => L.meters[m].from === p).reduce((a, m) => a + W.need[m], 0);
-      const n = Math.max(1, L.people[p].up - own + (V.rnd() < T.extra ? 1 : 0)); let last = -1;
-      for (const at of scatter(n, T.when.wish, len)) { let line; do line = Math.floor(V.rnd() * L.people[p].ask.length); while (line === last); last = line; put(at, 'wish', { p, line }); }
+      const own = Object.keys(W.need).filter(m => L.meters[m].from === p).reduce((a, m) => a + W.need[m], 0), line = deck(L.people[p].ask.length);
+      for (const at of scatter(L, Math.max(1, Math.round((L.people[p].up - own + V.rnd() * T.extra) / T.part)), T.when.wish)) put(at, 'wish', { p, line: line() });
     }
-    W.events.forEach((e, i) => put(e.slot === undefined ? between(T.when.side) * len : e.slot * T.slot, 'event', { i }));
-    if (V.nightOn(L, w)) put(between(T.when.night) * len, 'night');
-    if (V.guestOn(L, w)) put(between(T.when.guest) * len, 'guest');
-    for (const i of V.net(L, s)) put(between(T.when.net) * len, 'net', { i });
+    W.events.forEach((e, i) => put(e.slot === undefined ? once(T.when.side) : V.slotAt(L, e.slot), 'event', { i }));
+    if (V.nightOn(L, w)) put(V.at(L, Math.floor(between(T.when.night)), between(T.night)), 'night');
+    if (V.guestOn(L, w)) put(once(T.when.guest), 'guest');
+    for (const i of V.net(L, s)) put(once(T.when.net), 'net', { i });
     (L.quirks || []).forEach((q, i) => { if (quirkOn(q.when, s, w)) put(0, 'quirk', { i }); });
-    const pool = R.surprises.slice();
-    for (const at of scatter(T.surprises.min + Math.floor(V.rnd() * (T.surprises.max - T.surprises.min + 1)), T.when.surprise, len)) put(at, 'surprise', { id: pool.splice(Math.floor(V.rnd() * pool.length), 1)[0].id });
-    for (const k in L.people) { const x = L.people[k].low; if (x && s.people[k] <= R.mood.low) put(x.slot * T.slot, 'lost', { text: `people.${k}.low.text` }); }
-    if (s.me <= R.lost.at) for (const i of R.lost.slots) put(i * T.slot, 'lost', { text: 'me.lost' });
+    const small = deck(R.surprises.length);
+    for (const at of scatter(L, T.surprises.min + Math.floor(V.rnd() * (T.surprises.max - T.surprises.min + 1)), T.when.surprise)) put(at, 'surprise', { id: R.surprises[small()].id });
+    for (const k in L.people) { const x = L.people[k].low; if (x && s.people[k] <= R.mood.low) put(V.slotAt(L, x.slot), 'lost', { text: `people.${k}.low.text` }); }
+    if (s.me <= R.lost.at) for (const i of R.lost.slots) put(V.slotAt(L, i), 'lost', { text: 'me.lost' });
     const calls = plan.filter(x => x.kind === 'wish' || (x.kind === 'task' && L.meters[x.m].type === 'count')).sort((a, b) => a.at - b.at)[0];
     if (calls) calls.at = Math.min(calls.at, between(T.first));
     r.plan = plan.sort((a, b) => a.at - b.at);
@@ -68,14 +91,11 @@
   };
 
   /* 红线：漏一次加一；有人顶上就先消掉最早的一件，没有就留着抵下一件 */
-  const worse = (L, r, m, n) => { r.meters[m] = Math.max(0, r.meters[m] + n); if (n > 0) say(r, 'worse', { m }); };
+  const worse = (L, r, m, n) => { const old = r.meters[m]; r.meters[m] = Math.max(0, old + n); if (Math.floor(r.meters[m]) > Math.floor(old)) say(r, 'worse', { m }); else if (n > 0) say(r, 'slip', { m }); };
   const give = (L, r, m, n) => {
-    for (let i = 0; i < n; i++) {
-      const at = L.meters[m].type === 'debt' ? -1 : r.open.findIndex(o => o.m === m && !(r.cur && r.cur.item === o.id));
-      if (L.meters[m].type === 'debt' && r.meters[m] > 0) r.meters[m]--;
-      else if (at >= 0) r.open.splice(at, 1);
-      else r.bank[m] = (r.bank[m] || 0) + 1;
-    }
+    if (L.meters[m].type === 'debt') { const k = Math.min(n, r.meters[m]); r.meters[m] -= k; n -= k; }
+    else for (let at; n > 0 && (at = r.open.findIndex(o => o.m === m && !(r.cur && r.cur.item === o.id))) >= 0;) { r.open.splice(at, 1); n -= part(L, m); }
+    if (n > 0) r.bank[m] = (r.bank[m] || 0) + n;
   };
   const apply = (L, r, o) => {
     plus(r.bond, o.bond); plus(r.near, o.miss, -1); plus(r.near, o.cost, -1);
@@ -87,16 +107,16 @@
 
   const SPAWN = {
     task(L, r, x) {
-      const M = L.meters[x.m];
-      if (r.bank[x.m] > 0) { r.bank[x.m]--; return; }
-      if (M.type === 'debt') { r.meters[x.m]++; say(r, 'more', { m: x.m }); return; }
-      call(r, { kind: 'task', m: x.m, act: M.from }, V.rules().live.wait.task);
+      const M = L.meters[x.m], k = part(L, x.m);
+      if (r.bank[x.m] >= k) { r.bank[x.m] -= k; return; }
+      if (M.type === 'debt') { r.meters[x.m] += k; say(r, 'more', { m: x.m, line: x.line }); return; }
+      call(r, { kind: 'task', m: x.m, line: x.line, act: M.from }, V.rules().live.wait.task);
     },
     wish(L, r, x) { call(r, { kind: 'wish', p: x.p, line: x.line, act: x.p }, V.rules().live.wait.wish); },
     surprise(L, r, x) { call(r, { kind: 'surprise', s: x.id, act: '!' + x.id }, V.rules().live.wait.surprise); },
-    event(L, r, x) { card(r, { kind: 'event', i: x.i }); },
-    night(L, r) { card(r, { kind: 'night' }); },
-    guest(L, r) { card(r, { kind: 'guest' }); },
+    event(L, r, x) { card(L, r, { kind: 'event', i: x.i }); },
+    night(L, r) { card(L, r, { kind: 'night' }); },
+    guest(L, r) { card(L, r, { kind: 'guest' }); },
     quirk(L, r, x) { const q = L.quirks[x.i]; apply(L, r, q); r.me += q.me || 0; },
     net(L, r, x) {
       const n = L.net[x.i]; if (n.from === r.host) return;
@@ -104,15 +124,17 @@
       apply(L, r, { sup: n.sup }); r.me += n.me || 0; r.did.push(x.i); say(r, 'net', { i: x.i, from: n.from, to: n.to || null });
     },
     /* 撑不住了：手上的事放下，这段时间什么也做不了 */
-    lost(L, r, x) { r.out = { until: x.at + V.rules().live.slot, text: x.text }; r.cur = null; r.q = r.q.filter(o => o.sure); say(r, 'lost', { text: x.text }); },
+    lost(L, r, x) { r.out = { until: x.at + V.rules().live.out, text: x.text }; r.cur = null; r.q = r.q.filter(o => o.sure); say(r, 'lost', { text: x.text }); },
   };
   const call = (r, o, wait) => { const life = between(wait); r.open.push(Object.assign(o, { id: ++r.uid, life, until: r.t + life })); say(r, 'call', { item: r.uid, act: o.act }); };
-  const card = (r, o) => { const life = V.rules().live.wait.card; r.card = Object.assign(o, { life, until: r.t + life }); say(r, 'card', { of: o.kind }); };
+  /* 夜里在快进，等你决定的那会儿钟要跟着慢下来，想的时间和白天一样长 */
+  const drag = (L, r) => { const T = V.rules().live; return V.clock(L, r.t).fast ? T.fast / T.hour : 1; };
+  const card = (L, r, o) => { const k = drag(L, r), life = V.rules().live.wait.card * k; r.card = Object.assign(o, { life, k, until: r.t + life }); say(r, 'card', { of: o.kind }); };
   const CARDS = ['event', 'night', 'guest'];
 
   /* 没人应的事 */
   const gone = (L, r, o) => {
-    if (o.kind === 'task') worse(L, r, o.m, 1);
+    if (o.kind === 'task') worse(L, r, o.m, part(L, o.m));
     else if (o.kind === 'wish') say(r, 'missed', { p: o.p });
     else { r.me += surprise(o.s).miss || 0; say(r, 'passed', { s: o.s }); }
   };
@@ -128,7 +150,7 @@
   /* 点了一件事：去陪某人、做一件活、歇着，或去应某一声喊。item 是喊声的编号，不给就应同一类里最急的 */
   V.order = (L, r, act, item) => {
     const T = V.rules().live;
-    if (r.over || r.out || r.q.length >= T.queue || !(act in L.acts || (act[0] === '!' && surprise(act.slice(1))))) return false;
+    if (r.over || r.out || V.clock(L, r.t).away || r.q.length >= T.queue || !(act in L.acts || (act[0] === '!' && surprise(act.slice(1))))) return false;
     const taken = [r.cur, ...r.q].filter(Boolean).map(o => o.item);
     if (item !== undefined && item !== null && (taken.includes(item) || !r.open.some(o => o.id === item && o.act === act))) return false;
     const hit = r.open.filter(o => o.act === act && !taken.includes(o.id)).sort((a, b) => (b.kind === 'task') - (a.kind === 'task') || a.until - b.until)[0];
@@ -139,7 +161,7 @@
   /* i 为 -1 是放下手上的事 */
   V.cancel = (L, r, i) => { if (i < 0) { if (r.cur && !r.cur.sure) { r.cur = null; next(L, r); } } else if (r.q[i] && !r.q[i].sure) r.q.splice(i, 1); };
   const next = (L, r) => {
-    if (r.out || r.cur) return;
+    if (r.out || r.cur || V.clock(L, r.t).away) return;
     const i = r.t >= V.length(L) ? r.q.findIndex(o => o.sure) : 0, c = r.q.splice(i < 0 ? r.q.length : i, 1)[0];
     if (!c) return;
     const T = V.rules().live, o = r.open.find(x => x.id === c.item), take = c.act[0] === '!' ? T.errand : (o && o.m && L.meters[o.m].take) || T.take;
@@ -148,10 +170,10 @@
   const finish = (L, r) => {
     const c = r.cur, at = r.open.findIndex(o => o.id === c.item), o = at >= 0 ? r.open.splice(at, 1)[0] : null; r.cur = null;
     if (c.act[0] === '!') { r.me += surprise(c.act.slice(1)).ok || 0; say(r, 'done', { act: c.act }); return; }
-    const person = c.act in L.people;
-    if (person && !o && !c.sure) { r.idle[c.act] = (r.idle[c.act] || 0) + 1; if (r.idle[c.act] <= V.rules().live.idle_cap) r.n[c.act]++; }
-    else r.n[c.act]++;
-    for (const m in L.meters) if (L.meters[m].from === c.act && !(o && o.m === m)) give(L, r, m, 1);
+    const person = c.act in L.people, k = c.sure ? 1 : part(L, o && o.m);
+    if (person && !o && !c.sure) { r.idle[c.act] = (r.idle[c.act] || 0) + k; if (r.idle[c.act] <= V.rules().live.idle_cap) r.n[c.act] += k; }
+    else r.n[c.act] += k;
+    for (const m in L.meters) if (L.meters[m].from === c.act && !(o && o.m === m) && !(L.meters[m].whole && k < 1)) give(L, r, m, k);
     say(r, 'done', { act: c.act });
   };
   V.askHelp = (L, r) => { if (!V.canHelp(L, r)) return false; r.help = true; apply(L, r, L.help); r.me -= L.help.me || 0; say(r, 'help', {}); return true; };
@@ -191,7 +213,7 @@
   /* 时间走 dt 秒。有事等你决定时走得慢；没决定完、答应的事没做完，这一周不结束 */
   V.tick = (L, r, dt) => {
     if (r.over) return;
-    r.t += dt * (r.card ? V.rules().live.slow : 1);
+    r.t += dt * (r.card ? V.rules().live.slow * r.card.k : 1);
     if (r.card && r.card.until <= r.t) unanswered(L, r);
     if (r.out && r.out.until <= r.t) r.out = null;
     if (r.cur && r.cur.until <= r.t) finish(L, r);
@@ -221,7 +243,7 @@
   const fits = (want, have) => Object.keys(want).every(k => Number.isFinite(obj(have)[k]));
   const goodState = (L, s) => fits(L.people, obj(s).people) && fits(L.meters, obj(s).meters) && Number.isFinite(s.me);
   const goodWeek = (L, r, w) => {
-    try { const q = JSON.parse(JSON.stringify(r)); if (q.v !== 1 || q.w !== w || q.over || !goodState(L, q.s) || !fits(L.acts, q.n) || !fits(L.meters, q.meters)) return false; V.settle(L, q); V.options(L, q); return ['open', 'q', 'plan', 'log', 'did', 'choice', 'reset'].every(k => Array.isArray(q[k])) && q.plan.every(x => SPAWN[x.kind]) && [...q.open, ...q.q].every(o => o.act in L.acts || surprise(o.act.slice(1))); } catch (e) { return false; }
+    try { const q = JSON.parse(JSON.stringify(r)); if (q.v !== 2 || q.w !== w || q.over || !goodState(L, q.s) || !fits(L.acts, q.n) || !fits(L.meters, q.meters)) return false; V.settle(L, q); V.options(L, q); return ['open', 'q', 'plan', 'log', 'did', 'choice', 'reset'].every(k => Array.isArray(q[k])) && q.plan.every(x => SPAWN[x.kind]) && [...q.open, ...q.q].every(o => o.act in L.acts || surprise(o.act.slice(1))); } catch (e) { return false; }
   };
   /* 正在玩的一关走到哪了；规则改过、存档对不上时，这一周重来，局面也对不上就整关重来 */
   V.run = L => {

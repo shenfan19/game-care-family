@@ -134,8 +134,8 @@
   U.timeSettingsHtml = () => {
     const wh = (ini.get(G.cfg, 'economy', 'work_hours') || '09:00-18:00').split('-').map(x => +x.split(':')[0] * 60);
     const cur = G.timeModeSetting() === 'fast' ? String(G.fastSpeed()) : 'standard';
-    const tm = `<div class="prow2">${esc(t('set.time_mode'))}<select data-tm="1">${['standard', '2', '4', '6'].map(v => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(v === 'standard' ? t('time_mode.normal') : t('time_mode.fast', { n: v }))}</option>`).join('')}</select></div>
-      <div class="mute" style="margin:-2px 0 6px">${esc(t(G.isFast() ? 'time_mode.fast_note' : 'set.time_mode_note'))}</div>`;
+    const tm = `<div class="prow2">${esc(t('set.time_mode'))}<select data-tm="1">${['standard', '2', '4', '6'].map(v => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(v === 'standard' ? t('time_mode.normal') : t('time_mode.fast', { n: v }) + ' · ' + G.paceHour(G.STD_SPEED * v))}</option>`).join('')}</select></div>
+      <div style="margin:-2px 0 2px">⏱ ${esc(G.paceText())}</div><div class="mute" style="margin:0 0 6px">${esc(t(G.isFast() ? 'time_mode.fast_note' : 'set.time_mode_note'))}</div>`;
     return tm + `<div class="prow2">${esc(t('pop.format'))}<span class="seg"><button data-f="24" class="${U.is12h() ? '' : 'on'}">24</button><button data-f="12" class="${U.is12h() ? 'on' : ''}">12</button></span></div>
       <div class="prow2">${esc(t('pop.work'))}<span>${hourSel('pf', wh[0])} – ${hourSel('pt', wh[1])}</span></div>`;
   };

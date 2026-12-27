@@ -21,7 +21,7 @@
   const mood = k => { const c = V.rules().scale; return k === 'me' ? r.s.me / c.max : k in r.s.people ? r.s.people[k] / c.max : 0.6; };   /* const-ok 表情 */
   const nameOf = k => (k === 'me' ? esc(t('you')) : x(k in L.people ? `people.${k}.name` : `acts.${k}`));
   const label = act => (act[0] === '!' ? esc(t('sur.' + act.slice(1))) : x('acts.' + act));
-  const line = o => (o.kind === 'task' ? x(`meters.${o.m}.ask`) : o.kind === 'wish' ? x(`people.${o.p}.ask.${o.line}`) : esc(t('sur.' + o.s)));
+  const line = o => (o.kind === 'task' ? x(`meters.${o.m}.ask.${o.line}`) : o.kind === 'wish' ? x(`people.${o.p}.ask.${o.line}`) : esc(t('sur.' + o.s)));
   /* 一声喊画在谁头上：人就在人头上，家务在做家务的地方，突发的小事在门口 */
   const where = act => (act[0] === '!' ? 'door' : act in L.look.cast ? act : act in PLACE ? act : 'lead');
 
@@ -116,14 +116,15 @@
     }
   };
   const meters = z => put($('.lvmeters'), Object.keys(L.meters).map(m => {
-    const M = L.meters[m], n = Math.min(M.limit, Math.round(M.type === 'streak' || !M.from ? r.s.meters[m] : r.meters[m])), risk = M.type === 'streak' ? z.state.meters[m] >= M.limit : n >= M.limit - 1;
-    return `<div class="lvmeter${risk ? ' hot' : ''}"><span>${x(`meters.${m}.name`)}</span><span class="lvpips" role="img" aria-label="${n} / ${M.limit}">${Array.from({ length: M.limit }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</span></div>`;
+    const M = L.meters[m], n = Math.min(M.limit, M.type === 'streak' || !M.from ? r.s.meters[m] : r.meters[m]), risk = M.type === 'streak' ? z.state.meters[m] >= M.limit : n >= M.limit - 1;
+    return `<div class="lvmeter${risk ? ' hot' : ''}"><span>${x(`meters.${m}.name`)}</span><span class="lvpips" role="img" aria-label="${U.lvNum(n)} / ${M.limit}">${Array.from({ length: M.limit }, (_, i) => `<i style="--f:${Math.max(0, Math.min(1, n - i)) * 100}%"></i>`).join('')}</span></div>`;
   }).join(''));
-  const owed = a => Object.keys(L.meters).filter(m => L.meters[m].from === a && L.meters[m].type === 'debt').reduce((s, m) => s + r.meters[m], 0);
+  /* 攒着没做的有几件 */
+  const owed = a => Object.keys(L.meters).filter(m => L.meters[m].from === a && L.meters[m].type === 'debt').reduce((s, m) => s + Math.ceil(r.meters[m] / V.part(L, m)), 0);
   const icon = a => (a[0] === '!' ? sur(a.slice(1)).icon : ICON[a] || (a in L.look.cast ? CY.avatar(figure(a)) : '🤝'));
   /* 急需的：有人在喊、有账要补的是彩色，带件数；其余灰色，也能点，点了就算自己安排的 */
   const actions = () => {
-    const full = r.out || r.q.length >= T().queue;
+    const full = r.out || V.clock(L, r.t).away || r.q.length >= T().queue;
     put($('.lvacts'), Object.keys(L.acts).map(a => { const n = r.open.filter(o => o.act === a).length + owed(a), who = a in L.look.cast; return `<button class="rcard ${n ? 'calling' : 'calm'}" data-a="act,${a}" title="${label(a)}"${full ? ' disabled' : ''}><span class="av">${icon(a)}</span><span class="rn">${label(a)}</span>${who ? `<span class="bar mood"><i style="width:${mood(a) * 100}%"></i></span>` : ''}${n ? `<b class="lvn">${n}</b>` : ''}</button>`; }).join('')
       + (L.help && r.w >= (L.help.from || 0) ? `<button class="lvhelp" data-a="ask"${V.canHelp(L, r) ? '' : ' disabled'}>🙋 ${x('help.label')}</button>` : ''));
   };
@@ -143,18 +144,20 @@
     }
     put(box, h); const cd = box.querySelector('.cd'); if (cd) cd.style.width = Math.max(0, (c.until - r.t) / c.life) * 100 + '%';   /* const-ok 百分比 */
   };
+  const weekday = d => new Intl.DateTimeFormat(CY.i18n.lang, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + d)));   /* const-ok 2024-01-01 是周一 */
   const clock = () => {
-    const i = V.slotOf(L, r), p = (r.t / T().slot) % 1, hr = 7 + p * 15.5;   /* const-ok 天色，从清早到夜里 */
-    put($('.lvwhen'), `${esc(t('week_n', { n: r.w + 1 }))} · ${x('slots.' + i)}`); $('.lvday i').style.width = Math.min(1, r.t / V.length(L)) * 100 + '%';
-    const night = (r.card && r.card.kind === 'night') || hr >= 20, look = night ? 21 : hr >= 17 ? 18 : 12, sc = $('.scene');   /* const-ok 天色 */
+    const c = V.clock(L, r.t), hr = c.hour;
+    put($('.lvwhen'), `${esc(t('week_n', { n: r.w + 1 }))} · ${esc(weekday(c.day))} ${String(Math.floor(hr)).padStart(2, '0')}:00${c.fast ? ' ⏩' : ''}`); $('.lvday i').style.width = Math.min(1, r.t / V.length(L)) * 100 + '%';   /* const-ok 钟点两位数，百分比 */
+    const night = hr >= 20 || hr < 6, look = night ? 21 : hr >= 17 ? 18 : 12, sc = $('.scene');   /* const-ok 天色 */
     if (sc.dataset.h !== String(look)) { sc.dataset.h = look; sc.innerHTML = CY.iso.svg('home', look, U.zoneDef(ZONE).rooms).replace(/\bwc(\d+)/g, 'lvwc$1'); $('.lvroom').style.setProperty('--tint', night ? 'rgba(40,45,100,.22)' : look === 18 ? 'rgba(255,150,80,.10)' : 'transparent'); }   /* const-ok 天色 */
     put($('.lvpause'), esc(t(paused ? 'go_on' : 'pause'))); $('.lvstop').hidden = !paused; put($('.lvstop button'), esc(t('go_on')));
   };
   /* 新发生的事：谁走到谁身边，出什么声音，记哪一行 */
   const note = (s, warn) => { notes.unshift(`<p${warn ? ' class="lvwarn"' : ''}>${s}</p>`); notes.length = Math.min(notes.length, 4); };   /* const-ok 只留几行 */
   const NEWS = {
-    call: () => CY.sound.sfx('ask'), card: () => CY.sound.sfx('event'), more: e => { note(x(`meters.${e.m}.ask`)); CY.sound.sfx('ask'); },
-    worse: e => { note(esc(t('more', { name: V.text(L, `meters.${e.m}.name`), amount: t('amount', { n: r.meters[e.m], unit: V.text(L, `meters.${e.m}.unit`) }) })), true); CY.sound.sfx('event'); },
+    call: () => CY.sound.sfx('ask'), card: () => CY.sound.sfx('event'), more: e => { note(x(`meters.${e.m}.ask.${e.line}`)); CY.sound.sfx('ask'); },
+    worse: e => { note(esc(t('more', { name: V.text(L, `meters.${e.m}.name`), amount: t('amount', { n: Math.floor(r.meters[e.m]), unit: V.text(L, `meters.${e.m}.unit`) }) })), true); CY.sound.sfx('event'); },
+    slip: e => { const a = L.meters[e.m].from; if (a in L.look.cast) note(esc(t('missed', { name: V.text(L, `acts.${a}`) }))); },
     missed: e => note(esc(t('missed', { name: V.text(L, `people.${e.p}.name`) }))), passed: e => { if (sur(e.s).miss) note(esc(t('passed'))); }, silent: () => note(esc(t('silent')), true),
     lost: e => { note(x(e.text), true); move('me', PLACE.rest); }, help: () => note(x('help.label')),
     go: e => { const k = where(e.act); move('me', k === 'me' || k === 'lead' ? PLACE.lead : k in pos ? beside(pos[k]) : PLACE[k]); },

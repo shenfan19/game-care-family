@@ -19,7 +19,7 @@ const think = (L, r, how) => {
   const me = V.settle(L, r).state.me; for (const a in L.me.gain) if (r.n[a] < L.me.gain[a]) list.push([me < 2 ? 6.5 : me < 3 ? 4.2 : 1, a]);
   list.sort((a, b) => b[0] - a[0]); if (list[0]) V.order(L, r, list[0][1], list[0][2]);
 };
-const week = (L, r, how) => { let k = 0, n = 0; while (!r.over) { if (n++ > 9000) throw new Error(L.id + ' 这一周不结束'); V.tick(L, r, .1); k += .1; if (how && !r.over && k >= .8) { k = 0; think(L, r, how); } } return r; };
+const week = (L, r, how) => { let k = 0, n = 0; while (!r.over) { if (n++ > 14000) throw new Error(L.id + ' 这一周不结束'); V.tick(L, r, .1); k += .1; if (how && !r.over && k >= .8) { k = 0; think(L, r, how); } } return r; };
 const playOut = (L, how) => {
   let s = V.init(L); const days = [];
   for (let w = 0; w < L.weeks.length; w++) { const r = week(L, V.start(L, s, w), how); s = r.over.state; if (r.over.fail) return { fail: r.over.fail, s, days }; days.push({ n: r.n, did: r.did, choice: r.choice, help: r.help }); }
@@ -38,7 +38,7 @@ const paths = (o, p, out) => { for (const k in o) { if (SKIP.includes(k) || (p[0
     ok(L.id === id, say('id 和文件名不同'));
     ok(Object.keys(L.people).every(k => L.people[k].say.length === 3 && k in L.look.people) && L.me.say.length === 3, say('每人要三句话和一个颜色'));
     ok(Object.keys(L.people).every(k => L.people[k].ask.length > 1 && k in L.look.cast && k in L.acts) && 'me' in L.look.cast, say('每人要有喊你的话和年龄'));
-    ok(L.weeks.every(w => Object.keys(w.need).every(m => !L.meters[m].from || L.meters[m].ask)), say('要应的红线没有写喊什么'));
+    ok(L.weeks.every(w => Object.keys(w.need).every(m => !L.meters[m].from || (Array.isArray(L.meters[m].ask) && L.meters[m].ask.length > 1)) && Object.keys(w.need).every(m => !L.meters[m].from || Number.isInteger(w.need[m] / V.part(L, m)))), say('要应的红线没有写喊什么'));
     ok(Object.keys(L.me.gain).every(A), say('me.gain 写了没有的行动'));
     ok(Object.values(L.meters).every(m => ['count', 'debt', 'streak'].includes(m.type) && (!m.from || A(m.from)) && (!m.hurt || P(m.hurt)) && (m.type !== 'streak' || m.of === 'me' || P(m.of))), say('红线引用不对'));
     const bag = o => Object.keys(o.add || {}).every(M) && Object.keys(o.sup || {}).every(M) && ['bond', 'miss', 'who', 'cost'].every(f => typeof o[f] !== 'object' || Object.keys(o[f]).every(P)) && (!o.reset || M(o.reset));
@@ -71,16 +71,27 @@ const paths = (o, p, out) => { for (const k in o) { if (SKIP.includes(k) || (p[0
   const L = V.get('grandpa'), base = V.init(L), T = V.rules().live, W1 = V.start(L, base, 1), W2 = V.start(L, base, 1);
   ok(JSON.stringify(W1.plan) !== JSON.stringify(W2.plan), '两次开局一模一样');
   ok([W1, W2].every(r => r.plan.some(x => ['wish', 'task'].includes(x.kind) && x.at <= T.first[1])), '开头半天没人喊');
+  /* 钟点：醒着时一小时 hour 秒，夜里快进；夜里和上学的时候没人喊，上学时也做不了家里的事 */
+  const near1 = (x, y) => Math.abs(x - y) < 1e-6, C0 = V.clock(L, 0), hours = T.day[1] - T.day[0], S1 = V.get('teen');
+  ok(C0.day === 0 && near1(C0.hour, T.day[0]) && near1(V.at(L, 0, 12) - V.at(L, 0, 11), T.hour) && near1(V.at(L, 0, 25) - V.at(L, 0, 24), T.fast), '钟点走得不对');
+  ok(near1(V.length(L), 7 * hours * T.hour + 6 * (24 - hours) * T.fast) && V.length(L) > 540 && V.length(L) < 720, '一周不是十分钟上下：' + V.length(L));
+  const s3 = V.clock(L, V.slotAt(L, 3) + 1e-6), s8 = V.clock(L, V.slotAt(L, 8) + 1e-6); ok(s3.day === 3 && Math.floor(s3.hour) === L.weekday && s8.day === 6 && Math.floor(s8.hour) === T.weekend[3][1], '约定没落在写好的那天');
+  for (const X of [L, S1]) for (let i = 0; i < 20; i++) { const r = V.start(X, V.init(X), 1); ok(r.plan.filter(x => ['wish', 'task', 'surprise', 'guest', 'net'].includes(x.kind)).every(x => !V.clock(X, x.at - 1e-6).fast || !V.clock(X, x.at + 1e-6).fast), X.id + '：夜里或上学时有人喊'); ok(r.plan.filter(x => x.kind === 'night').every(x => V.clock(X, x.at).hour < 5), X.id + '：夜里的事不在夜里'); }
+  const sc = V.start(S1, V.init(S1), 0); sc.plan = []; sc.t = V.at(S1, 0, 10); ok(V.clock(S1, sc.t).away && !V.order(S1, sc, 'home'), '在学校还能做家务');
+  ok(V.start(S1, V.init(S1), 0).plan.filter(x => x.m === 'clinic').length === 3, '透析不是一周三次');
+  const nt = V.start(L, base, 1); nt.plan = [{ at: 0, kind: 'night' }]; nt.t = V.at(L, 2, T.night[1]); let sec = 0; V.tick(L, nt, .1); while (nt.card && sec < 99) { V.tick(L, nt, .1); sec += .1; if (nt.card) ok(V.clock(L, nt.t).hour < T.day[0], '夜里还没决定天就亮了'); } ok(Math.abs(sec - T.wait.card / T.slow) < 1, '夜里决定的时间和白天不一样长');
+  /* 两种模式的速率九种语言都写得出来，数和真的走法一致 */
+  for (const l in I.names) { I.set(l); const a = V.pace(L), b = G.paceText(60), c = G.paceText(360); ok(!/pace\.|[{}]/.test(a + b + c) && a.includes('5') && a.includes('10') && b.includes('60') && b.includes('168') && c.includes('10') && c.includes('28'), l + ' 速率写得不对：' + a + ' / ' + b); } I.set('zh-CN');
   /* 一声喊：应了就算数，不应就错过；家务攒着不消失 */
   const until = (r, f) => { for (let i = 0; i < 9000 && !r.over && !f(); i++) { V.tick(L, r, .1); if (r.card && !f()) V.choose(L, r, V.options(L, r)[0].k); } return f(); };
   const a = V.start(L, base, 1); a.plan = [{ at: 1, kind: 'task', m: 'walk' }, { at: 1, kind: 'wish', p: 'son', line: 0 }, { at: 1, kind: 'task', m: 'owed' }];
   until(a, () => a.open.length === 2); const walk = a.open.find(o => o.kind === 'task'), son = a.open.find(o => o.kind === 'wish');
   ok(V.order(L, a, 'elder', walk.id) && a.cur.item === walk.id && !V.order(L, a, 'elder', walk.id), '同一声喊能应两次');
-  until(a, () => !a.cur); ok(a.n.elder === 1 && a.meters.walk === 0 && a.meters.owed === 1, '应了的事没算数');
+  until(a, () => !a.cur); ok(a.n.elder === T.part && a.meters.walk === 0 && a.meters.owed === T.part, '应了的事没算数');
   until(a, () => !a.open.some(o => o.id === son.id)); ok(a.n.son === 0 && a.log.some(e => e.kind === 'missed' && e.p === 'son'), '没应的喊声没有过去');
   V.order(L, a, 'work'); until(a, () => !a.cur); ok(a.meters.owed === 0, '做了活没有少欠');
-  for (let i = 0; i < 3; i++) { V.order(L, a, 'wife'); until(a, () => !a.cur); } ok(a.n.wife === T.idle_cap, '没人喊也一直去，不该都算数');
-  const b = V.start(L, base, 1); b.plan = [{ at: 0, kind: 'task', m: 'walk' }]; week(L, b, null); ok(b.meters.walk === 1 && b.over.state.people.elder < base.people.elder, '漏了的事没有后果');
+  for (let i = 0; i < 6; i++) { V.order(L, a, 'wife'); until(a, () => !a.cur); } ok(a.n.wife === T.idle_cap, '没人喊也一直去，不该都算数');
+  const b = V.start(L, base, 1); b.plan = [{ at: 0, kind: 'task', m: 'walk' }]; week(L, b, null); ok(b.meters.walk === T.part && b.over.state.people.elder < base.people.elder, '漏了的事没有后果');
   const q = V.start(L, base, 1); q.plan = []; for (let i = 0; i < 9; i++) V.order(L, q, 'rest'); ok(q.cur && q.q.length === T.queue, '手上能排的事没有上限'); V.cancel(L, q, 0); V.cancel(L, q, -1); ok(q.q.length === T.queue - 2 && q.cur, '放不下手上的事');
   /* 有事等你决定时走得慢；不决定也会过去；答应了去就一定去 */
   const e = V.start(L, base, 1); e.plan = [{ at: 0, kind: 'event', i: 0 }]; V.tick(L, e, .1); const t0 = e.t; V.tick(L, e, 1); ok(e.card && Math.abs(e.t - t0 - T.slow) < 1e-9, '做决定时时间没有慢下来');

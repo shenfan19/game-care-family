@@ -17,8 +17,8 @@
     const sub = I.lang.startsWith('zh') ? `<span class="tisub">${esc(I.lang === 'zh-TW' ? CY.meta.chineseTitleTW : CY.meta.chineseTitle)}</span>` : '';
     el.setAttribute('aria-label', CY.meta.app);
     el.innerHTML = `<main class="tiart"><h1>Care <em>for</em> You${sub}</h1><p>${esc(t('tag.' + (U.tagN + 1)))}</p>
-      <nav><button class="begin" data-ti="stories"><b>${esc(t('level.btn'))}</b><small>${esc(running() || t('level.title'))}</small></button>
-        <button data-ti="days"><b>${esc(t('title.days'))}</b><small>${esc(t('title.days_note'))}</small></button>
+      <nav><button class="begin" data-ti="stories"><b>${esc(t('level.btn'))}</b><small>${esc(running() || t('level.title'))}</small><small>${esc(CY.level.pace())}</small></button>
+        <button data-ti="days"><b>${esc(t('title.days'))}</b><small>${esc(t('title.days_note'))}</small><small>${esc(CY.game.paceText())}</small></button>
         <button data-ti="album">${esc(t('level.album_h'))}</button><button data-ti="settings">${esc(t('hdr.settings'))}</button><button data-ti="about">${esc(t('hdr.about'))}</button></nav></main>
       <select id="tilang" aria-label="${esc(t('set.lang'))}">${Object.keys(I.names).map(l => `<option value="${l}"${l === I.lang ? ' selected' : ''}>${esc(I.names[l])}</option>`).join('')}</select>
       <span class="tiver">v${esc(CY.meta.version)}</span>`;

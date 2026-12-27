@@ -11,6 +11,8 @@ fact:
   sources:
     - name: 青少年照顾者研究综述，2020
       url: https://link.springer.com/article/10.1007/s40894-019-00119-9
+weekday: 17
+away: [8, 16]
 slots:
   - 周一放学
   - 周二放学
@@ -38,6 +40,9 @@ people:
       - 「今天在学校怎么样？」
       - 妈妈想自己倒水，手在抖。
       - 「过来，妈看看你的手。」
+      - 「外面冷不冷？多穿点。」
+      - 妈妈把你的校服叠好了，叠得很慢。
+      - 「你陪我坐一会儿就行。」
     say:
       - 「是妈拖累你了。」
       - 她闭着眼，手搭在你的手上。
@@ -52,6 +57,9 @@ people:
       - 「姐，我饿了。」
       - 弟弟把作业本推到你面前。
       - 「姐，妈妈什么时候能好？」
+      - 「姐，我的红领巾找不到了。」
+      - 弟弟趴在妈妈门上听。
+      - 「姐，你给我讲个故事。」
     say:
       - 把门摔上了，在里面哭。
       - 「姐，今天吃什么？」
@@ -69,10 +77,14 @@ me:
 meters:
   clinic:
     name: 妈妈一个人去透析
-    ask: 妈妈该去透析了，她在找外套。
+    ask:
+      - 妈妈该去透析了，她在找外套。
+      - 透析的车还有十分钟到楼下。
+      - 妈妈说：「我自己去就行。」
     unit: 次
     limit: 3
-    take: 18
+    take: 24
+    whole: true
     type: count
     from: mom
     end:
@@ -80,7 +92,10 @@ meters:
       text: 有人叫了车。护士认得她，也认得你。护士问：家里还有没有大人？
   chores:
     name: 堆着的家务
-    ask: 水池里又堆了一摞碗。
+    ask:
+      - 水池里又堆了一摞碗。
+      - 洗衣机停了，衣服还闷在里面。
+      - 垃圾袋满了，靠在门边。
     unit: 份
     limit: 3
     type: debt
@@ -90,7 +105,10 @@ meters:
       text: 他说饿了。邻居站在你们家厨房里，很久没说话，然后打了几个电话。
   study:
     name: 欠下的作业
-    ask: 老师又布置了一张卷子。
+    ask:
+      - 老师又布置了一张卷子。
+      - 课代表问：就差你的了。
+      - 最后一道大题还空着。
     unit: 份
     limit: 4
     type: debt
@@ -141,8 +159,8 @@ weeks:
     text: 桌角贴着倒计时。
     need:
       clinic: 3
-      chores: 3
-      study: 3
+      chores: 4.25
+      study: 4
     events:
       - slot: 3
         note: 周四放学：最好的朋友过生日，弟弟等你接。
@@ -158,8 +176,8 @@ weeks:
     text: 通知单在书包里放了三天。
     need:
       clinic: 3
-      chores: 3
-      study: 3
+      chores: 4.25
+      study: 4
     events:
       - name: 家长会
         note: 要不要让妈妈知道？她会撑着去。
@@ -175,8 +193,8 @@ weeks:
     text: 爸爸打电话说，这个月还是回不来。
     need:
       clinic: 3
-      chores: 3
-      study: 3
+      chores: 4.25
+      study: 4
     events:
       - slot: 6
         note: 周六下午：同学约你去图书馆。弟弟想让你看他踢球。
