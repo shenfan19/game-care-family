@@ -24,10 +24,10 @@ Care 仍有自己的 `frontend/lm/adapter.yaml`，它负责把游戏需求和照
 3. 覆盖新导出的 `packs/`、`slots.json`、`deploy.yaml` 和 runtime 文件；**保留 `frontend/lm/adapter.yaml`**。Opt ZIP 的 slots 中包含 body 与 diet 配对信息，按最后一个解压 Opt ZIP 的顺序安装即可。
 4. 重新启动本地服务器并刷新网页。Care 会在首次游戏加载前读取文件；不需要运行 `build_packs.js`。若浏览器还显示旧文件，清除缓存或重启开发服务器后再刷新。
 
-Windows 本地运行时，双击 Care 项目根目录的 `run_care.cmd`：
+Windows 本地运行时，双击 Care 项目根目录的 `run_family.cmd`：
 
 ```powershell
-run_care.cmd
+run_family.cmd
 ```
 
 打开命令窗口打印的 `http://127.0.0.1:8782/` 地址，并保持命令窗口运行。其他系统可在项目根目录运行 `node tools/serve_local.js`。LM runtime 是 JavaScript 模块，不能通过双击 `frontend/index.html` 的 `file://` 地址加载；这种打开方式会退回内置规则。固定端口也让本地浏览器存档在重新运行 CMD 后继续使用。
