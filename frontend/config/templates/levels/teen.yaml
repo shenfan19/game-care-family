@@ -231,6 +231,16 @@ badges:
     if:
       meter_zero: study
 look:
+  d3:
+    room: { walls: ['#e2dfe8', '#d9d8e4', '#d6dbe4'], floor: '#e6dcd6', bed: '#8d86a8', bed2: '#7fa3b5', sofa: '#6f7f94', units: '#a59db8', curtain: '#a9a3c4', rug: ['#8d86a8', '#7fa3b5', '#e4c98a'], props: [books, ball] }
+    beds: { bed: mom, bed2: bro }
+    called: { mom: bed }
+    home: { mom: [bed, bed, window], bro: [table, play, sofa] }
+    with: { mom: [sit], bro: [teach, sit, play] }
+    do: { home: [cook, home, hang], rest: [rest, play] }
+    night: { me: couch, mom: sleep, bro: bed2lie }
+    net: { 0: hang, 2: table }
+    guest: { age: 29, pronoun: he, hair: black, top: '#b98a4a', apron: '#f0e6d2' }
   sky: '#d9d3e3'
   ground: '#a89a86'
   prop: window

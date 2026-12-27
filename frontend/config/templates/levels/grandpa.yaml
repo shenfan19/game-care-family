@@ -277,6 +277,16 @@ badges:
     if:
       me_min: 4
 look:
+  d3:
+    room: { walls: ['#e8e6d8', '#dfe3d6', '#d9dfd6'], bed: '#8ea6b4', bed2: '#a9bfae', sofa: '#a58a6f', units: '#8fa3b0', curtain: '#b9c7b2', rug: ['#8a9a7c', '#c98a70', '#e0c08a'], props: [rail, walker, tv, books] }
+    beds: { bed2: elder }
+    home: { elder: [bed2, bed2, chair, east], son: [study, sofa, table], wife: [table, sofa, window] }
+    with: { elder: [walk, sit, walk], son: [teach, sit], wife: [sit] }
+    out: { son: [7.5, 17], wife: [8, 18] }
+    night: { me: night, wife: sleep, elder: bed2lie, son: couch }
+    net: { 0: stroll, 2: window }
+    help_act: stroll
+    guest: { age: 45, pronoun: she, hair: brown, top: '#4a4f63', apron: '#f4f0e6' }
   sky: '#f3d9b1'
   ground: '#a9b18a'
   prop: house

@@ -36,7 +36,7 @@
       <div class="row">${esc(t('set.theme'))} ${sel('theme', ['auto', 'light', 'dark'], [t('theme.auto'), t('theme.light'), t('theme.dark')], th)}</div>
       <div class="row">${esc(t('set.figure'))} ${sel('figure', CY.figuresAvailable(), CY.figuresAvailable().map(k => t('figure.' + k)), CY.figureOf(ini.get(G.cfg, 'ui', 'figure')))}</div>
       <div class="row">${esc(t('set.house_view'))} ${sel('house_view', ['rooms', 'house'], [t('house_view.rooms'), t('house_view.house')], ini.get(G.cfg, 'ui', 'house_view') === 'house' ? 'house' : 'rooms')}</div>
-      <div class="row">${esc(t('set.story_view'))} ${sel('story_view', ['3d', '2d'], [t('story_view.3d'), t('story_view.2d')], ini.get(G.cfg, 'ui', 'story_view') === '2d' ? '2d' : '3d')} <span class="mute">${esc(t('set.story_view_note'))}</span></div>
+      <div class="row">${esc(t('set.story_view'))} ${sel('story_view', ['3d', '2d'], [t('story_view.3d'), t('story_view.2d')], ini.get(G.cfg, 'ui', 'story_view') === '2d' ? '2d' : '3d')}</div>
       <div class="sform">${form}</div>
       <h3>${esc(t('set.know'))} <span class="mute" style="font-weight:normal;font-size:12px">${esc(t('set.know_warn'))}</span></h3>
       <div class="row"><button id="dknow">${esc(t('set.know_open'))}</button><span class="mute">${esc(t('set.d_know_note'))}</span></div>

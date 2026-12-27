@@ -1,7 +1,7 @@
 /* People for the 3D home: a body cut from round shapes, two-bone arms and legs, and a walk whose steps follow the metres walked.
    figure(look) -> { root, height, eye, pose(name), tick(dt, moved, mood), headAt(v), firstPerson(on) }.  swaddle(look) -> the baby in a blanket. */
 import { THREE, clamp, mix, smooth, limb, lathe, roundBox, mat, mesh, paint } from './kit.js';
-const HAIR = { black: '#2b2422', brown: '#5a3d2b', grey: '#b9b4ae', gray: '#b9b4ae', white: '#e4e0da' };
+const HAIR = { black: '#2b2422', brown: '#5a3d2b', grey: '#b9b4ae', gray: '#b9b4ae', white: '#e4e0da', auburn: '#8a4a2f' };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 /* the size of an adult of 1.72 m; other people scale it */
@@ -23,6 +23,14 @@ export const POSES = {
   type: { ...SEAT, lean: 0.12, hands: [R(0.1, 0.81, 0.45), L(0.1, 0.81, 0.45)], neck: 0.2, wave: (t, o) => { o.hands[0][1] += Math.max(0, Math.sin(t * 17)) * 0.022; o.hands[1][1] += Math.max(0, Math.sin(t * 15 + 2)) * 0.022; } },
   fix: { lean: 0.06, hands: [R(0.12, 1.3, 0.4), L(0.18, 1.12, 0.36)], neck: -0.12, wave: (t, o) => { o.hands[0][1] += Math.sin(t * 7) * 0.05; } },
   bed: { hip: 0.09, back: 0, lean: -0.42, feet: [R(0.1, 0.03, 0.8), L(0.1, 0.03, 0.8)], hands: [R(0.13, 0.27, 0.3), L(0.13, 0.27, 0.3)], neck: 0.3 },
+  help: { lean: 0.16, hands: [R(0.08, 0.98, 0.42), L(0.16, 0.94, 0.36)], neck: 0.22, wave: (t, o) => { o.nod = Math.sin(t * 1.8) * 0.04; } },
+  teach: { lean: 0.34, hands: [R(0.02, 0.86, 0.5), L(0.24, 0.84, 0.2)], neck: 0.24, wave: (t, o) => { o.hands[0][0] += Math.sin(t * 2.2) * 0.07; } },
+  squat: { hip: 0.46, back: -0.06, lean: 0.24, feet: [R(0.14, 0, 0.1), L(0.14, 0, -0.04)], hands: [R(0.14, 0.52, 0.4), L(0.14, 0.52, 0.4)], neck: 0.0, wave: (t, o) => { const k = Math.sin(t * 2.6); o.hands[0][1] += Math.max(0, k) * 0.12; o.hands[1][1] += Math.max(0, k) * 0.12; } },
+  cheer: { hands: [R(0.24, 1.2, 0.2), L(0.24, 1.2, 0.2)], neck: -0.05, wave: (t, o) => { const k = Math.abs(Math.sin(t * 5.2)); o.dip = 0.05 - k * 0.05; o.hands[0][1] += k * 0.22; o.hands[1][1] += k * 0.22; } },
+  stretch: { hands: [R(0.16, 1.72, 0.06), L(0.16, 1.72, 0.06)], neck: -0.1, wave: (t, o) => { const k = Math.sin(t * 1.3); o.side = k * 0.2; o.shift = -k * 0.03; o.hands[0][0] += -k * 0.24; o.hands[1][0] += -k * 0.24; } },
+  hang: { hands: [R(0.16, 1.06, 0.42), L(0.16, 1.06, 0.42)], lean: 0.1, neck: 0.2, wave: (t, o) => { const k = Math.sin(t * 3); o.hands[0][1] += k * 0.07; o.hands[1][1] += k * 0.07; o.twist = Math.sin(t * 1.5) * 0.12; } },
+  /* an arm for somebody who walks beside; the hands stay while the feet go */
+  armL: { keep: true, hands: [R(0.2, 0.86, 0.1), L(0.33, 0.94, 0.1)], neck: 0.1 }, armR: { keep: true, hands: [R(0.33, 0.94, 0.1), L(0.2, 0.86, 0.1)], neck: 0.1 }, slow: { keep: true, lean: 0.2, hands: [R(0.27, 0.86, 0.12), L(0.27, 0.86, 0.12)], neck: 0.14 },
   lie: { hands: [R(0.12, 1.1, 0.13), L(0.25, 0.86, 0.02)], neck: 0, lids: 1 },
 };
 
@@ -113,7 +121,7 @@ export function figure({ age = 33, she = false, hair = 'black', hairStyle, top =
       f.smile.rotation.z = Math.PI * (mood < -0.2 ? 0.14 : 1.14); f.smile.position.y = -r[1] * (mood < -0.2 ? 0.5 : 0.3); for (let i = 0; i < 2; i++) f.brows[i].rotation.z = Math.PI / 2 + (i ? -1 : 1) * (mood < -0.2 ? -0.3 : 0.1);
       root.updateMatrixWorld(true); I.copy(body.matrixWorld).invert();
       for (let i = 0; i < 2; i++) {
-        const o = limbs[i], s = o.s, st = step(s), foot = cur.feet[i], free = want === POSES.stand || w > 0.5;
+        const o = limbs[i], s = o.s, st = step(s), foot = cur.feet[i], free = !want.keep && (want === POSES.stand || w > 0.5);
         from.set(s * J.hipX, -0.02, 0).applyMatrix4(M.multiplyMatrices(I, hipG.matrixWorld));
         to.set(mix(foot[0], s * 0.075, w), mix(foot[1], st[0], w) + J.ankle + (w > 0.05 ? Math.max(0, st[2]) * 0.09 * w : 0), mix(foot[2], st[1], w));
         const a = bend(o.thigh, o.shin, from, to, J.thigh, J.shin, pole.set(s * 0.12, 0.05, 1)); o.foot.position.set(a.x, a.y - 0.038, a.z).add(V(0, 0, 0.045)); o.foot.rotation.set(st[2] * w + (name === 'bed' ? -1.2 : 0), s * 0.12, 0);
@@ -127,14 +135,16 @@ export function figure({ age = 33, she = false, hair = 'black', hairStyle, top =
 }
 
 /* the baby: on the back along +x, head at +x, face up */
-export function swaddle({ skin = '#f3cdb0', cloth = '#dfe9ee' } = {}) {
+export function swaddle({ skin = '#f3cdb0', cloth = '#dfe9ee', big = false } = {}) {
   const root = new THREE.Group(), g = new THREE.Group(); root.add(g); const wrap = mat(cloth, { map: paint.stripes('#ffffff', '#dbe8ee', [3, 1]) });
   const bodyM = mesh(lathe([[0, -0.2], [0.04, -0.195], [0.075, -0.15], [0.094, -0.05], [0.096, 0.05], [0.082, 0.13], [0.05, 0.165], [0, 0.17]], 24), wrap, [-0.06, 0.085, 0], [0, 0, -Math.PI / 2]); bodyM.scale.x = 0.86; g.add(bodyM);
   const fold = mesh(new THREE.TorusGeometry(0.068, 0.016, 10, 24), mat('#c7dbe4'), [0.085, 0.09, 0], [0, Math.PI / 2, 0]); g.add(fold);
   const head = new THREE.Group(); head.position.set(0.165, 0.088, 0); g.add(head); const skinM = mat(skin, { roughness: 0.6 }), r = [0.076, 0.08, 0.073], skull = mesh(new THREE.SphereGeometry(1, 24, 20), skinM); skull.scale.set(r[1], r[2], r[0]); head.add(skull);
   const up = new THREE.Group(); up.rotation.set(-Math.PI / 2, 0, -Math.PI / 2); head.add(up); const f = face(up, r, { kid: true }); f.brows.forEach((b) => { b.visible = false; });
-  const hat = mesh(new THREE.SphereGeometry(1, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.42), mat('#cfe0e8'), [0.006, -0.004, 0], [0, 0, -Math.PI / 2 + 0.35]); hat.scale.set(0.085, 0.088, 0.083); head.add(hat);
+  /* half a year old: out of the blanket, arms and legs free */
+  const free = []; if (big) { root.scale.setScalar(1.22); fold.visible = false; const suit = mat('#e6c06a', { map: paint.cloth([3, 3]) }); bodyM.material = suit; for (const s of [-1, 1]) { const arm = new THREE.Group(), leg = new THREE.Group(); arm.position.set(0.05, 0.1, s * 0.07); leg.position.set(-0.2, 0.08, s * 0.045); arm.add(mesh(limb(0.026, 0.021, 0.1, 10), suit), mesh(new THREE.SphereGeometry(0.023, 10, 8), skinM, [0, 0.125, 0])); leg.add(mesh(limb(0.034, 0.026, 0.12, 10), suit), mesh(new THREE.SphereGeometry(0.028, 10, 8), suit, [0, 0.14, 0])); g.add(arm, leg); free.push([arm, s, 0], [leg, s, 1]); } }
+  const hat = mesh(new THREE.SphereGeometry(1, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.42), mat('#cfe0e8'), [0.006, -0.004, 0], [0, 0, -Math.PI / 2 + 0.35]); hat.scale.set(0.085, 0.088, 0.083); hat.visible = !big; head.add(hat); if (big) { const h = mesh(new THREE.SphereGeometry(1, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.36), mat('#3a2c26'), [0.004, -0.004, 0], [0, 0, -Math.PI / 2 + 0.3]); h.scale.set(0.083, 0.086, 0.08); head.add(h); }
   const cry = mesh(new THREE.SphereGeometry(1, 14, 10), mat('#8f3a38'), [-0.032, 0.062, 0], null, false); cry.scale.set(0.017, 0.008, 0.017); head.add(cry); let t = 0;
   root.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
-  return { root, tick(dt, crying) { t += dt; cry.visible = crying; f.smile.visible = !crying; for (const e of f.eyes) e.scale.y = crying ? 0.16 : t % 7 < 4 ? 0.14 : 1; g.rotation.x = crying ? Math.sin(t * 11) * 0.07 : 0; head.rotation.y = crying ? Math.sin(t * 7) * 0.12 : 0; g.position.y = Math.abs(Math.sin(t * (crying ? 9 : 1.6))) * (crying ? 0.008 : 0.002); } };
+  return { root, tick(dt, crying) { t += dt; for (const [o, s, leg] of free) o.rotation.set(s * (leg ? 0.35 : 0.9), 0, (leg ? 0.9 : -0.3) + Math.sin(t * (crying ? 9 : 2.4) + s * 1.4 + leg) * (crying ? 0.4 : 0.2)); cry.visible = crying; f.smile.visible = !crying; for (const e of f.eyes) e.scale.y = crying ? 0.16 : t % 7 < 4 ? 0.14 : 1; g.rotation.x = crying ? Math.sin(t * 11) * 0.07 : 0; head.rotation.y = crying ? Math.sin(t * 7) * 0.12 : 0; g.position.y = Math.abs(Math.sin(t * (crying ? 9 : 1.6))) * (crying ? 0.008 : 0.002); } };
 }

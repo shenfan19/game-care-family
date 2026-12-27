@@ -226,6 +226,17 @@ badges:
       person_min:
         man: 3
 look:
+  d3:
+    room: { walls: ['#f0e6e0', '#ebe0dc', '#e2e4e0'], bed: '#b98a9c', bed2: '#6f8fa6', sofa: '#c9a58c', units: '#b7a9b8', curtain: '#d9b6bd', rug: ['#b98a9c', '#8fa595', '#e6c99a'], props: [piano, flowers, books] }
+    beds: { bed2: son }
+    home: { son: [study, sofa, bed2], man: [sofa, table, east], friend: [table] }
+    with: { son: [sit, teach], man: [sit], friend: [sit] }
+    do: { home: [home, hang, cook] }
+    out: { son: [7.5, 16.5], man: [8, 18.5], friend: visit }
+    night: { me: night, man: sleep, son: bed2lie, friend: table }
+    net: { 0: cook, 2: home }
+    help_act: home
+    guest: { age: 35, pronoun: she, hair: brown, top: '#e9e2d0', apron: '#8fa9b8' }
   sky: '#cfe0e2'
   ground: '#b9b38c'
   prop: tree

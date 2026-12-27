@@ -9,7 +9,7 @@
   const PLACE = { home: [7.2, 5.6], cook: [6.6, 5.5], work: [4.9, 6.2], study: [4.9, 6.2], rest: [2.7, 6.0], self: [2.2, 7.2], play: [2.2, 7.2], door: [7.3, 7.5], lead: [5.1, 7.4] };
   const ICON = { home: '🧺', cook: '🍳', work: '💼', study: '📚', rest: '🛋️', self: '🌿', play: '⚽', baby: '🍼', night: '🌙', guest: '🚪', event: '❗' };
   const FX = { home: 'clean', cook: 'feed', rest: 'soothe', self: 'medicine', play: 'play', baby: 'feed', nappy: 'clean', soothe: 'soothe', pill: 'water', wound: 'medicine', meal: 'feed', wash: 'clean' };
-  let d3 = null, loading = false, home = {}, spell = {}, idle = 0;   /* 3D 画面；家人待在哪；谁正临时做什么 */
+  let d3 = null, loading = false, home = {}, spell = {}, near = {}, idle = 0;   /* 3D 画面；家人待在哪；谁正临时做什么 */
   let host = null, L = null, r = null, timer = null, prev = 0, paused = false, seen = 0, kept = 0, moved = 0, doneCb = null, pos = {}, notes = [];
 
   const x = p => esc(V.text(L, p));
@@ -41,42 +41,56 @@
   const cfg = k => CY.ini.get(G.cfg, 'ui', k);
   const want3d = l => !!l.look.d3 && cfg('story_view') !== '2d' && typeof WebGL2RenderingContext !== 'undefined' && location.protocol !== 'file:';
   const load3d = () => import(new URL('src/world3d/room.js?v=' + CY.meta.version, document.baseURI).href);
-  const DO3 = { meal: 'cook', wash: 'home', mom: 'beside' };   /* 其余的动作名和 3D 里一样 */
-  const HOURS = { mom: ['bed', 'bed', 'sofa', 'window'] };   /* 没事的时候待在哪，多半在床上 */
-  const look3 = k => { const c = L.look.cast[k]; return { age: c.age, she: c.pronoun === 'she', hair: c.hair, top: k === 'me' ? L.look.me : L.look.people[k] || '#a9b7c4', start: k === 'me' ? 'lead' : 'bed' }; };   /* const-ok 造型 */
+  const DO3 = { meal: 'cook', wash: 'home' };   /* 其余的动作名和 3D 里一样 */
+  /* 每关的屋子、谁平时待在哪、谁白天出门、怎样陪，都在关卡的 look.d3 里 */
+  const plan = () => L.look.d3, kin = () => cast().filter(k => k !== 'me' && k !== 'baby');
+  const pick = (list, n) => list[n % list.length];
+  const look3 = (k, c = L.look.cast[k]) => ({ age: c.age, she: c.pronoun === 'she', hair: c.hair, top: c.top || (k === 'me' ? L.look.me : L.look.people[k] || '#a9b7c4'), apron: c.apron, start: k === 'me' ? 'lead' : (plan().home[k] || ['door'])[0] });   /* const-ok 造型 */
+  /* 白天上班上学的不在家；喊了你，或你去找他，就在家 */
+  const isOut = (k, c) => { const o = (plan().out || {})[k]; return !!o && (o === 'visit' || (c.day < 5 && c.hour >= o[0] && c.hour < o[1])); };   /* const-ok 周一到周五 */
   const sync3 = () => {
-    const c = V.clock(L, r.t), asleep = !!L.care && c.fast && !r.cur && !r.open.some(o => o.kind === 'care'), night = c.fast && !c.away, tasks = {}, now = performance.now();
-    const doing = act => (act[0] === '!' ? 'door' : DO3[act] || act);
+    const P = plan(), c = V.clock(L, r.t), night = c.fast && !c.away, asleep = night && !r.cur && !r.open.some(o => !L.care || o.kind === 'care'), tasks = {}, now = performance.now(), here = [], cur = r.cur;
+    const on = cur ? careOf(cur.act) ? careOf(cur.act).on : cur.act : null, withWho = cur && !careOf(cur.act) && kin().includes(cur.act) ? cur.act : null, way = withWho ? pick((P.with || {})[withWho] || ['sit'], Math.round(cur.from)) : null;
+    const work = act => (act[0] === '!' ? 'door' : P.do && P.do[act] ? pick(P.do[act], Math.round(cur.from)) : DO3[act] || act);
     if (r.out) tasks.me = { id: 'out', act: 'rest' };
-    else if (r.cur) { tasks.me = { id: 'c' + r.cur.from, act: doing(r.cur.act), hurry: true, face: r.cur.act in L.people || careOf(r.cur.act) && careOf(r.cur.act).on in L.people ? careOf(r.cur.act) ? careOf(r.cur.act).on : r.cur.act : null }; idle = now; }
-    else if (asleep) tasks.me = { id: 'night' + c.day, act: 'night' };
-    else if (now - idle > 1300) tasks.me = { id: 'idle' + idle, act: 'lead', face: r.open.some(o => careOf(o.act) && careOf(o.act).on === 'baby') ? 'baby' : null };   /* const-ok 毫秒，刚做完先站一会儿 */
-    for (const k in L.people) {
-      const s = spell[k], called = r.open.some(o => where(o.act) === k) || (r.cur && where(r.cur.act) === k);
-      if (s && s.until > now && !called) tasks[k] = { id: s.id, act: s.act, hurry: true }; else if (night) tasks[k] = { id: 'sleep', act: called ? 'bed' : 'sleep' }; else { const h = called ? 'bed' : home[k] || 'bed'; tasks[k] = { id: 'at' + h, act: h, face: called && r.cur ? 'me' : null }; }
-      if (night && called) tasks[k].id = 'up';
+    else if (cur) { tasks.me = { id: 'c' + cur.from, act: withWho ? (way === 'walk' ? 'escort' : 'with') : work(cur.act), hurry: true, face: on === 'baby' || kin().includes(on) ? on : null }; idle = now; }
+    else if (asleep) tasks.me = { id: 'night' + c.day, act: P.night.me };
+    else if (now - idle > 1300) tasks.me = { id: 'idle' + idle, act: 'lead', face: r.open.some(o => where(o.act) === 'baby') ? 'baby' : null };   /* const-ok 毫秒，刚做完先站一会儿 */
+    if (!c.away || cur) here.push('me');
+    for (const k of kin()) {
+      const s = spell[k], called = r.open.some(o => where(o.act) === k) || on === k, busy = s && s.until > now; if (called || busy) near[k] = now + 5000; if (!isOut(k, c) || near[k] > now) here.push(k); else continue;   /* const-ok 毫秒，说完话再出门 */
+      const spot = called && P.called && P.called[k] || home[k] || P.home[k][0];
+      if (withWho === k && way !== 'sit') tasks[k] = { id: 'w' + cur.from, act: { walk: 'stroll', play: 'play', teach: 'study' }[way], hurry: way !== 'walk' };
+      else if (busy && !called) tasks[k] = { id: s.id, act: s.act, hurry: true, face: s.face };
+      else if (night) tasks[k] = called ? { id: 'up', act: (P.called || {})[k] || P.home[k][0] } : { id: 'sleep', act: P.night[k] };
+      else tasks[k] = { id: 'at' + spot, act: spot, face: on === k ? 'me' : null };
     }
-    const here = r.cover && r.cover.some(q => V.abs(L, r.t) < q.until) ? ['help'] : [], s = spell.help; if (here.length) tasks.help = s && s.until > now ? { id: s.id, act: s.act, hurry: true } : night ? { id: 'hs', act: 'sofa' } : { id: 'ht', act: 'table' };
+    const s = spell.help, cover = r.cover && r.cover.some(q => V.abs(L, r.t) < q.until);
+    if (P.help && (cover || s && s.until > now)) { here.push('help'); tasks.help = s && s.until > now ? { id: s.id, act: s.act, hurry: true } : night ? { id: 'hs', act: 'doze' } : { id: 'ht', act: 'table' }; }
+    if (P.guest && (r.card && r.card.kind === 'guest' || spell.guest && spell.guest.until > now)) { here.push('guest'); if (r.card && r.card.kind === 'guest') { spell.guest = { until: now + 25000 }; tasks.guest = { id: 'g0', act: 'enter' }; } else tasks.guest = { id: 'g1', act: r.host in L.people && here.includes(r.host) ? 'with' : 'table', face: r.host }; }   /* const-ok 毫秒，来客坐一会儿再走 */
     const low = q => (q <= 2 ? -0.6 : 0), moods = { me: low(r.s.me) }; for (const k in L.people) moods[k] = low(r.s.people[k]);   /* const-ok 表情 */
-    d3.sync({ hour: c.hour % 24, dark: asleep, crying: r.open.some(o => careOf(o.act) && careOf(o.act).on === 'baby'), meBusy: !!r.cur || asleep || !!r.out, meFace: tasks.me ? tasks.me.face : null, tasks, moods, here });   /* const-ok 一天 24 小时 */
+    d3.sync({ hour: c.hour % 24, dark: asleep, crying: r.open.some(o => where(o.act) === 'baby'), meBusy: !!cur || asleep || !!r.out || c.away, meFace: tasks.me ? tasks.me.face : null, tasks, moods, here });   /* const-ok 一天 24 小时 */
   };
   const frame3 = () => {
     if (!host || !d3) return;
-    for (const n of host.querySelectorAll('.cx')) { const p = d3.at(n.dataset.k), c = $('canvas'), low = c.clientHeight - (+c.dataset.foot) - 12; if (p.y > low) p.y = low; if (!p.off) p.off = p.x < 46 ? -1 : p.x > c.clientWidth - 46 ? 1 : 0; n.style.left = p.x.toFixed(1) + 'px'; n.style.top = p.y.toFixed(1) + 'px'; const s = p.off ? (p.off < 0 ? 'left' : 'right') : ''; if (n.dataset.off !== s) n.dataset.off = s; }
+    for (const n of host.querySelectorAll('.cx')) { const p = d3.at(n.dataset.k), c = $('canvas'), low = c.clientHeight - (+c.dataset.foot) - 12; if (p.y > low) p.y = low; if (!p.off) p.off = p.x < 46 ? -1 : p.x > c.clientWidth - 46 ? 1 : 0; n.classList.toggle('away', d3.gone(n.dataset.k)); n.style.left = p.x.toFixed(1) + 'px'; n.style.top = p.y.toFixed(1) + 'px'; const s = p.off ? (p.off < 0 ? 'left' : 'right') : ''; if (n.dataset.off !== s) n.dataset.off = s; }
+    /* 镜头转得快时，气泡每一帧都压回框里 */
+    const box = $('.lvroom').getBoundingClientRect(), gap = 4, out = [...host.querySelectorAll('.cx .bubble')].map(b => { const q = b.getBoundingClientRect(); return [b, Math.max(box.left + gap - q.left, 0) || Math.min(box.right - gap - q.right, 0), Math.max(box.top + gap - q.top, 0) || Math.min(box.bottom - gap - q.bottom, 0)]; });   /* const-ok 像素 */
+    for (const [b, dx, dy] of out) if (Math.abs(dx) > 1 || Math.abs(dy) > 1) { const [x, y] = (b.style.translate || '0 0').split(' ').map(v => parseFloat(v) || 0); b.style.translate = `${x + dx}px ${(y || 0) + dy}px`; }
   };
   /* 点了人或东西：有人在喊就去应，没人喊就是自己想去 */
   const tap3 = ({ who, at: spot }) => {
-    if (!host || paused) return; const k = who || spot, taken = [r.cur, ...r.q].filter(Boolean).map(c => c.item);
+    if (!host || paused) return; const k = who || (plan().beds || {})[spot] || spot, taken = [r.cur, ...r.q].filter(Boolean).map(c => c.item);
     const o = r.open.filter(q => !taken.includes(q.id) && (where(q.act) === k || (k === 'home' && where(q.act) === 'cook'))).sort((a, b) => a.until - b.until)[0];
     if (o) U.levelRoom.act('call', [o.id]); else if (k !== 'me' && k in L.acts && !careOf(k)) U.levelRoom.act('act', [k]);
   };
   const views = () => put($('.lvviews'), VIEWS.map(v => `<button data-a="view,${v}" aria-pressed="${d3.view === v}" title="${esc(t('view_' + v))}">${VIEW_ICON[v]} <span>${esc(t('view_' + v))}</span></button>`).join(''));
   const build3 = mod => {
-    const people = Object.fromEntries(cast().filter(k => k !== 'baby').map(k => [k, look3(k)])); people.help = { age: 62, she: true, hair: 'grey', top: '#8f86a8', apron: '#efe3d0', gone: true, start: 'door' };   /* const-ok 来帮忙的人的样子 */
+    const people = Object.fromEntries(['me', ...kin()].map(k => [k, look3(k)])); for (const k of ['help', 'guest']) if (plan()[k]) people[k] = { ...look3(k, plan()[k]), start: 'door', gone: true };
     $('.stage').innerHTML = [...cast(), 'home', 'cook', 'work', 'door'].map(k => (k in L.look.cast
       ? `<div class="cx${k === 'me' ? ' lead' : ''}" data-k="${k}"><div class="fx"></div><div class="pops"><div class="slot"></div></div><div class="nm"></div></div>` : `<div class="cx lvplace" data-k="${k}"><div class="pops"><div class="slot"></div></div></div>`)).join('');
     pos = Object.fromEntries(cast().map(k => [k, [0, 0]])); const c = $('canvas'); c.dataset.foot = window.innerWidth <= 480 ? 0 : 74;   /* const-ok 像素，被任务卡盖住的一条 */
-    d3 = mod.open(c, { cast: people, view: VIEWS.includes(cfg('story_camera')) ? cfg('story_camera') : 'top', onTap: tap3, onFrame: frame3 }); d3.pause(paused); views();
+    d3 = mod.open(c, { cast: people, plan: plan().room, baby: 'baby' in L.look.cast && (L.look.cast.baby.age > 0.4 ? 'big' : 'small'), view: VIEWS.includes(cfg('story_camera')) ? cfg('story_camera') : 'top', onTap: tap3, onFrame: frame3 }); d3.pause(paused); views();
   };
   const at = (n, g) => { const W = CY.world, q = W.project('home', g[0], g[1]); n.style.left = q.x / W.vw('home') * 100 + '%'; n.style.top = q.y / W.vh('home') * 100 + '%'; n.style.setProperty('--z', Math.round(q.y)); };   /* const-ok 百分比 */
   const move = (k, g) => {
@@ -205,15 +219,16 @@
     late: e => { note('⏰ ' + label(e.act), true); CY.sound.sfx('event'); }, cover: e => { if (d3) spell[e.who] = { id: 'v' + e.n, act: DO3[e.act] || e.act, until: performance.now() + 2600 }; if (e.who in pos) fx(e.who, FX[e.act] || 'hand'); },
     slip: e => { const a = L.meters[e.m].from; if (a in L.look.cast) note(esc(t('missed', { name: V.text(L, `acts.${a}`) }))); },
     missed: e => note(esc(t('missed', { name: V.text(L, `people.${e.p}.name`) }))), passed: e => { if (sur(e.s).miss) note(esc(t('passed'))); }, silent: () => note(esc(t('silent')), true),
-    lost: e => { note(x(e.text), true); move('me', PLACE.rest); }, help: () => note(x('help.label')),
+    lost: e => { note(x(e.text), true); move('me', PLACE.rest); }, help: e => { note(x('help.label')); const P = d3 && plan(); if (P && P.help_act) spell[L.help.who || 'help'] = { id: 'h' + e.n, act: P.help_act, until: performance.now() + 9000 }; },   /* const-ok 毫秒 */
     go: e => { const k = where(e.act); move('me', k === 'me' || k === 'lead' ? PLACE.lead : k in pos ? beside(pos[k]) : PLACE[k]); },
     done: e => { const k = where(e.act), who = k in pos ? k : 'me'; fx(who, FX[e.act] || 'hand'); face('me'); CY.sound.sfx('done'); },
-    net: e => { note(x(`net.${e.i}.say`)); if (e.to) { move(e.from, beside(pos[e.to])); fx(e.to, 'hand'); } else fx(e.from, 'hand'); CY.sound.sfx('done'); },
+    net: e => { note(x(`net.${e.i}.say`)); if (d3) { spell[e.from] = { id: 'n' + e.n, act: e.to ? 'with' : (plan().net || {})[e.i] || 'home', face: e.to, until: performance.now() + 5000 }; if (e.to) near[e.to] = performance.now() + 5000; }   /* const-ok 毫秒 */
+      if (e.to) { move(e.from, beside(pos[e.to])); fx(e.to, 'hand'); } else fx(e.from, 'hand'); CY.sound.sfx('done'); },
   };
   const news = () => { for (const e of r.log) if (e.n > seen) { seen = e.n; if (NEWS[e.kind]) NEWS[e.kind](e); } put($('.lvfeed'), notes.join('')); };
   /* 没事的时候家人自己换个地方待着；正在喊你的、你正在陪的不动 */
   const wander = () => {
-    if (r.t - moved < T().wander) return; moved = r.t; if (d3) { for (const k in L.people) { const w = HOURS[k] || HOURS.mom; home[k] = w[Math.floor(Math.random() * w.length)]; } return; }
+    if (r.t - moved < T().wander) return; moved = r.t; if (d3) { for (const k of kin()) home[k] = pick(plan().home[k], Math.floor(Math.random() * 99)); return; }
     const free = Object.keys(L.people).filter(k => !r.open.some(o => o.act === k) && !(r.cur && r.cur.act === k)); if (!free.length) return;
     const used = Object.values(pos), empty = SPOTS.filter(s => used.every(q => Math.hypot(q[0] - s[0], q[1] - s[1]) > 0.8));   /* const-ok 不站到别人身上 */
     if (empty.length) move(free[Math.floor(Math.random() * free.length)], empty[Math.floor(Math.random() * empty.length)]);
@@ -234,7 +249,7 @@
     html,
     start(body, level, run, hold, done) {
       host = body; L = level; r = run; doneCb = done; paused = hold; notes = []; seen = hold ? r.uid : 0; kept = moved = r.t; prev = performance.now();
-      home = {}; spell = {}; idle = 0; timer = setInterval(beat, STEP * 1000);   /* const-ok 毫秒 */
+      home = {}; spell = {}; near = {}; idle = 0; timer = setInterval(beat, STEP * 1000);   /* const-ok 毫秒 */
       const begin = () => { loading = false; prev = performance.now(); paint(); keep(); }, flat = () => { d3 = null; for (const s of ['.lvframe', '.lvroom']) $(s).classList.remove('d3'); for (const s of ['canvas', '.lvload', '.lvviews']) if ($(s)) $(s).remove(); build(); begin(); };
       if (!want3d(L)) return flat();
       loading = true; const mine = body.firstElementChild; load3d().then(mod => { if (host !== body || body.firstElementChild !== mine) return; build3(mod); $('.lvload').remove(); begin(); }).catch(e => { console.warn('3D', e); if (host === body && body.firstElementChild === mine) flat(); });   /* 画不了 3D 就用原来的画面 */

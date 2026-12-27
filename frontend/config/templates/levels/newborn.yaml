@@ -339,10 +339,17 @@ badges:
     if:
       meter_zero: wound
 look:
+  d3:
+    room: { nursery: true }
+    beds: { bed: mom }
+    called: { mom: bed }
+    home: { mom: [bed, bed, sofa, window] }
+    night: { me: night, mom: sleep }
+    help: { age: 62, pronoun: she, hair: grey, top: '#8f86a8', apron: '#efe3d0' }
+    guest: { age: 50, pronoun: she, hair: black, top: '#c9a24a', apron: '#7a3f35' }
   sky: '#e8d6cf'
   ground: '#c4a68c'
   prop: window
-  d3: true
   me: '#4d6b63'
   extra: crib
   people:

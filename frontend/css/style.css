@@ -665,7 +665,7 @@ body.lvopen { overflow:hidden; }
 .lvroom.d3 .cx .pops { position:absolute; left:0; top:0; width:0; height:0; } .lvroom.d3 .cx .slot { left:0; bottom:26px; pointer-events:auto; } .lvroom.d3 .cx.lvplace .slot { bottom:0; }
 .lvroom.d3 .cx .fx { position:absolute; left:-34px; bottom:0; width:68px; height:68px; } .room.iso.lvroom.d3 .cx[data-off=left] .nm, .room.iso.lvroom.d3 .cx[data-off=right] .nm { display:none; }
 .lvroom.d3 .cx[data-off=left] .bubble::before { content:'◀ '; color:var(--accent); } .lvroom.d3 .cx[data-off=right] .bubble::before { content:'▶ '; color:var(--accent); }
-.lvviews { position:absolute; right:10px; top:10px; z-index:2500; display:flex; gap:4px; } .lvviews button { padding:5px 9px; font-size:13px; min-height:34px; background:color-mix(in srgb, var(--card) 88%, transparent); }
+.room.iso.lvroom.d3 .cx.away .nm { display:none; } .lvviews { position:absolute; right:10px; top:10px; z-index:2500; display:flex; gap:4px; } .lvviews button { padding:5px 9px; font-size:13px; min-height:34px; background:color-mix(in srgb, var(--card) 88%, transparent); }
 @media (max-width:480px) { .room.iso.lvroom.d3 { height:min(104vw, 56vh); } .lvframe.d3 { padding-bottom:8px; } .lvframe.d3 .lvdock { position:relative; bottom:auto; margin-top:4px; padding:0 8px; } .lvviews { top:auto; bottom:8px; } .lvviews span { display:none; } .lvviews button { min-width:38px; } }
 
 /* 启动界面 */

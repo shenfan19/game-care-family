@@ -284,6 +284,16 @@ badges:
       person_min:
         gpa: 4
 look:
+  d3:
+    room: { walls: ['#e4ead9', '#dde6d6', '#d6e3de'], floor: '#e2cfb4', bed: '#6fa0a8', bed2: '#b9a56a', sofa: '#a88a5c', units: '#7fa58c', curtain: '#9fc0ae', rug: ['#7fa58c', '#6fa0a8', '#e6c06a'], view: yard, props: [fan, melon, reed, ball, cane] }
+    beds: { bed2: gpa }
+    home: { bro: [play, table, window], gpa: [chair, door, bed2], mom: [table, sofa] }
+    with: { bro: [play, teach, sit], gpa: [sit, walk], mom: [sit] }
+    do: { home: [hang, cook, home] }
+    out: { mom: [5, 18] }
+    night: { me: couch, mom: sleep, bro: night, gpa: bed2lie }
+    net: { 2: table, 3: hang }
+    guest: { age: 45, pronoun: he, hair: black, top: '#5c6b56', apron: '#d6cdb2' }
   sky: '#33475f'
   ground: '#4f6349'
   prop: tree

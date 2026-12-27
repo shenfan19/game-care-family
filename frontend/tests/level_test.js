@@ -37,6 +37,11 @@ const paths = (o, p, out) => { for (const k in o) { if (SKIP.includes(k) || (p[0
     const L = V.get(id), P = k => k in L.people, A = k => k in L.acts, M = k => k in L.meters, say = m => id + '：' + m;
     ok(L.id === id, say('id 和文件名不同'));
     ok(Object.keys(L.people).every(k => L.people[k].say.length === 3 && k in L.look.people) && L.me.say.length === 3, say('每人要三句话和一个颜色'));
+    /* 3D 的屋子：每个人都有平时待的地方和睡觉的地方，写到的动作和道具都真的有 */
+    const D = L.look.d3, src = f => require('fs').readFileSync(require('path').join(__dirname, '../src/world3d', f), 'utf8'), acts = [...src('room.js').match(/const DO = \{[\s\S]*?\n(?:.*\n)*?.*stroll: .*\};/)[0].matchAll(/([a-z0-9]+): \[\[/g)].map(m => m[1]), home3 = src('home.js');
+    const kin = Object.keys(L.look.cast).filter(k => k !== 'me' && k !== 'baby'), used = [...kin.flatMap(k => D.home[k] || ['?']), ...['me', ...kin].map(k => D.night[k]), ...Object.values(D.called || {}), ...Object.values(D.net || {}), ...Object.values(D.do || {}).flat(), ...(D.help_act ? [D.help_act] : [])];
+    ok(used.every(a => acts.includes(a)), say('3D 里没有这个动作：' + used.filter(a => !acts.includes(a)))); ok((D.room.props || []).every(p => home3.includes(`'${p}'`) || home3.includes(p + ':')), say('3D 里没有这个道具'));
+    ok(Object.keys(D.with || {}).every(k => kin.includes(k) && D.with[k].every(w => ['sit', 'walk', 'play', 'teach'].includes(w))) && Object.values(D.beds).every(k => kin.includes(k)) && Object.keys(D.out || {}).every(k => kin.includes(k)) && !!D.guest, say('3D 的陪伴、床位、出门或来客写错了'));
     ok(Object.keys(L.people).every(k => L.people[k].ask.length > 1 && k in L.look.cast && k in L.acts) && 'me' in L.look.cast, say('每人要有喊你的话和年龄'));
     ok(L.weeks.every(w => Object.keys(w.need).every(m => !L.meters[m].from || (Array.isArray(L.meters[m].ask) && L.meters[m].ask.length > 1)) && Object.keys(w.need).every(m => !L.meters[m].from || Number.isInteger(w.need[m] / V.part(L, m)))), say('要应的红线没有写喊什么'));
     ok(Object.keys(L.me.gain).every(A), say('me.gain 写了没有的行动'));

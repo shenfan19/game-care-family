@@ -49,14 +49,21 @@ export const paint = {
   wood: (rep) => canvas('wood', 256, 256, (g, w, h) => { g.fillStyle = '#f2ece4'; g.fillRect(0, 0, w, h); for (let i = 0; i < 46; i++) { const y = rnd() * h, b = rnd() * 12 - 6; g.strokeStyle = `rgba(90,55,25,${0.04 + rnd() * 0.12})`; g.lineWidth = 1 + rnd() * 2; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * 0.3, y + b, w * 0.7, y - b, w, y); g.stroke(); } }, rep),
   wall: () => canvas('wall', 256, 256, (g, w, h) => { const d = g.createLinearGradient(0, 0, 0, h); d.addColorStop(0, '#f0ece6'); d.addColorStop(0.25, '#ffffff'); d.addColorStop(0.86, '#fbf8f4'); d.addColorStop(1, '#cfc4b8'); g.fillStyle = d; g.fillRect(0, 0, w, h); }),
   tiles: (rep) => canvas('tiles', 256, 256, (g, w, h) => { g.fillStyle = '#d5d9d4'; g.fillRect(0, 0, w, h); for (let y = 0; y < 4; y++) for (let x = -1; x < 2; x++) { g.fillStyle = ['#f7f8f4', '#f1f4ef', '#fbfbf8'][Math.floor(rnd() * 3)]; g.fillRect(x * 128 + (y % 2) * 64 + 2, y * 64 + 2, 124, 60); } }, rep),
-  rug: () => canvas('rug', 512, 512, (g, w, h) => {
-    g.fillStyle = '#e9dcc8'; g.fillRect(0, 0, w, h); for (const [k, c] of [[226, '#c98a70'], [206, '#e9dcc8'], [150, '#8fa595'], [136, '#e9dcc8'], [72, '#d9ab84']]) { g.fillStyle = c; g.beginPath(); g.arc(w / 2, h / 2, k, 0, 7); g.fill(); }
+  rug: (tone = ['#c98a70', '#8fa595', '#d9ab84']) => canvas('rug' + tone, 512, 512, (g, w, h) => {
+    g.fillStyle = '#e9dcc8'; g.fillRect(0, 0, w, h); for (const [k, c] of [[226, tone[0]], [206, '#e9dcc8'], [150, tone[1]], [136, '#e9dcc8'], [72, tone[2]]]) { g.fillStyle = c; g.beginPath(); g.arc(w / 2, h / 2, k, 0, 7); g.fill(); }
     for (let i = 0; i < 9000; i++) { g.strokeStyle = `rgba(${rnd() < 0.5 ? '255,250,240' : '80,55,40'},${rnd() * 0.13})`; const x = rnd() * w, y = rnd() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd() * 5 - 2, y + rnd() * 5 - 2); g.stroke(); }
   }),
   stripes: (a, b, rep) => canvas('st' + a + b, 128, 128, (g, w, h) => { g.fillStyle = a; g.fillRect(0, 0, w, h); g.fillStyle = b; for (let i = 0; i < 4; i++) g.fillRect(i * 32, 0, 11, h); }, rep),
   shade: () => canvas('shade', 128, 128, (g, w, h) => { const d = g.createRadialGradient(64, 64, 8, 64, 64, 64); d.addColorStop(0, 'rgba(48,28,16,.62)'); d.addColorStop(0.55, 'rgba(48,28,16,.32)'); d.addColorStop(1, 'rgba(48,28,16,0)'); g.fillStyle = d; g.fillRect(0, 0, w, h); }),
-  view: () => canvas('view', 256, 256, (g, w, h) => {   /* what the windows show */
+  view: (kind = 'city') => canvas('view' + kind, 256, 256, (g, w, h) => {   /* what the windows show */
     const d = g.createLinearGradient(0, 0, 0, h); d.addColorStop(0, '#bfe0f4'); d.addColorStop(0.62, '#f3f7f4'); d.addColorStop(1, '#e7eedd'); g.fillStyle = d; g.fillRect(0, 0, w, h);
+    if (kind === 'snow') {
+      g.fillStyle = 'rgba(214,224,234,.8)'; g.fillRect(0, 0, w, h); for (let i = 0; i < 4; i++) { const x = i * 70 - 14, k = 70 + rnd() * 24; g.fillStyle = '#c3a48c'; g.fillRect(x, h - k, 52, k); g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(x - 9, h - k + 4); g.lineTo(x + 26, h - k - 24); g.lineTo(x + 61, h - k + 4); g.fill(); g.fillStyle = '#f3d28a'; g.fillRect(x + 18, h - k + 20, 14, 16); }
+      g.fillStyle = '#ffffff'; g.fillRect(0, h - 26, w, 26); for (let i = 0; i < 90; i++) { g.beginPath(); g.arc(rnd() * w, rnd() * h, 1 + rnd() * 2, 0, 7); g.fill(); } return;
+    }
+    if (kind === 'yard') {
+      g.fillStyle = '#a9c98f'; g.fillRect(0, h * 0.72, w, h); g.fillStyle = '#9cc7d8'; g.fillRect(0, h * 0.74, w, 13); for (let i = 0; i < 7; i++) { const x = i * 42 + rnd() * 16, y = h * (0.5 + rnd() * 0.12); g.fillStyle = '#8a6a4c'; g.fillRect(x - 3, y, 6, h * 0.36); g.fillStyle = ['#6f9d63', '#83ad6c', '#5d8c5b'][i % 3]; for (let j = 0; j < 6; j++) { g.beginPath(); g.arc(x + rnd() * 40 - 20, y + rnd() * 34 - 24, 16 + rnd() * 9, 0, 7); g.fill(); } } return;
+    }
     for (let i = 0; i < 46; i++) { const x = rnd() * w, r = 16 + rnd() * 26; g.fillStyle = ['rgba(140,175,130,.5)', 'rgba(165,195,145,.5)', 'rgba(118,158,122,.45)'][i % 3]; g.beginPath(); g.arc(x, h * 0.94 - rnd() * 46, r, 0, 7); g.fill(); }
     for (let i = 0; i < 5; i++) { g.fillStyle = 'rgba(214,190,168,.75)'; const x = i * 58 - 10, k = 60 + rnd() * 50; g.fillRect(x, h - k, 34, k); g.fillStyle = 'rgba(150,130,120,.5)'; for (let j = 0; j < 4; j++) g.fillRect(x + 6 + (j % 2) * 14, h - k + 10 + Math.floor(j / 2) * 18, 8, 9); }
   }),

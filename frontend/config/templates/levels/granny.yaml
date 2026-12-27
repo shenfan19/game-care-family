@@ -249,6 +249,17 @@ badges:
     if:
       meter_zero: baby
 look:
+  d3:
+    room: { nursery: true, walls: ['#ece4cf', '#e6dfc9', '#dfe2d2'], bed: '#a8876a', sofa: '#7d9084', units: '#c2a078', curtain: '#c7b98f', rug: ['#c2a078', '#7d9084', '#dca58a'], props: [blocks, radio, tv] }
+    beds: { bed: girl }
+    home: { girl: [table, sofa, window], pa: [sofa, east, table, chair] }
+    with: { girl: [sit], pa: [sit] }
+    do: { baby: [feed, nappy, soothe], self: [self], rest: [rest] }
+    out: { girl: [8.5, 18] }
+    night: { me: night, girl: sleep, pa: couch }
+    net: { 0: cook, 1: table }
+    help_act: nappy
+    guest: { age: 60, pronoun: he, hair: white, top: '#7b5a44', apron: '#d9c7a3' }
   sky: '#e6dcc6'
   ground: '#b7a07c'
   prop: window

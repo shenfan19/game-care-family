@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.9.0, 2026-12-27
+
+- 九个故事都有 3D 的家了。每家颜色、窗外和东西不一样：「我来看家」窗外下雪、门上贴春联，「整个暑假」有电扇、凉席和西瓜，「爷爷回家」有带扶手的床和助行架，「一屋子人」地上打了地铺。
+- 陪谁、怎么陪，看得见：搀着爷爷慢慢走，蹲下陪弟弟玩球，站在桌边教作业，坐到旁边说话。家人互相照顾时，也会真的走到对方身边。
+- 上班、上学、出摊的人白天不在家，有事喊你或你去找，就回来。时空旅者从大门走进来，坐到招呼他的人旁边。
+- 夜里比原来亮一点。2D 旧版仍在设置里。规则、节奏和存档没有变。
+
+- All nine stories now have a home in 3D, each with its own colours, view and things: snow outside and red couplets on the door in "I’m Minding the House", a fan, a reed mat and a melon in "The Whole Summer", a bed with a rail and a walking frame in "Grandpa Comes Home", a mattress on the floor in "A Full House".
+- You can see how somebody is looked after: walking arm in arm, crouching to play ball, helping with homework at the desk, sitting down next to them. When family members look after each other, they walk over to do it.
+- People who are at work, at school or at the market are out during the day, and come back when they call you or you go to them. The time traveller comes in by the door and sits with whoever is hosting.
+- Nights are a little brighter. The earlier 2D picture is still in the settings. Rules, pace and saves are unchanged.
+
 ## 1.8.0, 2026-12-27
 
 - 「月子」有了 3D 的家：床、婴儿床、换尿布台、厨房、书桌都在一间屋里，喂奶、换尿布、哄抱、递药、做饭都看得见人在做，姥姥来了也真的在屋里帮忙。太阳从窗户照进来，夜里只留灯。
