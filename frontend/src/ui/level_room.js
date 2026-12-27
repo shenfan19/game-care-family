@@ -45,7 +45,7 @@
   /* 每关的屋子、谁平时待在哪、谁白天出门、怎样陪，都在关卡的 look.d3 里 */
   const plan = () => L.look.d3, kin = () => cast().filter(k => k !== 'me' && k !== 'baby');
   const pick = (list, n) => list[n % list.length];
-  const look3 = (k, c = L.look.cast[k]) => ({ age: c.age, she: c.pronoun === 'she', hair: c.hair, top: c.top || (k === 'me' ? L.look.me : L.look.people[k] || '#a9b7c4'), apron: c.apron, start: k === 'me' ? 'lead' : (plan().home[k] || ['door'])[0] });   /* const-ok 造型 */
+  const look3 = (k, c = L.look.cast[k]) => ({ age: c.age, she: c.pronoun === 'she', hair: c.hair, top: c.top || (k === 'me' ? L.look.me : L.look.people[k] || '#a9b7c4'), apron: c.apron, skin: c.skin, bottom: c.bottom, hairStyle: c.style, wear: c.wear, start: k === 'me' ? 'lead' : (plan().home[k] || ['door'])[0] });   /* const-ok 造型 */
   /* 白天上班上学的不在家；喊了你，或你去找他，就在家 */
   const isOut = (k, c) => { const o = (plan().out || {})[k]; return !!o && (o === 'visit' || (c.day < 5 && c.hour >= o[0] && c.hour < o[1])); };   /* const-ok 周一到周五 */
   const sync3 = () => {

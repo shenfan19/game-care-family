@@ -54,6 +54,8 @@ export const paint = {
     for (let i = 0; i < 9000; i++) { g.strokeStyle = `rgba(${rnd() < 0.5 ? '255,250,240' : '80,55,40'},${rnd() * 0.13})`; const x = rnd() * w, y = rnd() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd() * 5 - 2, y + rnd() * 5 - 2); g.stroke(); }
   }),
   stripes: (a, b, rep) => canvas('st' + a + b, 128, 128, (g, w, h) => { g.fillStyle = a; g.fillRect(0, 0, w, h); g.fillStyle = b; for (let i = 0; i < 4; i++) g.fillRect(i * 32, 0, 11, h); }, rep),
+  /* a woven leaf, scattered; white ground, the cloth gives the colour */
+  sprig: (c, rep) => canvas('sprig' + c, 256, 256, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = c; for (let i = 0; i < 8; i++) { const x = (i % 4) * 64 + (i > 3 ? 48 : 16), y = i > 3 ? 180 : 52; g.save(); g.translate(x, y); g.rotate(i * 0.9); for (const [a, b, r] of [[0, -14, 7], [-7, -5, 6], [7, -5, 6], [-6, 6, 5], [6, 6, 5], [0, 2, 7]]) { g.beginPath(); g.arc(a, b, r, 0, 7); g.fill(); } g.fillRect(-1.5, 8, 3, 13); g.restore(); } }, rep),
   shade: () => canvas('shade', 128, 128, (g, w, h) => { const d = g.createRadialGradient(64, 64, 8, 64, 64, 64); d.addColorStop(0, 'rgba(48,28,16,.62)'); d.addColorStop(0.55, 'rgba(48,28,16,.32)'); d.addColorStop(1, 'rgba(48,28,16,0)'); g.fillStyle = d; g.fillRect(0, 0, w, h); }),
   view: (kind = 'city') => canvas('view' + kind, 256, 256, (g, w, h) => {   /* what the windows show */
     const d = g.createLinearGradient(0, 0, 0, h); d.addColorStop(0, '#bfe0f4'); d.addColorStop(0.62, '#f3f7f4'); d.addColorStop(1, '#e7eedd'); g.fillStyle = d; g.fillRect(0, 0, w, h);

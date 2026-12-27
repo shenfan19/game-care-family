@@ -286,7 +286,7 @@ look:
     night: { me: night, wife: sleep, elder: bed2lie, son: couch }
     net: { 0: stroll, 2: window }
     help_act: stroll
-    guest: { age: 45, pronoun: she, hair: brown, top: '#4a4f63', apron: '#f4f0e6' }
+    guest: { age: 45, pronoun: she, hair: brown, top: '#3d3d47', skin: '#f6dcc6', style: up, wear: { top: 0.08, flare: 0.17, folds: 0.016, collar: white, inner: '#f7f4ec', trim: '#25252c', front: '#f1ede2', apron: true, belt: '#f1ede2', cuff: true, hat: cap, tie: '#f7f4ec', shoe: '#2b2628' } }
   sky: '#f3d9b1'
   ground: '#a9b18a'
   prop: house

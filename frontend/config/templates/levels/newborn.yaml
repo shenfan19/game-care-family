@@ -346,7 +346,7 @@ look:
     home: { mom: [bed, bed, sofa, window] }
     night: { me: night, mom: sleep }
     help: { age: 62, pronoun: she, hair: grey, top: '#8f86a8', apron: '#efe3d0' }
-    guest: { age: 50, pronoun: she, hair: black, top: '#c9a24a', apron: '#7a3f35' }
+    guest: { age: 50, pronoun: she, hair: black, top: '#dcae3c', skin: '#a8714b', style: up, wear: { top: 0.08, flare: 0.17, folds: 0.016, collar: white, inner: '#f6efe0', trim: '#8c5a22', belt: '#c0953a', cuff: true, hat: bonnet, hat_color: '#4a76ad', tie: '#b93a2c', carry: [satchel], shoe: '#4a342a' } }
   sky: '#e8d6cf'
   ground: '#c4a68c'
   prop: window

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- 来借住的时空旅者穿上了自己时代的衣服：苏轼戴东坡巾，杜甫裹软脚幞头，芭蕉背着斗笠，泰戈尔一身长袍，拉马努金穿着偏大的西装，奥斯汀是棕绸外衣配白帽，南丁格尔黑衣白帽，西科尔黄裙蓝帽红飘带，山鲁佐德披着头巾、手里托一盏油灯。
+- 哪些有出处、哪些是推想，写在 docs/traveller_dress.md。2D 旧版、规则、节奏和存档没有变。
+
+- The time travellers who come to stay now wear the clothes of their own day: Su Shi in the tall Dongpo hat, Du Fu in a soft futou, Basho with a sedge hat on his back, Tagore in a long robe, Ramanujan in a suit too large for him, Austen in a brown silk pelisse and a white cap, Nightingale in black with a white cap, Seacole in a yellow dress and a blue bonnet with red ribbons, and Scheherazade in a veil, with an oil lamp in her hand.
+- docs/traveller_dress.md says what has a source and what is a guess. The earlier 2D picture, rules, pace and saves are unchanged.
+
 ## 1.9.0, 2026-12-27
 
 - 九个故事都有 3D 的家了。每家颜色、窗外和东西不一样：「我来看家」窗外下雪、门上贴春联，「整个暑假」有电扇、凉席和西瓜，「爷爷回家」有带扶手的床和助行架，「一屋子人」地上打了地铺。

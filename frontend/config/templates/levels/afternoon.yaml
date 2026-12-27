@@ -236,7 +236,7 @@ look:
     night: { me: night, man: sleep, son: bed2lie, friend: table }
     net: { 0: cook, 2: home }
     help_act: home
-    guest: { age: 35, pronoun: she, hair: brown, top: '#e9e2d0', apron: '#8fa9b8' }
+    guest: { age: 35, pronoun: she, hair: brown, top: '#8a5a38', skin: '#f6dcc6', style: up, wear: { top: 0.24, waist: 0.158, flare: 0.05, collar: gown, inner: '#f6f1e4', trim: '#7a4c2e', front: '#f6f1e4', sprig: '#d8b27c', hat: cap, curls: true, shoe: '#5b4032' } }
   sky: '#cfe0e2'
   ground: '#b9b38c'
   prop: tree

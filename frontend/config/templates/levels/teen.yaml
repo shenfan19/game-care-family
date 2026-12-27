@@ -240,7 +240,7 @@ look:
     do: { home: [cook, home, hang], rest: [rest, play] }
     night: { me: couch, mom: sleep, bro: bed2lie }
     net: { 0: hang, 2: table }
-    guest: { age: 29, pronoun: he, hair: black, top: '#b98a4a', apron: '#f0e6d2' }
+    guest: { age: 29, pronoun: he, hair: black, top: '#565a63', bottom: '#565a63', skin: '#a8714b', wear: { top: 0.02, len: 0.16, waist: 0.162, flare: 0.03, folds: 0.004, collar: suit, inner: '#f6f3ea', trim: '#5a2f34', shoe: '#2c2624' } }
   sky: '#d9d3e3'
   ground: '#a89a86'
   prop: window

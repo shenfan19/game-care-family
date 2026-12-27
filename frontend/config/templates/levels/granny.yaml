@@ -259,7 +259,7 @@ look:
     night: { me: night, girl: sleep, pa: couch }
     net: { 0: cook, 1: table }
     help_act: nappy
-    guest: { age: 60, pronoun: he, hair: white, top: '#7b5a44', apron: '#d9c7a3' }
+    guest: { age: 60, pronoun: he, hair: white, top: '#b98d56', skin: '#cf9a6e', style: up, wear: { top: 0.1, waist: 0.16, flare: 0.07, sleeve: 0.04, collar: open, inner: '#f3ead6', trim: '#a0763f', flow: true, beard: full, shoe: '#7a5236' } }
   sky: '#e6dcc6'
   ground: '#b7a07c'
   prop: window

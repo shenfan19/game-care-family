@@ -1,6 +1,7 @@
 /* People for the 3D home: a body cut from round shapes, two-bone arms and legs, and a walk whose steps follow the metres walked.
    figure(look) -> { root, height, eye, pose(name), tick(dt, moved, mood), headAt(v), firstPerson(on) }.  swaddle(look) -> the baby in a blanket. */
 import { THREE, clamp, mix, smooth, limb, lathe, roundBox, mat, mesh, paint } from './kit.js';
+import { dress } from './wear.js';
 const HAIR = { black: '#2b2422', brown: '#5a3d2b', grey: '#b9b4ae', gray: '#b9b4ae', white: '#e4e0da', auburn: '#8a4a2f' };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -67,9 +68,9 @@ function bend(m1, m2, a, b, l1, l2, pole) {
   m1.position.copy(a); m1.quaternion.setFromUnitVectors(UP, d.copy(mid).sub(a).normalize()); m2.position.copy(mid); m2.quaternion.setFromUnitVectors(UP, d.copy(end).sub(mid).normalize()); return end;
 }
 
-export function figure({ age = 33, she = false, hair = 'black', hairStyle, top = '#4d6b63', bottom, skin = '#f0c8a4', apron = null } = {}) {
+export function figure({ age = 33, she = false, hair = 'black', hairStyle, top = '#4d6b63', bottom, skin = '#f0c8a4', apron = null, wear = null } = {}) {
   const old = age >= 60, kid = age < 13, h = kid ? 0.86 + age * 0.055 : (she ? 1.62 : 1.74) - (old ? 0.06 : 0), S = h / 1.72, root = new THREE.Group(), body = new THREE.Group(); root.add(body); body.scale.setScalar(S);
-  const skinM = mat(skin, { roughness: 0.62 }), topM = mat(top, { map: paint.cloth([5, 5]) }), legM = mat(bottom || (she ? '#c9b3a4' : '#6d7a90'), { map: paint.cloth([4, 4]) }), hairM = mat(HAIR[hair] || hair, { roughness: 0.55 }), shoeM = mat(she ? '#e3c2b4' : '#8a7a6c');
+  const skinM = mat(skin, { roughness: 0.62 }), topM = mat(top, { map: paint.cloth([5, 5]) }), legM = mat(bottom || (she ? '#c9b3a4' : '#6d7a90'), { map: paint.cloth([4, 4]) }), hairM = mat(HAIR[hair] || hair, { roughness: 0.55 }), shoeM = mat((wear && wear.shoe) || (she ? '#e3c2b4' : '#8a7a6c')), sleeves = old || !she || !!wear;
   const wide = she ? 0.9 : 1, hipG = new THREE.Group(), chest = new THREE.Group(), head = new THREE.Group(); body.add(hipG); hipG.add(chest); chest.add(head); chest.position.y = J.chest; head.position.y = J.neck;
   const seat = mesh(lathe([[0, -0.1], [0.1, -0.095], [0.148, -0.05], [0.15, 0.02], [0.13, 0.08], [0.1, 0.1]]), legM); seat.scale.set(she ? 1.03 : 0.98, 1, 0.74); hipG.add(seat);
   const torso = mesh(lathe([[0.1, -0.12], [0.163, -0.115], [0.17, -0.09], [0.158, 0.02], [0.155, 0.12], [0.17, 0.28], [0.172, 0.36], [0.15, 0.43], [0.085, 0.485], [0.058, 0.5], [0.05, 0.49]]), topM); torso.scale.set(wide, 1, 0.68); chest.add(torso);
@@ -80,15 +81,16 @@ export function figure({ age = 33, she = false, hair = 'black', hairStyle, top =
   head.add(skull); const f = face(skull, r, { old, kid, lash: she });
   for (const s of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(0.026, 12, 10), skinM, [s * r[0] * 0.98, -0.012, -0.004]); e.scale.set(0.5, 1, 0.75); skull.add(e); }
   skull.add(mesh(new THREE.SphereGeometry(0.0125, 10, 8), skinM, [0, -0.028, r[2] * 0.985]));
-  const style = hairStyle || (she ? (old ? 'bun' : 'long') : 'short'), cap = mesh(hairShape(r, style), hairM); skull.add(cap);
+  const style = hairStyle || (she ? (old ? 'bun' : 'long') : 'short'), cap = mesh(hairShape(r, style === 'up' ? 'bun' : style), hairM); if (style !== 'bald') skull.add(cap);
   if (style === 'bun') skull.add(mesh(new THREE.SphereGeometry(0.058, 16, 12), hairM, [0, 0.085, -0.15]));
   if (style === 'long') { const t = mesh(lathe([[0, -0.25], [0.022, -0.23], [0.042, -0.14], [0.046, -0.05], [0.03, 0.03], [0, 0.05]], 14), hairM, [0, -0.09, -0.148], [0.12, 0, 0]); skull.add(t, mesh(new THREE.TorusGeometry(0.03, 0.01, 8, 16), mat('#d98d66'), [0, -0.062, -0.146], [Math.PI / 2, 0, 0])); }
   const limbs = [-1, 1].map((s) => {
-    const o = { s, upper: mesh(limb(0.05 * wide + 0.003, 0.041, J.upper), topM), fore: mesh(limb(0.043, 0.031, J.fore), old || !she ? topM : skinM), hand: new THREE.Group(), thigh: mesh(limb(0.082, 0.06, J.thigh), legM), shin: mesh(limb(0.06, 0.043, J.shin), legM), foot: mesh(roundBox(0.094, 0.07, 0.235, 0.034, 3), shoeM) };
+    const o = { s, upper: mesh(limb(0.05 * wide + 0.003, 0.041, J.upper), topM), fore: mesh(limb(0.043, 0.031, J.fore), sleeves ? topM : skinM), hand: new THREE.Group(), thigh: mesh(limb(0.082, 0.06, J.thigh), legM), shin: mesh(limb(0.06, 0.043, J.shin), legM), foot: mesh(roundBox(0.094, 0.07, 0.235, 0.034, 3), shoeM) };
     o.hand.add(mesh(new THREE.SphereGeometry(0.037, 14, 12), skinM, [0, 0.03, 0]), mesh(limb(0.012, 0.011, 0.035, 8), skinM, [-s * 0.022, 0.022, 0.016], [0.5, 0, s * 0.7])); o.hand.children[0].scale.set(0.82, 1.2, 0.62);
-    if (!(old || !she)) o.upper.add(mesh(lathe([[0.045, 0.19], [0.05, 0.2], [0.05, 0.255], [0.044, 0.268]], 14), topM));
+    if (!sleeves) o.upper.add(mesh(lathe([[0.045, 0.19], [0.05, 0.2], [0.05, 0.255], [0.044, 0.268]], 14), topM));
     body.add(o.upper, o.fore, o.hand, o.thigh, o.shin, o.foot); return o;
   });
+  const drapes = wear ? dress({ body, hip: hipG, chest, skull, r, hair: cap, limbs, wide, topM, hairM }, wear) : null;
   root.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
 
   /* what the body holds now eases toward what the pose asks for */
@@ -129,6 +131,7 @@ export function figure({ age = 33, she = false, hair = 'black', hairStyle, top =
         if (free && w > 0) to.set(mix(q[0], s * mix(0.22, 0.17, run), w), mix(q[1], mix(0.86, 1.06, run) + Math.abs(sw) * 0.05, w), mix(q[2], 0.05 + run * 0.13 + sw * mix(0.17, 0.24, run), w)); else to.set(q[0], q[1], q[2]);
         const c = bend(o.upper, o.fore, from, to, J.upper, J.fore, pole.set(s * 0.45, -0.35, -1)); o.hand.position.copy(c); o.hand.quaternion.copy(o.fore.quaternion);
       }
+      if (drapes) drapes();
     },
   };
   api.tick(0.4); return api;

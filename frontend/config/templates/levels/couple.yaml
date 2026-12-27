@@ -254,7 +254,7 @@ look:
     net: { 2: study }
     help: { age: 45, pronoun: she, hair: black, top: '#b0685a' }
     help_act: cook
-    guest: { age: 48, pronoun: he, hair: black, top: '#5d7f8c', apron: '#e9dfc8' }
+    guest: { age: 48, pronoun: he, hair: black, top: '#b9b39c', skin: '#eec7a2', style: up, wear: { top: 0.07, flare: 0.08, sleeve: 0.09, collar: cross, inner: '#f6f1e4', trim: '#3a3a40', belt: '#3a3a40', hat: dongpo, beard: thin, shoe: '#2f2d30' } }
   sky: '#f0dcc0'
   ground: '#b08f6a'
   prop: table

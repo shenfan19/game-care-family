@@ -240,7 +240,7 @@ look:
     net: { 2: study }
     help: { age: 46, pronoun: she, hair: black, top: '#8a5c7c', apron: '#e8d9b8' }
     help_act: cook
-    guest: { age: 27, pronoun: she, hair: black, top: '#2f7f86', apron: '#d9b04a' }
+    guest: { age: 27, pronoun: she, hair: black, top: '#c98f45', skin: '#e2b48c', style: up, wear: { top: 0.06, flare: 0.07, sleeve: 0.05, collar: open, inner: '#efe3c8', trim: '#8a4a34', belt: '#8a4a34', sprig: '#f3d9a0', hat: veil, hat_color: '#dcae6a', tie: '#c79a3e', carry: [lamp], shoe: '#9a5a3a' } }
   sky: '#c9d6e3'
   ground: '#e9eef2'
   prop: house

@@ -293,7 +293,7 @@ look:
     out: { mom: [5, 18] }
     night: { me: couch, mom: sleep, bro: night, gpa: bed2lie }
     net: { 2: table, 3: hang }
-    guest: { age: 45, pronoun: he, hair: black, top: '#5c6b56', apron: '#d6cdb2' }
+    guest: { age: 45, pronoun: he, hair: black, top: '#3b393c', skin: '#ecc39c', style: bald, bottom: '#d8cfb8', wear: { top: 0.05, len: 0.78, flare: 0.05, sleeve: 0.07, collar: cross, inner: '#e9e2d0', trim: '#2a292c', belt: '#2a292c', hat: chajin, carry: [kasa, zuda], shoe: '#cbb079' } }
   sky: '#33475f'
   ground: '#4f6349'
   prop: tree
