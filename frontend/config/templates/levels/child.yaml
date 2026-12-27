@@ -34,6 +34,10 @@ people:
     hold: 1
     up: 2
     far: 奶奶隔着窗户朝你招手。
+    ask:
+      - 「乖，给奶奶倒点水。」
+      - 奶奶想翻身，翻不过去。
+      - 「你吃了没有？」
     say:
       - 她睡着，叫了两声才答应。
       - 「乖，奶奶躺一会儿就好。」
@@ -44,6 +48,10 @@ people:
     hold: 1
     up: 2
     far: 妹妹抱着布娃娃，躲在门后。
+    ask:
+      - 「我要爸爸！」
+      - 妹妹的鞋穿反了。
+      - 「你当大灰狼。」
     say:
       - 她要爸爸，哭到打嗝。
       - 她跟在你后面，一步不落。
@@ -69,6 +77,7 @@ meters:
       text: 奶奶叫不醒了。你说清楚了门牌号，一个字都没错。叔叔阿姨来得很快。爸爸连夜往回开。
   home:
     name: 家里没人收拾
+    ask: 妹妹把饼干撒了一地。
     unit: 份
     limit: 6
     type: debt
@@ -78,6 +87,7 @@ meters:
       text: 他站在门口，看见一水池的碗，和踩着凳子的你。他蹲下来，抱了很久。
   work:
     name: 欠下的寒假作业
+    ask: 寒假作业又翻过一页，还是空的。
     unit: 份
     limit: 6
     type: debt
@@ -124,7 +134,6 @@ guest:
   card: scheherazade
   come: 有人推开大门走进来，提着一盏灯，问能不能在这里过夜。
   bye: 「故事讲给愿意听的人，就不会断。」
-tip: 每周新增 2 份家务、2 份作业。奶奶怕麻烦人，敲了邻居的门，她起初会不高兴。敲过以后，阿姨每周都来。你一直不说，到第三周这一关就结束。
 weeks:
   - title: 放假
     text: 爸爸走之前说：你是家里的大人了。
@@ -215,3 +224,7 @@ look:
   people:
     gran: '#9a8aa0'
     sis: '#d98a6a'
+  cast:
+    me: { age: 8, pronoun: he, hair: black }
+    gran: { age: 68, pronoun: she, hair: white }
+    sis: { age: 4, pronoun: she, hair: black }

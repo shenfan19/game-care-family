@@ -34,6 +34,10 @@ people:
     hold: 1
     up: 2
     far: 妈妈扶着门，没有力气下楼。
+    ask:
+      - 「今天在学校怎么样？」
+      - 妈妈想自己倒水，手在抖。
+      - 「过来，妈看看你的手。」
     say:
       - 「是妈拖累你了。」
       - 她闭着眼，手搭在你的手上。
@@ -44,6 +48,10 @@ people:
     hold: 1
     up: 2
     far: 弟弟一个人在踢石子。
+    ask:
+      - 「姐，我饿了。」
+      - 弟弟把作业本推到你面前。
+      - 「姐，妈妈什么时候能好？」
     say:
       - 把门摔上了，在里面哭。
       - 「姐，今天吃什么？」
@@ -61,8 +69,10 @@ me:
 meters:
   clinic:
     name: 妈妈一个人去透析
+    ask: 妈妈该去透析了，她在找外套。
     unit: 次
     limit: 3
+    take: 18
     type: count
     from: mom
     end:
@@ -70,8 +80,9 @@ meters:
       text: 有人叫了车。护士认得她，也认得你。护士问：家里还有没有大人？
   chores:
     name: 堆着的家务
+    ask: 水池里又堆了一摞碗。
     unit: 份
-    limit: 5
+    limit: 3
     type: debt
     from: home
     end:
@@ -79,8 +90,9 @@ meters:
       text: 他说饿了。邻居站在你们家厨房里，很久没说话，然后打了几个电话。
   study:
     name: 欠下的作业
+    ask: 老师又布置了一张卷子。
     unit: 份
-    limit: 7
+    limit: 4
     type: debt
     from: study
     end:
@@ -124,7 +136,6 @@ guest:
   card: ramanujan
   come: 有人推开大门走进来，看见桌上的数学题，坐下就不走了。
   bye: 「数字是有感情的，你只要肯陪它们。」
-tip: 妈妈一周透析 3 次，每次都要你陪 1 格，新增 3 份家务、3 份作业。告诉班主任以后，作业可以缓交，之后每周都有人来搭把手。妈妈起初会难过。
 weeks:
   - title: 月考
     text: 桌角贴着倒计时。
@@ -210,3 +221,7 @@ look:
   people:
     mom: '#a5563f'
     bro: '#d39a37'
+  cast:
+    me: { age: 15, pronoun: she, hair: black }
+    mom: { age: 41, pronoun: she, hair: brown }
+    bro: { age: 7, pronoun: he, hair: black }

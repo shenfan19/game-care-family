@@ -7,7 +7,7 @@
 
   /* 停在半路的那一关，写在故事关按钮下面 */
   const running = () => {
-    const V = CY.level, ids = V.data ? V.ids().filter(id => V.data.runs[id] && V.run(V.get(id)).week > 0) : [];
+    const V = CY.level, ids = V.data ? V.ids().filter(id => { const u = V.run(V.get(id)); return !u.fresh && (u.week || u.now); }) : [];
     if (!ids.length) return '';
     const L = V.get(ids[0]); return V.text(L, 'title') + ' · ' + t('level.at_week', { n: V.run(L).week + 1 });
   };

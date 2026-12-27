@@ -35,6 +35,10 @@ people:
     hold: 1
     up: 3
     far: 儿子在远处看手机。
+    ask:
+      - 「妈，我校服呢？」
+      - 儿子翻了翻冰箱，又关上。
+      - 「妈，你会打这个吗？」
     say:
       - 「你别管我了。」
       - 放下书包，说了声「我回来了」。
@@ -45,6 +49,10 @@ people:
     hold: 1
     up: 3
     far: 丈夫还在接电话。
+    ask:
+      - 「今天公司出了点事。」
+      - 丈夫坐在沙发上，手机扣着。
+      - 「出去走走？」
     say:
       - 回来得很晚，倒头就睡。
       - 问你今天怎么样，没等你答完。
@@ -55,6 +63,10 @@ people:
     hold: 1
     up: 2
     far: 老朋友没有来。
+    ask:
+      - 老朋友发来语音，有五十八秒。
+      - 「我路过你家楼下。」
+      - 「你还记得那首歌吗？」
     say:
       - 上一条消息，还是去年春节的。
       - 发来一张旧照片。
@@ -84,6 +96,7 @@ meters:
       text: 儿子放学回来，你坐在黑着的客厅里。他打电话给爸爸，说妈妈不太对。第二天，他们陪你去看了医生。
   pile:
     name: 攒下的家务
+    ask: 洗衣机响了，又是一桶。
     unit: 份
     limit: 6
     type: debt
@@ -114,7 +127,6 @@ guest:
   card: austen
   come: 有人推开大门走进来，问能不能借小桌子写点东西。
   bye: 「小小的桌子，也能装下整个世界。」
-tip: 每周新增 3 份家务。歇着最多补 1 格心情；见朋友、做自己的事，各最多补 2 格。
 weeks:
   - title: 第一条消息
     text: 老同学忽然发来消息：「你还在这座城市吗？」
@@ -189,7 +201,7 @@ badges:
         - 0
         - 0
   - id: c
-    name: 自己的一格
+    name: 自己的时间
     text: 三周里，每周都留了时间给自己
     if:
       act_every_week: self
@@ -209,3 +221,8 @@ look:
     son: '#d39a37'
     man: '#5b6f8c'
     friend: '#a5563f'
+  cast:
+    me: { age: 42, pronoun: she, hair: brown }
+    son: { age: 14, pronoun: he, hair: black }
+    man: { age: 45, pronoun: he, hair: black }
+    friend: { age: 42, pronoun: she, hair: auburn }

@@ -36,6 +36,10 @@ people:
     hold: 1
     up: 2
     far: 她还坐在屋里，窗帘开了一半。
+    ask:
+      - 「我伤口疼，扶我一下。」
+      - 她抱着膝盖，看着窗外。
+      - 「你觉得他像谁？」
     say:
       - 她看着宝宝，说：「我是不是做不好。」
       - 她说有点累，问你几点了。
@@ -53,6 +57,7 @@ me:
 meters:
   baby:
     name: 漏喂漏换
+    ask: 宝宝哭了。
     unit: 次
     limit: 5
     type: count
@@ -62,6 +67,7 @@ meters:
       text: 宝宝尿得很少，一直睡，叫不醒。医生留他住院观察。他会好的，你们坐在走廊里等。
   wound:
     name: 她硬撑着干活
+    ask: 她弯下腰，要去捡脏衣服。
     unit: 次
     limit: 4
     type: count
@@ -91,6 +97,7 @@ meters:
       text: 你抱着宝宝，在楼梯上晃了一下。邻居扶住了你们。姥姥当晚就来了。
   owed:
     name: 欠活
+    ask: 同事问：那份东西今天能给吗？
     unit: 份
     limit: 6
     type: debt
@@ -133,7 +140,6 @@ guest:
   card: seacole
   come: 有人推开大门走进来，背着一包草药，说想住两天。
   bye: 「哪里有人需要，哪里就是我的地方。」
-tip: 宝宝每周要你 3 格，家务要 1 格；家务没人做，她就自己起来做。连着低落要看医生，光靠陪不够。姥姥来了，你会少睡一点。
 weeks:
   - title: 出院
     text: 你还有一周陪产假。
@@ -233,3 +239,7 @@ look:
   extra: crib
   people:
     mom: '#a5563f'
+  cast:
+    me: { age: 33, pronoun: he, hair: black }
+    mom: { age: 31, pronoun: she, hair: black }
+    baby: { age: 0.1, pronoun: he, hair: black }

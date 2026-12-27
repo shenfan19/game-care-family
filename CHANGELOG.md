@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- 故事关改成和平常日子一样随时触发、随时响应：时间自己往前走，家人头上冒出话，点一下就过去，去晚了那件事就过去了。每次开局，谁先开口、说什么、什么时候来，都不一样，还会碰上下雨、跳闸、邻居送汤这样的小事。
+- 重要的抉择、夜里谁起、时空旅者来访，会在中途弹出来，限时决定，这时时间走得慢。可以随时停一下，关掉页面再回来接着过。
+- 不再有排九个格子的一页。九户人家的故事、红线、家人互相照顾、相册和小成就都还在。1.4.0 里玩到一半的关要从头来，相册不受影响。
+
+- Story levels now run in real time, like the everyday home: time moves by itself, people call out from where they stand, and a tap sends you over. Wait too long and the moment has passed. Who calls, when and with what words differs every time, and small surprises turn up: rain on the washing, a blown fuse, soup from a neighbour.
+- Decisions, nights and visitors come up along the way with a time limit; time runs slowly while one is open. The week can be paused at any moment and picked up again after closing the page.
+- The page with nine slots to fill is gone. The nine stories, the limits, the family looking after each other, the album and the small achievements all stay. A level left half way in 1.4.0 starts over; the album is kept.
+
 ## 1.4.0, 2026-12-26
 
 - 新增启动界面：打开游戏先看到一幅夜里亮着灯的家，从这里进故事关、平常日子、相册、设置和关于，右上角可以换语言。房间右上角的小房子回到这里。

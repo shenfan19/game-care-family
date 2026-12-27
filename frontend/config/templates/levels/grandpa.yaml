@@ -34,6 +34,10 @@ people:
     hold: 2
     up: 3
     far: 爷爷走两步就要坐下，说不用扶。
+    ask:
+      - 「水在哪儿？我自己够得着。」
+      - 爷爷撑着床沿，想坐起来。
+      - 「你小时候也摔过，记得不？」
     say:
       - 水杯是满的。他说：「不用管我。」
       - 说昨晚醒过，声音不大。
@@ -44,6 +48,10 @@ people:
     hold: 1
     up: 2
     far: 儿子戴着耳机，走在最后。
+    ask:
+      - 「爸，这道题你会吗？」
+      - 儿子在厨房门口站着，没走。
+      - 「爸，爷爷会好吗？」
     say:
       - 戴着耳机，「嗯」了一声。
       - 问了一句晚上吃什么。
@@ -54,6 +62,10 @@ people:
     hold: 1
     up: 2
     far: 妈妈站在楼门口，没有过来。
+    ask:
+      - 「你过来一下，说两句话。」
+      - 妈妈揉着肩膀，没出声。
+      - 「今天谁都没问我累不累。」
     say:
       - 话很少，吃完饭就回屋了。
       - 把饭热好了，自己先睡了。
@@ -80,6 +92,7 @@ meters:
       text: 皮肤破了，医生要他回医院。他一路没有说话，手抓着你的袖子。
   walk:
     name: 少走
+    ask: 「扶我走一趟？」
     unit: 趟
     limit: 4
     type: count
@@ -99,6 +112,7 @@ meters:
       text: 你在厨房坐到地上，起不来。姑姑连夜过来，把爷爷接走了。
   owed:
     name: 欠活
+    ask: 老板又发来一份活。
     unit: 份
     limit: 8
     type: debt
@@ -154,10 +168,9 @@ guest:
   card: nightingale
   come: 有人推开大门走进来，说自己照顾了太多人，想借一张床。
   bye: 「你把家人照顾得很好，请继续好好照顾他们。」
-tip: 每周至少陪爷爷走 2 趟，排给他的每格算 1 趟。没人专门起，漏换 2 次；他疏远时不肯叫人，再多漏 1 次。
 weeks:
   - title: 手术
-    text: 周四手术。医院有护士，夜里不用你换洗，只要排好家里。
+    text: 周四手术。医院有护士，夜里不用你换洗，先顾好家里。
     quiet: true
     need:
       owed: 2
@@ -210,7 +223,7 @@ weeks:
             miss:
               son: 1
       - name: 周五复查
-        note: 请假带他去，多欠 1 份活，算陪了他 2 格，不算走路。
+        note: 请假带他去，多欠 1 份活，算陪了他两回，不算走路。
         opts:
           - label: 请假带他去
             bond:
@@ -256,3 +269,8 @@ look:
     elder: '#777d86'
     son: '#d39a37'
     wife: '#a5563f'
+  cast:
+    me: { age: 44, pronoun: he, hair: black }
+    elder: { age: 78, pronoun: he, hair: white }
+    son: { age: 15, pronoun: he, hair: black }
+    wife: { age: 42, pronoun: she, hair: brown }

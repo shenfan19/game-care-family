@@ -1,0 +1,200 @@
+/* 故事关里时间在走的那一页：和平常日子一样的房间，家人头上冒出话，点了你就过去。
+   规则全在 src/core/level.js，这里每 0.1 秒推一次时间、按 r 画图，把点按交回去。 */
+(function (CY) {
+  const G = CY.game, V = CY.level, U = CY.ui = CY.ui || {};
+  const t = (k, v) => CY.t('level.' + k, v), esc = U.esc;
+  const STEP = 0.1, ZONE = 'living';
+  /* 房间里的位置，格子坐标：家人待着的地方，做各样事的地方 */
+  const SPOTS = [[1.0, 7.3], [2.6, 5.0], [6.9, 6.6], [0.9, 5.4], [5.7, 5.4], [3.2, 7.6]];
+  const PLACE = { home: [7.2, 5.6], cook: [6.6, 5.5], work: [4.9, 6.2], study: [4.9, 6.2], rest: [2.7, 6.0], self: [2.2, 7.2], play: [2.2, 7.2], door: [7.3, 7.5], lead: [5.1, 7.4] };
+  const ICON = { home: '🧺', cook: '🍳', work: '💼', study: '📚', rest: '🛋️', self: '🌿', play: '⚽', baby: '🍼', night: '🌙', guest: '🚪', event: '❗' };
+  const FX = { home: 'clean', cook: 'feed', rest: 'soothe', self: 'medicine', play: 'play', baby: 'feed' };
+  let host = null, L = null, r = null, timer = null, prev = 0, paused = false, seen = 0, kept = 0, moved = 0, doneCb = null, pos = {}, notes = [];
+
+  const x = p => esc(V.text(L, p));
+  const T = () => V.rules().live;
+  const sur = id => V.rules().surprises.find(q => q.id === id);
+  const $ = s => host.querySelector(s);
+  /* 屋里有谁：你、家人，还有不会自己走动的宝宝或老人 */
+  const cast = () => Object.keys(L.look.cast);
+  const figure = k => { const c = L.look.cast[k], look = L.look; return { species: { id: 'human' }, state: { mood: mood(k) }, person: { id: 'lv-' + L.id + '-' + k, age: c.age, pronoun: c.pronoun, appearance: { hair_color: c.hair, hair_style: c.pronoun === 'she' ? (c.age >= 60 ? 'bun' : 'long') : 'short', cloth: k === 'me' ? look.me : look.people[k] || '#a9b7c4' } } }; };   /* const-ok 造型 */
+  const mood = k => { const c = V.rules().scale; return k === 'me' ? r.s.me / c.max : k in r.s.people ? r.s.people[k] / c.max : 0.6; };   /* const-ok 表情 */
+  const nameOf = k => (k === 'me' ? esc(t('you')) : x(k in L.people ? `people.${k}.name` : `acts.${k}`));
+  const label = act => (act[0] === '!' ? esc(t('sur.' + act.slice(1))) : x('acts.' + act));
+  const line = o => (o.kind === 'task' ? x(`meters.${o.m}.ask`) : o.kind === 'wish' ? x(`people.${o.p}.ask.${o.line}`) : esc(t('sur.' + o.s)));
+  /* 一声喊画在谁头上：人就在人头上，家务在做家务的地方，突发的小事在门口 */
+  const where = act => (act[0] === '!' ? 'door' : act in L.look.cast ? act : act in PLACE ? act : 'lead');
+
+  /* 换了内容才重写，原来有焦点的按钮重写以后还在焦点上 */
+  const put = (n, html) => {
+    if (n._h === html) return false;
+    const a = document.activeElement, key = a && n.contains(a) && a.dataset.a;
+    n._h = html; n.innerHTML = html;
+    if (key) { const b = [...n.querySelectorAll('[data-a]')].find(q => q.dataset.a === key); if (b) b.focus({ preventScroll: true }); }
+    return true;
+  };
+  const at = (n, g) => { const W = CY.world, q = W.project('home', g[0], g[1]); n.style.left = q.x / W.vw('home') * 100 + '%'; n.style.top = q.y / W.vh('home') * 100 + '%'; n.style.setProperty('--z', Math.round(q.y)); };   /* const-ok 百分比 */
+  const move = (k, g) => {
+    const n = $(`.cx[data-k="${k}"]`), old = pos[k]; if (!n) return;
+    if (old && Math.abs(old[0] - g[0]) + Math.abs(old[1] - g[1]) < 0.05) return;   /* const-ok 几乎没动 */
+    pos[k] = g; at(n, g);
+    const dir = old ? CY.world.dirOf(g[0] - old[0], g[1] - old[1]) : '';
+    draw(k, dir || 'sw', dir ? '' : 'stand');
+    if (!dir) return;
+    n.classList.add('walking'); clearTimeout(n._w); n._w = setTimeout(() => { if (!host) return; n.classList.remove('walking'); face(k); }, 1100);   /* const-ok 与样式里走路的时长一致 */
+  };
+  /* 画一个人；--hd 是头顶离画框顶边有多远，气泡贴着头顶，和平常日子的算法一样 */
+  const draw = (k, dir, pose) => {
+    const n = $(`.cx[data-k="${k}"]`); if (!n) return; n.querySelector('.body').innerHTML = CY.avatar(figure(k), dir, pose);
+    const ims = [...n.querySelectorAll('.body image')].map(q => parseFloat(q.getAttribute('y'))).filter(v => !isNaN(v)), top = n.querySelector('.body svg[data-top]');
+    n.style.setProperty('--hd', Math.max(0, (ims.length ? Math.min(...ims) : top ? +top.dataset.top : 0) / 130).toFixed(3));   /* const-ok 画框高度 */
+  };
+  const face = k => draw(k, k.length % 2 ? 'se' : 'sw', r.cur && k === 'me' && ['rest', 'work', 'study'].includes(r.cur.act) ? 'sit' : 'stand');   /* const-ok 左右各一半 */
+  /* 站到他左边或右边，屏幕上错开一个身位，不出房间 */
+  const beside = g => (g[0] + 0.75 <= 7.6 && g[1] - 0.65 >= 4.9 ? [g[0] + 0.75, g[1] - 0.65] : [Math.max(0.7, g[0] - 0.75), Math.min(7.7, g[1] + 0.65)]);   /* const-ok 房间坐标 */
+  const fx = (k, act) => { const n = $(`.cx[data-k="${k}"] .fx`); if (n) { n.innerHTML = U.fxMarkup(act, 'human'); clearTimeout(n._t); n._t = setTimeout(() => { n.innerHTML = ''; }, U.fxDuration); } };
+
+  const html = () => `<div class="lvhead"><b class="lvwhen"></b><div class="lvday"><i></i></div><button data-a="pause" class="lvpause"></button></div>
+    <div class="lvmeters"></div>
+    <div class="room iso hasscene lvroom"><div class="scene"></div><div class="stage"></div><div class="lvstop" hidden><button class="primary" data-a="pause"></button></div></div>
+    <div class="lvacts"></div><div class="lvq"></div><div class="lvfeed" role="log" aria-live="polite"></div><div class="lvcardbox" aria-live="assertive"></div>`;
+
+  const build = () => {
+    const W = CY.world, room = $('.lvroom'), f = U.camFrame(ZONE);
+    room.style.aspectRatio = W.vw('home') + ' / ' + W.vh('home'); room.style.setProperty('--zoom', f.s.toFixed(3));   /* const-ok 小数位 */
+    for (const s of ['.scene', '.stage']) $(s).style.transform = `scale(${f.s}) translate(${-f.x * 100}%, ${-f.y * 100}%)`;   /* const-ok 百分比 */
+    $('.stage').innerHTML = [...cast(), 'home', 'work', 'door'].map(k => (k in L.look.cast
+      ? `<div class="cx${k === 'me' ? ' lead' : ''}" data-k="${k}"><div class="body"></div><div class="fx"></div><div class="pops"><div class="slot"></div></div><div class="nm"></div></div>`
+      : `<div class="cx lvplace" data-k="${k}"><div class="pops"><div class="slot"></div></div></div>`)).join('');
+    pos = {};
+    cast().forEach((k, i) => { if (k === 'me') move(k, PLACE.lead); else move(k, SPOTS[i - 1]); });
+    for (const k of ['home', 'work', 'door']) at($(`.cx[data-k="${k}"]`), PLACE[k]);
+  };
+
+  /* 气泡：每人头上只留最急的一件，其余收成数字；几个人同时喊，最急的展开成话，会叠住它的收成小标，点了一样过去 */
+  const bubbles = () => {
+    const taken = [r.cur, ...r.q].filter(Boolean).map(c => c.item), by = {};
+    for (const o of r.open) { let k = where(o.act); if (!$(`.cx[data-k="${k}"]`)) k = o.act in PLACE ? (['cook', 'home'].includes(o.act) ? 'home' : 'me') : 'me'; (by[k] = by[k] || []).push(o); }
+    const all = [...host.querySelectorAll('.cx')].map(n => { const list = (by[n.dataset.k] || []).sort((a, b) => a.until - b.until), o = list.find(q => !taken.includes(q.id)) || list[0]; return { n, list, o, going: !!o && taken.includes(o.id) }; });
+    const wide = window.innerWidth <= 480 ? 136 : 172, open = [], W = CY.world, box = $('.lvroom').getBoundingClientRect(), zoom = U.camFrame(ZONE).s * box.width / W.vw('home');   /* const-ok 气泡的宽，像素 */
+    for (const q of all.filter(a => a.o && !a.going).sort((a, b) => a.o.until - b.o.until)) {
+      const g = pos[q.n.dataset.k] || PLACE[q.n.dataset.k], c = W.project('home', g[0], g[1]), X = Math.max(wide / 2, Math.min(box.width - wide / 2, c.x * zoom - U.camFrame(ZONE).x * W.vw('home') * zoom)), Y = c.y * zoom;
+      q.full = open.every(e => Math.abs(e[0] - X) > wide || Math.abs(e[1] - Y) > 120); if (q.full) open.push([X, Y]);   /* const-ok 气泡加人的高，像素 */
+    }
+    for (const { n, list, o, going, full } of all) {
+      const h = !o ? '' : `<button class="bubble ${going ? 'chip' : full ? 'lvcall ' + o.kind : 'chip lvcall ' + o.kind}" data-a="call,${o.id}" aria-label="${line(o)}">${going ? '…' : !full ? `${o.kind === 'surprise' ? sur(o.s).icon : o.kind === 'task' ? ICON.event : '💬'}<span class="cd"></span>` : `${o.kind === 'surprise' ? sur(o.s).icon + ' ' : ''}${line(o)}${list.length > 1 ? ` <span class="mute">+${list.length - 1}</span>` : ''}<span class="cd"></span>`}</button>`;
+      if (put(n.querySelector('.slot'), h)) n.classList.toggle('talk', !!o);
+      const cd = n.querySelector('.cd'); if (cd) { const p = Math.max(0, (o.until - r.t) / o.life); cd.style.width = p * 100 + '%'; n.classList.toggle('lvlate', p < 0.35); } else n.classList.remove('lvlate');   /* const-ok 剩三分之一变色 */
+    }
+    if (host.querySelector('.bubble')) { for (const b of host.querySelectorAll('.cx .bubble')) b.style.translate = ''; U.fitBubbles($('.lvroom'), 4); spread(); }   /* const-ok 贴边留一点空 */
+  };
+  /* 压回框里以后仍叠着的再让一次：展开的话先占位，小标往旁边最近的空处挪 */
+  const spread = () => {
+    const box = $('.lvroom').getBoundingClientRect(), gap = 3, seen = [];   /* const-ok 像素 */
+    const hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+    const by = (a, x, y) => ({ left: a.left + x, right: a.right + x, top: a.top + y, bottom: a.bottom + y });
+    const bs = [...host.querySelectorAll('.cx .bubble')].sort((a, b) => a.classList.contains('chip') - b.classList.contains('chip'));
+    for (const b of bs) {
+      const a = b.getBoundingClientRect(); let to = a;
+      if (seen.some(q => hit(a, q))) {
+        const xs = [0], ys = [0];
+        for (const q of seen) { xs.push(q.right + gap - a.left, q.left - gap - a.right); ys.push(q.bottom + gap - a.top, q.top - gap - a.bottom); }
+        const free = xs.flatMap(x => ys.map(y => [x, y])).sort((m, n) => Math.hypot(...m) - Math.hypot(...n))
+          .find(([x, y]) => { const c = by(a, x, y); return c.left >= box.left && c.right <= box.right && c.top >= box.top && c.bottom <= box.bottom && !seen.some(q => hit(c, q)); });
+        if (free) { b.style.translate = free[0] + 'px ' + free[1] + 'px'; to = by(a, ...free); }
+      }
+      seen.push(to);
+    }
+  };
+  const names = z => {
+    for (const k of cast()) {
+      const n = $(`.cx[data-k="${k}"] .nm`), known = k === 'me' || k in L.people; if (!known) { put(n, `<b>${nameOf(k)}</b>`); continue; }
+      const now = k === 'me' ? r.s.me : r.s.people[k], to = k === 'me' ? z.state.me : z.state.people[k], word = to > now ? 'closer' : to < now ? 'away' : 'same';
+      put(n, `<b>${nameOf(k)}</b> <span class="lvto ${to > now ? 'up' : to < now ? 'down' : ''}" title="${k === 'me' ? '' : esc(t(word, { name: V.text(L, `people.${k}.name`) }))}">${to > now ? '↑' : to < now ? '↓' : '·'}</span><div class="bar mood"><i style="width:${mood(k) * 100}%"></i></div>`);
+    }
+  };
+  const meters = z => put($('.lvmeters'), Object.keys(L.meters).map(m => {
+    const M = L.meters[m], n = Math.min(M.limit, Math.round(M.type === 'streak' || !M.from ? r.s.meters[m] : r.meters[m])), risk = M.type === 'streak' ? z.state.meters[m] >= M.limit : n >= M.limit - 1;
+    return `<div class="lvmeter${risk ? ' hot' : ''}"><span>${x(`meters.${m}.name`)}</span><span class="lvpips" role="img" aria-label="${n} / ${M.limit}">${Array.from({ length: M.limit }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</span></div>`;
+  }).join(''));
+  const actions = () => {
+    const full = r.out || r.q.length >= T().queue, owed = a => Object.keys(L.meters).filter(m => L.meters[m].from === a && L.meters[m].type === 'debt').reduce((s, m) => s + r.meters[m], 0);
+    put($('.lvacts'), Object.keys(L.acts).map(a => { const n = r.open.filter(o => o.act === a).length + owed(a); return `<button data-a="act,${a}"${full ? ' disabled' : ''}>${ICON[a] || '🤝'} ${label(a)}${n ? ` <b class="lvn">${n}</b>` : ''}</button>`; }).join('')
+      + (L.help && r.w >= (L.help.from || 0) ? `<button class="lvhelp" data-a="ask"${V.canHelp(L, r) ? '' : ' disabled'}>🙋 ${x('help.label')}</button>` : ''));
+  };
+  const queue = () => {
+    put($('.lvq'), r.out ? `<p class="lvwarn">${x(r.out.text)}</p>` : !r.cur ? `<p class="mute">${esc(t(r.open.length ? 'waiting' : 'calm'))}</p>`
+      : [r.cur, ...r.q].map((c, i) => `<button data-a="drop,${i - 1}"${c.sure ? ' disabled' : ''} class="${i ? '' : 'now'}" title="${esc(t('drop'))}">${c.act[0] === '!' ? sur(c.act.slice(1)).icon : ICON[c.act] || '🤝'} ${c.act[0] === '!' ? '' : label(c.act)}${c.sure ? '' : ' ✕'}${i ? '' : '<i></i>'}</button>`).join(''));
+    const bar = $('.lvq .now i'); if (bar) bar.style.width = Math.min(1, (r.t - r.cur.from) / (r.cur.until - r.cur.from)) * 100 + '%';   /* const-ok 百分比 */
+  };
+  const card = () => {
+    const c = r.card, box = $('.lvcardbox'); let h = '';
+    if (c) {
+      const q = c.kind === 'event' ? `weeks.${r.w}.events.${c.i}.` : '', e = c.kind === 'event' ? L.weeks[r.w].events[c.i] : null;
+      const text = c.kind === 'night' ? `<b>${ICON.night} ${x('night_name')}</b>` : c.kind === 'guest' ? `<b>${ICON.guest} ${x('guest.come')}</b><p class="mute">${esc(V.guestText(L, 'name'))} · ${esc(V.guestText(L, 'era'))}<br>${esc(t('guest_note'))}</p>` : `${e.name ? `<b>${x(q + 'name')}</b> ` : ''}${x(q + 'note')}`;
+      const word = k => (c.kind === 'night' ? x(`nights.${k}.label`) : c.kind === 'guest' ? (k === 'none' ? esc(t('guest_none')) : nameOf(k)) : e.opts[+k].act ? label(e.opts[+k].act) : x(`${q}opts.${k}.label`));
+      h = `<div class="lvask"><div>${text}</div><div class="lvopts">${V.options(L, r).map(o => `<button data-a="pick,${o.k}"${o.off ? ' disabled' : ''}>${word(o.k)}</button>`).join('')}</div><span class="cd"></span></div>`;
+    }
+    put(box, h); const cd = box.querySelector('.cd'); if (cd) cd.style.width = Math.max(0, (c.until - r.t) / c.life) * 100 + '%';   /* const-ok 百分比 */
+  };
+  const clock = () => {
+    const i = V.slotOf(L, r), p = (r.t / T().slot) % 1, hr = 7 + p * 15.5;   /* const-ok 天色，从清早到夜里 */
+    put($('.lvwhen'), `${esc(t('week_n', { n: r.w + 1 }))} · ${x('slots.' + i)}`); $('.lvday i').style.width = Math.min(1, r.t / V.length(L)) * 100 + '%';
+    const night = (r.card && r.card.kind === 'night') || hr >= 20, look = night ? 21 : hr >= 17 ? 18 : 12, sc = $('.scene');   /* const-ok 天色 */
+    if (sc.dataset.h !== String(look)) { sc.dataset.h = look; sc.innerHTML = CY.iso.svg('home', look, U.zoneDef(ZONE).rooms).replace(/\bwc(\d+)/g, 'lvwc$1'); $('.lvroom').style.setProperty('--tint', night ? 'rgba(40,45,100,.22)' : look === 18 ? 'rgba(255,150,80,.10)' : 'transparent'); }   /* const-ok 天色 */
+    put($('.lvpause'), esc(t(paused ? 'go_on' : 'pause'))); $('.lvstop').hidden = !paused; put($('.lvstop button'), esc(t('go_on')));
+  };
+  /* 新发生的事：谁走到谁身边，出什么声音，记哪一行 */
+  const note = (s, warn) => { notes.unshift(`<p${warn ? ' class="lvwarn"' : ''}>${s}</p>`); notes.length = Math.min(notes.length, 4); };   /* const-ok 只留几行 */
+  const NEWS = {
+    call: () => CY.sound.sfx('ask'), card: () => CY.sound.sfx('event'), more: e => { note(x(`meters.${e.m}.ask`)); CY.sound.sfx('ask'); },
+    worse: e => { note(esc(t('more', { name: V.text(L, `meters.${e.m}.name`), amount: t('amount', { n: r.meters[e.m], unit: V.text(L, `meters.${e.m}.unit`) }) })), true); CY.sound.sfx('event'); },
+    missed: e => note(esc(t('missed', { name: V.text(L, `people.${e.p}.name`) }))), passed: e => { if (sur(e.s).miss) note(esc(t('passed'))); }, silent: () => note(esc(t('silent')), true),
+    lost: e => { note(x(e.text), true); move('me', PLACE.rest); }, help: () => note(x('help.label')),
+    go: e => { const k = where(e.act); move('me', k === 'me' || k === 'lead' ? PLACE.lead : k in pos ? beside(pos[k]) : PLACE[k]); },
+    done: e => { const k = where(e.act), who = k in pos ? k : 'me'; fx(who, FX[e.act] || 'hand'); face('me'); CY.sound.sfx('done'); },
+    net: e => { note(x(`net.${e.i}.say`)); if (e.to) { move(e.from, beside(pos[e.to])); fx(e.to, 'hand'); } else fx(e.from, 'hand'); CY.sound.sfx('done'); },
+  };
+  const news = () => { for (const e of r.log) if (e.n > seen) { seen = e.n; if (NEWS[e.kind]) NEWS[e.kind](e); } put($('.lvfeed'), notes.join('')); };
+  /* 没事的时候家人自己换个地方待着；正在喊你的、你正在陪的不动 */
+  const wander = () => {
+    if (r.t - moved < T().wander) return; moved = r.t;
+    const free = Object.keys(L.people).filter(k => !r.open.some(o => o.act === k) && !(r.cur && r.cur.act === k)); if (!free.length) return;
+    const used = Object.values(pos), empty = SPOTS.filter(s => used.every(q => Math.hypot(q[0] - s[0], q[1] - s[1]) > 0.8));   /* const-ok 不站到别人身上 */
+    if (empty.length) move(free[Math.floor(Math.random() * free.length)], empty[Math.floor(Math.random() * empty.length)]);
+  };
+  const paint = () => { const z = V.settle(L, r); clock(); news(); names(z); meters(z); bubbles(); card(); actions(); queue(); };
+  const keep = () => { if (r && !r.over) V.keep(L, r); };
+  const beat = () => {
+    const now = performance.now(); let dt = Math.min(1, (now - prev) / 1000); prev = now;   /* const-ok 毫秒 */
+    if (paused) return;
+    for (; dt > 0 && !r.over; dt -= STEP) V.tick(L, r, Math.min(STEP, dt));
+    if (r.over) { const f = doneCb, w = r; U.levelRoom.stop(true); return f(w); }
+    wander(); paint();
+    if (r.t - kept > T().save) { kept = r.t; keep(); }
+  };
+  const pause = on => { paused = on; prev = performance.now(); paint(); if (on) keep(); };
+
+  U.levelRoom = {
+    html,
+    start(body, level, run, hold, done) {
+      host = body; L = level; r = run; doneCb = done; paused = hold; notes = []; seen = hold ? r.uid : 0; kept = moved = r.t; prev = performance.now();
+      build(); paint(); keep(); timer = setInterval(beat, STEP * 1000);   /* const-ok 毫秒 */
+    },
+    stop(over) { if (!host) return; clearInterval(timer); if (!over) keep(); host = r = null; },
+    act(a, args) {
+      if (!host) return;
+      if (a === 'pause') return pause(!paused);
+      if (paused) pause(false);
+      if (a === 'call') { const o = r.open.find(q => q.id === +args[0]); if (o) V.order(L, r, o.act, o.id); }
+      else if (a === 'act') V.order(L, r, args[0]);
+      else if (a === 'drop') V.cancel(L, r, +args[0]);
+      else if (a === 'pick') V.choose(L, r, args[0]);
+      else if (a === 'ask') V.askHelp(L, r);
+      paint();
+    },
+    /* 点家人的身子也算去找他 */
+    tap(ev) { const n = ev.target.closest('.cx[data-k]'); if (host && n && n.dataset.k in L.acts && !ev.target.closest('button')) U.levelRoom.act('act', [n.dataset.k]); },
+  };
+  document.addEventListener('visibilitychange', () => { if (host && document.hidden && !paused) pause(true); });
+})(globalThis.CY = globalThis.CY || {});

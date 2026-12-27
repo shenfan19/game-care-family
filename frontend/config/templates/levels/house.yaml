@@ -35,6 +35,10 @@ people:
     hold: 1
     up: 3
     far: 孩子在屋里画画，画上没有你。
+    ask:
+      - 「妈妈，你看我画的！」
+      - 孩子拽着你的衣角。
+      - 「妈妈，奶奶为什么骂人？」
     say:
       - 「妈妈你别生气，我自己写。」
       - 举着画等你回头。
@@ -48,6 +52,10 @@ people:
     hold: 1
     up: 2
     far: 丈夫背对着大家坐着。
+    ask:
+      - 「帮我把鞋带系一下。」
+      - 丈夫把遥控器摔在沙发上。
+      - 「我是不是拖累你们了。」
     say:
       - 「我现在就是个废人。」
       - 自己练了两下，没吭声。
@@ -58,6 +66,10 @@ people:
     hold: 1
     up: 2
     far: 婆婆在里屋，还在说。
+    ask:
+      - 「这个家就我一个人操心！」
+      - 婆婆把碗放得很响。
+      - 「他昨天又没认出我。」
     say:
       - 「这个家没有我早散了。」从早说到晚。
       - 叹了口气，把菜择了。
@@ -75,6 +87,7 @@ me:
 meters:
   lost:
     name: 公公没人看着
+    ask: 公公在拧大门的锁。
     unit: 次
     limit: 4
     type: count
@@ -84,6 +97,7 @@ meters:
       text: 找了一夜。天亮时，环卫工人在桥下陪他坐着。他说他在等下班。医生建议先住进照护机构。
   drill:
     name: 丈夫落下的复健
+    ask: 丈夫该做复健了。
     unit: 次
     limit: 3
     type: count
@@ -103,6 +117,7 @@ meters:
       text: 你在长椅上坐到半夜，手机响了十几次。第二天，你打了求助电话。有人接了。
   cash:
     name: 还缺的钱
+    ask: 又来了一张账单。
     unit: 份
     limit: 6
     type: debt
@@ -159,7 +174,6 @@ guest:
   card: du_fu
   come: 有人推开大门走进来，衣裳单薄，问能不能避避风。
   bye: 「暖和了，诗里才有力气。」
-tip: 公公每周要 2 格有人看着，丈夫复健要 1 格，挣钱要 2 格。婆婆疏远时整天念叨，你每周多累 1 格；她不疏远，会替你看公公 1 格。
 weeks:
   - title: 早饭
     text: 六点半，四个人同时叫你。
@@ -282,3 +296,9 @@ look:
     kid: '#d39a37'
     man: '#5b6f8c'
     gran: '#9a8aa0'
+  cast:
+    me: { age: 38, pronoun: she, hair: black }
+    kid: { age: 8, pronoun: she, hair: black }
+    man: { age: 40, pronoun: he, hair: black }
+    gran: { age: 68, pronoun: she, hair: gray }
+    dad: { age: 72, pronoun: he, hair: white }

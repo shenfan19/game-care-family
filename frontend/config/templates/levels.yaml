@@ -5,7 +5,7 @@ order: [grandpa, afternoon, newborn, couple, house, granny, teen, child, summer]
 scale: { min: 1, max: 5 }
 # Which of the three sentences a person shows: up to low the first, up to mid the second, above that the third.
 mood: { low: 2, mid: 3 }
-# The lead at or below this state loses these slots the following week.
+# The lead at or below this state is down during these slots the following week.
 lost: { at: 1, slots: [7, 8] }
 # A person at or above this closeness can be asked to help, or to take the night.
 ask_min: 3
@@ -16,3 +16,30 @@ gain_cap: 3
 hurt_cap: 2
 # What the family member who looks after the visitor gains.
 host_gain: 1
+# The week runs by itself. All times are seconds of game time.
+live:
+  slot: 10          # one slot of the calendar; a week is nine of them
+  take: 7.5         # looking after someone or doing one job, the walk over included; a meter may set its own take
+  errand: 3         # a small surprise
+  queue: 3          # how many things the lead can keep in mind
+  idle_cap: 1       # visits a week that count although nobody called
+  extra: 0.5        # chance that a person calls once more than needed to come closer
+  slow: 0.35        # how fast time runs while a decision is open
+  first: [0.8, 2.2] # somebody calls this soon after the week begins
+  wander: 11        # how often somebody moves to another place in the room
+  save: 5           # how often the running week is written down
+  # How long a call waits before it is gone, and how long a decision waits.
+  wait: { task: [17, 25], wish: [15, 23], surprise: [9, 13], card: 11 }
+  # When things may start, as a part of the week.
+  when: { count: [0.02, 0.8], debt: [0.01, 0.7], wish: [0.02, 0.84], surprise: [0.08, 0.85], side: [0.3, 0.7], night: [0.5, 0.85], guest: [0.08, 0.25], net: [0.35, 0.9] }
+  # What a decision left open costs the lead when nobody else is let down by it.
+  silent: 1
+  surprises: { min: 1, max: 3 }
+# Small things that happen in any home. ok when the lead sees to it, miss when not.
+surprises:
+  - { id: rain, icon: "\U0001F327️", miss: -0.5 }
+  - { id: soup, icon: "\U0001F372", ok: 0.5 }
+  - { id: leak, icon: "\U0001F4A7", miss: -0.5 }
+  - { id: parcel, icon: "\U0001F4E6", ok: 0.5 }
+  - { id: fuse, icon: "\U0001F4A1", miss: -0.5 }
+  - { id: cat, icon: "\U0001F408", ok: 0.5 }

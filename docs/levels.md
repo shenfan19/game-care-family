@@ -1,22 +1,25 @@
 # Story levels
 
-"A Few Weeks in Another Home" is a set of short levels beside the everyday household. The title screen opens them. One turn is one week; a level takes three or four weeks.
+"A Few Weeks in Another Home" is a set of short levels beside the everyday household. The title screen opens them. A level takes three or four weeks, and a week runs by itself in about a minute and a half.
 
-## A week
+## A running week
 
-- Nine slots: five on weekdays, four at the weekend. Each slot goes to one person, one duty, or rest. An appointment fixes its slot and leaves two choices.
-- Some weeks also ask who gets up at night, whether to ask for help, and one decision that takes no slot.
-- When everything is chosen, the page shows where each limit will end up. Nothing is random.
+- At the start of a week the game draws up who will call, when, and with which line. The draw is new every time. Somebody always calls within the first seconds.
+- A call shows over the person's head and waits for a limited time. Tapping it, the person or the button below the room sends the lead over. The lead does one thing at a time and can keep three more in mind.
+- A call answered counts as time with that person. Visits without a call count once a week per person. A `count` call left alone adds one to its limit; a wish left alone just passes. Work of the `debt` kind does not go away: it piles up until it is done.
+- Each week has its story decisions, on some weeks a night, and one to three small surprises. A decision has a time limit, and time runs slowly while it is open. Left open, everyone who could have been let down is.
+- Asking for help is one button, open whenever the level allows it.
+- The week can be paused, and pauses by itself when the page is hidden.
 
 ## State
 
-- Every person has a closeness from 1 to 5, and so has the lead's own strength. The page shows them as sentences, not numbers.
-- Limits are always visible. `count` only goes up, `debt` can be worked off, `streak` counts weeks in a row. A limit reached ends the level; the player can try the same week again.
+- Every person has a closeness from 1 to 5, and so has the lead's own strength. The bar under a name shows it, and the arrow shows where it is heading if the week ended now.
+- Limits are always visible. `count` only goes up and ends the level at once; `debt` can be worked off and `streak` counts weeks in a row, both are checked when the week ends. After a failure the same week can be tried again.
 - A level has no score and no stars. The ending picture shows who stands close, and a level with a failure also has a picture for it.
 
 ## Looking after each other
 
-- A family member who is close enough looks after someone else without being asked (`net`). These acts are listed at the start of the week and again at the ending.
+- A family member who is close enough looks after someone else without being asked (`net`). It happens at some moment of the week, in the room, and is listed again at the ending.
 - In one week of every level a visitor walks in. The player picks who looks after the visitor. That person gains one step of closeness and has no hands free for the others that week. Visitors do no housework.
 
 ## Separate from the everyday household
@@ -31,7 +34,8 @@ Levels read nothing from the household and write nothing to it: no money, visito
 | `frontend/config/templates/levels/<id>.yaml` | one level: numbers, Chinese text, sources |
 | `frontend/locales/level_<lang>.js` | translations by the same structure; a language without one reads English |
 | `frontend/locales/level_ui.js` | interface text in nine languages |
-| `frontend/src/core/level.js` | rules, replay and saving |
+| `frontend/src/core/level.js` | rules and saving |
+| `frontend/src/ui/level_room.js` | the room while the week runs |
 | `frontend/src/ui/level.js` | the pages, with the album |
 | `frontend/src/ui/title.js`, `frontend/assets/home.svg` | the title screen and its picture |
 | `frontend/tests/level_test.js` | references, solvability, translations, saves |
@@ -42,8 +46,8 @@ After editing YAML run `node tools/build_config.js`.
 
 ## Save
 
-`world/<world id>/levels.yaml` keeps the weekly choices of levels in progress, the endings seen, the small things done and the visitors' keepsakes. The state of a level in progress is computed again from the choices, so a rule change can send a run back to the week where the old choices no longer fit.
+`world/<world id>/levels.yaml` keeps, for each level in progress, the week, the state at its start, what was done in the finished weeks and the running week itself; also the endings seen, the small things done and the visitors' keepsakes. A running week that no longer fits the rules is dropped and the week starts again.
 
 ## Numbers
 
-Counts and slots are game rules, not medical standards. The facts shown with each level link to their source.
+Counts and times are game rules, not medical standards. The facts shown with each level link to their source.

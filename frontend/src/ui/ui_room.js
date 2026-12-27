@@ -315,10 +315,10 @@
   };
 
   /* 对话气泡不出框，不互相压：每次画完量一下。超出左右就往里挪，尖角仍指着说话的人；顶上放不下就压低一点；两个气泡重叠，后面的往上让 */
-  U.fitBubbles = function (root) {
+  U.fitBubbles = function (root, gap = 44) {   /* gap 是顶上给角落按钮留的高度 */
     const rr = root.getBoundingClientRect(), bs = [...root.querySelectorAll('.cx .bubble')];
     for (const b of bs) { b.style.marginLeft = ''; b.style.transform = ''; b.style.setProperty('--dx', '0px'); }
-    const top = rr.top + 44;
+    const top = rr.top + gap;
     for (const b of bs) {
       const r = b.getBoundingClientRect();
       let dx = 0, dy = 0;

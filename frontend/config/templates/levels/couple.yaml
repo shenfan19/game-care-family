@@ -34,6 +34,10 @@ people:
     hold: 2
     up: 3
     far: 奶奶坐在窗边，没有下楼。
+    ask:
+      - 「老头子，扶我起来。」
+      - 奶奶够不着桌上的梳子。
+      - 「今天外头天好不好？」
     say:
       - 她说：「把我送走吧，你轻省点。」
       - 她自己扶着桌子，站了一会儿。
@@ -44,6 +48,10 @@ people:
     hold: 1
     up: 3
     far: 孙子抱着手机，在等妈妈的电话。
+    ask:
+      - 「爷爷，这个字怎么念？」
+      - 孙子在门口踢鞋，想出去玩。
+      - 「妈妈今天打电话了吗？」
     say:
       - 问妈妈什么时候回来，问完就不说话了。
       - 趴在饭桌上写作业。
@@ -62,6 +70,7 @@ me:
 meters:
   meal:
     name: 将就的饭
+    ask: 到饭点了，锅还是凉的。
     unit: 顿
     limit: 4
     type: count
@@ -71,6 +80,7 @@ meters:
       text: 老师打来电话，说孩子中午只带了一个馒头。女儿请了假，连夜赶回来。
   body:
     name: 没顾自己身体
+    ask: 你该量血压了。
     unit: 次
     limit: 3
     type: count
@@ -133,7 +143,6 @@ guest:
   card: su_shi
   come: 有人推开大门走进来，闻了闻，问锅里是什么。
   bye: 「日子好不好，先看这一顿。」
-tip: 每周要做 3 格饭，顾自己身体 1 格。你年纪大了，歇着一周最多补 2 格。
 weeks:
   - title: 照常
     text: 女儿在电话里问家里怎么样。你说：都好。
@@ -228,3 +237,7 @@ look:
   people:
     wife: '#9a8aa0'
     kid: '#d39a37'
+  cast:
+    me: { age: 73, pronoun: he, hair: white }
+    wife: { age: 71, pronoun: she, hair: gray }
+    kid: { age: 8, pronoun: he, hair: black }

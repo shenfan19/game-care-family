@@ -1,7 +1,6 @@
-/* 故事关：一周一回合，排这一周陪谁、赶工还是歇着。规则只有这一份，数和中文都在 templates/levels.yaml 与 templates/levels/<关>.yaml，
-   其他语言在 locales/level_<语言>.js 里按路径覆盖。和「平常日子」互不相通：不读家里的钱和来客，也不写回去。
-   一次选择 pick：{ slots: [行动名，约定占的格子写选项下标], side: [不占格子的事选了第几项], night, help, guest }；guest 是招呼客人的家人，'none' 是让客人自己歇。
-   存档只记每周的 pick，局面由它们重新算出来 */
+/* 故事关：时间自己往前走，家人随时会喊你，点了就去；一关三四周，每周一段。规则只有这一份，数和中文都在 templates/levels.yaml 与
+   templates/levels/<关>.yaml，其他语言在 locales/level_<语言>.js 里按路径覆盖。和「平常日子」互不相通：不读家里的钱和来客，也不写回去。
+   正在过的一周 r 是一个普通对象，不含函数和引用，可以原样存档。界面只调 V.tick、V.order、V.cancel、V.choose、V.askHelp，看 r 画图 */
 (function (CY) {
   const G = CY.game, store = CY.store;
   const V = CY.level = {};
@@ -25,96 +24,185 @@
     for (const k in L.meters) s.meters[k] = 0;
     return s;
   };
-  /* 这一周排不了的格子：{ 下标: 原因在文字里的路径 } */
-  V.lost = (L, s) => {
-    const out = {}, r = V.rules();
-    for (const k in L.people) { const x = L.people[k].low; if (x && s.people[k] <= r.mood.low) out[x.slot] = `people.${k}.low.text`; }
-    if (s.me <= r.lost.at) for (const i of r.lost.slots) out[i] = 'me.lost';
-    return out;
-  };
-  V.eventAt = (L, w, slot) => L.weeks[w].events.findIndex(e => e.slot === slot);
-  V.canHelp = (L, s, w) => !!L.help && w >= (L.help.from || 0) && !(L.help.once && s.helped) && (!L.help.who || s.people[L.help.who] >= V.rules().ask_min);
+  V.canHelp = (L, r) => !!L.help && !r.help && !r.out && r.w >= (L.help.from || 0) && !(L.help.once && r.s.helped) && (!L.help.who || r.s.people[L.help.who] >= V.rules().ask_min);
   V.canNight = (L, s, k) => { const n = L.nights[k]; return !n.need || s.people[n.need] >= V.rules().ask_min; };
   V.nightOn = (L, w) => !!L.nights && !L.weeks[w].quiet;
   V.guestOn = (L, w) => !!L.guest && L.guest.week === w;
   /* 家里谁够亲近，谁就自己去照顾别人；招呼客人的那位这周腾不出手。返回 net 的下标 */
   V.net = (L, s, host) => L.net.map((x, i) => i).filter(i => { const x = L.net[i]; return s.people[x.from] >= (x.min || V.rules().net_min) && x.from !== host; });
-
-  V.blank = (L, s, w, prev) => {
-    const g = V.lost(L, s);
-    return { slots: L.slots.map((_, i) => (V.eventAt(L, w, i) >= 0 || g[i] ? null : prev && typeof prev.slots[i] === 'string' ? prev.slots[i] : null)), side: L.weeks[w].events.map(() => null), night: null, help: false, guest: null };
-  };
-  V.choice = (L, w, pick, i) => { const e = L.weeks[w].events[i]; return e.slot === undefined ? pick.side[i] : pick.slots[e.slot]; };
-  /* 排满了没有，而且每一项都是现在能选的 */
-  V.ready = (L, s, w, pick) => {
-    if (!pick || !Array.isArray(pick.slots) || !Array.isArray(pick.side) || pick.slots.length !== L.slots.length) return false;
-    const g = V.lost(L, s), W = L.weeks[w];
-    if (!W.events.every((e, i) => { const c = V.choice(L, w, pick, i); return Number.isInteger(c) && c >= 0 && c < e.opts.length; })) return false;
-    if (!pick.slots.every((k, i) => V.eventAt(L, w, i) >= 0 || (g[i] ? k === null : typeof k === 'string' && has(L.acts, k)))) return false;
-    if (V.nightOn(L, w) ? !(pick.night && has(L.nights, pick.night) && V.canNight(L, s, pick.night)) : pick.night) return false;
-    if (V.guestOn(L, w) ? !(pick.guest === 'none' || (pick.guest && has(L.people, pick.guest))) : pick.guest) return false;
-    return !pick.help || V.canHelp(L, s, w);
-  };
-  /* 每种行动排了几格，约定占的那格也算 */
-  V.tally = (L, s, w, pick) => {
-    const n = {}, g = V.lost(L, s);
-    for (const k in L.acts) n[k] = 0;
-    pick.slots.forEach((k, i) => { if (k === null || g[i]) return; const j = V.eventAt(L, w, i); n[j >= 0 ? L.weeks[w].events[j].opts[k].act : k]++; });
-    return n;
-  };
   const quirkOn = (q, s, w) => (q.from_week === undefined || w >= q.from_week) && (!q.helped || s.helped) && Object.keys(q.person_max || {}).every(k => s.people[k] <= q.person_max[k]);
 
-  /* 过完一周。返回新局面、到头的红线、各红线变化、谁照顾了谁、谁招呼了客人。不改传进来的局面 */
-  V.step = (L, s, w, pick) => {
-    const R = V.rules(), W = L.weeks[w], n = V.tally(L, s, w, pick), add = {}, sup = {}, near = {}, bond = {}, reset = [];
-    const next = { people: {}, meters: {}, me: 0, helped: s.helped };
-    let me = 0;
-    W.events.forEach((e, i) => {
-      const o = e.opts[V.choice(L, w, pick, i)];
-      plus(bond, o.bond); plus(near, o.miss, -1); plus(add, o.add); plus(sup, o.sup);
-      me += o.me || 0; if (o.reset) reset.push(o.reset);
-    });
-    if (V.nightOn(L, w)) { const x = L.nights[pick.night]; me -= x.me || 0; plus(near, x.who, -1); plus(add, x.add); }
-    if (pick.help) { const x = L.help; plus(sup, x.sup); plus(add, x.add); plus(near, x.cost, -1); me -= x.me || 0; if (x.once) next.helped = true; }
-    const host = V.guestOn(L, w) && pick.guest !== 'none' ? pick.guest : null, did = V.net(L, s, host);
-    if (host) near[host] = (near[host] || 0) + R.host_gain;
-    for (const i of did) { const x = L.net[i]; if (x.to) near[x.to] = (near[x.to] || 0) + 1; plus(sup, x.sup); me += x.me || 0; }
-    for (const q of L.quirks || []) if (quirkOn(q.when, s, w)) { plus(add, q.add); plus(sup, q.sup); me += q.me || 0; }
-    for (const k in L.people) {
-      const p = L.people[k], c = (n[k] || 0) + (bond[k] || 0);
-      next.people[k] = s.people[k] + (c >= p.up ? 1 : c >= p.hold ? 0 : -1) + (near[k] || 0);
+  /* ---------- 过一周 ---------- */
+  V.rnd = () => Math.random();
+  const between = a => a[0] + V.rnd() * (a[1] - a[0]), any = a => a[Math.floor(V.rnd() * a.length)];
+  V.length = L => L.slots.length * V.rules().live.slot;
+  V.slotOf = (L, r) => Math.min(L.slots.length - 1, Math.floor(r.t / V.rules().live.slot));
+  const say = (r, kind, x) => { r.log.push(Object.assign({ n: ++r.uid, kind }, x)); if (r.log.length > 24) r.log.shift(); };   /* const-ok 只留最近的几条，够界面显示 */
+  /* 同一类事在一周里均匀散开，每段里随机挑时刻，不会全挤在一起 */
+  const scatter = (n, range, len) => Array.from({ length: n }, (_, i) => between([range[0] + (range[1] - range[0]) * i / n, range[0] + (range[1] - range[0]) * (i + 1) / n]) * len);
+
+  /* 排出这一周会发生什么。什么时候、谁先开口、说哪句，每次都不一样 */
+  V.start = (L, s, w) => {
+    const R = V.rules(), T = R.live, len = V.length(L), W = L.weeks[w], plan = [], put = (at, kind, x) => plan.push(Object.assign({ at, kind }, x));
+    const r = { v: 1, w, t: 0, s: JSON.parse(JSON.stringify(s)), meters: { ...s.meters }, n: {}, idle: {}, bond: {}, near: {}, bank: {}, me: 0, reset: [], choice: W.events.map(() => null), did: [], host: null, help: false, out: null, open: [], q: [], cur: null, card: null, log: [], uid: 0, over: null };
+    for (const k in L.acts) r.n[k] = 0;
+    for (const m in W.need) { const M = L.meters[m]; if (M.from) for (const at of scatter(W.need[m], T.when[M.type], len)) put(at, 'task', { m }); }
+    for (const p in L.people) {
+      const own = Object.keys(W.need).filter(m => L.meters[m].from === p).reduce((a, m) => a + W.need[m], 0);
+      const n = Math.max(1, L.people[p].up - own + (V.rnd() < T.extra ? 1 : 0)); let last = -1;
+      for (const at of scatter(n, T.when.wish, len)) { let line; do line = Math.floor(V.rnd() * L.people[p].ask.length); while (line === last); last = line; put(at, 'wish', { p, line }); }
     }
-    let gain = 0;
-    for (const k in L.me.gain) gain += Math.min(L.me.gain[k], n[k] || 0);
-    next.me = clamp(s.me - L.me.tire + Math.min(R.gain_cap, gain) + me);
-    const delta = {};
-    for (const k in L.meters) {
-      const m = L.meters[k]; if (m.type === 'streak') continue;
-      const got = (sup[k] || 0) + (m.from ? n[m.from] || 0 : 0), need = W.need[k] || 0, more = add[k] || 0;
-      next.meters[k] = m.type === 'debt' ? Math.max(0, s.meters[k] + need + more - got) : s.meters[k] + Math.max(0, need - got) + more;
-      delta[k] = next.meters[k] - s.meters[k];
-      if (m.hurt && delta[k] > 0) next.people[m.hurt] -= Math.min(R.hurt_cap, delta[k]);
-    }
-    for (const k in L.people) next.people[k] = clamp(next.people[k]);
-    for (const k in L.meters) {
-      const m = L.meters[k]; if (m.type !== 'streak') continue;
-      const v = m.of === 'me' ? next.me : next.people[m.of];
-      next.meters[k] = reset.includes(k) || v > m.at ? 0 : s.meters[k] + 1; delta[k] = next.meters[k] - s.meters[k];
-    }
-    return { state: next, fail: Object.keys(L.meters).find(k => next.meters[k] >= L.meters[k].limit) || null, delta, did, host };
+    W.events.forEach((e, i) => put(e.slot === undefined ? between(T.when.side) * len : e.slot * T.slot, 'event', { i }));
+    if (V.nightOn(L, w)) put(between(T.when.night) * len, 'night');
+    if (V.guestOn(L, w)) put(between(T.when.guest) * len, 'guest');
+    for (const i of V.net(L, s)) put(between(T.when.net) * len, 'net', { i });
+    (L.quirks || []).forEach((q, i) => { if (quirkOn(q.when, s, w)) put(0, 'quirk', { i }); });
+    const pool = R.surprises.slice();
+    for (const at of scatter(T.surprises.min + Math.floor(V.rnd() * (T.surprises.max - T.surprises.min + 1)), T.when.surprise, len)) put(at, 'surprise', { id: pool.splice(Math.floor(V.rnd() * pool.length), 1)[0].id });
+    for (const k in L.people) { const x = L.people[k].low; if (x && s.people[k] <= R.mood.low) put(x.slot * T.slot, 'lost', { text: `people.${k}.low.text` }); }
+    if (s.me <= R.lost.at) for (const i of R.lost.slots) put(i * T.slot, 'lost', { text: 'me.lost' });
+    const calls = plan.filter(x => x.kind === 'wish' || (x.kind === 'task' && L.meters[x.m].type === 'count')).sort((a, b) => a.at - b.at)[0];
+    if (calls) calls.at = Math.min(calls.at, between(T.first));
+    r.plan = plan.sort((a, b) => a.at - b.at);
+    return r;
   };
 
-  /* 从头把每周的选择重算一遍。规则改过、旧选择对不上时停在对不上的那一周 */
-  V.replay = (L, picks) => {
-    let s = V.init(L); const kept = [], days = [];
-    for (const p of picks || []) {
-      const w = kept.length;
-      if (w >= L.weeks.length || !V.ready(L, s, w, p)) break;
-      const r = V.step(L, s, w, p); if (r.fail) break;
-      kept.push(p); days.push({ n: V.tally(L, s, w, p), did: r.did, choice: L.weeks[w].events.map((_, i) => V.choice(L, w, p, i)), help: !!p.help });
-      s = r.state;
+  /* 红线：漏一次加一；有人顶上就先消掉最早的一件，没有就留着抵下一件 */
+  const worse = (L, r, m, n) => { r.meters[m] = Math.max(0, r.meters[m] + n); if (n > 0) say(r, 'worse', { m }); };
+  const give = (L, r, m, n) => {
+    for (let i = 0; i < n; i++) {
+      const at = L.meters[m].type === 'debt' ? -1 : r.open.findIndex(o => o.m === m && !(r.cur && r.cur.item === o.id));
+      if (L.meters[m].type === 'debt' && r.meters[m] > 0) r.meters[m]--;
+      else if (at >= 0) r.open.splice(at, 1);
+      else r.bank[m] = (r.bank[m] || 0) + 1;
     }
-    return { state: s, picks: kept, days, week: kept.length };
+  };
+  const apply = (L, r, o) => {
+    plus(r.bond, o.bond); plus(r.near, o.miss, -1); plus(r.near, o.cost, -1);
+    for (const m in o.add || {}) worse(L, r, m, o.add[m]);
+    for (const m in o.sup || {}) give(L, r, m, o.sup[m]);
+    if (o.reset) r.reset.push(o.reset);
+  };
+  const surprise = id => V.rules().surprises.find(x => x.id === id);
+
+  const SPAWN = {
+    task(L, r, x) {
+      const M = L.meters[x.m];
+      if (r.bank[x.m] > 0) { r.bank[x.m]--; return; }
+      if (M.type === 'debt') { r.meters[x.m]++; say(r, 'more', { m: x.m }); return; }
+      call(r, { kind: 'task', m: x.m, act: M.from }, V.rules().live.wait.task);
+    },
+    wish(L, r, x) { call(r, { kind: 'wish', p: x.p, line: x.line, act: x.p }, V.rules().live.wait.wish); },
+    surprise(L, r, x) { call(r, { kind: 'surprise', s: x.id, act: '!' + x.id }, V.rules().live.wait.surprise); },
+    event(L, r, x) { card(r, { kind: 'event', i: x.i }); },
+    night(L, r) { card(r, { kind: 'night' }); },
+    guest(L, r) { card(r, { kind: 'guest' }); },
+    quirk(L, r, x) { const q = L.quirks[x.i]; apply(L, r, q); r.me += q.me || 0; },
+    net(L, r, x) {
+      const n = L.net[x.i]; if (n.from === r.host) return;
+      if (n.to) r.near[n.to] = (r.near[n.to] || 0) + 1;
+      apply(L, r, { sup: n.sup }); r.me += n.me || 0; r.did.push(x.i); say(r, 'net', { i: x.i, from: n.from, to: n.to || null });
+    },
+    /* 撑不住了：手上的事放下，这段时间什么也做不了 */
+    lost(L, r, x) { r.out = { until: x.at + V.rules().live.slot, text: x.text }; r.cur = null; r.q = r.q.filter(o => o.sure); say(r, 'lost', { text: x.text }); },
+  };
+  const call = (r, o, wait) => { const life = between(wait); r.open.push(Object.assign(o, { id: ++r.uid, life, until: r.t + life })); say(r, 'call', { item: r.uid, act: o.act }); };
+  const card = (r, o) => { const life = V.rules().live.wait.card; r.card = Object.assign(o, { life, until: r.t + life }); say(r, 'card', { of: o.kind }); };
+  const CARDS = ['event', 'night', 'guest'];
+
+  /* 没人应的事 */
+  const gone = (L, r, o) => {
+    if (o.kind === 'task') worse(L, r, o.m, 1);
+    else if (o.kind === 'wish') say(r, 'missed', { p: o.p });
+    else { r.me += surprise(o.s).miss || 0; say(r, 'passed', { s: o.s }); }
+  };
+  const unanswered = (L, r) => {
+    const c = r.card; r.card = null; say(r, 'silent', { of: c.kind });
+    if (c.kind === 'night') return settleNight(L, r, Object.keys(L.nights)[0]);
+    if (c.kind === 'guest') return;
+    const lost = {}; for (const o of L.weeks[r.w].events[c.i].opts) for (const k in o.miss || {}) lost[k] = Math.max(lost[k] || 0, o.miss[k]);
+    if (Object.keys(lost).length) plus(r.near, lost, -1); else r.me -= V.rules().live.silent;
+  };
+  const settleNight = (L, r, k) => { const x = L.nights[k]; r.me -= x.me || 0; plus(r.near, x.who, -1); apply(L, r, { add: x.add }); };
+
+  /* 点了一件事：去陪某人、做一件活、歇着，或去应某一声喊。item 是喊声的编号，不给就应同一类里最急的 */
+  V.order = (L, r, act, item) => {
+    const T = V.rules().live;
+    if (r.over || r.out || r.q.length >= T.queue || !(act in L.acts || (act[0] === '!' && surprise(act.slice(1))))) return false;
+    const taken = [r.cur, ...r.q].filter(Boolean).map(o => o.item);
+    if (item !== undefined && item !== null && (taken.includes(item) || !r.open.some(o => o.id === item && o.act === act))) return false;
+    const hit = r.open.filter(o => o.act === act && !taken.includes(o.id)).sort((a, b) => (b.kind === 'task') - (a.kind === 'task') || a.until - b.until)[0];
+    if (!item && act[0] === '!' && !hit) return false;
+    r.q.push({ act, item: item || (hit ? hit.id : null) }); if (!r.cur) next(L, r);
+    return true;
+  };
+  /* i 为 -1 是放下手上的事 */
+  V.cancel = (L, r, i) => { if (i < 0) { if (r.cur && !r.cur.sure) { r.cur = null; next(L, r); } } else if (r.q[i] && !r.q[i].sure) r.q.splice(i, 1); };
+  const next = (L, r) => {
+    if (r.out || r.cur) return;
+    const i = r.t >= V.length(L) ? r.q.findIndex(o => o.sure) : 0, c = r.q.splice(i < 0 ? r.q.length : i, 1)[0];
+    if (!c) return;
+    const T = V.rules().live, o = r.open.find(x => x.id === c.item), take = c.act[0] === '!' ? T.errand : (o && o.m && L.meters[o.m].take) || T.take;
+    r.cur = Object.assign(c, { from: r.t, until: r.t + take }); say(r, 'go', { act: c.act });
+  };
+  const finish = (L, r) => {
+    const c = r.cur, at = r.open.findIndex(o => o.id === c.item), o = at >= 0 ? r.open.splice(at, 1)[0] : null; r.cur = null;
+    if (c.act[0] === '!') { r.me += surprise(c.act.slice(1)).ok || 0; say(r, 'done', { act: c.act }); return; }
+    const person = c.act in L.people;
+    if (person && !o && !c.sure) { r.idle[c.act] = (r.idle[c.act] || 0) + 1; if (r.idle[c.act] <= V.rules().live.idle_cap) r.n[c.act]++; }
+    else r.n[c.act]++;
+    for (const m in L.meters) if (L.meters[m].from === c.act && !(o && o.m === m)) give(L, r, m, 1);
+    say(r, 'done', { act: c.act });
+  };
+  V.askHelp = (L, r) => { if (!V.canHelp(L, r)) return false; r.help = true; apply(L, r, L.help); r.me -= L.help.me || 0; say(r, 'help', {}); return true; };
+  /* 眼前这件事能选什么 */
+  V.options = (L, r) => {
+    const c = r.card; if (!c) return [];
+    if (c.kind === 'night') return Object.keys(L.nights).map(k => ({ k, off: !V.canNight(L, r.s, k) }));
+    if (c.kind === 'guest') return [...Object.keys(L.people), 'none'].map(k => ({ k }));
+    return L.weeks[r.w].events[c.i].opts.map((o, i) => ({ k: String(i) }));
+  };
+  V.choose = (L, r, k) => {
+    if (r.over || !V.options(L, r).some(o => o.k === k && !o.off)) return false;
+    const c = r.card; r.card = null;
+    if (c.kind === 'night') settleNight(L, r, k);
+    else if (c.kind === 'guest') { if (k !== 'none') { r.host = k; r.near[k] = (r.near[k] || 0) + V.rules().host_gain; } }
+    else {
+      const o = L.weeks[r.w].events[c.i].opts[+k]; r.choice[c.i] = +k; apply(L, r, o); r.me += o.me || 0;
+      if (o.act) { r.q.unshift({ act: o.act, item: null, sure: true }); next(L, r); }   /* 答应了去，就一定去 */
+    }
+    say(r, 'chose', { of: c.kind, k });
+    return true;
+  };
+
+  /* 如果这一周停在这里会怎样。界面拿它显示谁在走近、谁在走远 */
+  V.settle = (L, r) => {
+    const R = V.rules(), W = L.weeks[r.w], s = r.s, state = { people: {}, meters: { ...r.meters }, me: 0, helped: s.helped || (r.help && !!L.help.once) }, delta = {};
+    for (const m in W.need) if (!L.meters[m].from) state.meters[m] += Math.max(0, W.need[m] - (r.bank[m] || 0));
+    for (const k in L.people) { const p = L.people[k], c = r.n[k] + (r.bond[k] || 0); state.people[k] = s.people[k] + (c >= p.up ? 1 : c >= p.hold ? 0 : -1) + (r.near[k] || 0); }
+    let gain = 0; for (const k in L.me.gain) gain += Math.min(L.me.gain[k], r.n[k]);
+    state.me = clamp(s.me - L.me.tire + Math.min(R.gain_cap, gain) + r.me);
+    for (const m in L.meters) { delta[m] = state.meters[m] - s.meters[m]; if (L.meters[m].hurt && delta[m] > 0) state.people[L.meters[m].hurt] -= Math.min(R.hurt_cap, delta[m]); }
+    for (const k in L.people) state.people[k] = clamp(state.people[k]);
+    for (const m in L.meters) { const M = L.meters[m]; if (M.type === 'streak') { state.meters[m] = r.reset.includes(m) || (M.of === 'me' ? state.me : state.people[M.of]) > M.at ? 0 : s.meters[m] + 1; delta[m] = state.meters[m] - s.meters[m]; } }
+    return { state, delta };
+  };
+  const over = (L, r, fail) => { r.over = Object.assign(V.settle(L, r), { fail }); };
+  /* 时间走 dt 秒。有事等你决定时走得慢；没决定完、答应的事没做完，这一周不结束 */
+  V.tick = (L, r, dt) => {
+    if (r.over) return;
+    r.t += dt * (r.card ? V.rules().live.slow : 1);
+    if (r.card && r.card.until <= r.t) unanswered(L, r);
+    if (r.out && r.out.until <= r.t) r.out = null;
+    if (r.cur && r.cur.until <= r.t) finish(L, r);
+    for (const o of r.open.filter(o => o.until <= r.t && !(r.cur && r.cur.item === o.id))) { r.open.splice(r.open.indexOf(o), 1); r.q = r.q.filter(c => c.item !== o.id); gone(L, r, o); }
+    for (let i = 0; i < r.plan.length && r.plan[i].at <= r.t;) { if (CARDS.includes(r.plan[i].kind) && r.card) { i++; continue; } const x = r.plan.splice(i, 1)[0]; SPAWN[x.kind](L, r, x); }
+    next(L, r);
+    const full = Object.keys(L.meters).find(m => L.meters[m].type === 'count' && r.meters[m] >= L.meters[m].limit);
+    if (full) return over(L, r, full);
+    if (r.t < V.length(L) || r.card || r.cur || r.plan.length || r.q.some(o => o.sure)) return;
+    for (const o of r.open.splice(0)) gone(L, r, o);
+    over(L, r, null); r.over.fail = Object.keys(L.meters).find(m => r.over.state.meters[m] >= L.meters[m].limit) || null;
   };
   /* 做到的小事：条件写在 YAML 的 if 里，几条都满足才算 */
   V.badges = (L, s, days) => L.badges.filter(b => {
@@ -124,29 +212,38 @@
       && (!c.act_every_week || days.every(d => d.n[c.act_every_week] > 0)) && (!c.choice || days[c.choice[0]].choice[c.choice[1]] === c.choice[2]);
   });
 
-  /* ---------- 存档：world/<世界>/levels.yaml ---------- */
+  /* ---------- 存档：world/<世界>/levels.yaml ----------
+     live 里每关记到了第几周、开周时的局面、过完的每周做了什么，还有正在过的这一周 */
   const file = () => G.wpath('levels.yaml');
   const obj = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
-  V.load = async () => { const d = obj(await store.readYaml(file())); V.data = Object.assign({}, d, { version: 1, runs: obj(d.runs), pics: obj(d.pics), badges: obj(d.badges), gifts: obj(d.gifts) }); return V.data; };
+  V.load = async () => { const d = obj(await store.readYaml(file())); V.data = Object.assign({}, d, { version: 1, runs: obj(d.runs), live: obj(d.live), pics: obj(d.pics), badges: obj(d.badges), gifts: obj(d.gifts) }); return V.data; };
   V.save = () => store.writeYaml(file(), V.data);
-  /* 正在玩的一关走到哪了 */
-  V.run = L => V.replay(L, V.data.runs[L.id]);
-  V.begin = L => { V.data.runs[L.id] = []; return V.save(); };
-  /* 过完一周并记下来。失败时不记这一周，可以从这一周重来；结局进相册 */
-  V.play = (L, pick) => {
-    const run = V.run(L), w = run.week;
-    if (w >= L.weeks.length || !V.ready(L, run.state, w, pick)) return null;
-    const r = V.step(L, run.state, w, pick), last = w === L.weeks.length - 1;
-    const out = { ...r, week: w, before: run.state, end: !!r.fail || last, badges: [], bonds: [] };
-    const days = r.fail ? run.days : V.replay(L, [...run.picks, pick]).days;
-    out.bonds = [...new Set(days.flatMap(d => d.did))];
-    if (L.guest && w >= L.guest.week && !(r.fail && w === L.guest.week)) V.data.gifts[L.id] = true;
-    if (!out.end) V.data.runs[L.id] = [...run.picks, pick];
+  const fits = (want, have) => Object.keys(want).every(k => Number.isFinite(obj(have)[k]));
+  const goodState = (L, s) => fits(L.people, obj(s).people) && fits(L.meters, obj(s).meters) && Number.isFinite(s.me);
+  const goodWeek = (L, r, w) => {
+    try { const q = JSON.parse(JSON.stringify(r)); if (q.v !== 1 || q.w !== w || q.over || !goodState(L, q.s) || !fits(L.acts, q.n) || !fits(L.meters, q.meters)) return false; V.settle(L, q); V.options(L, q); return ['open', 'q', 'plan', 'log', 'did', 'choice', 'reset'].every(k => Array.isArray(q[k])) && q.plan.every(x => SPAWN[x.kind]) && [...q.open, ...q.q].every(o => o.act in L.acts || surprise(o.act.slice(1))); } catch (e) { return false; }
+  };
+  /* 正在玩的一关走到哪了；规则改过、存档对不上时，这一周重来，局面也对不上就整关重来 */
+  V.run = L => {
+    const d = V.data.live[L.id];
+    if (!d || !Number.isInteger(d.week) || d.week < 0 || d.week >= L.weeks.length || !goodState(L, d.state) || !Array.isArray(d.days) || d.days.length !== d.week) return { week: 0, state: V.init(L), days: [], now: null, fresh: true };
+    return { week: d.week, state: d.state, days: d.days, now: goodWeek(L, d.now, d.week) ? d.now : null, fresh: false };
+  };
+  V.begin = L => { V.data.live[L.id] = { week: 0, state: V.init(L), days: [], now: null }; return V.save(); };
+  V.keep = (L, r) => { const d = V.data.live[L.id]; if (d) d.now = r; return V.save(); };
+  /* 这一周过完了，记下来。失败时回到这一周的开头，可以再来一次；结局进相册 */
+  V.close = (L, r) => {
+    const d = V.data.live[L.id], { state, delta, fail } = r.over, last = r.w === L.weeks.length - 1;
+    const out = { state, delta, fail, week: r.w, before: r.s, did: r.did, host: r.host, end: !!fail || last, badges: [], bonds: [] };
+    const days = fail ? d.days : [...d.days, { n: r.n, did: r.did, choice: r.choice, help: r.help }];
+    out.bonds = [...new Set([...days.flatMap(x => x.did), ...r.did])];
+    if (L.guest && r.w >= L.guest.week && !(fail && r.w === L.guest.week)) V.data.gifts[L.id] = true;
+    d.now = null;
+    if (!out.end) Object.assign(d, { week: r.w + 1, state, days });
     else {
-      const e = { level: L.id, fail: r.fail, people: r.state.people, me: r.state.me };
+      const e = { level: L.id, fail, people: state.people, me: state.me };
       out.ending = e; V.data.pics[V.picKey(e)] = e;
-      if (r.fail) V.data.runs[L.id] = run.picks;
-      else { delete V.data.runs[L.id]; out.badges = V.badges(L, r.state, days); V.data.badges[L.id] = [...new Set([...(V.data.badges[L.id] || []), ...out.badges.map(b => b.id)])]; }
+      if (!fail) { delete V.data.live[L.id]; out.badges = V.badges(L, state, days); V.data.badges[L.id] = [...new Set([...(V.data.badges[L.id] || []), ...out.badges.map(b => b.id)])]; }
     }
     V.save();
     return out;

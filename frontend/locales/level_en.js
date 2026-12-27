@@ -24,11 +24,10 @@
       help: { label: 'Ask your son to take Grandpa on 1 walk' },
       net: [{ say: 'Your son took Grandpa for a walk on his own.' }, { say: 'Grandpa told your son embarrassing stories about you as a boy. They laughed for a long time.' }, { say: 'Mum switched off your alarm and let you sleep a little longer.' }],
       guest: { come: 'Someone pushes the front door open and walks in, says she has looked after too many people, and asks to borrow a bed.', bye: '“You have looked after your family well. Please go on doing so.”' },
-      tip: 'Walk with Grandpa at least twice a week; each slot you give him is one walk. If nobody in particular gets up at night, 2 changes are missed. When he feels distant he will not call out, and 1 more is missed.',
       weeks: [
         { title: 'The Operation', text: 'The operation is on Thursday. The hospital has nurses, so there are no night changes. You only need to plan for home.', events: [{ note: 'Thursday evening: the parents’ evening at your son’s school, and Grandpa just out of surgery. You can only be in one place.' }] },
         { title: 'Home', text: 'He still needs pads at night, and someone to walk with him by day.', events: [{ note: 'Wednesday evening: it is Grandma’s birthday, and Mum is waiting for you to go together. Work is due the same night; going leaves 1 more job owed.' }] },
-        { title: 'The Check-up', text: 'He can sit up on his own now. Friday’s check-up decides whether he can stay out of hospital.', events: [{ note: 'Thursday evening: your son has an exam tomorrow and wants to talk. Work is due the same night; staying with him leaves 1 more job owed.' }, { name: 'Friday check-up', note: 'Taking time off to go with him leaves 1 more job owed. It counts as 2 slots with him, but not as walking.', opts: [{ label: 'Take time off and go' }, { label: 'Reschedule' }] }] },
+        { title: 'The Check-up', text: 'He can sit up on his own now. Friday’s check-up decides whether he can stay out of hospital.', events: [{ note: 'Thursday evening: your son has an exam tomorrow and wants to talk. Work is due the same night; staying with him leaves 1 more job owed.' }, { name: 'Friday check-up', note: 'Taking time off to go with him leaves 1 more job owed. It counts as two visits with him, but not as walking.', opts: [{ label: 'Take time off and go' }, { label: 'Reschedule' }] }] },
       ],
       done: { title: 'Down to the Street', text: 'The check-up went well. No more hospital. Leaning on his stick, Grandpa walked all the way downstairs.' },
       badges: [{ name: 'Nappy Master', text: 'Two weeks at home, and not one change missed' }, { name: 'Footsteps on the Stairs', text: 'You never skipped a walk with him' }, { name: 'The Night Before the Exam', text: 'You sat on his bed and heard him out' }, { name: 'Awake at Daylight', text: 'Two weeks of nursing, and you still had something left' }],
@@ -51,7 +50,6 @@
       help: { label: 'Ask your husband to take on 1 load of chores' },
       net: [{ say: 'Your old friend brought over a pot of soup. No cooking tonight.' }, { say: 'Your son taught his father a video game, and beat him three times.' }, { say: 'Your husband did all the weekend dishes and told you to stay sitting.' }],
       guest: { come: 'Someone pushes the front door open and walks in, and asks to borrow the small table to write something.', bye: '“A small table can hold a whole world.”' },
-      tip: 'Every week brings 3 new loads of chores. Rest restores at most 1 a week; seeing your friend and doing your own thing, at most 2 each.',
       weeks: [
         { title: 'The First Message', text: 'Out of nowhere, an old classmate writes: “Are you still in this city?”', events: [{ note: 'Thursday afternoon: the class reunion, and the parents’ meeting at school.' }] },
         { title: 'The Ward', text: 'The friend who used to laugh the most is in hospital.', events: [{ note: 'Wednesday afternoon: she wants to see you. Your husband is bringing colleagues home that evening and counts on you for dinner.' }] },
@@ -78,7 +76,6 @@
       help: { label: 'Ask her mother to help with 1 load of chores' },
       net: [{ say: 'Propped on a pillow, she fed the baby once herself, very slowly.' }, { say: 'She sent you to bed and said she would keep watch this time.' }],
       guest: { come: 'Someone pushes the front door open and walks in with a bag of herbs on her back, and asks to stay for two days.', bye: '“Wherever I am needed, that is my place.”' },
-      tip: 'Each week the baby needs 3 slots from you and chores need 1; if nobody does the chores, she gets up and does them. Staying low for weeks needs a doctor, company alone is not enough. When her mother comes, you sleep a little less.',
       weeks: [
         { title: 'Home from Hospital', text: 'You have one week of paternity leave left.', events: [{ note: 'Tuesday evening: relatives want to see the baby. If they come, they can cook and hold the baby, but she will have to sit up with the guests.' }] },
         { title: 'She Cried', text: 'She says it is nothing. At night you hear her crying.', events: [{ note: 'Wednesday evening: work is due tonight. She asks if you could sit with her a while; staying leaves 1 more job owed.' }, { name: 'The doctor', note: 'Taking half a day off to go with her leaves 1 more job owed.', opts: [{ label: 'Go with her' }, { label: 'Wait and see' }] }] },
@@ -107,7 +104,6 @@
       help: { label: 'Call your daughter and ask her to come for two days (only once)' },
       net: [{ say: 'Grandma taught the boy to read, from the labels on her medicine boxes.' }, { say: 'Your grandson massaged Grandma’s legs and counted to two hundred.' }, { say: 'Your grandson cleaned your reading glasses and left them by your pillow.' }],
       guest: { come: 'Someone pushes the front door open and walks in, sniffs the air, and asks what is in the pot.', bye: '“Whether life is good, see to this meal first.”' },
-      tip: 'Each week needs 3 slots of cooking and 1 for your own health. At your age, rest restores at most 2 a week.',
       weeks: [
         { title: 'As Usual', text: 'On the phone your daughter asks how things are. You say: all fine.', events: [{ note: 'Thursday afternoon: Grandma’s physiotherapy, and the parents’ meeting for your grandson.' }] },
         { title: 'Dizzy', text: 'When you got up this morning, the room turned.', events: [{ note: 'Wednesday afternoon: your grandson has a fever and needs someone by him. You would like to lie down too.' }, { name: 'You feel dizzy', note: 'The clinic means a whole morning in the queue, and 1 meal not cooked.', opts: [{ label: 'Go and see' }, { label: 'Bear with it' }] }] },
@@ -137,7 +133,6 @@
       help: { label: 'Day care for his father (costs 1 share of money, and his mother hates it)' },
       net: [{ say: 'Your mother-in-law took her husband by the hand and walked him round the block.' }, { say: 'Your husband checked the homework with one hand.' }, { say: 'Your child counted aloud while Daddy exercised his leg.' }],
       guest: { come: 'Someone pushes the front door open and walks in, thinly dressed, and asks to shelter from the wind.', bye: '“Once you are warm, a poem has strength.”' },
-      tip: 'Each week your father-in-law needs 2 slots of watching, your husband’s exercises 1, and earning 2. When your mother-in-law is distant she scolds all day and you tire by 1 more each week; when she is not, she watches her husband for 1 slot.',
       weeks: [
         { title: 'Breakfast', text: 'Half past six. Four people call you at once.', events: [{ note: 'Thursday evening: the parents’ evening. The shop is short of hands too, and pays double for overtime.' }] },
         { title: 'In Front of the Relatives', text: 'At a table full of relatives, your mother-in-law says you do not know how to look after people.', events: [{ note: 'Wednesday evening: your husband says his leg hurts and wants you there. The shop has you on shift.' }, { name: 'His mother', note: 'She has looked after her husband for forty years, and now he does not know her. Hearing her out takes an evening, and 2 shares of money.', opts: [{ label: 'Answer back' }, { label: 'Hold it in' }, { label: 'Hear her out' }] }] },
@@ -164,10 +159,9 @@
         down: { name: 'Exhausted in a row', unit: 'weeks', end: { title: 'You Went Down Too', text: 'You fell asleep on the sofa and could not be woken. Your husband, hands shaking, made the call.' } },
       },
       night_name: 'He wakes at night', nights: { me: { label: 'I go' }, turns: { label: 'Turns with my daughter' }, girl: { label: 'My daughter goes' } },
-      help: { label: 'Teach your husband to mind the baby for 1 slot (harder than doing it yourself)' },
+      help: { label: 'Teach your husband to mind the baby for a while (harder than doing it yourself)' },
       net: [{ say: 'Your husband went shopping on his own, and cooked it too.' }, { say: 'Your daughter put a plaster on your back, a little crooked.' }, { say: 'Your daughter bought her father a new chess set.' }],
       guest: { come: 'Someone pushes the front door open and walks in, looks at the cradle, and says he would like to stay a few days.', bye: '“Do not hurry to grow up, and do not hurry to grow old.”' },
-      tip: 'The baby needs 3 slots a week, 4 in the week your daughter travels; cooking needs 2, your own back 1. Rest restores at most 2 a week.',
       weeks: [
         { title: 'The First Day', text: 'Your daughter looked back three times before she left.', events: [{ note: 'Thursday afternoon: the baby’s vaccination. Your husband has a check-up and would like you there.' }] },
         { title: 'First Foods', text: 'Your daughter has bought a book. You have raised two children.', events: [{ name: 'Salt or no salt', note: 'Your daughter says no salt before the age of one. You say you all ate it when you were small.', opts: [{ label: 'My way' }, { label: 'Her way' }, { label: 'Ask the clinic doctor together' }] }] },
@@ -195,7 +189,6 @@
       help: { label: 'Tell your teacher about things at home' },
       net: [{ say: 'Your brother set out Mum’s slippers and waited for her.' }, { say: 'Mum leaned back in bed and listened to your brother read aloud.' }, { say: 'Mum left a light on for you, and a note.' }],
       guest: { come: 'Someone pushes the front door open and walks in, sees the maths problem on the table, sits down, and stays.', bye: '“Numbers have feelings, if you are willing to keep them company.”' },
-      tip: 'Mum has dialysis 3 times a week, and each time needs 1 slot from you. Every week adds 3 loads of chores and 3 sets of homework. Once your teacher knows, homework can wait, and someone comes to help every week. Mum will be sad at first.',
       weeks: [
         { title: 'Monthly Exam', text: 'A countdown is taped to the corner of your desk.', events: [{ note: 'Thursday: your best friend’s birthday, and your brother is waiting to be picked up.' }] },
         { title: 'Parents’ Meeting', text: 'The notice has been in your bag for three days.', events: [{ name: 'Parents’ meeting', note: 'Should Mum know? She would drag herself there.', opts: [{ label: 'Tell her' }, { label: 'Say there isn’t one' }] }] },
@@ -223,7 +216,6 @@
       help: { label: 'Knock on the neighbour’s door' },
       net: [{ say: 'Lying down, Grandma told your sister a story, and fell asleep halfway through.' }, { say: 'Your sister gave her own apple to Grandma.' }, { say: 'Your sister drew you as a superhero.' }],
       guest: { come: 'Someone pushes the front door open and walks in with a lamp in her hand, and asks to spend the night here.', bye: '“Told to those who want to listen, a story never ends.”' },
-      tip: 'Every week adds 2 loads of chores and 2 sets of homework. Grandma hates to trouble people; if you knock next door she will be cross at first. After that, the neighbour comes every week. If you never tell anyone, the story ends in the third week.',
       weeks: [
         { title: 'Holidays', text: 'Before he left, Dad said: you’re the grown-up of the house now.', events: [{ note: 'Thursday afternoon: a snowball fight downstairs. Your sister won’t take her nap.' }] },
         { title: 'Fever', text: 'Grandma’s back is still bad, and now she has a fever.', events: [{ name: 'Dad calls', note: 'Dad asks: is everything all right at home?', opts: [{ label: 'Say it’s all fine' }, { label: 'Say Grandma has a fever' }] }] },
@@ -252,7 +244,6 @@
       help: { label: 'Tell Mum, and sign your brother up for the holiday club' },
       net: [{ say: 'Grandpa taught your brother to weave a grasshopper out of grass.' }, { say: 'Your brother fanned Grandpa until he fell asleep himself.' }, { say: 'Mum came back from her stall with a slice of watermelon saved for you.' }, { say: 'Mum closed early and did all the washing.' }],
       guest: { come: 'Someone pushes the front door open and walks in, shoes covered in dust, says he has walked a long way, and would like to rest his feet.', bye: '“Whatever you meet on the road is a poem.”' },
-      tip: 'Your brother needs you to watch him for 4 slots a week. Every week adds 2 loads of chores and 2 sets of homework, 3 sets in the last week. For the holiday club Mum has to close for half a day; it covers 1 slot in the first week, and 2 slots every week after.',
       weeks: [
         { title: 'School’s Out', text: 'Your brother threw his school bag on top of the cupboard.', events: [{ note: 'Thursday: your friends ask you to play basketball. Your brother says he’s coming too, and then you won’t get to play.' }] },
         { title: 'By the River', text: 'Thirty-eight degrees. All the big kids in the village are running to the river.', events: [{ note: 'Wednesday: Grandpa went to buy salt and forgot the way home. Three days of washing are piled up.' }, { name: 'They call you to the river', note: 'If you go, your brother will follow. That counts as 2 times unwatched.', opts: [{ label: 'Go, just for a bit' }, { label: 'Take your brother home' }] }] },
@@ -262,5 +253,17 @@
       done: { title: 'The Night Before School', text: 'The bamboo bed was carried out into the yard. Your brother counted stars, and fell asleep at seventeen.' },
       badges: [{ name: 'The Holiday Club', text: 'You spoke up, and now an adult watches your brother by day' }, { name: 'Not into the River', text: 'You took your brother home' }, { name: 'Three Baskets', text: 'Part of this summer was yours, too' }, { name: 'He Remembered You', text: 'Grandpa got your name right' }],
     },
+  });
+  /* What people call out while the week runs. */
+  CY.i18n.levels('en', {
+    grandpa: {"people": {"elder": {"ask": ["“Where’s my water? I can reach it.”", "Grandpa pushes at the edge of the bed, trying to sit up.", "“You had a fall once too, remember?”"]}, "son": {"ask": ["“Dad, can you do this one?”", "Your son stands by the kitchen door and does not leave.", "“Dad, will Grandpa be all right?”"]}, "wife": {"ask": ["“Come here a minute. Let’s talk.”", "Mum rubs her shoulder and says nothing.", "“Nobody asked if I was tired today.”"]}}, "meters": {"walk": {"ask": "“Walk me to the door and back?”"}, "owed": {"ask": "The boss sends one more job."}}},
+    afternoon: {"people": {"son": {"ask": ["“Mum, where’s my uniform?”", "Your son looks in the fridge and shuts it again.", "“Mum, can you play this?”"]}, "man": {"ask": ["“Something happened at work today.”", "Your husband sits on the sofa, phone face down.", "“Shall we go for a walk?”"]}, "friend": {"ask": ["Your old friend sends a voice message, fifty-eight seconds long.", "“I’m just downstairs from you.”", "“Do you remember that song?”"]}}, "meters": {"pile": {"ask": "The washing machine beeps. Another load."}}},
+    newborn: {"people": {"mom": {"ask": ["“My wound hurts. Give me a hand.”", "She hugs her knees and looks out of the window.", "“Who do you think he looks like?”"]}}, "meters": {"baby": {"ask": "The baby is crying."}, "wound": {"ask": "She bends down to pick up the laundry."}, "owed": {"ask": "A colleague asks: can I have it today?"}}},
+    couple: {"people": {"wife": {"ask": ["“Old man, help me up.”", "Grandma cannot reach the comb on the table.", "“Is it nice out today?”"]}, "kid": {"ask": ["“Grandpa, how do you read this word?”", "Your grandson kicks at his shoes by the door. He wants to go out.", "“Did Mum call today?”"]}}, "meters": {"meal": {"ask": "It is mealtime and the pot is cold."}, "body": {"ask": "Time to take your blood pressure."}}},
+    house: {"people": {"kid": {"ask": ["“Mummy, look what I drew!”", "Your child tugs at your sleeve.", "“Mummy, why is Grandma shouting?”"]}, "man": {"ask": ["“Tie my shoelace for me?”", "Your husband throws the remote on the sofa.", "“I’m a burden to you all, aren’t I.”"]}, "gran": {"ask": ["“I’m the only one who worries in this house!”", "Your mother-in-law puts the bowls down hard.", "“He didn’t know me again yesterday.”"]}}, "meters": {"lost": {"ask": "Your father-in-law is working at the lock."}, "drill": {"ask": "It is time for your husband’s exercises."}, "cash": {"ask": "Another bill arrives."}}},
+    granny: {"people": {"girl": {"ask": ["“Mum, how long did he sleep today?”", "Your daughter comes in from work, shoes still on.", "“Mum, maybe I shouldn’t have gone back to work.”"]}, "pa": {"ask": ["“Old girl, where are my glasses?”", "Your husband hovers beside you with his tea.", "“Take a break. Watch a game of chess with me.”"]}}, "meters": {"baby": {"ask": "The baby wakes and wants to be held."}, "meal": {"ask": "Nearly mealtime, and nothing is washed."}, "back": {"ask": "Your back aches again. The patches are in the drawer."}}},
+    teen: {"people": {"mom": {"ask": ["“How was school today?”", "Mum tries to pour her own water. Her hand shakes.", "“Come here, let me see your hands.”"]}, "bro": {"ask": ["“I’m hungry.”", "Your brother pushes his exercise book at you.", "“When will Mum get better?”"]}}, "meters": {"clinic": {"ask": "Time for Mum’s dialysis. She is looking for her coat."}, "chores": {"ask": "Another pile of bowls in the sink."}, "study": {"ask": "The teacher hands out one more paper."}}},
+    child: {"people": {"gran": {"ask": ["“There’s a good child. Some water for Grandma?”", "Grandma tries to turn over and cannot.", "“Have you eaten?”"]}, "sis": {"ask": ["“I want Daddy!”", "Your sister has her shoes on the wrong feet.", "“You be the big bad wolf.”"]}}, "meters": {"home": {"ask": "Your sister has spilled biscuits everywhere."}, "work": {"ask": "Another page of holiday homework, still blank."}}},
+    summer: {"people": {"bro": {"ask": ["“I’m bored.”", "Your brother has caught a cicada to show you.", "“Teach me to shoot hoops.”"]}, "gpa": {"ask": ["“Whose boy are you?”", "Grandpa is looking for the straw hat he lost long ago.", "“Time to water the field.”"]}, "mom": {"ask": ["“Is everything all right at home?”", "Mum sits on the doorstep, rubbing her legs.", "“What do you want for dinner?”"]}}, "meters": {"water": {"ask": "Your brother heads out of the door with a bucket."}, "chores": {"ask": "The washing is still out in the yard."}, "study": {"ask": "The wind opens your workbook. The rest is blank."}}},
   });
 })(globalThis.CY = globalThis.CY || {});

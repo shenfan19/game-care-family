@@ -35,6 +35,10 @@ people:
     hold: 1
     up: 2
     far: 女儿站在门口，还在回工作消息。
+    ask:
+      - 「妈，他今天睡了几个小时？」
+      - 女儿下班进门，鞋都没换。
+      - 「妈，我是不是不该回去上班。」
     say:
       - 「妈，不是跟你说了别这么抱吗。」
       - 进门先洗手，抱起宝宝就不说话了。
@@ -45,6 +49,10 @@ people:
     hold: 1
     up: 2
     far: 老伴一个人在楼下看人下棋。
+    ask:
+      - 「老太婆，我眼镜呢？」
+      - 老伴端着茶，在你旁边转来转去。
+      - 「你也歇会儿，陪我看盘棋。」
     say:
       - 拎着收音机出去了，到饭点才回。
       - 在旁边看着，手不知道往哪儿放。
@@ -63,6 +71,7 @@ me:
 meters:
   baby:
     name: 宝宝没人盯
+    ask: 宝宝醒了，伸手要抱。
     unit: 次
     limit: 4
     type: count
@@ -72,6 +81,7 @@ meters:
       text: 就转身倒了一杯水。医生说没事，留下来看一晚。女儿没有怪你，你宁愿她怪你。
   meal:
     name: 将就的饭
+    ask: 快到饭点了，菜还没洗。
     unit: 顿
     limit: 5
     type: count
@@ -81,6 +91,7 @@ meters:
       text: 女儿胃疼，在公司蹲了下去。她请了长假。她说，妈，我们都别撑了。
   back:
     name: 没顾自己的腰
+    ask: 腰又酸了，膏药在抽屉里。
     unit: 次
     limit: 3
     type: count
@@ -115,7 +126,7 @@ nights:
     need: girl
 help:
   who: pa
-  label: 教老伴带一格宝宝（比自己带还累）
+  label: 教老伴带一会儿宝宝（比自己带还累）
   sup:
     baby: 1
   me: 1
@@ -135,7 +146,6 @@ guest:
   card: tagore
   come: 有人推开大门走进来，看着摇篮，说想在这里住几天。
   bye: 「别急着长大，也别急着变老。」
-tip: 宝宝每周要 3 格，女儿出差那周要 4 格；做饭 2 格，顾自己的腰 1 格。你歇着一周最多补 2 格。
 weeks:
   - title: 第一天
     text: 女儿出门前回了三次头。
@@ -231,3 +241,8 @@ look:
   people:
     girl: '#a5563f'
     pa: '#6d7a86'
+  cast:
+    me: { age: 61, pronoun: she, hair: gray }
+    girl: { age: 32, pronoun: she, hair: black }
+    pa: { age: 64, pronoun: he, hair: gray }
+    baby: { age: 0.6, pronoun: he, hair: black }

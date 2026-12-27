@@ -629,6 +629,27 @@ body.lvopen { overflow:hidden; }
 .cornerbox .tools .levelbtn { width:auto; padding:0 9px; gap:5px; white-space:nowrap; } .levelbtn span { font-size:13px; }
 @media (max-width:480px) { .cornerbox .tools .levelbtn { width:30px; padding:0; } .lvrow { gap:6px; } .lvrow > b { flex-basis:64px; } .lvopts button { padding:5px 6px; font-size:14px; } .levelbtn span { display:none; } }
 
+/* 故事关里时间在走的那一页 */
+.lvlive .lvwrap { max-width:780px; padding-bottom:12px; } .lvcardbox { position:sticky; bottom:10px; z-index:5; }
+.lvhead { display:flex; align-items:center; gap:12px; } .lvwhen { flex:none; font-size:15px; } .lvpause { flex:none; }
+.lvday { flex:1; height:6px; border-radius:3px; background:var(--soft); overflow:hidden; } .lvday i { display:block; height:100%; background:var(--accent); }
+.lvmeters { display:flex; flex-wrap:wrap; gap:4px 16px; margin:8px 0; font-size:13px; } .lvmeter { display:flex; align-items:center; gap:6px; } .lvmeter.hot { color:#a8412b; font-weight:600; } :root[data-theme=dark] .lvmeter.hot { color:#f0957f; }
+.lvpips { display:inline-flex; gap:3px; } .lvpips i { width:9px; height:9px; border-radius:50%; border:1.5px solid currentColor; opacity:.55; } .lvpips i.on { background:currentColor; opacity:1; }
+.room.iso.lvroom { margin-bottom:10px; overflow:hidden; height:auto; } .lvroom .scene, .lvroom .stage { transform-origin:0 0; }
+.room.iso.lvroom .cx, .room.iso.lvroom .cx.lead { transition:left 1.1s ease-in-out, top 1.1s ease-in-out; }
+.room.iso.lvroom .cx .nm, .room.iso.lvroom .cx .nm .bar { display:block; } .room.iso.lvroom .cx .nm .bar { width:36px; height:4px; margin:1px auto 0; } .room.iso.lvroom .cx .nm b { color:var(--ink); } .lvto { font-weight:700; } .lvto.up { color:var(--ok); } .lvto.down { color:#c0563d; }
+.lvroom .fx { height:calc(10.4cqw * var(--fig, 1)); }
+.lvroom .cx.lvplace { pointer-events:none; } .lvroom .cx.lvplace .pops { pointer-events:auto; }
+#levels .lvcall { display:block; -webkit-line-clamp:none; overflow:visible; width:max-content; max-width:168px; min-height:0; padding:6px 9px; font-size:13px; line-height:1.35; cursor:pointer; color:inherit; white-space:normal; }
+#levels .lvcall.task { border-color:var(--accent); border-width:2px; } #levels .lvcall .cd { display:block; margin-top:4px; }
+.lvlate .lvcall { animation:lvlate .7s ease-in-out infinite alternate; } @keyframes lvlate { to { box-shadow:0 0 0 4px #c8784855; } }
+.lvstop { position:absolute; inset:0; z-index:3000; display:grid; place-items:center; background:#2a252266; } .lvstop[hidden] { display:none; } .lvstop button { padding:12px 28px; font-size:17px; }
+.lvask { border:2px solid var(--accent); border-radius:12px; background:var(--card); padding:10px 12px; box-shadow:0 4px 24px #0004; } .lvask .lvopts { margin-top:8px; } .lvask .lvopts button { min-height:42px; padding:6px 14px; } .lvask .cd { display:block; height:3px; background:var(--accent); margin-top:8px; border-radius:2px; }
+.lvacts, .lvq { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; } .lvacts button { min-height:42px; padding:6px 12px; } .lvn { color:#fff; background:#b04a33; border-radius:9px; padding:0 6px; font-size:12px; }
+.lvq { min-height:36px; align-items:center; } #levels .lvq p { margin:0; } .lvq button { position:relative; overflow:hidden; font-size:13px; padding:5px 10px; } .lvq .now { font-weight:600; } .lvq .now i { position:absolute; left:0; bottom:0; height:3px; background:var(--accent); }
+.lvfeed { font-size:14px; min-height:92px; } #levels .lvfeed p { margin:3px 0; } .lvfeed p + p { opacity:.7; }
+@media (max-width:480px) { .lvmeters { gap:2px 12px; font-size:12px; } .lvacts button { padding:5px 9px; font-size:14px; } #levels .lvcall { max-width:132px; font-size:12px; } }
+
 /* 启动界面 */
 #title { position:fixed; inset:0; z-index:45; overflow:auto; display:flex; align-items:center; color:#fff4dc; background:#16213c url(../assets/home.svg) 60% center / cover no-repeat; }
 body.tiopen { overflow:hidden; }

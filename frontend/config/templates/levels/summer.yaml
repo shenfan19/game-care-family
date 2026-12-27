@@ -35,6 +35,10 @@ people:
     hold: 1
     up: 3
     far: 弟弟自己跑到前面去了。
+    ask:
+      - 「哥，我好无聊。」
+      - 弟弟抓了一只知了给你看。
+      - 「哥，你教我投篮。」
     say:
       - 「你又不是我爸！」
       - 跟在你后面，问为什么知了会叫。
@@ -45,6 +49,10 @@ people:
     hold: 1
     up: 2
     far: 外公坐在门口，等一个想不起来的人。
+    ask:
+      - 「你是哪家的孩子？」
+      - 外公在找他早就丢了的草帽。
+      - 「该给地里浇水了。」
     say:
       - 叫了你三次，叫的都是舅舅的名字。
       - 摇着蒲扇，说今天是不是礼拜天。
@@ -55,6 +63,10 @@ people:
     hold: 1
     up: 2
     far: 妈妈还在收摊。
+    ask:
+      - 「家里都好吧？」
+      - 妈妈坐在门槛上，捶着小腿。
+      - 「晚上想吃什么？」
     say:
       - 回来倒头就睡，鞋都没脱。
       - 数着零钱，问你们吃了没有。
@@ -72,6 +84,7 @@ me:
 meters:
   water:
     name: 弟弟没人看着
+    ask: 弟弟拎着桶，往门外走。
     unit: 次
     limit: 4
     type: count
@@ -81,6 +94,7 @@ meters:
       text: 弟弟滑下去的时候，有个大人在。人没事，喝了几口水。妈妈赶来，把你们两个一起抱住。她说，是大人不好。
   chores:
     name: 堆着的家务
+    ask: 院子里的衣服还没收。
     unit: 份
     limit: 6
     type: debt
@@ -90,6 +104,7 @@ meters:
       text: 她看见一屋子的碗和睡在地上的你们。第二天她没有出摊。
   study:
     name: 欠下的暑假作业
+    ask: 作业本被风吹开了，后面都是空的。
     unit: 份
     limit: 7
     type: debt
@@ -140,7 +155,6 @@ guest:
   card: basho
   come: 有人推开大门走进来，鞋上都是土，说走了很远，想歇歇脚。
   bye: 「路上遇见的，都是诗。」
-tip: 弟弟每周要你看着 4 格。每周新增 2 份家务、2 份作业，最后一周作业 3 份。报暑托班要妈妈歇半天摊，当周只顶 1 格；以后每周顶 2 格。
 weeks:
   - title: 放假
     text: 弟弟把书包扔到了柜顶上。
@@ -260,3 +274,8 @@ look:
     bro: '#d39a37'
     gpa: '#777d86'
     mom: '#a5563f'
+  cast:
+    me: { age: 12, pronoun: he, hair: black }
+    bro: { age: 6, pronoun: he, hair: black }
+    gpa: { age: 74, pronoun: he, hair: white }
+    mom: { age: 37, pronoun: she, hair: black }

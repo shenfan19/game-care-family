@@ -1,15 +1,15 @@
-/* 故事关的界面：盖在房间上面的一整页，关掉就回到启动界面。规则在 src/core/level.js，这里只画和点。 */
+/* 故事关的各页：选哪一家、开头、周头、结局、相册。盖在房间上面的一整页，关掉就回到启动界面。
+   时间在走的那一页是 level_room.js，规则在 src/core/level.js。 */
 (function (CY) {
   const G = CY.game, V = CY.level, U = CY.ui = CY.ui || {};
   const t = (k, v) => CY.t('level.' + k, v), esc = U.esc;
-  let el = null, L = null, pick = null, view = null, last = null, opener = null, from = 'stories';
+  let el = null, L = null, view = null, last = null, opener = null, from = 'stories';
 
   const x = p => esc(V.text(L, p));
   const sep = () => t('sep');
   const meters = () => Object.keys(L.meters);
   const name = k => x(`people.${k}.name`);
   const amount = (k, n) => esc(t('amount', { n, unit: V.text(L, `meters.${k}.unit`) }));
-  const btn = (act, on, text, off) => `<button data-a="${esc(act)}" aria-pressed="${!!on}"${off ? ' disabled' : ''}>${text}</button>`;
   const big = (act, text, main, off) => `<button class="lvgo${main ? ' primary' : ''}" data-a="${esc(act)}"${off ? ' disabled' : ''}>${esc(text)}</button>`;
   const near = s => Object.keys(L.people).map(k => `<div class="lvrow"><b>${name(k)}</b><span>${x(`people.${k}.say.${V.band(s.people[k])}`)}</span></div>`).join('') + `<div class="lvrow"><b>${esc(t('you'))}</b><span>${x('me.say.' + V.band(s.me))}</span></div>`;
   const fact = () => `<div class="lvfact"><p>${x('fact.text')}</p><p class="mute">${esc(t('source'))}${L.fact.sources.map((s, i) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${x(`fact.sources.${i}.name`)}</a>`).join(' · ')}</p></div>`;
@@ -44,8 +44,8 @@
   const PAGES = {
     home() {
       const d = V.data, ids = V.ids(), rows = ids.map(id => {
-        L = V.get(id); const w = d.runs[id] ? V.run(L).week : 0;
-        return `<button class="lvcard" data-a="open,${id}"><b>${x('title')}</b><span class="mute">${x('who')} · ${esc(t('hard.' + L.hard))} · ${esc(t('weeks', { n: L.weeks.length }))}</span>${w ? `<span>${esc(t('at_week', { n: w + 1 }))}</span>` : ''}</button>`;
+        L = V.get(id); const u = V.run(L), w = u.week, on = !u.fresh && (w || u.now);
+        return `<button class="lvcard" data-a="open,${id}"><b>${x('title')}</b><span class="mute">${x('who')} · ${esc(t('hard.' + L.hard))} · ${esc(t('weeks', { n: L.weeks.length }))}</span>${on ? `<span>${esc(t('at_week', { n: w + 1 }))}</span>` : ''}</button>`;
       }).join('');
       L = null;
       return `<h1>${esc(t('title'))}</h1><p>${esc(t('intro', { n: ids.length }))}</p><div class="lvlist">${rows}</div><p class="mute">${esc(t('note'))}</p>${big('album', t('album_h'))}`;
@@ -60,49 +60,23 @@
         ${gifts ? `<h2>${esc(t('gifts_h'))}</h2><div class="card">${gifts}</div>` : ''}${did ? `<h2>${esc(t('did_h'))}</h2><div class="card">${did}</div>` : ''}${big('home', t('title'), !pics.length)}`;
     },
     open() {
-      const w = V.data.runs[L.id] ? V.run(L).week : 0;
+      const u = V.run(L), w = u.week, on = !u.fresh && (w || u.now);
       return `<h1>${x('title')}</h1><p class="mute">${x('who')} · ${esc(t('hard.' + L.hard))} · ${esc(t('weeks', { n: L.weeks.length }))}</p><p>${x('intro')}</p>${fact()}
-        ${w ? big('resume', t('resume', { n: w + 1 }), true) + big('begin', t('restart')) : big('begin', t('start'), true)}${big('home', t('others'))}`;
+        ${on ? big('resume', t('resume', { n: w + 1 }), true) + big('begin', t('restart')) : big('begin', t('start'), true)}${big('home', t('others'))}`;
     },
-    week() {
-      const { state: s, week: w } = V.run(L), W = L.weeks[w], lost = V.lost(L, s), P = `weeks.${w}.`;
-      const slot = (_, i) => {
-        const j = V.eventAt(L, w, i);
-        const body = j >= 0 ? W.events[j].opts.map((o, k) => btn(`slot,${i},${k}`, pick.slots[i] === k, x('acts.' + o.act))).join('')
-          : lost[i] ? `<span class="mute">${x(lost[i])}</span>` : Object.keys(L.acts).map(k => btn(`slot,${i},${k}`, pick.slots[i] === k, x('acts.' + k))).join('');
-        return `<div class="lvrow"><b>${x('slots.' + i)}</b><div class="lvopts">${body}</div></div>`;
-      };
-      const note = (wi, i) => { const e = L.weeks[wi].events[i], q = `weeks.${wi}.events.${i}.`; return (e.name ? `<b>${x(q + 'name')}</b> ` : '') + x(q + 'note'); };
-      const side = W.events.map((e, i) => (e.slot !== undefined ? '' : `<div class="lvrow"><b>${x(`${P}events.${i}.name`)}</b><div class="lvopts">${e.opts.map((o, k) => btn(`side,${i},${k}`, pick.side[i] === k, x(`${P}events.${i}.opts.${k}.label`))).join('')}</div></div>`)).join('');
-      const net = V.net(L, s), ok = V.ready(L, s, w, pick);
-      let fore = `<p class="mute">${esc(t('fore_wait'))}</p>`;
-      if (ok) {
-        const r = V.step(L, s, w, pick);
-        fore = `<div class="card"><b>${esc(t('fore_h'))}</b>${meters().map(k => `<div class="lvline${r.state.meters[k] >= L.meters[k].limit ? ' lvwarn' : ''}"><span>${x(`meters.${k}.name`)}</span><span>${s.meters[k]} → ${amount(k, r.state.meters[k] + ' / ' + L.meters[k].limit)}</span></div>`).join('')}${r.fail ? `<p class="lvwarn">${esc(t('fore_fail'))}</p>` : ''}</div>`;
+    /* 一周的开头：上一周怎么样，这一周是什么事。点了才开始走时间 */
+    brief() {
+      const { state: s, week: w } = V.run(L), P = `weeks.${w}.`, r = last && last.level === L.id && last.week === w - 1 ? last : null, out = [];
+      if (r) {
+        if (V.guestOn(L, r.week)) { const guest = V.guestText(L, 'name'); out.push([r.host ? t('guest_host', { name: V.text(L, `people.${r.host}.name`), guest }) : t('guest_slept', { guest }), t('guest_bye', { bye: V.text(L, 'guest.bye'), gift: V.guestText(L, 'souvenir') })].join(sep())); }
+        for (const k in L.people) { const d = r.state.people[k] - r.before.people[k]; out.push([t(d > 0 ? 'closer' : d < 0 ? 'away' : 'same', { name: V.text(L, `people.${k}.name`) }), V.text(L, `people.${k}.say.${V.band(s.people[k])}`)].join(sep())); }
+        out.push(V.text(L, 'me.say.' + V.band(s.me)));
       }
-      const rules = [...meters().filter(k => L.meters[k].type === 'debt' && W.need[k]).map(k => t('need_new', { n: W.need[k], act: V.text(L, 'acts.' + L.meters[k].from) })),
-        ...Object.keys(L.people).map(k => { const p = L.people[k]; return t('rule_person', { name: V.text(L, `people.${k}.name`), up: p.up, hold: p.hold < p.up - 1 ? `${p.hold}–${p.up - 1}` : p.hold }); }),
-        t('rule_me', { n: L.me.tire, acts: Object.keys(L.me.gain).map(k => V.text(L, 'acts.' + k)).join(' / ') })].join(sep());
-      return `<p class="mute">${x('title')} · ${x('who')}</p><h1>${esc(t('week_n', { n: w + 1 }))} · ${x(P + 'title')}</h1><p>${x(P + 'text')}</p><div class="card">${near(s)}</div>
-        ${net.length ? `<h2>${esc(t('net_h'))}</h2><div class="card">${net.map(i => `<p>${x(`net.${i}.say`)}</p>`).join('')}<p class="mute">${esc(t('net_note'))}</p></div>` : ''}
-        <h2>${esc(t('limits_h'))}</h2><div class="card">${meters().map(k => `<div class="lvline"><span>${x(`meters.${k}.name`)}</span><b>${amount(k, s.meters[k] + ' / ' + L.meters[k].limit)}</b></div>`).join('')}<p class="mute">${esc(t('limits_note'))}${esc(sep())}${x('tip')}</p></div>
-        <h2>${esc(t('this_week'))}</h2>${W.events.map((_, i) => `<p>${note(w, i)}</p>`).join('')}
-        ${L.weeks[w + 1] ? `<p class="mute">${esc(t('next_week') + sep())}${L.weeks[w + 1].events.map((_, i) => note(w + 1, i)).join(' ')}</p>` : ''}
-        ${V.guestOn(L, w) ? `<div class="card"><b>${esc(t('guest_h'))}</b><p>${x('guest.come')}</p><p class="mute">${esc(V.guestText(L, 'name'))} · ${esc(V.guestText(L, 'era'))}</p><p class="mute">${esc(t('guest_note'))}</p><div class="lvopts">${[...Object.keys(L.people), 'none'].map(k => btn('guest,' + k, pick.guest === k, k === 'none' ? esc(t('guest_none')) : name(k))).join('')}</div></div>` : ''}
-        <p class="mute">${esc(rules)}</p><div class="card">${L.slots.map(slot).join('')}${side}
-        ${V.nightOn(L, w) ? `<div class="lvrow"><b>${x('night_name')}</b><div class="lvopts">${Object.keys(L.nights).map(k => btn('night,' + k, pick.night === k, x(`nights.${k}.label`), !V.canNight(L, s, k))).join('')}</div></div>` : ''}
-        ${L.help && w >= (L.help.from || 0) ? `<div class="lvrow"><b>${esc(t('help_h'))}</b><div class="lvopts">${btn('help', pick.help, x('help.label'), !V.canHelp(L, s, w))}</div></div>` : ''}</div>
-        ${fore}${big('go', t('go'), true, !ok)}`;
+      return `<p class="mute">${x('title')} · ${x('who')}</p>${r ? `<h2>${esc(t('week_done', { n: w }))}</h2><div class="card">${out.map(p => `<p>${esc(p)}</p>`).join('')}</div>` : ''}
+        <h1>${esc(t('week_n', { n: w + 1 }))} · ${x(P + 'title')}</h1><p>${x(P + 'text')}</p>${w ? '' : `<p>${esc(t('how'))}</p>`}
+        <div class="card">${meters().map(k => `<div class="lvline"><span>${x(`meters.${k}.name`)}</span><b>${amount(k, s.meters[k] + ' / ' + L.meters[k].limit)}</b></div>`).join('')}<p class="mute">${esc(t('limits_note'))}</p></div>${big('go', t('go'), true)}`;
     },
-    after() {
-      const r = last, out = [];
-      if (V.guestOn(L, r.week)) { const guest = V.guestText(L, 'name'); out.push([r.host ? t('guest_host', { name: V.text(L, `people.${r.host}.name`), guest }) : t('guest_slept', { guest }), t('guest_bye', { bye: V.text(L, 'guest.bye'), gift: V.guestText(L, 'souvenir') })].join(sep())); }
-      for (const i of r.did) out.push(V.text(L, `net.${i}.say`));
-      for (const k in L.people) { const d = r.state.people[k] - r.before.people[k]; out.push([t(d > 0 ? 'closer' : d < 0 ? 'away' : 'same', { name: V.text(L, `people.${k}.name`) }), V.text(L, `people.${k}.say.${V.band(r.state.people[k])}`)].join(sep())); }
-      for (const k of meters()) if (r.delta[k] > 0) out.push(t('more', { name: V.text(L, `meters.${k}.name`), amount: t('amount', { n: r.delta[k], unit: V.text(L, `meters.${k}.unit`) }) }));
-      out.push(V.text(L, 'me.say.' + V.band(r.state.me)));
-      return `<h1>${esc(t('week_done', { n: r.week + 1 }))}</h1><div class="card">${out.map(p => `<p>${esc(p)}</p>`).join('')}</div>${big('resume', t('next'), true)}`;
-    },
+    live: () => U.levelRoom.html(L),
     end() {
       const r = last, e = r.ending, ids = V.ids(), nx = V.get(ids[(ids.indexOf(L.id) + 1) % ids.length]);
       return `${picture(e)}<h1>${esc(title(e))}</h1><p>${esc(words(e))}</p>
@@ -113,28 +87,23 @@
     },
   };
 
-  const draw = keep => {
+  const draw = () => {
     const body = el.querySelector('.lvbody');
     body.innerHTML = PAGES[view]();
-    if (!keep) { el.scrollTop = 0; const h = body.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+    el.scrollTop = 0; const h = body.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
   };
-  const go = v => { view = v; draw(false); };
-  const week = prev => { const r = V.run(L); pick = V.blank(L, r.state, r.week, prev); go('week'); };
+  const go = v => { U.levelRoom.stop(); view = v; el.classList.toggle('lvlive', v === 'live'); draw(false); };
+  const live = (r, paused) => { go('live'); U.levelRoom.start(el.querySelector('.lvbody'), L, r, paused, done => { last = Object.assign(V.close(L, done), { level: L.id }); go(last.end ? 'end' : 'brief'); }); };
   const ACTS = {
     home: () => go('home'),
     album: () => go('album'),
     open: id => { L = V.get(id); go('open'); },
-    begin: () => { V.begin(L); week(); },
-    resume: () => week(last && last.level === L.id ? last.pick : null),
-    go: () => { const p = pick, r = V.play(L, p); if (!r) return; last = Object.assign(r, { level: L.id, pick: p }); go(r.end ? 'end' : 'after'); },
-    slot: (i, k) => { pick.slots[+i] = V.eventAt(L, V.run(L).week, +i) >= 0 ? +k : k; },
-    side: (i, k) => { pick.side[+i] = +k; },
-    night: k => { pick.night = k; },
-    guest: k => { pick.guest = k; },
-    help: () => { pick.help = !pick.help; },
+    begin: () => { V.begin(L); last = null; go('brief'); },
+    /* 停在半周的接着过，时间先停着；停在周头的先看这一周是什么事 */
+    resume: () => { const u = V.run(L); if (u.now) live(u.now, true); else go('brief'); },
+    go: () => { const u = V.run(L); live(V.start(L, u.state, u.week), false); },
   };
-  const PICKS = ['slot', 'side', 'night', 'guest', 'help'];
-  U.closeLevels = () => { if (!el) return; el.remove(); el = null; document.body.classList.remove('lvopen'); U.titleInert(false); const b = document.querySelector(`#title [data-ti="${from}"]`) || opener; if (b) b.focus(); };
+  U.closeLevels = () => { if (!el) return; U.levelRoom.stop(); el.remove(); el = null; document.body.classList.remove('lvopen'); U.titleInert(false); const b = document.querySelector(`#title [data-ti="${from}"]`) || opener; if (b) b.focus(); };
   U.openLevels = async page => {
     if (el) return;
     from = page === 'album' ? 'album' : 'stories';
@@ -144,11 +113,10 @@
     el.innerHTML = `<div class="lvwrap"><div class="lvtop"><button data-a="exit">← ${esc(t('back'))}</button></div><div class="lvbody"></div></div>`;
     document.body.appendChild(el); document.body.classList.add('lvopen'); U.titleInert(true);
     el.addEventListener('click', ev => {
-      const b = ev.target.closest('button[data-a]'); if (!b || b.disabled) return;
+      const b = ev.target.closest('button[data-a]'); if (!b) return U.levelRoom.tap(ev); if (b.disabled) return;
       const act = b.dataset.a, [a, ...args] = act.split(',');
       if (a === 'exit') return U.closeLevels();
-      ACTS[a](...args);
-      if (PICKS.includes(a)) { draw(true); const n = [...el.querySelectorAll('[data-a]')].find(q => q.dataset.a === act); if (n) n.focus({ preventScroll: true }); }
+      if (ACTS[a]) ACTS[a](...args); else U.levelRoom.act(a, args);
     });
     last = null; go(page === 'album' ? 'album' : 'home');
   };
@@ -156,6 +124,7 @@
     if (!el) return;
     const m = document.getElementById('modal'); if (m && m.style.display !== 'none' && m.innerHTML) return;
     if (e.key === 'Escape') { e.preventDefault(); U.closeLevels(); }
+    else if (e.key === 'p' && view === 'live') U.levelRoom.act('pause', []);
     else if (e.key === 'Tab') { const f = [...el.querySelectorAll('button:not(:disabled), a[href]')], i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
   });
 })(globalThis.CY = globalThis.CY || {});
