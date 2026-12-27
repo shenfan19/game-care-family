@@ -1,0 +1,8 @@
+#!/bin/sh
+# Turn on once in each clone: git config core.hooksPath .githooks
+PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-commit: node not found, the check for missing files was skipped" >&2
+  exit 0
+fi
+exec node tools/check_commit.mjs

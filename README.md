@@ -121,6 +121,10 @@ python frontend/tests/backend_compare.py 1 3
 
 `logic_test.js` covers loading, characters, rules, time, dialogue, saves and language completeness. `level_test.js` checks the story levels. `sim_eval.js` runs a household for a few virtual days with a simple attention strategy and checks invariants. The interface itself has no automated tests yet.
 
+### Check before a commit
+
+Run `git config core.hooksPath .githooks` once in each clone. From then on a commit is stopped when it names a new file that has not been added (`tools/check_commit.mjs`; tests: `node --test frontend/tests/commit_check.mjs`). `git commit --no-verify` skips the check.
+
 ### Project layout
 
 - `frontend`: the game. `src/core` is the game itself, `src/world` the rooms and drawing, `src/backend` the protocol and built-in backend, `src/data` the starting data and the card sources, `src/ui` the interface, `locales` the language packs, `tests` the tests.
