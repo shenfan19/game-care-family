@@ -342,6 +342,7 @@ look:
   sky: '#e8d6cf'
   ground: '#c4a68c'
   prop: window
+  d3: true
   me: '#4d6b63'
   extra: crib
   people:

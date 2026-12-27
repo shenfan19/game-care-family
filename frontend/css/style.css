@@ -655,6 +655,19 @@ body.lvopen { overflow:hidden; }
 .lvfeed { font-size:14px; min-height:92px; margin-top:10px; } #levels .lvfeed p { margin:3px 0; } .lvfeed p + p { opacity:.7; }
 @media (max-width:480px) { .lvmeters { gap:2px 12px; font-size:12px; } .lvdock { flex-direction:column; align-items:stretch; gap:4px; margin-top:-18px; } .lvacts { order:2; } .lvacts .rcard { flex:1 1 48px; width:auto; max-width:64px; } .care-queue.lvq { align-self:flex-end; max-width:100%; } #levels .lvcall { max-width:132px; font-size:12px; } }
 
+/* 故事关的 3D 画面：人和东西画在画布上，名字和气泡浮在上面 */
+.lvlive .lvwrap:has(.d3) { max-width:1080px; } .lvframe.d3 { position:relative; padding-bottom:0; overflow:hidden; } .lvframe.d3 .lvdock { position:absolute; left:0; right:0; bottom:10px; margin:0; padding:0 12px; } .lvlive .lvwrap:has(.d3) .lvcardbox { position:absolute; left:0; right:0; bottom:10px; z-index:6; }
+.room.iso.lvroom.d3 { aspect-ratio:auto; height:clamp(400px, calc(100vh - 210px), 640px); background:radial-gradient(ellipse at 50% 40%, #fffaf2, #ecdfcf); } :root[data-theme=dark] .room.iso.lvroom.d3 { background:radial-gradient(ellipse at 50% 40%, #4a4440, #2b2725); }
+.lvroom.d3 .scene { display:none; } .lvroom.d3 canvas { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; } .lvroom.d3 canvas:active { cursor:grabbing; }
+.lvroom.d3 .stage { position:absolute; inset:0; pointer-events:none; z-index:2; } .lvload { position:absolute; inset:0; display:grid; place-items:center; margin:0; color:var(--mute); }
+.room.iso.lvroom.d3 .cx, .room.iso.lvroom.d3 .cx.lead { width:0; height:0; transform:none; transition:none; pointer-events:none; animation:none; }
+.room.iso.lvroom.d3 .cx .nm { display:block; position:absolute; left:0; bottom:0; transform:translateX(-50%); width:max-content; padding:1px 7px 3px; font-size:12px; border-radius:9px; background:color-mix(in srgb, var(--card) 82%, transparent); text-shadow:none; }
+.lvroom.d3 .cx .pops { position:absolute; left:0; top:0; width:0; height:0; } .lvroom.d3 .cx .slot { left:0; bottom:26px; pointer-events:auto; } .lvroom.d3 .cx.lvplace .slot { bottom:0; }
+.lvroom.d3 .cx .fx { position:absolute; left:-34px; bottom:0; width:68px; height:68px; } .room.iso.lvroom.d3 .cx[data-off=left] .nm, .room.iso.lvroom.d3 .cx[data-off=right] .nm { display:none; }
+.lvroom.d3 .cx[data-off=left] .bubble::before { content:'◀ '; color:var(--accent); } .lvroom.d3 .cx[data-off=right] .bubble::before { content:'▶ '; color:var(--accent); }
+.lvviews { position:absolute; right:10px; top:10px; z-index:2500; display:flex; gap:4px; } .lvviews button { padding:5px 9px; font-size:13px; min-height:34px; background:color-mix(in srgb, var(--card) 88%, transparent); }
+@media (max-width:480px) { .room.iso.lvroom.d3 { height:min(104vw, 56vh); } .lvframe.d3 { padding-bottom:8px; } .lvframe.d3 .lvdock { position:relative; bottom:auto; margin-top:4px; padding:0 8px; } .lvviews { top:auto; bottom:8px; } .lvviews span { display:none; } .lvviews button { min-width:38px; } }
+
 /* 启动界面 */
 #title { position:fixed; inset:0; z-index:45; overflow:auto; display:flex; align-items:center; color:#fff4dc; background:#16213c url(../assets/home.svg) 60% center / cover no-repeat; }
 body.tiopen { overflow:hidden; }

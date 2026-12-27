@@ -24,6 +24,14 @@ A level with `care` calls things out as often as they really come round. "The Fi
 - A care card can only be tapped while that thing is due. `queue` sets how many tasks can be lined up.
 - The opening page lists the rate and the minutes; `guess: true` marks rates without a source. The end of a week shows how often each thing was done and how many times by the lead.
 
+## The 3D picture
+
+A level with `look.d3: true` is drawn in 3D unless the setting `ui.story_view` is `2d`, the page was opened as a local file, or the module fails to load; then the 2D room is used. Both pictures share the rules, the calls, the names and the task cards.
+
+- `src/world3d/room.js` is told who does what and what time it is (`sync`), and reports what was tapped. It decides no rule. A job shorter than the walk is still shown for a moment, so the picture may trail the rules by about a second.
+- `home.js` is the room: furniture, places to stand and sit, what blocks the way, sun and lamps. `figure.js` is the people: poses as positions of hands and feet, and a walk driven by the metres walked, so feet do not slide. `kit.js` has the shapes and painted textures. Nothing is downloaded except `vendor/three.module.min.js` (MIT).
+- Views: `top`, `third`, `first`, kept in `ui.story_camera`. Walls between the camera and the room are not drawn but still cast their shadow.
+
 ## State
 
 - Every person has a closeness from 1 to 5, and so has the lead's own strength. The bar under a name shows it, and the arrow shows where it is heading if the week ended now.
@@ -49,6 +57,7 @@ Levels read nothing from the household and write nothing to it: no money, visito
 | `frontend/locales/level_ui.js` | interface text in nine languages |
 | `frontend/src/core/level.js` | rules and saving |
 | `frontend/src/ui/level_room.js` | the room while the week runs |
+| `frontend/src/world3d/` | the 3D room, people and cameras |
 | `frontend/src/ui/level.js` | the pages, with the album |
 | `frontend/src/ui/title.js`, `frontend/assets/home.svg` | the title screen and its picture |
 | `frontend/tests/level_test.js` | references, solvability, translations, saves |

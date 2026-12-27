@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.0, 2026-12-27
+
+- 「月子」有了 3D 的家：床、婴儿床、换尿布台、厨房、书桌都在一间屋里，喂奶、换尿布、哄抱、递药、做饭都看得见人在做，姥姥来了也真的在屋里帮忙。太阳从窗户照进来，夜里只留灯。
+- 三种视角随时换：俯视、跟随、第一人称，点右上角或按 V。拖动转镜头，滚轮或两指拉近，点人或点东西就过去，没事时点地板可以走走。看不见的人喊你，屏幕边上有箭头。
+- 原来的 2D 画面保留，在设置的「故事关画面」里换。其余八关先用 2D；设备画不了 3D 时自动用 2D。规则、节奏和存档没有变。
+
+- "The First Month" now has a home in 3D: the bed, the cot, the changing table, the kitchen and the desk share one room, and you see people feed, change, rock, bring pills and cook. When her mother comes to help, she is really there. The sun comes in through the windows; at night only the lamps are left.
+- Three views to switch between at any time: overhead, follow and first person, with the buttons in the picture or the V key. Drag to look round, use the wheel or two fingers to go nearer, tap a person or a thing to go there, and tap the floor to stroll when nothing is on. An arrow at the edge shows where somebody out of sight is calling from.
+- The earlier 2D picture stays: choose it under "Story picture" in the settings. The other eight stories use 2D for now, and a device that cannot draw 3D falls back to it by itself. Rules, pace and saves are unchanged.
+
 ## 1.7.0, 2026-12-27
 
 - 「月子」改成真实次数：喂奶一天八到十二次，换尿布十到十二次，加上哄、药、伤口、三餐和洗涮，到点就喊，夜里也喊。宝宝会一直喊到有人来；夜里有人喊，时间就慢下来，你在起夜。

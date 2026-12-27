@@ -97,7 +97,7 @@
     body.innerHTML = PAGES[view]();
     el.scrollTop = 0; const h = body.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
   };
-  const go = v => { U.levelRoom.stop(); view = v; el.classList.toggle('lvlive', v === 'live'); draw(false); };
+  const go = v => { U.levelRoom.stop(); view = v; el.classList.toggle('lvlive', v === 'live'); if (v === 'brief' && L) U.levelRoom.warm(L); draw(false); };
   const live = (r, paused) => { go('live'); U.levelRoom.start(el.querySelector('.lvbody'), L, r, paused, done => { last = Object.assign(V.close(L, done), { level: L.id }); go(last.end ? 'end' : 'brief'); }); };
   const ACTS = {
     home: () => go('home'),
@@ -130,6 +130,7 @@
     const m = document.getElementById('modal'); if (m && m.style.display !== 'none' && m.innerHTML) return;
     if (e.key === 'Escape') { e.preventDefault(); U.closeLevels(); }
     else if (e.key === 'p' && view === 'live') U.levelRoom.act('pause', []);
+    else if (e.key === 'v' && view === 'live') U.levelRoom.turn();
     else if (e.key === 'Tab') { const f = [...el.querySelectorAll('button:not(:disabled), a[href]')], i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
   });
 })(globalThis.CY = globalThis.CY || {});

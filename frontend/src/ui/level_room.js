@@ -9,6 +9,7 @@
   const PLACE = { home: [7.2, 5.6], cook: [6.6, 5.5], work: [4.9, 6.2], study: [4.9, 6.2], rest: [2.7, 6.0], self: [2.2, 7.2], play: [2.2, 7.2], door: [7.3, 7.5], lead: [5.1, 7.4] };
   const ICON = { home: '🧺', cook: '🍳', work: '💼', study: '📚', rest: '🛋️', self: '🌿', play: '⚽', baby: '🍼', night: '🌙', guest: '🚪', event: '❗' };
   const FX = { home: 'clean', cook: 'feed', rest: 'soothe', self: 'medicine', play: 'play', baby: 'feed', nappy: 'clean', soothe: 'soothe', pill: 'water', wound: 'medicine', meal: 'feed', wash: 'clean' };
+  let d3 = null, loading = false, home = {}, spell = {}, idle = 0;   /* 3D 画面；家人待在哪；谁正临时做什么 */
   let host = null, L = null, r = null, timer = null, prev = 0, paused = false, seen = 0, kept = 0, moved = 0, doneCb = null, pos = {}, notes = [];
 
   const x = p => esc(V.text(L, p));
@@ -34,9 +35,52 @@
     if (key) { const b = [...n.querySelectorAll('[data-a]')].find(q => q.dataset.a === key); if (b) b.focus({ preventScroll: true }); }
     return true;
   };
+  /* ---------- 3D 画面 ----------
+     src/world3d/room.js 只管画，这里告诉它谁在做什么、几点了；气泡、名字、任务卡和 2D 用同一套 */
+  const VIEWS = ['top', 'third', 'first'], VIEW_ICON = { top: '🏠', third: '🚶', first: '👁️' };
+  const cfg = k => CY.ini.get(G.cfg, 'ui', k);
+  const want3d = l => !!l.look.d3 && cfg('story_view') !== '2d' && typeof WebGL2RenderingContext !== 'undefined' && location.protocol !== 'file:';
+  const load3d = () => import(new URL('src/world3d/room.js?v=' + CY.meta.version, document.baseURI).href);
+  const DO3 = { meal: 'cook', wash: 'home', mom: 'beside' };   /* 其余的动作名和 3D 里一样 */
+  const HOURS = { mom: ['bed', 'bed', 'sofa', 'window'] };   /* 没事的时候待在哪，多半在床上 */
+  const look3 = k => { const c = L.look.cast[k]; return { age: c.age, she: c.pronoun === 'she', hair: c.hair, top: k === 'me' ? L.look.me : L.look.people[k] || '#a9b7c4', start: k === 'me' ? 'lead' : 'bed' }; };   /* const-ok 造型 */
+  const sync3 = () => {
+    const c = V.clock(L, r.t), asleep = !!L.care && c.fast && !r.cur && !r.open.some(o => o.kind === 'care'), night = c.fast && !c.away, tasks = {}, now = performance.now();
+    const doing = act => (act[0] === '!' ? 'door' : DO3[act] || act);
+    if (r.out) tasks.me = { id: 'out', act: 'rest' };
+    else if (r.cur) { tasks.me = { id: 'c' + r.cur.from, act: doing(r.cur.act), hurry: true, face: r.cur.act in L.people || careOf(r.cur.act) && careOf(r.cur.act).on in L.people ? careOf(r.cur.act) ? careOf(r.cur.act).on : r.cur.act : null }; idle = now; }
+    else if (asleep) tasks.me = { id: 'night' + c.day, act: 'night' };
+    else if (now - idle > 1300) tasks.me = { id: 'idle' + idle, act: 'lead', face: r.open.some(o => careOf(o.act) && careOf(o.act).on === 'baby') ? 'baby' : null };   /* const-ok 毫秒，刚做完先站一会儿 */
+    for (const k in L.people) {
+      const s = spell[k], called = r.open.some(o => where(o.act) === k) || (r.cur && where(r.cur.act) === k);
+      if (s && s.until > now && !called) tasks[k] = { id: s.id, act: s.act, hurry: true }; else if (night) tasks[k] = { id: 'sleep', act: called ? 'bed' : 'sleep' }; else { const h = called ? 'bed' : home[k] || 'bed'; tasks[k] = { id: 'at' + h, act: h, face: called && r.cur ? 'me' : null }; }
+      if (night && called) tasks[k].id = 'up';
+    }
+    const here = r.cover && r.cover.some(q => V.abs(L, r.t) < q.until) ? ['help'] : [], s = spell.help; if (here.length) tasks.help = s && s.until > now ? { id: s.id, act: s.act, hurry: true } : night ? { id: 'hs', act: 'sofa' } : { id: 'ht', act: 'table' };
+    const low = q => (q <= 2 ? -0.6 : 0), moods = { me: low(r.s.me) }; for (const k in L.people) moods[k] = low(r.s.people[k]);   /* const-ok 表情 */
+    d3.sync({ hour: c.hour % 24, dark: asleep, crying: r.open.some(o => careOf(o.act) && careOf(o.act).on === 'baby'), meBusy: !!r.cur || asleep || !!r.out, meFace: tasks.me ? tasks.me.face : null, tasks, moods, here });   /* const-ok 一天 24 小时 */
+  };
+  const frame3 = () => {
+    if (!host || !d3) return;
+    for (const n of host.querySelectorAll('.cx')) { const p = d3.at(n.dataset.k), c = $('canvas'), low = c.clientHeight - (+c.dataset.foot) - 12; if (p.y > low) p.y = low; if (!p.off) p.off = p.x < 46 ? -1 : p.x > c.clientWidth - 46 ? 1 : 0; n.style.left = p.x.toFixed(1) + 'px'; n.style.top = p.y.toFixed(1) + 'px'; const s = p.off ? (p.off < 0 ? 'left' : 'right') : ''; if (n.dataset.off !== s) n.dataset.off = s; }
+  };
+  /* 点了人或东西：有人在喊就去应，没人喊就是自己想去 */
+  const tap3 = ({ who, at: spot }) => {
+    if (!host || paused) return; const k = who || spot, taken = [r.cur, ...r.q].filter(Boolean).map(c => c.item);
+    const o = r.open.filter(q => !taken.includes(q.id) && (where(q.act) === k || (k === 'home' && where(q.act) === 'cook'))).sort((a, b) => a.until - b.until)[0];
+    if (o) U.levelRoom.act('call', [o.id]); else if (k !== 'me' && k in L.acts && !careOf(k)) U.levelRoom.act('act', [k]);
+  };
+  const views = () => put($('.lvviews'), VIEWS.map(v => `<button data-a="view,${v}" aria-pressed="${d3.view === v}" title="${esc(t('view_' + v))}">${VIEW_ICON[v]} <span>${esc(t('view_' + v))}</span></button>`).join(''));
+  const build3 = mod => {
+    const people = Object.fromEntries(cast().filter(k => k !== 'baby').map(k => [k, look3(k)])); people.help = { age: 62, she: true, hair: 'grey', top: '#8f86a8', apron: '#efe3d0', gone: true, start: 'door' };   /* const-ok 来帮忙的人的样子 */
+    $('.stage').innerHTML = [...cast(), 'home', 'cook', 'work', 'door'].map(k => (k in L.look.cast
+      ? `<div class="cx${k === 'me' ? ' lead' : ''}" data-k="${k}"><div class="fx"></div><div class="pops"><div class="slot"></div></div><div class="nm"></div></div>` : `<div class="cx lvplace" data-k="${k}"><div class="pops"><div class="slot"></div></div></div>`)).join('');
+    pos = Object.fromEntries(cast().map(k => [k, [0, 0]])); const c = $('canvas'); c.dataset.foot = window.innerWidth <= 480 ? 0 : 74;   /* const-ok 像素，被任务卡盖住的一条 */
+    d3 = mod.open(c, { cast: people, view: VIEWS.includes(cfg('story_camera')) ? cfg('story_camera') : 'top', onTap: tap3, onFrame: frame3 }); d3.pause(paused); views();
+  };
   const at = (n, g) => { const W = CY.world, q = W.project('home', g[0], g[1]); n.style.left = q.x / W.vw('home') * 100 + '%'; n.style.top = q.y / W.vh('home') * 100 + '%'; n.style.setProperty('--z', Math.round(q.y)); };   /* const-ok 百分比 */
   const move = (k, g) => {
-    const n = $(`.cx[data-k="${k}"]`), old = pos[k]; if (!n) return;
+    if (d3) return; const n = $(`.cx[data-k="${k}"]`), old = pos[k]; if (!n) return;
     if (old && Math.abs(old[0] - g[0]) + Math.abs(old[1] - g[1]) < 0.05) return;   /* const-ok 几乎没动 */
     pos[k] = g; at(n, g);
     const dir = old ? CY.world.dirOf(g[0] - old[0], g[1] - old[1]) : '';
@@ -46,7 +90,7 @@
   };
   /* 画一个人；--hd 是头顶离画框顶边有多远，气泡贴着头顶，和平常日子的算法一样 */
   const draw = (k, dir, pose) => {
-    const n = $(`.cx[data-k="${k}"]`); if (!n) return; n.querySelector('.body').innerHTML = CY.avatar(figure(k), dir, pose);
+    if (d3) return; const n = $(`.cx[data-k="${k}"]`); if (!n) return; n.querySelector('.body').innerHTML = CY.avatar(figure(k), dir, pose);
     const ims = [...n.querySelectorAll('.body image')].map(q => parseFloat(q.getAttribute('y'))).filter(v => !isNaN(v)), top = n.querySelector('.body svg[data-top]');
     n.style.setProperty('--hd', Math.max(0, (ims.length ? Math.min(...ims) : top ? +top.dataset.top : 0) / 130).toFixed(3));   /* const-ok 画框高度 */
   };
@@ -56,11 +100,11 @@
   const fx = (k, act) => { const n = $(`.cx[data-k="${k}"] .fx`); if (n) { n.innerHTML = U.fxMarkup(act, 'human'); clearTimeout(n._t); n._t = setTimeout(() => { n.innerHTML = ''; }, U.fxDuration); } };
 
   /* 全在一个画框里：上面是时间和红线，中间是房间，左下是急需的，右下是安排好的，和平常日子同一个位置、同一种图标 */
-  const html = () => `<div class="lvframe"><div class="lvhead"><b class="lvwhen"></b><div class="lvday"><i></i></div><button data-a="pause" class="lvpause"></button></div>
+  const html = l => { const deep = want3d(l); return `<div class="lvframe${deep ? ' d3' : ''}"><div class="lvhead"><b class="lvwhen"></b><div class="lvday"><i></i></div><button data-a="pause" class="lvpause"></button></div>
     <div class="lvmeters"></div>
-    <div class="room iso hasscene lvroom"><div class="scene"></div><div class="stage"></div><div class="lvstop" hidden><button class="primary" data-a="pause"></button></div></div>
+    <div class="room iso hasscene lvroom${deep ? ' d3' : ''}">${deep ? `<canvas aria-hidden="true"></canvas><p class="lvload">${esc(t('loading'))}</p><div class="lvviews" role="group" aria-label="${esc(t('view'))}"></div>` : ''}<div class="scene"></div><div class="stage"></div><div class="lvstop" hidden><button class="primary" data-a="pause"></button></div></div>
     <div class="lvdock"><div class="lvacts"></div><div class="lvq care-queue" role="group" aria-label="${esc(CY.t('care.queue'))}"></div></div><div class="lvcardbox" aria-live="assertive"></div></div>
-    <div class="lvfeed" role="log" aria-live="polite"></div>`;
+    <div class="lvfeed" role="log" aria-live="polite"></div>`; };
 
   const build = () => {
     const W = CY.world, room = $('.lvroom'), f = U.camFrame(ZONE);
@@ -81,7 +125,7 @@
     const all = [...host.querySelectorAll('.cx')].map(n => { const list = (by[n.dataset.k] || []).sort((a, b) => a.until - b.until), o = list.find(q => !taken.includes(q.id)) || list[0]; return { n, list, o, going: !!o && taken.includes(o.id) }; });
     const wide = window.innerWidth <= 480 ? 136 : 172, open = [], W = CY.world, box = $('.lvroom').getBoundingClientRect(), zoom = U.camFrame(ZONE).s * box.width / W.vw('home');   /* const-ok 气泡的宽，像素 */
     for (const q of all.filter(a => a.o && !a.going).sort((a, b) => a.o.until - b.o.until)) {
-      const g = pos[q.n.dataset.k] || PLACE[q.n.dataset.k], c = W.project('home', g[0], g[1]), X = Math.max(wide / 2, Math.min(box.width - wide / 2, c.x * zoom - U.camFrame(ZONE).x * W.vw('home') * zoom)), Y = c.y * zoom;
+      const g = pos[q.n.dataset.k] || PLACE[q.n.dataset.k], c = d3 ? d3.at(q.n.dataset.k) : W.project('home', g[0], g[1]), X = Math.max(wide / 2, Math.min(box.width - wide / 2, d3 ? c.x : c.x * zoom - U.camFrame(ZONE).x * W.vw('home') * zoom)), Y = d3 ? c.y : c.y * zoom;
       q.full = open.every(e => Math.abs(e[0] - X) > wide || Math.abs(e[1] - Y) > 120); if (q.full) open.push([X, Y]);   /* const-ok 气泡加人的高，像素 */
     }
     for (const { n, list, o, going, full } of all) {
@@ -149,8 +193,8 @@
   const clock = () => {
     const c = V.clock(L, r.t), hr = c.hour;
     put($('.lvwhen'), `${esc(t('week_n', { n: r.w + 1 }))} · ${esc(weekday(c.day))} ${String(Math.floor(hr)).padStart(2, '0')}:00${c.fast ? ' ⏩' : ''}`); $('.lvday i').style.width = Math.min(1, r.t / V.length(L)) * 100 + '%';   /* const-ok 钟点两位数，百分比 */
-    const night = hr >= 20 || hr < 6, look = night ? 21 : hr >= 17 ? 18 : 12, sc = $('.scene');   /* const-ok 天色 */
-    if (sc.dataset.h !== String(look)) { sc.dataset.h = look; sc.innerHTML = CY.iso.svg('home', look, U.zoneDef(ZONE).rooms).replace(/\bwc(\d+)/g, 'lvwc$1'); $('.lvroom').style.setProperty('--tint', night ? 'rgba(40,45,100,.22)' : look === 18 ? 'rgba(255,150,80,.10)' : 'transparent'); }   /* const-ok 天色 */
+    if (!d3) { const night = hr >= 20 || hr < 6, look = night ? 21 : hr >= 17 ? 18 : 12, sc = $('.scene');   /* const-ok 天色 */
+    if (sc.dataset.h !== String(look)) { sc.dataset.h = look; sc.innerHTML = CY.iso.svg('home', look, U.zoneDef(ZONE).rooms).replace(/\bwc(\d+)/g, 'lvwc$1'); $('.lvroom').style.setProperty('--tint', night ? 'rgba(40,45,100,.22)' : look === 18 ? 'rgba(255,150,80,.10)' : 'transparent'); } }   /* const-ok 天色 */
     put($('.lvpause'), esc(t(paused ? 'go_on' : 'pause'))); $('.lvstop').hidden = !paused; put($('.lvstop button'), esc(t('go_on')));
   };
   /* 新发生的事：谁走到谁身边，出什么声音，记哪一行 */
@@ -158,7 +202,7 @@
   const NEWS = {
     call: () => CY.sound.sfx('ask'), card: () => CY.sound.sfx('event'), more: e => { note(x(`meters.${e.m}.ask.${e.line}`)); CY.sound.sfx('ask'); },
     worse: e => { note(esc(t('more', { name: V.text(L, `meters.${e.m}.name`), amount: t('amount', { n: Math.floor(r.meters[e.m]), unit: V.text(L, `meters.${e.m}.unit`) }) })), true); CY.sound.sfx('event'); },
-    late: e => { note('⏰ ' + label(e.act), true); CY.sound.sfx('event'); }, cover: e => { if (e.who in pos) fx(e.who, FX[e.act] || 'hand'); },
+    late: e => { note('⏰ ' + label(e.act), true); CY.sound.sfx('event'); }, cover: e => { if (d3) spell[e.who] = { id: 'v' + e.n, act: DO3[e.act] || e.act, until: performance.now() + 2600 }; if (e.who in pos) fx(e.who, FX[e.act] || 'hand'); },
     slip: e => { const a = L.meters[e.m].from; if (a in L.look.cast) note(esc(t('missed', { name: V.text(L, `acts.${a}`) }))); },
     missed: e => note(esc(t('missed', { name: V.text(L, `people.${e.p}.name`) }))), passed: e => { if (sur(e.s).miss) note(esc(t('passed'))); }, silent: () => note(esc(t('silent')), true),
     lost: e => { note(x(e.text), true); move('me', PLACE.rest); }, help: () => note(x('help.label')),
@@ -169,32 +213,40 @@
   const news = () => { for (const e of r.log) if (e.n > seen) { seen = e.n; if (NEWS[e.kind]) NEWS[e.kind](e); } put($('.lvfeed'), notes.join('')); };
   /* 没事的时候家人自己换个地方待着；正在喊你的、你正在陪的不动 */
   const wander = () => {
-    if (r.t - moved < T().wander) return; moved = r.t;
+    if (r.t - moved < T().wander) return; moved = r.t; if (d3) { for (const k in L.people) { const w = HOURS[k] || HOURS.mom; home[k] = w[Math.floor(Math.random() * w.length)]; } return; }
     const free = Object.keys(L.people).filter(k => !r.open.some(o => o.act === k) && !(r.cur && r.cur.act === k)); if (!free.length) return;
     const used = Object.values(pos), empty = SPOTS.filter(s => used.every(q => Math.hypot(q[0] - s[0], q[1] - s[1]) > 0.8));   /* const-ok 不站到别人身上 */
     if (empty.length) move(free[Math.floor(Math.random() * free.length)], empty[Math.floor(Math.random() * empty.length)]);
   };
-  const paint = () => { const z = V.settle(L, r); clock(); news(); names(z); meters(z); bubbles(); card(); actions(); queue(); };
+  const paint = () => { const z = V.settle(L, r); clock(); news(); names(z); meters(z); bubbles(); card(); actions(); queue(); if (d3) sync3(); };
   const keep = () => { if (r && !r.over) V.keep(L, r); };
   const beat = () => {
     const now = performance.now(); let dt = Math.min(1, (now - prev) / 1000); prev = now;   /* const-ok 毫秒 */
-    if (paused) return;
+    if (paused || loading) return;
     for (; dt > 0 && !r.over; dt -= STEP) V.tick(L, r, Math.min(STEP, dt));
     if (r.over) { const f = doneCb, w = r; U.levelRoom.stop(true); return f(w); }
     wander(); paint();
     if (r.t - kept > T().save) { kept = r.t; keep(); }
   };
-  const pause = on => { paused = on; prev = performance.now(); paint(); if (on) keep(); };
+  const pause = on => { paused = on; prev = performance.now(); if (loading) return; if (d3) d3.pause(on); paint(); if (on) keep(); };
 
   U.levelRoom = {
     html,
     start(body, level, run, hold, done) {
       host = body; L = level; r = run; doneCb = done; paused = hold; notes = []; seen = hold ? r.uid : 0; kept = moved = r.t; prev = performance.now();
-      build(); paint(); keep(); timer = setInterval(beat, STEP * 1000);   /* const-ok 毫秒 */
+      home = {}; spell = {}; idle = 0; timer = setInterval(beat, STEP * 1000);   /* const-ok 毫秒 */
+      const begin = () => { loading = false; prev = performance.now(); paint(); keep(); }, flat = () => { d3 = null; for (const s of ['.lvframe', '.lvroom']) $(s).classList.remove('d3'); for (const s of ['canvas', '.lvload', '.lvviews']) if ($(s)) $(s).remove(); build(); begin(); };
+      if (!want3d(L)) return flat();
+      loading = true; const mine = body.firstElementChild; load3d().then(mod => { if (host !== body || body.firstElementChild !== mine) return; build3(mod); $('.lvload').remove(); begin(); }).catch(e => { console.warn('3D', e); if (host === body && body.firstElementChild === mine) flat(); });   /* 画不了 3D 就用原来的画面 */
     },
-    stop(over) { if (!host) return; clearInterval(timer); if (!over) keep(); host = r = null; },
+    /* 开头页就先把 3D 取来，开始时不用等 */
+    warm(level) { if (want3d(level)) load3d().catch(() => {}); },
+    turn() { if (d3) U.levelRoom.act('view', [VIEWS[(VIEWS.indexOf(d3.view) + 1) % VIEWS.length]]); },   /* 下一个视角 */
+    stop(over) { if (!host) return; clearInterval(timer); if (d3) d3.close(); d3 = null; if (!over && !loading) keep(); loading = false; host = r = null; },
     act(a, args) {
       if (!host) return;
+      if (a === 'view') { if (d3) { d3.setView(args[0]); G.cfg.ui = G.cfg.ui || {}; G.cfg.ui.story_camera = args[0]; G.saveCfg(); views(); } return; }
+      if (loading) return;
       if (a === 'pause') return pause(!paused);
       if (paused) pause(false);
       if (a === 'call') { const o = r.open.find(q => q.id === +args[0]); if (o) V.order(L, r, o.act, o.id); }
