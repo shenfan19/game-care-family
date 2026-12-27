@@ -53,3 +53,4 @@ CY.i18n.register("zh-CN", {"author.main_site": "主站", "author.itch": "itch �
 CY.i18n.register("zh-CN", {"author.lm_project": "我也在做一个开放研究项目 Life Matters（LM）。"});
 CY.i18n.register("zh-CN", {"author.intro": "我是 Fan Shen，这是我的个人项目，以 MIT 许可证发布，目前仍在继续开发中，欢迎意见和建议。", "author.cfy_p2": "为了尽量真实，游戏用了我个人研究项目中的一些模型和数据，数据结构和计算逻辑也由我自己设计。目前仿真效果有限，仅可用于体验，不建议作为参考。", "author.thanks_ai": "游戏的代码、文字、画面等部分都用 vibe coding 完成，感谢 AI 让我在业余时间实现了这个小游戏的设想。"});
 CY.i18n.register("zh-CN", {"author.intro": "我是 Fan Shen，从事动力系统建模与仿真研究，这是我的个人项目，以 MIT 许可证发布，目前仍在继续开发中，欢迎意见和建议。"});
+CY.i18n.register("zh-CN", {"author.systems": "家就是一个系统。一晚没睡好、一顿没吃好、一种慢性病、有没有人陪，在一个人身上彼此牵动，也牵动照顾的人这一天。我理解的系统科学，研究的就是许多部分连在一起以后，怎样生出单看哪一部分都看不到的结果。", "author.lm_project": "所以这个游戏建立在我的开放研究项目 Life Matters（LM）上。家里人的饿、渴、困和几种常见病，由 LM 的模型一步步推算；谁来叫你、说什么话、故事怎么走，由游戏自己安排。模型以明文发布，可以看，也可以改，欢迎意见和合作。"});
