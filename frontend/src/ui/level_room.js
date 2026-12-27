@@ -54,10 +54,12 @@
   const beside = g => (g[0] + 0.75 <= 7.6 && g[1] - 0.65 >= 4.9 ? [g[0] + 0.75, g[1] - 0.65] : [Math.max(0.7, g[0] - 0.75), Math.min(7.7, g[1] + 0.65)]);   /* const-ok 房间坐标 */
   const fx = (k, act) => { const n = $(`.cx[data-k="${k}"] .fx`); if (n) { n.innerHTML = U.fxMarkup(act, 'human'); clearTimeout(n._t); n._t = setTimeout(() => { n.innerHTML = ''; }, U.fxDuration); } };
 
-  const html = () => `<div class="lvhead"><b class="lvwhen"></b><div class="lvday"><i></i></div><button data-a="pause" class="lvpause"></button></div>
+  /* 全在一个画框里：上面是时间和红线，中间是房间，左下是急需的，右下是安排好的，和平常日子同一个位置、同一种图标 */
+  const html = () => `<div class="lvframe"><div class="lvhead"><b class="lvwhen"></b><div class="lvday"><i></i></div><button data-a="pause" class="lvpause"></button></div>
     <div class="lvmeters"></div>
     <div class="room iso hasscene lvroom"><div class="scene"></div><div class="stage"></div><div class="lvstop" hidden><button class="primary" data-a="pause"></button></div></div>
-    <div class="lvacts"></div><div class="lvq"></div><div class="lvfeed" role="log" aria-live="polite"></div><div class="lvcardbox" aria-live="assertive"></div>`;
+    <div class="lvdock"><div class="lvacts"></div><div class="lvq care-queue" role="group" aria-label="${esc(CY.t('care.queue'))}"></div></div><div class="lvcardbox" aria-live="assertive"></div></div>
+    <div class="lvfeed" role="log" aria-live="polite"></div>`;
 
   const build = () => {
     const W = CY.world, room = $('.lvroom'), f = U.camFrame(ZONE);
@@ -117,15 +119,19 @@
     const M = L.meters[m], n = Math.min(M.limit, Math.round(M.type === 'streak' || !M.from ? r.s.meters[m] : r.meters[m])), risk = M.type === 'streak' ? z.state.meters[m] >= M.limit : n >= M.limit - 1;
     return `<div class="lvmeter${risk ? ' hot' : ''}"><span>${x(`meters.${m}.name`)}</span><span class="lvpips" role="img" aria-label="${n} / ${M.limit}">${Array.from({ length: M.limit }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</span></div>`;
   }).join(''));
+  const owed = a => Object.keys(L.meters).filter(m => L.meters[m].from === a && L.meters[m].type === 'debt').reduce((s, m) => s + r.meters[m], 0);
+  const icon = a => (a[0] === '!' ? sur(a.slice(1)).icon : ICON[a] || (a in L.look.cast ? CY.avatar(figure(a)) : '🤝'));
+  /* 急需的：有人在喊、有账要补的是彩色，带件数；其余灰色，也能点，点了就算自己安排的 */
   const actions = () => {
-    const full = r.out || r.q.length >= T().queue, owed = a => Object.keys(L.meters).filter(m => L.meters[m].from === a && L.meters[m].type === 'debt').reduce((s, m) => s + r.meters[m], 0);
-    put($('.lvacts'), Object.keys(L.acts).map(a => { const n = r.open.filter(o => o.act === a).length + owed(a); return `<button data-a="act,${a}"${full ? ' disabled' : ''}>${ICON[a] || '🤝'} ${label(a)}${n ? ` <b class="lvn">${n}</b>` : ''}</button>`; }).join('')
+    const full = r.out || r.q.length >= T().queue;
+    put($('.lvacts'), Object.keys(L.acts).map(a => { const n = r.open.filter(o => o.act === a).length + owed(a), who = a in L.look.cast; return `<button class="rcard ${n ? 'calling' : 'calm'}" data-a="act,${a}" title="${label(a)}"${full ? ' disabled' : ''}><span class="av">${icon(a)}</span><span class="rn">${label(a)}</span>${who ? `<span class="bar mood"><i style="width:${mood(a) * 100}%"></i></span>` : ''}${n ? `<b class="lvn">${n}</b>` : ''}</button>`; }).join('')
       + (L.help && r.w >= (L.help.from || 0) ? `<button class="lvhelp" data-a="ask"${V.canHelp(L, r) ? '' : ' disabled'}>🙋 ${x('help.label')}</button>` : ''));
   };
+  /* 安排好的：最右边是正在做的，底色是进度；彩色是急需的，灰色是自己安排的；点一下取消，答应了的不能取消 */
   const queue = () => {
     put($('.lvq'), r.out ? `<p class="lvwarn">${x(r.out.text)}</p>` : !r.cur ? `<p class="mute">${esc(t(r.open.length ? 'waiting' : 'calm'))}</p>`
-      : [r.cur, ...r.q].map((c, i) => `<button data-a="drop,${i - 1}"${c.sure ? ' disabled' : ''} class="${i ? '' : 'now'}" title="${esc(t('drop'))}">${c.act[0] === '!' ? sur(c.act.slice(1)).icon : ICON[c.act] || '🤝'} ${c.act[0] === '!' ? '' : label(c.act)}${c.sure ? '' : ' ✕'}${i ? '' : '<i></i>'}</button>`).join(''));
-    const bar = $('.lvq .now i'); if (bar) bar.style.width = Math.min(1, (r.t - r.cur.from) / (r.cur.until - r.cur.from)) * 100 + '%';   /* const-ok 百分比 */
+      : [r.cur, ...r.q].map((c, i) => { const name = c.act[0] === '!' ? label(c.act) : `${label(c.act)}${c.sure ? '' : ' · ' + esc(t('drop'))}`; return `<button data-a="drop,${i - 1}"${c.sure ? ' disabled' : ''} class="${i ? '' : 'running'}${c.item || c.sure || owed(c.act) ? '' : ' forecast'}" title="${name}" aria-label="${name}">${icon(c.act)}</button>`; }).join(''));
+    const now = $('.lvq .running'); if (now) now.style.setProperty('--progress', Math.min(1, (r.t - r.cur.from) / (r.cur.until - r.cur.from)) * 100 + '%');   /* const-ok 百分比 */
   };
   const card = () => {
     const c = r.card, box = $('.lvcardbox'); let h = '';

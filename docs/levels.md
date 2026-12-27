@@ -5,7 +5,7 @@
 ## A running week
 
 - At the start of a week the game draws up who will call, when, and with which line. The draw is new every time. Somebody always calls within the first seconds.
-- A call shows over the person's head and waits for a limited time. Tapping it, the person or the button below the room sends the lead over. The lead does one thing at a time and can keep three more in mind.
+- A call shows over the person's head and waits for a limited time. Tapping it, the person or the card at the bottom left of the frame sends the lead over. Tasks sit inside the frame as in the everyday home: cards at the bottom left are coloured and counted when someone needs them and grey otherwise; icons at the bottom right are the tasks lined up, the running one at the far right with its progress, and a tap removes one. The lead does one thing at a time and can keep three more in mind.
 - A call answered counts as time with that person. Visits without a call count once a week per person. A `count` call left alone adds one to its limit; a wish left alone just passes. Work of the `debt` kind does not go away: it piles up until it is done.
 - Each week has its story decisions, on some weeks a night, and one to three small surprises. A decision has a time limit, and time runs slowly while it is open. Left open, everyone who could have been let down is.
 - Asking for help is one button, open whenever the level allows it.
