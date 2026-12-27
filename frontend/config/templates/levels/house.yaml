@@ -306,6 +306,15 @@ badges:
     if:
       me_min: 3
 look:
+  d3:
+    room: { walls: ['#ecd9c2', '#e6d3bd', '#dfd3c2'], floor: '#ecd8c4', bed: '#7c8798', bed2: '#a58fa8', sofa: '#96705a', units: '#a7a08a', curtain: '#cf9a7a', rug: ['#96705a', '#7c8798', '#e0b25e'], props: [lock, mat, crutch, cane, tv] }
+    beds: { bed2: dad }
+    called: { dad: door }
+    home: { kid: [table, study, window], man: [sofa, chair], gran: [table, chair, sofa], dad: [chair, east, bed2] }
+    with: { kid: [sit, teach], man: [sit], gran: [sit], dad: [walk] }
+    night: { me: night, man: sleep, gran: couch, dad: bed2lie, kid: mat }
+    net: { 0: home }
+    guest: { age: 50, pronoun: he, hair: grey, top: '#8b8478', apron: '#c9bda4' }
   sky: '#e9d2b4'
   ground: '#a98a68'
   prop: table

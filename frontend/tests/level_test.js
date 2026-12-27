@@ -14,9 +14,9 @@ const think = (L, r, how) => {
   }
   if (!how.silent && V.canHelp(L, r) && rnd() < .04) V.askHelp(L, r);
   if (r.cur || r.q.length) return;
-  const list = r.open.map(o => [(o.kind === 'task' ? 8 : o.kind === 'wish' ? (r.n[o.p] < L.people[o.p].up ? 4 : .5) : 1) - (o.until - r.t) * .05, o.act, o.id]);
+  const list = r.open.map(o => [(o.kind === 'care' ? ({ feed: 9, nappy: 8, meal: 8, wash: 6, pill: 6, wound: 5 }[o.act] || 4) : o.kind === 'task' ? 8 : o.kind === 'wish' ? (r.n[o.p] < L.people[o.p].up ? 4 : .5) : 1) - (o.until - r.t) * .05, o.act, o.id]);
   for (const m in L.meters) if (L.meters[m].type === 'debt' && r.meters[m] > 0) list.push([(how.lean === m ? 7 : 2) + 7 * r.meters[m] / L.meters[m].limit, L.meters[m].from]);
-  const me = V.settle(L, r).state.me; for (const a in L.me.gain) if (r.n[a] < L.me.gain[a]) list.push([me < 2 ? 6.5 : me < 3 ? 4.2 : 1, a]);
+  const me = V.settle(L, r).state.me; for (const a in L.me.gain) if (r.n[a] < L.me.gain[a]) list.push([L.care ? (V.clock(L, r.t).fast ? 0 : me < 2 ? 8.2 : me < 3 ? 5.5 : 3) : me < 2 ? 6.5 : me < 3 ? 4.2 : 1, a]);
   list.sort((a, b) => b[0] - a[0]); if (list[0]) V.order(L, r, list[0][1], list[0][2]);
 };
 const week = (L, r, how) => { let k = 0, n = 0; while (!r.over) { if (n++ > 14000) throw new Error(L.id + ' 这一周不结束'); V.tick(L, r, .1); k += .1; if (how && !r.over && k >= .8) { k = 0; think(L, r, how); } } return r; };
@@ -26,7 +26,7 @@ const playOut = (L, how) => {
   return { fail: null, s, days };
 };
 /* 所有给人看的文字路径 */
-const TEXT = /^(title|who|intro|ask|night_name|name|far|say|text|lost|unit|label|note|come|bye|\d+)$/, SKIP = ['look', 'need', 'if', 'quirks', 'id', 'hard', 'card', 'gain'];
+const TEXT = /^(title|who|intro|ask|night_name|name|far|say|text|lost|unit|label|note|come|bye|\d+)$/, SKIP = ['look', 'need', 'if', 'quirks', 'id', 'hard', 'card', 'gain', 'cover', 'share'];
 const paths = (o, p, out) => { for (const k in o) { if (SKIP.includes(k) || (p[0] === 'help' && k === 'who')) continue; const q = [...p, k]; if (typeof o[k] === 'string') { if (TEXT.test(k) || p[0] === 'acts') out.push(q.join('.')); } else if (o[k] && typeof o[k] === 'object') paths(o[k], q, out); } return out; };
 
 (async () => {
@@ -37,6 +37,11 @@ const paths = (o, p, out) => { for (const k in o) { if (SKIP.includes(k) || (p[0
     const L = V.get(id), P = k => k in L.people, A = k => k in L.acts, M = k => k in L.meters, say = m => id + '：' + m;
     ok(L.id === id, say('id 和文件名不同'));
     ok(Object.keys(L.people).every(k => L.people[k].say.length === 3 && k in L.look.people) && L.me.say.length === 3, say('每人要三句话和一个颜色'));
+    /* 3D 的屋子：每个人都有平时待的地方和睡觉的地方，写到的动作和道具都真的有 */
+    const D = L.look.d3, src = f => require('fs').readFileSync(require('path').join(__dirname, '../src/world3d', f), 'utf8'), acts = [...src('room.js').match(/const DO = \{[\s\S]*?\n(?:.*\n)*?.*stroll: .*\};/)[0].matchAll(/([a-z0-9]+): \[\[/g)].map(m => m[1]), home3 = src('home.js');
+    const kin = Object.keys(L.look.cast).filter(k => k !== 'me' && k !== 'baby'), used = [...kin.flatMap(k => D.home[k] || ['?']), ...['me', ...kin].map(k => D.night[k]), ...Object.values(D.called || {}), ...Object.values(D.net || {}), ...Object.values(D.do || {}).flat(), ...(D.help_act ? [D.help_act] : [])];
+    ok(used.every(a => acts.includes(a)), say('3D 里没有这个动作：' + used.filter(a => !acts.includes(a)))); ok((D.room.props || []).every(p => home3.includes(`'${p}'`) || home3.includes(p + ':')), say('3D 里没有这个道具'));
+    ok(Object.keys(D.with || {}).every(k => kin.includes(k) && D.with[k].every(w => ['sit', 'walk', 'play', 'teach'].includes(w))) && Object.values(D.beds).every(k => kin.includes(k)) && Object.keys(D.out || {}).every(k => kin.includes(k)) && !!D.guest, say('3D 的陪伴、床位、出门或来客写错了'));
     ok(Object.keys(L.people).every(k => L.people[k].ask.length > 1 && k in L.look.cast && k in L.acts) && 'me' in L.look.cast, say('每人要有喊你的话和年龄'));
     ok(L.weeks.every(w => Object.keys(w.need).every(m => !L.meters[m].from || (Array.isArray(L.meters[m].ask) && L.meters[m].ask.length > 1)) && Object.keys(w.need).every(m => !L.meters[m].from || Number.isInteger(w.need[m] / V.part(L, m)))), say('要应的红线没有写喊什么'));
     ok(Object.keys(L.me.gain).every(A), say('me.gain 写了没有的行动'));
@@ -44,10 +49,10 @@ const paths = (o, p, out) => { for (const k in o) { if (SKIP.includes(k) || (p[0
     const bag = o => Object.keys(o.add || {}).every(M) && Object.keys(o.sup || {}).every(M) && ['bond', 'miss', 'who', 'cost'].every(f => typeof o[f] !== 'object' || Object.keys(o[f]).every(P)) && (!o.reset || M(o.reset));
     ok([...Object.values(L.nights || {}), ...(L.help ? [L.help] : []), ...(L.quirks || [])].every(bag), say('夜里、开口或特例引用不对'));
     ok(L.net.every(x => P(x.from) && (!x.to || P(x.to)) && bag(x)), say('互相照顾引用不对'));
-    ok(L.net.some(x => x.to || x.sup), say('没有家人之间的互相照顾'));
+    ok(L.net.some(x => x.to || x.sup) || Object.values(L.care || {}).some(K => K.share), say('没有家人之间的互相照顾'));
     ok(L.guest && L.guest.week < L.weeks.length && CY.visitors.cards[L.guest.card], say('来客卡不存在'));
     ok(L.weeks.every(w => Object.keys(w.need).every(M) && w.events.every(e => (e.slot !== undefined ? e.slot < L.slots.length : !!e.name) && e.opts.length > 1 && e.opts.every(o => bag(o) && (e.slot === undefined ? !!o.label : A(o.act))))), say('约定引用不对'));
-    ok(L.badges.every(b => { const c = b.if, h = c.choice; return Object.keys(c).length && (!c.meter_zero || M(c.meter_zero)) && Object.keys(c.person_min || {}).every(P) && (!c.act_every_week || A(c.act_every_week)) && (!h || h[2] < L.weeks[h[0]].events[h[1]].opts.length); }), say('小成就条件不对'));
+    ok(L.badges.every(b => { const c = b.if, h = c.choice; return Object.keys(c).length && (!c.meter_zero || M(c.meter_zero)) && Object.keys(c.meter_max || {}).every(M) && Object.keys(c.person_min || {}).every(P) && (!c.act_every_week || A(c.act_every_week)) && (!h || h[2] < L.weeks[h[0]].events[h[1]].opts.length); }), say('小成就条件不对'));
     ok(L.fact.sources.length && L.fact.sources.every(s => /^https:/.test(s.url)), say('事实要有出处'));
     /* 能过，也会失败；每个小成就拿得到 */
     let wins = 0; const got = new Set(), N = 40;
@@ -82,6 +87,17 @@ const paths = (o, p, out) => { for (const k in o) { if (SKIP.includes(k) || (p[0
   const nt = V.start(L, base, 1); nt.plan = [{ at: 0, kind: 'night' }]; nt.t = V.at(L, 2, T.night[1]); let sec = 0; V.tick(L, nt, .1); while (nt.card && sec < 99) { V.tick(L, nt, .1); sec += .1; if (nt.card) ok(V.clock(L, nt.t).hour < T.day[0], '夜里还没决定天就亮了'); } ok(Math.abs(sec - T.wait.card / T.slow) < 1, '夜里决定的时间和白天不一样长');
   /* 两种模式的速率九种语言都写得出来，数和真的走法一致 */
   for (const l in I.names) { I.set(l); const a = V.pace(L), b = G.paceText(60), c = G.paceText(360); ok(!/pace\.|[{}]/.test(a + b + c) && a.includes('5') && a.includes('10') && b.includes('60') && b.includes('168') && c.includes('10') && c.includes('28'), l + ' 速率写得不对：' + a + ' / ' + b); } I.set('zh-CN');
+  /* 按真实次数来的关：喊的次数落在写好的范围里，夜里喊了钟就慢下来，没到点的事不用做，坏存档挡得住 */
+  for (const N of V.ids().map(V.get).filter(X => X.care)) {
+    ok(Object.keys(N.care).every(k => { const K = N.care[k]; return k in N.acts && N.acts[k] && (K.per_day || K.at) && K.minutes > 0 && K.wait > 0 && K.ask.length > 1 && (K.on in N.look.cast || ['cook', 'home'].includes(K.on)) && Object.keys((K.late || {}).add || {}).every(m => m in N.meters) && Object.keys((K.late || {}).miss || {}).every(p => p in N.people); }), N.id + '：照护节律写得不对');
+    const sum = {}, W = 12; let secs = 0;
+    for (let i = 0; i < W; i++) { const r = V.start(N, V.init(N), 0); let k = 0; r.meters = Object.fromEntries(Object.keys(N.meters).map(m => [m, -99])); while (!r.over) { V.tick(N, r, .1); secs += .1 / W; k += .1; if (!r.over && k >= .8) { k = 0; think(N, r, {}); } } for (const q in r.tally) sum[q] = (sum[q] || 0) + (r.tally[q].you + r.tally[q].other) / W; }
+    for (const q in N.care) { const K = N.care[q], days = 7 - 1 / 3 * !!K.night, [lo, hi] = K.per_day || [K.at.length, K.at.length]; ok(sum[q] >= lo * days * .85 && sum[q] <= hi * days * 1.1, `${N.id}：${q} 一周 ${sum[q].toFixed(1)} 次，不在一天 ${lo} 到 ${hi} 次里`); }
+    ok(Math.abs(secs / 60 - N.week_min) < 1.5, N.id + ' 一周的分钟数写得不对：' + secs / 60);
+    const n = V.start(N, V.init(N), 0); n.plan = []; ok(!V.order(N, n, 'feed'), '没到点也能喂'); for (const q in n.care) n.care[q].due = 999; n.care.feed.due = 25; n.t = V.at(N, 0, 24.9); for (let i = 0; i < 20 && !n.open.length; i++) V.tick(N, n, .1);
+    const h0 = V.abs(N, n.t); V.tick(N, n, 1); ok(n.open.some(o => o.act === 'feed') && V.abs(N, n.t) - h0 < .3 && n.wakes === 1 && n.up > 0, '夜里宝宝喊了，钟没有慢下来');
+    const late = n.tally.feed.late; for (let i = 0; i < 400 && n.tally.feed.late === late; i++) V.tick(N, n, .1); ok(n.open.some(o => o.act === 'feed') && n.meters.baby > 0, '没喂，宝宝却不喊了');
+  }
   /* 一声喊：应了就算数，不应就错过；家务攒着不消失 */
   const until = (r, f) => { for (let i = 0; i < 9000 && !r.over && !f(); i++) { V.tick(L, r, .1); if (r.card && !f()) V.choose(L, r, V.options(L, r)[0].k); } return f(); };
   const a = V.start(L, base, 1); a.plan = [{ at: 1, kind: 'task', m: 'walk' }, { at: 1, kind: 'wish', p: 'son', line: 0 }, { at: 1, kind: 'task', m: 'owed' }];

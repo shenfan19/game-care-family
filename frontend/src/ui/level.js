@@ -14,6 +14,9 @@
   const amount = (k, n) => esc(t('amount', { n, unit: V.text(L, `meters.${k}.unit`) }));
   const big = (act, text, main, off) => `<button class="lvgo${main ? ' primary' : ''}" data-a="${esc(act)}"${off ? ' disabled' : ''}>${esc(text)}</button>`;
   const near = s => Object.keys(L.people).map(k => `<div class="lvrow"><b>${name(k)}</b><span>${x(`people.${k}.say.${V.band(s.people[k])}`)}</span></div>`).join('') + `<div class="lvrow"><b>${esc(t('you'))}</b><span>${x('me.say.' + V.band(s.me))}</span></div>`;
+  /* 按真实次数来的关：开头列一天几次，周末报一周一共几次、你做了几次 */
+  const freq = () => (L.care ? `<h2>${esc(t('freq_h'))}</h2><div class="card">${V.freq(L).map(f => `<div class="lvline"><span>${L.care[f.k].icon} ${x('acts.' + f.k)}${f.guess ? ' *' : ''}</span><b>${esc(t('freq', { n: f.n, m: f.min }))}</b></div>`).join('')}<p class="mute">${esc(t('freq_note'))}</p></div>` : '');
+  const tally = r => (r && r.tally ? `<h2>${esc(t('tally_h'))}</h2><div class="card">${Object.keys(r.tally).map(k => { const c = r.tally[k]; return `<div class="lvline"><span>${L.care[k].icon} ${x('acts.' + k)}</span><b>${esc(t('tally', { all: c.you + c.other, you: c.you }))}</b></div>`; }).join('')}<p>${esc(t('tally_night', { n: r.wakes, h: Math.round(r.up) }))}</p></div>` : '');
   const fact = () => `<div class="lvfact"><p>${x('fact.text')}</p><p class="mute">${esc(t('source'))}${L.fact.sources.map((s, i) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${x(`fact.sources.${i}.name`)}</a>`).join(' · ')}</p></div>`;
 
   /* ---------- 结局画面：一关一张底图，人站得近还是远随结局变 ---------- */
@@ -63,7 +66,7 @@
     },
     open() {
       const u = V.run(L), w = u.week, on = !u.fresh && (w || u.now);
-      return `<h1>${x('title')}</h1><p class="mute">${x('who')} · ${esc(t('hard.' + L.hard))} · ${esc(t('weeks', { n: L.weeks.length }))}<br>⏱ ${esc(V.pace(L))}</p><p>${x('intro')}</p>${fact()}
+      return `<h1>${x('title')}</h1><p class="mute">${x('who')} · ${esc(t('hard.' + L.hard))} · ${esc(t('weeks', { n: L.weeks.length }))}<br>⏱ ${esc(V.pace(L))}</p><p>${x('intro')}</p>${fact()}${freq()}
         ${on ? big('resume', t('resume', { n: w + 1 }), true) + big('begin', t('restart')) : big('begin', t('start'), true)}${big('home', t('others'))}`;
     },
     /* 一周的开头：上一周怎么样，这一周是什么事。点了才开始走时间 */
@@ -74,8 +77,8 @@
         for (const k in L.people) { const d = r.state.people[k] - r.before.people[k]; out.push([t(d > 0 ? 'closer' : d < 0 ? 'away' : 'same', { name: V.text(L, `people.${k}.name`) }), V.text(L, `people.${k}.say.${V.band(s.people[k])}`)].join(sep())); }
         out.push(V.text(L, 'me.say.' + V.band(s.me)));
       }
-      return `<p class="mute">${x('title')} · ${x('who')}</p>${r ? `<h2>${esc(t('week_done', { n: w }))}</h2><div class="card">${out.map(p => `<p>${esc(p)}</p>`).join('')}</div>` : ''}
-        <h1>${esc(t('week_n', { n: w + 1 }))} · ${x(P + 'title')}</h1><p>${x(P + 'text')}</p>${w ? '' : `<p>${esc(t('how'))}</p>`}
+      return `<p class="mute">${x('title')} · ${x('who')}</p>${r ? `<h2>${esc(t('week_done', { n: w }))}</h2><div class="card">${out.map(p => `<p>${esc(p)}</p>`).join('')}</div>${tally(r)}` : ''}
+        <h1>${esc(t('week_n', { n: w + 1 }))} · ${x(P + 'title')}</h1><p>${x(P + 'text')}</p>${w ? '' : `<p>${esc(t('how'))}</p>${L.care ? `<p>${esc(t('how_care'))}</p>` : ''}`}
         <div class="card">${meters().map(k => `<div class="lvline"><span>${x(`meters.${k}.name`)}</span><b>${amount(k, U.lvNum(s.meters[k]) + ' / ' + L.meters[k].limit)}</b></div>`).join('')}<p class="mute">${esc(t('limits_note'))}</p></div>${big('go', t('go'), true)}`;
     },
     live: () => U.levelRoom.html(L),
@@ -83,7 +86,7 @@
       const r = last, e = r.ending, ids = V.ids(), nx = V.get(ids[(ids.indexOf(L.id) + 1) % ids.length]);
       return `${picture(e)}<h1>${esc(title(e))}</h1><p>${esc(words(e))}</p>
         ${r.fail ? '' : `<div class="card">${near(r.state)}${meters().filter(k => L.meters[k].type === 'debt').map(k => `<div class="lvrow"><b>${x('acts.' + L.meters[k].from)}</b><span>${r.state.meters[k] ? esc(t('owed', { amount: t('amount', { n: U.lvNum(r.state.meters[k]), unit: V.text(L, `meters.${k}.unit`) }) })) : esc(t('paid'))}</span></div>`).join('')}</div>`}
-        ${r.bonds.length ? `<h2>${esc(t('bonds_h'))}</h2><div class="card">${r.bonds.map(i => `<p>${x(`net.${i}.say`)}</p>`).join('')}</div>` : ''}
+        ${tally(r)}${r.bonds.length ? `<h2>${esc(t('bonds_h'))}</h2><div class="card">${r.bonds.map(i => `<p>${x(`net.${i}.say`)}</p>`).join('')}</div>` : ''}
         ${r.badges.length ? `<h2>${esc(t('weeks_h'))}</h2><div class="card">${r.badges.map(b => { const i = L.badges.indexOf(b); return `<p><b>${x(`badges.${i}.name`)}</b><br>${x(`badges.${i}.text`)}</p>`; }).join('')}</div>` : ''}
         ${fact()}${r.fail ? big('resume', t('retry'), true) : ''}${big('open,' + nx.id, t('other', { title: V.text(nx, 'title') }), !r.fail)}${big('home', t('others'))}`;
     },
@@ -94,7 +97,7 @@
     body.innerHTML = PAGES[view]();
     el.scrollTop = 0; const h = body.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
   };
-  const go = v => { U.levelRoom.stop(); view = v; el.classList.toggle('lvlive', v === 'live'); draw(false); };
+  const go = v => { U.levelRoom.stop(); view = v; el.classList.toggle('lvlive', v === 'live'); if (v === 'brief' && L) U.levelRoom.warm(L); draw(false); };
   const live = (r, paused) => { go('live'); U.levelRoom.start(el.querySelector('.lvbody'), L, r, paused, done => { last = Object.assign(V.close(L, done), { level: L.id }); go(last.end ? 'end' : 'brief'); }); };
   const ACTS = {
     home: () => go('home'),
@@ -127,6 +130,7 @@
     const m = document.getElementById('modal'); if (m && m.style.display !== 'none' && m.innerHTML) return;
     if (e.key === 'Escape') { e.preventDefault(); U.closeLevels(); }
     else if (e.key === 'p' && view === 'live') U.levelRoom.act('pause', []);
+    else if (e.key === 'v' && view === 'live') U.levelRoom.turn();
     else if (e.key === 'Tab') { const f = [...el.querySelectorAll('button:not(:disabled), a[href]')], i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
   });
 })(globalThis.CY = globalThis.CY || {});

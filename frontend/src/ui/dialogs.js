@@ -9,7 +9,7 @@
   /* ---------- 设置（齿轮） ---------- */
   const OPT = { 'play.backend_provider': ['builtin', 'lm', 'pack', 'http'], 'play.needs_source': ['builtin', 'backend'], 'time.daynight': ['auto', 'system', 'game'], 'ai.provider': ['none', 'openai_compat', 'mock'], 'ai.autonomy': ['text_only', 'suggest', 'bounded'] };
   /* 声音，时间倍率，时间模式，工作时段，时间制式都在角落按钮和日历菜单里，设置里不再重复 */
-  const SKIP = new Set(['audio.music_volume', 'audio.sfx_volume', 'audio.mute', 'economy.work_hours', 'ui.clock_12h', 'time.speed', 'time.mode', 'time.fast_speed', 'time.daynight', 'ui.theme', 'ui.language', 'ui.figure', 'ui.house_view', 'play.last_mode']);
+  const SKIP = new Set(['audio.music_volume', 'audio.sfx_volume', 'audio.mute', 'economy.work_hours', 'ui.clock_12h', 'time.speed', 'time.mode', 'time.fast_speed', 'time.daynight', 'ui.theme', 'ui.language', 'ui.story_view', 'ui.story_camera', 'ui.figure', 'ui.house_view', 'play.last_mode']);
   U.settingsDialog = function () {
     const leadAutoKey = 'play.lead_auto';
     /* AI、账号、后端、对外接口都在底部的高级设置里，默认折叠 */
@@ -36,6 +36,7 @@
       <div class="row">${esc(t('set.theme'))} ${sel('theme', ['auto', 'light', 'dark'], [t('theme.auto'), t('theme.light'), t('theme.dark')], th)}</div>
       <div class="row">${esc(t('set.figure'))} ${sel('figure', CY.figuresAvailable(), CY.figuresAvailable().map(k => t('figure.' + k)), CY.figureOf(ini.get(G.cfg, 'ui', 'figure')))}</div>
       <div class="row">${esc(t('set.house_view'))} ${sel('house_view', ['rooms', 'house'], [t('house_view.rooms'), t('house_view.house')], ini.get(G.cfg, 'ui', 'house_view') === 'house' ? 'house' : 'rooms')}</div>
+      <div class="row">${esc(t('set.story_view'))} ${sel('story_view', ['3d', '2d'], [t('story_view.3d'), t('story_view.2d')], ini.get(G.cfg, 'ui', 'story_view') === '2d' ? '2d' : '3d')}</div>
       <div class="sform">${form}</div>
       <h3>${esc(t('set.know'))} <span class="mute" style="font-weight:normal;font-size:12px">${esc(t('set.know_warn'))}</span></h3>
       <div class="row"><button id="dknow">${esc(t('set.know_open'))}</button><span class="mute">${esc(t('set.d_know_note'))}</span></div>

@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.9.0, 2026-12-27
+
+- 九个故事都有 3D 的家了。每家颜色、窗外和东西不一样：「我来看家」窗外下雪、门上贴春联，「整个暑假」有电扇、凉席和西瓜，「爷爷回家」有带扶手的床和助行架，「一屋子人」地上打了地铺。
+- 陪谁、怎么陪，看得见：搀着爷爷慢慢走，蹲下陪弟弟玩球，站在桌边教作业，坐到旁边说话。家人互相照顾时，也会真的走到对方身边。
+- 上班、上学、出摊的人白天不在家，有事喊你或你去找，就回来。时空旅者从大门走进来，坐到招呼他的人旁边。
+- 夜里比原来亮一点。2D 旧版仍在设置里。规则、节奏和存档没有变。
+
+- All nine stories now have a home in 3D, each with its own colours, view and things: snow outside and red couplets on the door in "I’m Minding the House", a fan, a reed mat and a melon in "The Whole Summer", a bed with a rail and a walking frame in "Grandpa Comes Home", a mattress on the floor in "A Full House".
+- You can see how somebody is looked after: walking arm in arm, crouching to play ball, helping with homework at the desk, sitting down next to them. When family members look after each other, they walk over to do it.
+- People who are at work, at school or at the market are out during the day, and come back when they call you or you go to them. The time traveller comes in by the door and sits with whoever is hosting.
+- Nights are a little brighter. The earlier 2D picture is still in the settings. Rules, pace and saves are unchanged.
+
+## 1.8.0, 2026-12-27
+
+- 「月子」有了 3D 的家：床、婴儿床、换尿布台、厨房、书桌都在一间屋里，喂奶、换尿布、哄抱、递药、做饭都看得见人在做，姥姥来了也真的在屋里帮忙。太阳从窗户照进来，夜里只留灯。
+- 三种视角随时换：俯视、跟随、第一人称，点右上角或按 V。拖动转镜头，滚轮或两指拉近，点人或点东西就过去，没事时点地板可以走走。看不见的人喊你，屏幕边上有箭头。
+- 原来的 2D 画面保留，在设置的「故事关画面」里换。其余八关先用 2D；设备画不了 3D 时自动用 2D。规则、节奏和存档没有变。
+
+- "The First Month" now has a home in 3D: the bed, the cot, the changing table, the kitchen and the desk share one room, and you see people feed, change, rock, bring pills and cook. When her mother comes to help, she is really there. The sun comes in through the windows; at night only the lamps are left.
+- Three views to switch between at any time: overhead, follow and first person, with the buttons in the picture or the V key. Drag to look round, use the wheel or two fingers to go nearer, tap a person or a thing to go there, and tap the floor to stroll when nothing is on. An arrow at the edge shows where somebody out of sight is calling from.
+- The earlier 2D picture stays: choose it under "Story picture" in the settings. The other eight stories use 2D for now, and a device that cannot draw 3D falls back to it by itself. Rules, pace and saves are unchanged.
+
+## 1.7.0, 2026-12-27
+
+- 「月子」改成真实次数：喂奶一天八到十二次，换尿布十到十二次，加上哄、药、伤口、三餐和洗涮，到点就喊，夜里也喊。宝宝会一直喊到有人来；夜里有人喊，时间就慢下来，你在起夜。
+- 可以一次排好五件事。姥姥来住两天，会接过做饭、洗涮和哄抱；夜里可以都是你起、一人一次，或者她来。她状态好一些，也会自己喂一次、换一次。
+- 开头列出一天里每件事几次、每次多久，标明哪些有来源、哪些是估计。周末告诉你这一周一共做了多少次、你做了几次、夜里被叫醒几回。
+
+- "The First Month" now runs at the real rate: eight to twelve feeds a day, ten to twelve nappies, plus soothing, pills, the wound, three meals and washing, called out when they are due, nights included. The baby keeps calling until someone comes. When someone calls at night, time slows down: you are up.
+- Up to five things can be lined up. When her mother stays for two days she takes over cooking, washing and soothing; at night you can always get up, take turns, or leave it to her. When she is doing better, she also feeds and changes the baby herself now and then.
+- The level opens with a list of how often each thing comes round in a day and how long it takes, and says which figures have a source and which are estimates. Each week ends with how many times everything was done, how many of those were yours, and how often you were woken.
+
 ## 1.6.0, 2026-12-26
 
 - 故事关按钟点走：5 秒是一小时，夜里大家睡着时快进，一周约十分钟。画框上看得见星期几、几点。「放学以后」平日上课的时间也快进。

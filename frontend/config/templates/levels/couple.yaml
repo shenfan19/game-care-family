@@ -243,6 +243,18 @@ badges:
       person_min:
         wife: 4
 look:
+  d3:
+    room: { walls: ['#efe0c4', '#ead9bd', '#e5dcc6'], floor: '#f0dcc4', bed: '#7f8f78', bed2: '#e0b25e', sofa: '#8c6a52', units: '#b98f68', curtain: '#d9b98a', rug: ['#a5563f', '#7f8f78', '#e0b25e'], props: [radio, cane, walker, flowers] }
+    beds: { bed: wife, bed2: kid }
+    home: { wife: [bed, chair, east, bed], kid: [study, play, table] }
+    with: { wife: [walk, sit], kid: [teach, sit, play] }
+    do: { rest: [rest] }
+    out: { kid: [8, 16] }
+    night: { me: night, wife: sleep, kid: bed2lie }
+    net: { 2: study }
+    help: { age: 45, pronoun: she, hair: black, top: '#b0685a' }
+    help_act: cook
+    guest: { age: 48, pronoun: he, hair: black, top: '#5d7f8c', apron: '#e9dfc8' }
   sky: '#f0dcc0'
   ground: '#b08f6a'
   prop: table
