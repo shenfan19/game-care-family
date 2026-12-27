@@ -4,7 +4,7 @@
 
 ## A running week
 
-- The clock runs from Monday 7:00 to Sunday 23:00. An hour takes 5 seconds while the home is awake and 1 second at night, 23:00 to 7:00. A level may set `away`, the weekday hours the lead spends at school: they pass at the night pace and nothing can be lined up. Nobody calls at night or during `away`. The frame shows the day and the hour, with ⏩ while time runs fast.
+- The clock runs from Monday 7:00 to Sunday 23:00. An hour takes 5 seconds while the home is awake and 1 second at night, 23:00 to 7:00. A level may set `away`, the weekday hours the lead spends at school: they pass at the night pace and nothing can be lined up. Nobody calls at night, except in a level with real rates, or during `away`. The frame shows the day and the hour, with ⏩ while time runs fast.
 - `need`, `up`, `hold` and `limit` count in shares. One everyday call, visit or job is `live.part` of a share, a quarter. A meter with `whole: true` counts a full share each time, as dialysis three times a week does. Choices, nights, help and the family's own care count in full shares.
 - At the start of a week the game draws up who will call, when, and with which line. The draw is new every time. Somebody always calls within the first seconds.
 - A call shows over the person's head and waits for a limited time. Tapping it, the person or the card at the bottom left of the frame sends the lead over. Tasks sit inside the frame as in the everyday home: cards at the bottom left are coloured and counted when someone needs them and grey otherwise; icons at the bottom right are the tasks lined up, the running one at the far right with its progress, and a tap removes one. The lead does one thing at a time and can keep three more in mind.
@@ -12,6 +12,17 @@
 - Each week has its story decisions, on some weeks a night, and four to seven small surprises. A decision has a time limit, about half a minute by day or night, and time runs slowly while it is open. Left open, everyone who could have been let down is.
 - Asking for help is one button, open whenever the level allows it.
 - The week can be paused, and pauses by itself when the page is hidden.
+
+## Real rates
+
+A level with `care` calls things out as often as they really come round. "The First Month" is the first.
+
+- Each `care` entry has `per_day` (a range, spread over 24 hours with some jitter) or `at` (fixed hours), `minutes` for how long one takes at the level's clock, and `wait`, the hours before it is late. `night: true` calls at night too.
+- `late` says what being late costs: `add` to a limit, `miss` closeness, `me` the lead's own strength. `keep: true` keeps calling until somebody comes; otherwise the moment is lost.
+- A family member may do it instead: `share` rises with closeness, `cover` on a help or a choice hands over the listed things for some hours, and `nights[].cover` is the part of night calls the other parent takes. The night question comes on Monday evening and holds for the week. `pull` does another thing on the way when it is nearly due at night.
+- At night the clock runs fast only while nobody calls and the lead is not busy. Hours spent up cost `live.care.awake` of strength each. Resting is not offered at night.
+- A care card can only be tapped while that thing is due. `queue` sets how many tasks can be lined up.
+- The opening page lists the rate and the minutes; `guess: true` marks rates without a source. The end of a week shows how often each thing was done and how many times by the lead.
 
 ## State
 
@@ -42,7 +53,7 @@ Levels read nothing from the household and write nothing to it: no money, visito
 | `frontend/src/ui/title.js`, `frontend/assets/home.svg` | the title screen and its picture |
 | `frontend/tests/level_test.js` | references, solvability, translations, saves |
 
-Conditions are data. `quirks[].when` takes `from_week`, `person_max` and `helped`. `badges[].if` takes `meter_zero`, `me_min`, `person_min`, `helped`, `act_every_week` and `choice: [week, event, option]`, counted from 0. All conditions given must hold.
+Conditions are data. `quirks[].when` takes `from_week`, `person_max` and `helped`. `badges[].if` takes `meter_zero`, `meter_max`, `me_min`, `person_min`, `helped`, `act_every_week` and `choice: [week, event, option]`, counted from 0. All conditions given must hold.
 
 After editing YAML run `node tools/build_config.js`.
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.0, 2026-12-27
+
+- 「月子」改成真实次数：喂奶一天八到十二次，换尿布十到十二次，加上哄、药、伤口、三餐和洗涮，到点就喊，夜里也喊。宝宝会一直喊到有人来；夜里有人喊，时间就慢下来，你在起夜。
+- 可以一次排好五件事。姥姥来住两天，会接过做饭、洗涮和哄抱；夜里可以都是你起、一人一次，或者她来。她状态好一些，也会自己喂一次、换一次。
+- 开头列出一天里每件事几次、每次多久，标明哪些有来源、哪些是估计。周末告诉你这一周一共做了多少次、你做了几次、夜里被叫醒几回。
+
+- "The First Month" now runs at the real rate: eight to twelve feeds a day, ten to twelve nappies, plus soothing, pills, the wound, three meals and washing, called out when they are due, nights included. The baby keeps calling until someone comes. When someone calls at night, time slows down: you are up.
+- Up to five things can be lined up. When her mother stays for two days she takes over cooking, washing and soothing; at night you can always get up, take turns, or leave it to her. When she is doing better, she also feeds and changes the baby herself now and then.
+- The level opens with a list of how often each thing comes round in a day and how long it takes, and says which figures have a source and which are estimates. Each week ends with how many times everything was done, how many of those were yours, and how often you were woken.
+
 ## 1.6.0, 2026-12-26
 
 - 故事关按钟点走：5 秒是一小时，夜里大家睡着时快进，一周约十分钟。画框上看得见星期几、几点。「放学以后」平日上课的时间也快进。

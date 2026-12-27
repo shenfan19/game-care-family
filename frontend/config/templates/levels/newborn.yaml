@@ -5,7 +5,7 @@ id: newborn
 hard: mid
 title: 月子
 who: 你是爸爸
-intro: 妈妈剖宫产后第三天出院。她伤口疼，抱不久。宝宝一天要喂八次以上，夜里也一样。
+intro: 妈妈剖宫产后第三天出院。她伤口疼，抱不久。宝宝一天要喂八到十二次，换十来次尿布，夜里也一样。这一关按真实的次数来，一个人做不完，记得开口。
 fact:
   text: 全世界约五次分娩里有一次是剖宫产；约六位产妇里，有一位会经历产后抑郁。那不是她不够坚强。
   sources:
@@ -13,7 +13,17 @@ fact:
       url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8528847
     - name: 世界卫生组织，2021
       url: https://www.who.int/news/item/16-06-2021-caesarean-section-rates-continue-to-rise-amid-growing-inequalities-in-access-who
+    - name: 英国 NHS，喂奶次数
+      url: https://www.nhs.uk/conditions/baby/breastfeeding-and-bottle-feeding/breastfeeding/the-first-few-days/
+    - name: 英国 NHS，换尿布次数
+      url: https://www.nhs.uk/best-start-in-life/baby/baby-basics/caring-for-your-baby/changing-a-nappy/
+    - name: 28 项哭闹日记研究的汇总，2017
+      url: https://pubmed.ncbi.nlm.nih.gov/28385295/
+    - name: 英国 NHS，剖宫产恢复
+      url: https://www.nhs.uk/tests-and-treatments/caesarean-section/recovery/
 weekday: 19
+week_min: 12
+queue: 5
 slots:
   - 周一晚
   - 周二晚
@@ -25,11 +35,112 @@ slots:
   - 周日上午
   - 周日下午
 acts:
-  mom: 妈妈
-  baby: 宝宝
-  home: 家务
+  feed: 喂奶
+  nappy: 换尿布
+  soothe: 抱着哄
+  pill: 递药
+  wound: 护理伤口
+  meal: 做饭
+  wash: 洗涮
+  mom: 陪她
   work: 赶工
-  rest: 歇着
+  rest: 补一觉
+# How often things really happen. per_day or at: times in 24 hours; minutes: how long one takes; wait: hours before it is late.
+# guess: true marks numbers that are our estimate; the others follow the sources above. share: how often she does it herself.
+minutes: { mom: 30, work: 120, rest: 60 }
+care:
+  feed:   # NHS: at least 8 to 12 feeds in 24 hours in the first weeks
+    on: baby
+    icon: "\U0001F37C"
+    per_day: [8, 12]
+    minutes: 30
+    wait: 2.5
+    night: true
+    keep: true
+    pull: { nappy: 2 }
+    share: { who: mom, base: 0.15, step: 0.1 }
+    late: { add: { baby: 0.25 } }
+    ask:
+      - 宝宝咂着嘴，到处找奶。
+      - 宝宝饿哭了。
+      - 宝宝把拳头塞进了嘴里。
+      - 离上一顿快三个小时了。
+  nappy:   # NHS: around 10 to 12 changes a day in the beginning
+    on: baby
+    icon: "\U0001F9F7"
+    per_day: [10, 12]
+    minutes: 10
+    wait: 2.5
+    night: true
+    keep: true
+    share: { who: mom, base: 0, step: 0.06 }
+    late: { add: { baby: 0.125 } }
+    ask:
+      - 宝宝的尿布鼓起来了。
+      - 有味道了。
+      - 宝宝蹬着腿，不舒服。
+      - 刚换的，又尿了。
+  soothe:   # 28 diary studies: about 117 to 133 minutes of fussing and crying a day in the first six weeks; the count is that total split into half hours
+    on: baby
+    icon: "\U0001F931"
+    per_day: [3, 5]
+    minutes: 30
+    guess: true
+    wait: 2
+    night: true
+    keep: true
+    share: { who: mom, base: 0.05, step: 0.07 }
+    late: { me: 0.05 }
+    ask:
+      - 喂过了，换过了，还是哭。
+      - 一放下就醒。
+      - 宝宝哭得脸都红了。
+  pill:
+    on: mom
+    icon: "\U0001F48A"
+    at: [8, 14, 20]
+    minutes: 10
+    wait: 4
+    guess: true
+    late: { miss: { mom: 0.1 } }
+    ask:
+      - 她的止痛药到点了。
+      - 「帮我倒杯温水。」
+      - 「扶我起来一下，伤口疼。」
+  wound:   # NHS: gently clean and dry the wound every day
+    on: mom
+    icon: "\U0001FA79"
+    at: [10.5]
+    minutes: 15
+    wait: 6
+    late: { miss: { mom: 0.15 } }
+    ask:
+      - 今天的伤口还没清洁。
+      - 「你帮我看看，是不是有点红？」
+  meal:
+    on: cook
+    icon: "\U0001F372"
+    at: [7.7, 12, 18]
+    minutes: 45
+    wait: 3
+    guess: true
+    late: { add: { wound: 0.25 } }
+    ask:
+      - 该做饭了，她还饿着肚子。
+      - 她扶着墙，往厨房走。
+      - 锅还是凉的。
+  wash:
+    on: home
+    icon: "\U0001F9FA"
+    per_day: [2, 3]
+    minutes: 30
+    wait: 5
+    guess: true
+    late: { add: { wound: 0.25 } }
+    ask:
+      - 干净的奶瓶一个不剩。
+      - 她弯下腰，要去捡脏衣服。
+      - 小衣服泡了一盆。
 people:
   mom:
     name: 妈妈
@@ -62,27 +173,17 @@ me:
 meters:
   baby:
     name: 漏喂漏换
-    ask:
-      - 宝宝哭了。
-      - 宝宝的尿布鼓起来了。
-      - 宝宝咂着嘴，到处找奶。
     unit: 次
     limit: 5
     type: count
-    from: baby
     end:
       title: 夜里的急诊
       text: 宝宝尿得很少，一直睡，叫不醒。医生留他住院观察。他会好的，你们坐在走廊里等。
   wound:
     name: 她硬撑着干活
-    ask:
-      - 她弯下腰，要去捡脏衣服。
-      - 她扶着墙，往厨房走。
-      - 她说：「碗我来洗。」
     unit: 次
     limit: 4
     type: count
-    from: home
     end:
       title: 伤口发炎
       text: 她弯腰端了一盆衣服。晚上发烧，回了医院。
@@ -119,31 +220,29 @@ meters:
     end:
       title: 电话响了一夜
       text: 公司让你明天就回来。家里只剩她和宝宝。
-night_name: 夜里喂奶
+night_name: 这一周，夜里宝宝醒了谁起？
 nights:
   me:
-    label: 我冲奶粉
-    me: 2
+    label: 都是我起
+    cover: 0
   turns:
-    label: 轮流
-    me: 1
+    label: 一人一次
+    cover: 0.5
     who:
-      mom: 1
+      mom: 0.5
   mom:
     label: 她来
+    cover: 1
     who:
       mom: 2
     need: mom
 help:
-  label: 请姥姥来帮 1 份家务
-  sup:
-    wound: 1
-  me: 1
+  label: 请姥姥来住两天，做饭洗衣
+  cover: { items: [meal, wash, soothe], hours: 48 }
 net:
   - from: mom
     min: 3
-    sup:
-      baby: 1
+    me: 0.5
     say: 她靠着枕头，自己喂了宝宝一次，喂得很慢。
   - from: mom
     min: 4
@@ -157,25 +256,21 @@ guest:
 weeks:
   - title: 出院
     text: 你还有一周陪产假。
-    need:
-      baby: 3
-      wound: 1
+    need: {}
     events:
       - slot: 1
         note: 周二晚：亲戚要来看宝宝。让他们来，能帮着做饭抱孩子，她就得坐着陪客。
         opts:
-          - act: home
+          - label: 让他们来
+            act: meal
             miss:
               mom: 1
-            sup:
-              wound: 1
-              baby: 1
-          - act: mom
+            cover: { items: [soothe, meal, wash], hours: 24 }
+          - label: 改天吧，陪她
+            act: mom
   - title: 她哭了
     text: 她说没事。夜里你听见她在哭。
     need:
-      baby: 3
-      wound: 1
       owed: 2
     events:
       - slot: 2
@@ -202,8 +297,6 @@ weeks:
   - title: 假休完了
     text: 你要上班了。宝宝第一次盯着你看。
     need:
-      baby: 3
-      wound: 1
       owed: 2
     events:
       - slot: 3
@@ -223,9 +316,9 @@ done:
 badges:
   - id: a
     name: 尿布大师
-    text: 三周，一次没漏喂漏换
+    text: 三周，几乎没有让宝宝久等
     if:
-      meter_zero: baby
+      meter_max: { baby: 0.5 }
   - id: b
     name: 挂了号
     text: 她低落的时候，你陪她去看了医生

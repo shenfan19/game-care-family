@@ -34,6 +34,14 @@ live:
   first: [0.8, 2.2] # somebody calls this soon after the week begins
   wander: 11        # how often somebody moves to another place in the room
   save: 5           # how often the running week is written down
+  # Levels with `care` call at the real rate. Hours unless noted.
+  care:
+    jitter: [0.75, 1.25]     # one interval against the average
+    jitter_at: [-0.4, 0.4]   # around a fixed hour
+    morning: [0, 1]          # what would fall in the night moves to the first hour of the day
+    gap: 0.5                 # least time between two calls for the same thing
+    ask_night: 21            # hour on Monday when the family settles who gets up at night
+    awake: 0.05              # what one hour awake at night costs the lead
   # How long a call waits before it is gone, and how long a decision waits.
   wait: { task: [17, 25], wish: [15, 23], surprise: [9, 13], card: 11 }
   # When things may start, as a part of the waking week; night is a day of the week, Monday is 0.
