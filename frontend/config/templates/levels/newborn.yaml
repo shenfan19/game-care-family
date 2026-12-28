@@ -1,11 +1,19 @@
 # Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
 # Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
+# Written for a lead who is pregnant herself; the variant carry: mate is the home where the partner is.
 version: 1
 id: newborn
-hard: mid
+hard: heavy
+life:
+  needs: { child: [born] }
+  who: { ta: mate }
+  recall:
+    - { did: [helpers, a], text: 待产包拉开来，一样不少。最底下有一双红袜子，谁也没说是谁放的。 }
+    - { did: [helpers, c], text: 妈妈说过，生你那天下着大雪。宝宝出生这天，出了太阳。 }
+    - { fail: helpers, text: 生之前那几周，你没撑住过一回。护士还记得你，这次先给你倒了杯水。 }
 title: 月子
-who: 你是爸爸
-intro: 妈妈剖宫产后第三天出院。她伤口疼，抱不久。宝宝一天要喂八到十二次，换十来次尿布，夜里也一样。这一关按真实的次数来，一个人做不完，记得开口。
+who: 你三十三岁，刚生完
+intro: 是个女儿。你剖宫产后第三天出院，伤口疼，抱不久。宝宝一天要喂八到十二次，换十来次尿布，夜里也一样。妈妈回去陪爸爸复查了，打个电话就来。这一关按真实的次数来，一个人做不完，记得开口。
 fact:
   text: 全世界约五次分娩里有一次是剖宫产；约六位产妇里，有一位会经历产后抑郁。那不是她不够坚强。
   sources:
@@ -24,30 +32,11 @@ fact:
 weekday: 19
 week_min: 12
 queue: 5
-slots:
-  - 周一晚
-  - 周二晚
-  - 周三晚
-  - 周四晚
-  - 周五晚
-  - 周六上午
-  - 周六下午
-  - 周日上午
-  - 周日下午
-acts:
-  feed: 喂奶
-  nappy: 换尿布
-  soothe: 抱着哄
-  pill: 递药
-  wound: 护理伤口
-  meal: 做饭
-  wash: 洗涮
-  mom: 陪她
-  work: 赶工
-  rest: 补一觉
+slots: [周一晚, 周二晚, 周三晚, 周四晚, 周五晚, 周六上午, 周六下午, 周日上午, 周日下午]
+acts: { feed: 喂奶, nappy: 换尿布, soothe: 抱着哄, pill: 吃药, wound: 护理伤口, meal: 吃口热的, wash: 洗涮, ta: '{mate:丈夫|妻子|妈妈}', work: 办手续, rest: 补一觉 }
 # How often things really happen. per_day or at: times in 24 hours; minutes: how long one takes; wait: hours before it is late.
-# guess: true marks numbers that are our estimate; the others follow the sources above. share: how often she does it herself.
-minutes: { mom: 30, work: 120, rest: 60 }
+# guess: true marks numbers that are our estimate; the others follow the sources above. share: how often the other grown-up does it.
+minutes: { ta: 30, work: 120, rest: 60 }
 care:
   feed:   # NHS: at least 8 to 12 feeds in 24 hours in the first weeks
     on: baby
@@ -58,13 +47,9 @@ care:
     night: true
     keep: true
     pull: { nappy: 2 }
-    share: { who: mom, base: 0.15, step: 0.1 }
+    share: { who: ta, base: 0.15, step: 0.1 }
     late: { add: { baby: 0.25 } }
-    ask:
-      - 宝宝咂着嘴，到处找奶。
-      - 宝宝饿哭了。
-      - 宝宝把拳头塞进了嘴里。
-      - 离上一顿快三个小时了。
+    ask: [宝宝咂着嘴，到处找奶。, 宝宝饿哭了。, 宝宝把拳头塞进了嘴里。, 离上一顿快三个小时了。]
   nappy:   # NHS: around 10 to 12 changes a day in the beginning
     on: baby
     icon: "\U0001F9F7"
@@ -73,13 +58,9 @@ care:
     wait: 2.5
     night: true
     keep: true
-    share: { who: mom, base: 0, step: 0.06 }
+    share: { who: ta, base: 0, step: 0.06 }
     late: { add: { baby: 0.125 } }
-    ask:
-      - 宝宝的尿布鼓起来了。
-      - 有味道了。
-      - 宝宝蹬着腿，不舒服。
-      - 刚换的，又尿了。
+    ask: [宝宝的尿布鼓起来了。, 有味道了。, 宝宝蹬着腿，不舒服。, 刚换的，又尿了。]
   soothe:   # 28 diary studies: about 117 to 133 minutes of fussing and crying a day in the first six weeks; the count is that total split into half hours
     on: baby
     icon: "\U0001F931"
@@ -89,34 +70,26 @@ care:
     wait: 2
     night: true
     keep: true
-    share: { who: mom, base: 0.05, step: 0.07 }
+    share: { who: ta, base: 0.05, step: 0.07 }
     late: { me: 0.05 }
-    ask:
-      - 喂过了，换过了，还是哭。
-      - 一放下就醒。
-      - 宝宝哭得脸都红了。
+    ask: [喂过了，换过了，还是哭。, 一放下就醒。, 宝宝哭得脸都红了。]
   pill:
-    on: mom
+    on: me
     icon: "\U0001F48A"
     at: [8, 14, 20]
     minutes: 10
     wait: 4
     guess: true
-    late: { miss: { mom: 0.1 } }
-    ask:
-      - 她的止痛药到点了。
-      - 「帮我倒杯温水。」
-      - 「扶我起来一下，伤口疼。」
+    late: { me: 0.05 }
+    ask: [你的止痛药到点了。, 药在桌上，水是凉的。, 你扶着床沿起来，伤口扯了一下。]
   wound:   # NHS: gently clean and dry the wound every day
-    on: mom
+    on: me
     icon: "\U0001FA79"
     at: [10.5]
     minutes: 15
     wait: 6
-    late: { miss: { mom: 0.15 } }
-    ask:
-      - 今天的伤口还没清洁。
-      - 「你帮我看看，是不是有点红？」
+    late: { me: 0.1 }
+    ask: [今天的伤口还没清洁。, 你低头看不见伤口，得找镜子。]
   meal:
     on: cook
     icon: "\U0001F372"
@@ -125,10 +98,7 @@ care:
     wait: 3
     guess: true
     late: { add: { wound: 0.25 } }
-    ask:
-      - 该做饭了，她还饿着肚子。
-      - 她扶着墙，往厨房走。
-      - 锅还是凉的。
+    ask: [该吃饭了，你还饿着肚子。, 你一只手抱着宝宝，一只手够不着碗。, 饭热过一遍，又凉了。]
   wash:
     on: home
     icon: "\U0001F9FA"
@@ -137,66 +107,43 @@ care:
     wait: 5
     guess: true
     late: { add: { wound: 0.25 } }
-    ask:
-      - 干净的奶瓶一个不剩。
-      - 她弯下腰，要去捡脏衣服。
-      - 小衣服泡了一盆。
+    ask: [干净的奶瓶一个不剩。, 小衣服攒成一大盆，就端不动了。, 小衣服泡了一盆。]
 people:
-  mom:
-    name: 妈妈
+  ta:
+    name: '{mate:丈夫|妻子|妈妈}'
     start: 2
     hold: 1
     up: 2
-    far: 她还坐在屋里，窗帘开了一半。
-    ask:
-      - 「我伤口疼，扶我一下。」
-      - 她抱着膝盖，看着窗外。
-      - 「你觉得他像谁？」
-      - 「帮我倒杯温水。」
-      - 她抱着宝宝，手臂在抖。
-      - 「我想洗个头。」
-      - 「你也坐会儿。」
-    say:
-      - 她看着宝宝，说：「我是不是做不好。」
-      - 她说有点累，问你几点了。
-      - 她抱着宝宝晃，哼了半首歌。
+    far: '{mate:他|她|妈妈}睡在沙发上，手里还攥着一块口水巾。'
+    ask: [「你躺着，我来抱。」, 「你觉得她像谁？」, '{mate:他|她|妈妈}举着尿布，分不清前后。', 「我给你洗个头吧。」, '{mate:他|她|妈妈}抱着宝宝，站得笔直，一动不敢动。', 「她刚才是不是笑了？」, 「你也吃一口。」]
+    say: ['{mate:他|她|妈妈}问你怎么了，你说没事。', '{mate:他|她|妈妈}说有点累，问你几点了。', '{mate:他|她|妈妈}抱着宝宝晃，哼了半首歌。']
 me:
   start: 3
-  tire: 1
-  gain:
-    rest: 3
+  tire: 1.5
+  gain: { rest: 3 }
   lost: 你抱着奶瓶睡着了，躺了一天
-  say:
-    - 奶粉放了几勺，你数到一半忘了。
-    - 眼睛是涩的，手没停。
-    - 三个小时整觉，像过年。
+  say: [你看着宝宝，想，我是不是做不好。, 眼睛是涩的，手没停。, 三个小时整觉，像过年。]
 meters:
   baby:
     name: 漏喂漏换
     unit: 次
-    limit: 5
+    limit: 4
     type: count
-    end:
-      title: 夜里的急诊
-      text: 宝宝尿得很少，一直睡，叫不醒。医生留他住院观察。他会好的，你们坐在走廊里等。
+    end: { title: 夜里的急诊, text: 宝宝尿得很少，一直睡，叫不醒。医生留她住院观察。她会好的，你们坐在走廊里等。 }
   wound:
-    name: 她硬撑着干活
+    name: 你硬撑着的时候
     unit: 次
     limit: 4
     type: count
-    end:
-      title: 伤口发炎
-      text: 她弯腰端了一盆衣服。晚上发烧，回了医院。
+    end: { title: 伤口发炎, text: 你空着肚子，弯腰端了一大盆衣服。晚上发烧，回了医院。 }
   low:
-    name: 她一直低落
+    name: 你一个人闷着
     unit: 周
     limit: 2
     type: streak
-    of: mom
+    of: ta
     at: 2
-    end:
-      title: 她说不想抱了
-      text: 她哭了一整夜。天亮你带她去了医院，医生说，早该来的，但现在也不晚。姥姥先把宝宝接过去几天。
+    end: { title: 你说不想抱了, text: '你哭了一整夜。天亮{mate:他|她|妈妈}带你去了医院，医生说，早该来的，但现在也不晚。妈妈赶过来，先把宝宝接过去几天。' }
   down:
     name: 你连着累垮
     unit: 周
@@ -204,50 +151,26 @@ meters:
     type: streak
     of: me
     at: 1
-    end:
-      title: 你也倒下了
-      text: 你抱着宝宝，在楼梯上晃了一下。邻居扶住了你们。姥姥当晚就来了。
+    end: { title: 你也倒下了, text: 你抱着宝宝，在楼梯上晃了一下。邻居扶住了你们。妈妈当晚就来了。 }
   owed:
-    name: 欠活
-    ask:
-      - 同事问：那份东西今天能给吗？
-      - 邮箱里又多了三封信。
-      - 群里有人点了你的名字。
+    name: 没办的手续
+    ask: [出生证明还差一张表。, 报销的单子要补一个章。, 公司来问，产假条什么时候寄。]
     unit: 份
-    limit: 6
+    limit: 4
     type: debt
     from: work
-    end:
-      title: 电话响了一夜
-      text: 公司让你明天就回来。家里只剩她和宝宝。
+    end: { title: 一桌子的单子, text: 日子过了，报销退了回来。你们坐在一桌子单子里，谁也没说话。妈妈第二天就来了，先收拾桌子。 }
 night_name: 这一周，夜里宝宝醒了谁起？
 nights:
-  me:
-    label: 都是我起
-    cover: 0
-  turns:
-    label: 一人一次
-    cover: 0.5
-    who:
-      mom: 0.5
-  mom:
-    label: 她来
-    cover: 1
-    who:
-      mom: 2
-    need: mom
+  me: { label: 都是我起, cover: 0 }
+  turns: { label: 一人一次, cover: 0.5, who: { ta: 0.5 } }
+  ta: { label: '{mate:他|她|妈妈}来', cover: 1, who: { ta: 2 }, need: ta }
 help:
-  label: 请姥姥来住两天，做饭洗衣
+  label: 请妈妈来住两天，做饭洗衣
   cover: { items: [meal, wash, soothe], hours: 48 }
 net:
-  - from: mom
-    min: 3
-    me: 0.5
-    say: 她靠着枕头，自己喂了宝宝一次，喂得很慢。
-  - from: mom
-    min: 4
-    me: 1
-    say: 她让你去睡，说这一觉她守着。
+  - { from: ta, min: 3, me: 0.5, say: '{mate:他|她|妈妈}把宝宝裹成一个小卷，裹了四遍，终于没散。' }
+  - { from: ta, min: 4, me: 1, say: '{mate:他|她|妈妈}让你去睡，说这一觉有人守着。' }
 guest:
   week: 1
   card: seacole
@@ -255,106 +178,123 @@ guest:
   bye: 「哪里有人需要，哪里就是我的地方。」
 weeks:
   - title: 出院
-    text: 你还有一周陪产假。
+    text: '宝宝六斤二两，睡着了还皱着眉头。{mate:他|她|妈妈}请了一周的陪产假，正在研究安全座椅的扣子。'
     need: {}
     events:
       - slot: 1
-        note: 周二晚：亲戚要来看宝宝。让他们来，能帮着做饭抱孩子，她就得坐着陪客。
+        note: 周二晚：亲戚要来看宝宝。让他们来，能帮着做饭抱孩子，你就得坐着陪客。
         opts:
           - label: 让他们来
             act: meal
-            miss:
-              mom: 1
+            miss: { ta: 1 }
             cover: { items: [soothe, meal, wash], hours: 24 }
-          - label: 改天吧，陪她
-            act: mom
-  - title: 她哭了
-    text: 她说没事。夜里你听见她在哭。
-    need:
-      owed: 2
+          - { label: 改天吧，两个人说说话, act: ta }
+  - title: 你哭了
+    text: 你说没事。夜里，你开着水龙头，在卫生间里坐了很久。
+    need: { owed: 2 }
     events:
       - slot: 2
-        note: 周三晚：当晚要交活。她问你能不能坐一会儿，陪她就多欠 1 份。
+        note: '周三晚：报销的单子今晚截止。{mate:他|她|妈妈}问你能不能坐一会儿，坐下就多欠 1 份。'
         opts:
-          - act: mom
-            bond:
-              mom: 1
-            add:
-              owed: 1
-          - act: work
-            miss:
-              mom: 1
+          - { act: ta, bond: { ta: 1 }, add: { owed: 1 } }
+          - { act: work, miss: { ta: 1 } }
       - name: 看医生
-        note: 请半天假陪她去，多欠 1 份活。
+        note: 「我陪你去看看，好不好？」去了要半天，多欠 1 份手续。
         opts:
-          - label: 陪她去
-            bond:
-              mom: 1
-            add:
-              owed: 1
-            reset: low
-          - label: 再等等看
-  - title: 假休完了
-    text: 你要上班了。宝宝第一次盯着你看。
-    need:
-      owed: 2
-    events:
-      - slot: 3
-        note: 周四晚：她第一次说想下楼走走。当晚也要交活，去了多欠 1 份。
-        opts:
-          - act: mom
-            bond:
-              mom: 1
-            add:
-              owed: 1
-          - act: work
-            miss:
-              mom: 1
-done:
-  title: 满月之前
-  text: 宝宝睡着了。这一刻，家里没有声音。
+          - { label: 去看看, bond: { ta: 1 }, add: { owed: 1 }, reset: low }
+          - { label: 再等等看 }
+done: { title: 满月之前, text: 宝宝睡着之前，第一次盯着你看了很久。这一刻，家里没有声音。 }
 badges:
-  - id: a
-    name: 尿布大师
-    text: 三周，几乎没有让宝宝久等
-    if:
-      meter_max: { baby: 0.5 }
-  - id: b
-    name: 挂了号
-    text: 她低落的时候，你陪她去看了医生
-    if:
-      choice:
-        - 1
-        - 1
-        - 0
-  - id: c
-    name: 半首歌
-    text: 她又哼歌了
-    if:
-      person_min:
-        mom: 4
-  - id: d
-    name: 她没有弯腰
-    text: 重活一次没让她碰
-    if:
-      meter_zero: wound
+  - { id: a, name: 尿布大师, text: 两周，几乎没有让宝宝久等, if: { meter_max: { baby: 0.5 } } }
+  - { id: b, name: 挂了号, text: 你低落的时候，去看了医生, if: { choice: [1, 1, 0] } }
+  - { id: c, name: 半首歌, text: 家里有人在哼歌, if: { person_min: { ta: 4 } } }
+  - { id: d, name: 没有弯腰, text: 重活你几乎没碰, if: { meter_max: { wound: 0.25 } } }
 look:
   d3:
     room: { nursery: true }
-    beds: { bed: mom }
-    called: { mom: bed }
-    home: { mom: [bed, bed, sofa, window] }
-    night: { me: night, mom: sleep }
-    help: { age: 62, pronoun: she, hair: grey, top: '#8f86a8', apron: '#efe3d0' }
+    beds: { bed: ta }
+    home: { ta: [sofa, window, table] }
+    do: { pill: [table], wound: [bed], meal: [table] }
+    night: { me: night, ta: sleep }
+    help: { age: 61, pronoun: she, hair: grey, top: '#a5768a', apron: '#efe3d0' }
     guest: { age: 50, pronoun: she, hair: black, top: '#dcae3c', skin: '#a8714b', style: up, wear: { top: 0.08, flare: 0.17, folds: 0.016, collar: white, inner: '#f6efe0', trim: '#8c5a22', belt: '#c0953a', cuff: true, hat: bonnet, hat_color: '#4a76ad', tie: '#b93a2c', carry: [satchel], shoe: '#4a342a' } }
   sky: '#e8d6cf'
   ground: '#c4a68c'
   prop: window
-  me: '#4d6b63'
+  me: '#4a6a85'
   extra: crib
-  people:
-    mom: '#a5563f'
-  cast:
-    me: { age: 33, pronoun: he, hair: black }
-    mom: { age: 31, pronoun: she, hair: black }
-    baby: { age: 0.1, pronoun: he, hair: black }
+  people: { ta: '#d98a6a' }
+  cast: { me: { age: 33, pronoun: me, hair: black }, ta: { age: 34, pronoun: mate, hair: brown }, baby: { age: 0.1, pronoun: she, hair: black } }
+variants:
+  - if: { carry: mate }
+    set:
+      who: 你三十三岁，刚当上爸爸
+      intro: 是个女儿。她剖宫产后第三天出院，伤口疼，抱不久。宝宝一天要喂八到十二次，换十来次尿布，夜里也一样。妈妈回去陪爸爸复查了，打个电话就来。这一关按真实的次数来，一个人做不完，记得开口。
+      acts: { pill: 递药, meal: 做饭, ta: 陪她, work: 赶工 }
+      care:
+        pill:
+          on: ta
+          late: { me: null, miss: { ta: 0.1 } }
+          ask: [她的止痛药到点了。, 「帮我倒杯温水。」, 「扶我起来一下，伤口疼。」]
+        wound:
+          on: ta
+          late: { me: null, miss: { ta: 0.15 } }
+          ask: { 1: 「你帮我看看，是不是有点红？」 }
+        meal: { ask: [该做饭了，她还饿着肚子。, 她扶着墙，往厨房走。, 锅还是凉的。] }
+        wash: { ask: { 1: 她弯下腰，要去捡脏衣服。 } }
+      people:
+        ta:
+          far: 她还坐在屋里，窗帘开了一半。
+          ask: [「我伤口疼，扶我一下。」, 她抱着膝盖，看着窗外。, 「你觉得宝宝像谁？」, 「帮我倒杯温水。」, 她抱着宝宝，手臂在抖。, 「我想洗个头。」, 「你也坐会儿。」]
+          say: [她看着宝宝，说：「我是不是做不好。」, 她说有点累，问你几点了。, 她抱着宝宝晃，哼了半首歌。]
+      me: { say: { 0: 奶粉放了几勺，你数到一半忘了。 } }
+      meters:
+        wound: { name: 她硬撑着干活, end: { text: 她弯腰端了一盆衣服。晚上发烧，回了医院。 } }
+        low: { name: 她一直低落, end: { title: 她说不想抱了, text: 她哭了一整夜。天亮你带她去了医院，医生说，早该来的，但现在也不晚。妈妈赶过来，先把宝宝接过去几天。 } }
+        owed:
+          name: 欠活
+          ask: [同事问：那份东西今天能给吗？, 邮箱里又多了三封信。, 群里有人点了你的名字。]
+          end: { title: 电话响了一夜, text: 公司让你明天就回来。家里只剩她和宝宝。 }
+      net:
+        0: { say: 她靠着枕头，自己喂了宝宝一次，喂得很慢。 }
+        1: { say: 她让你去睡，说这一觉她守着。 }
+      weeks:
+        0:
+          text: 宝宝六斤二两，睡着了还皱着眉头。你还有一周陪产假，安全座椅的扣子，你昨晚练了十遍。
+          events: { 0: { note: 周二晚：亲戚要来看宝宝。让他们来，能帮着做饭抱孩子，她就得坐着陪客。, opts: { 1: { label: 改天吧，陪她 } } } }
+        1:
+          title: 她哭了
+          text: 陪产假休完了。她说没事，夜里你听见她在哭。
+          events:
+            0: { note: 周三晚：当晚要交活。她问你能不能坐一会儿，陪她就多欠 1 份。 }
+            1: { note: 请半天假陪她去，多欠 1 份活。, opts: { 0: { label: 陪她去 } } }
+      badges:
+        1: { text: 她低落的时候，你陪她去看了医生 }
+        2: { text: 她又哼歌了 }
+        3: { name: 她没有弯腰, text: 重活几乎没让她碰 }
+      look:
+        d3: { beds: { bed: ta }, called: { ta: bed }, home: { ta: [bed, bed, sofa, window] }, do: null }
+  - if: { mate: false }
+    set:
+      life:
+        who: { ta: mom }
+        recall: { 0: { text: 待产包拉开来，一样不少。最底下有一双红袜子，妈妈说，咦，谁放的。 } }
+      intro: 是个女儿。你剖宫产后第三天出院，伤口疼，抱不久。宝宝一天要喂八到十二次，换十来次尿布，夜里也一样。妈妈住了下来，她的腰也不好。老同学说了，打个电话就来。这一关按真实的次数来，一个人做不完，记得开口。
+      people:
+        ta:
+          far: 妈妈在厨房里待了很久，灯关着。
+          ask: [「你躺着，我来抱。」, 「跟你小时候一个样。」, 「现在的尿布，怎么没有别针？」, 「我给你洗个头吧。」, 妈妈抱着宝宝，在屋里走了第二十圈。, 「她刚才是不是笑了？」, 「汤趁热。」]
+          say: [妈妈问你怎么了，你说没事。, 妈妈说有点累，问你几点了。, 妈妈抱着宝宝晃，哼的是你小时候那首。]
+      meters:
+        low: { end: { text: 你哭了一整夜。天亮妈妈带你去了医院，医生说，早该来的，但现在也不晚。妈妈把宝宝抱到她屋里，睡了几天。 } }
+        down: { end: { text: 你抱着宝宝，在楼梯上晃了一下。邻居扶住了你们。爸爸当晚就坐车来了。 } }
+        owed: { end: { text: 日子过了，报销退了回来。你和妈妈坐在一桌子单子里，谁也没说话。老同学第二天来了，一张一张替你贴。 } }
+      help: { label: 请老同学来住两天，做饭洗衣 }
+      net: { 0: { say: 妈妈把宝宝裹成一个小卷，一遍就裹好了。 } }
+      weeks:
+        0: { text: 宝宝六斤二两，睡着了还皱着眉头。妈妈带来三十块尿布，是用你小时候的旧床单裁的。, events: { 0: { opts: { 1: { label: 改天吧，跟妈妈说说话 } } } } }
+      badges: { 2: { text: 妈妈哼起了那首老歌 } }
+      look:
+        d3: { beds: { bed: null }, home: { ta: [cook, table, sofa, window] }, night: { ta: couch }, help: { age: 33, pronoun: he, hair: brown, top: '#5f86a8' } }
+        people: { ta: '#a5768a' }
+        cast: { ta: { age: 61, pronoun: she, hair: gray } }

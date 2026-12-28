@@ -2,34 +2,41 @@
 # Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
 version: 1
 id: pair
-hard: easy
+hard: light
+life:
+  needs: { mate: [true] }
+  who: { ta: mate, mom: mom }
+  recall:
+    - { did: [solo, a], text: '你早就会做一菜一汤了。{mate:他|她}第一次来，把汤喝得一滴不剩。' }
+    - { did: [solo, b], text: 你跟妈妈说过想家。后来她来电话，总是先问你想吃什么。 }
+    - { fail: solo, text: 刚搬出来那年，你有一周没撑住。现在，家里的钥匙又是两把了。 }
 title: 两个人
 who: 你二十七岁
-intro: 男朋友搬进来了，带着两箱书和一口锅。你们各有各的工作。谁洗碗、几点睡、周末去谁家，都要重新商量。
+intro: '老同学换了工作，搬去两站以外。{mate:男朋友|女朋友}搬了进来，带着两箱书和一口锅。你们各有各的工作。谁洗碗、几点睡、周末去谁家，都要重新商量。'
 fact:
   text: 在美国，十八到四十四岁的成年人里，约六成曾经和没有结婚的伴侣一起住过，比结过婚的还多。
   sources:
     - { name: 皮尤研究中心，2019, url: 'https://www.pewresearch.org/social-trends/2019/11/06/marriage-and-cohabitation-in-the-u-s/' }
 weekday: 15
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
-acts: { ta: 男朋友, mom: 妈妈, work: 工作, home: 家务, self: 自己的事, rest: 歇着 }
+acts: { ta: '{mate:男朋友|女朋友}', mom: 妈妈, work: 工作, home: 家务, self: 自己的事, rest: 歇着 }
 people:
   ta:
-    name: 男朋友
+    name: '{mate:男朋友|女朋友}'
     start: 3
     hold: 1
     up: 3
-    far: 他戴着耳机，坐在沙发的另一头。
-    ask: [「你看见我那只袜子了吗？」, 「晚上吃什么？」, 他煮了面，盐放多了。, 「你听听这首歌。」, 「你是不是不高兴？」, 他在研究洗衣机上的按钮。]
-    say: [「随便。」他说。, 他把最后一块排骨夹给了你。, 他学会了你妈妈的那道菜。]
+    far: '{mate:他|她}戴着耳机，坐在沙发的另一头。'
+    ask: [「你看见我那只袜子了吗？」, 「晚上吃什么？」, '{mate:他|她}煮了面，盐放多了。', 「你听听这首歌。」, 「你是不是不高兴？」, '{mate:他|她}在研究洗衣机上的按钮。']
+    say: ['「随便。」{mate:他|她}说。', '{mate:他|她}把最后一块排骨夹给了你。', '{mate:他|她}学会了你妈妈的那道菜。']
   mom:
     name: 妈妈
     start: 3
     hold: 0
     up: 2
-    far: 妈妈问了一句「他对你好不好」，就没再问。
-    ask: [妈妈路过，带了一条鱼。, 「他会做饭吗？」, 「你们俩，谁管钱？」, 妈妈把你们的拖鞋摆整齐了。]
-    say: [她说，你自己想好就行。, 她记住了他不吃香菜。, 她织了两条围巾，一样长。]
+    far: '妈妈问了一句「{mate:他|她}对你好不好」，就没再问。'
+    ask: [妈妈路过，带了一条鱼。, '「{mate:他|她}会做饭吗？」', 「你们俩，谁管钱？」, 妈妈把你们的拖鞋摆整齐了。]
+    say: [她说，你自己想好就行。, 「你对象不吃香菜，我记着呢。」, 她织了两条围巾，一样长。]
 me:
   start: 3
   tire: 1
@@ -44,7 +51,7 @@ meters:
     limit: 8
     type: debt
     from: work
-    end: { title: 周末没有了, text: 你抱着电脑过完了整个周末。他一个人去看了那场说好的电影。 }
+    end: { title: 周末没有了, text: '你抱着电脑过完了整个周末。{mate:他|她}一个人去看了那场说好的电影。' }
   home:
     name: 没人做的家务
     ask: [水池里的碗，谁也没提。, 垃圾袋立在门口。, 床单该换了。, 地上有头发，长的短的都有。]
@@ -52,7 +59,7 @@ meters:
     limit: 5
     type: debt
     from: home
-    end: { title: 为一只碗, text: 你们为一只碗吵到半夜。他拎着包，去朋友家住了几天。 }
+    end: { title: 为一只碗, text: '你们为一只碗吵到半夜。{mate:他|她}拎着包，去朋友家住了几天。' }
   cold:
     name: 你们连着不说话
     unit: 周
@@ -60,29 +67,29 @@ meters:
     type: streak
     of: ta
     at: 1
-    end: { title: 两箱书, text: 他把两箱书搬了下去。那口锅留给了你。 }
-help: { label: 跟他说，今天你来洗, sup: { home: 1 }, who: ta }
+    end: { title: 两箱书, text: '{mate:他|她}把两箱书搬了下去。那口锅留给了你。' }
+help: { label: '跟{mate:他|她}说，今天你来洗', sup: { home: 1 }, who: ta }
 net:
   - { from: ta, sup: { home: 1 }, say: 你下班回来，地已经拖过了。 }
-  - { from: mom, to: ta, min: 4, say: 妈妈教他剁馅，两个人在厨房里说了很久。 }
-  - { from: ta, to: mom, say: 他陪妈妈去修好了手机。 }
+  - { from: mom, to: ta, min: 4, say: '妈妈教{mate:他|她}剁馅，两个人在厨房里说了很久。' }
+  - { from: ta, to: mom, say: '{mate:他|她}陪妈妈去修好了手机。' }
 guest:
   week: 1
   card: austen
-  come: 有人推开大门走进来，看看他，又看看你，问你们是怎么认识的。
+  come: '有人推开大门走进来，看看{mate:他|她}，又看看你，问你们是怎么认识的。'
   bye: 「两个人的事，最耐写。」
 weeks:
   - title: 两把牙刷
-    text: 杯子里多了一把牙刷。衣柜分给他一半，他只用了三个衣架。
+    text: '杯子里多了一把牙刷。衣柜分给{mate:他|她}一半，{mate:他|她}只用了三个衣架。'
     need: { job: 2, home: 2 }
     events:
       - slot: 6
-        note: 周六下午：他想去看电影。你也很久没有一个人待着了。
+        note: '周六下午：{mate:他|她}想去看电影。你也很久没有一个人待着了。'
         opts:
           - { act: ta, bond: { ta: 1 } }
           - { act: self, miss: { ta: 1 } }
   - title: 见家长
-    text: 妈妈要来你们这儿吃饭，他来来回回换了三件衬衫。
+    text: '妈妈要来你们这儿吃饭，{mate:他|她}来来回回换了三件衬衫。'
     need: { job: 3, home: 3 }
     events:
       - slot: 7
@@ -91,15 +98,15 @@ weeks:
           - { act: mom, bond: { mom: 1, ta: 1 } }
           - { act: work, miss: { mom: 1 } }
       - name: 谁做饭
-        note: 连着四天是他做的。他今天没说话。
+        note: '连着四天是{mate:他|她}做的。{mate:他|她}今天没说话。'
         opts:
-          - { label: 问他是不是累了, bond: { ta: 1 } }
+          - { label: '问{mate:他|她}是不是累了', bond: { ta: 1 } }
           - { label: 点外卖, me: 1 }
-done: { title: 三个衣架, text: 他的衣服挂满了半个柜子。你把自己的往旁边挪了挪。 }
+done: { title: 三个衣架, text: '{mate:他|她}的衣服挂满了半个柜子。你把自己的往旁边挪了挪。' }
 badges:
   - { id: a, name: 谁也没提的碗, text: 家务一份没剩, if: { meter_zero: home } }
   - { id: b, name: 三件衬衫, text: 你们和妈妈吃了一顿饭, if: { choice: [1, 0, 0] } }
-  - { id: c, name: 不吃香菜, text: 妈妈和他走近了, if: { person_min: { ta: 4, mom: 4 } } }
+  - { id: c, name: 不吃香菜, text: '妈妈和{mate:他|她}走近了', if: { person_min: { ta: 4, mom: 4 } } }
 look:
   d3:
     room: { walls: ['#f3e6da', '#efe0d6', '#e8dfd6'], floor: '#eed7bb', bed: '#c98a6f', bed2: '#a9b48f', sofa: '#5f8a86', units: '#e3cdb0', curtain: '#e6a98a', rug: ['#c9764f', '#efd9a5', '#5f8a86'], props: [books, flowers, radio] }
@@ -108,13 +115,13 @@ look:
     with: { ta: [sit], mom: [sit] }
     do: { self: [study, window] }
     out: { ta: [9, 18], mom: visit }
-    night: { me: night, ta: sleep, mom: bed2lie }
+    night: { me: night, ta: sleep, mom: couch }
     net: { 0: home }
     help_act: home
     guest: { age: 35, pronoun: she, hair: brown, top: '#8a5a38', skin: '#f6dcc6', style: up, wear: { top: 0.24, waist: 0.158, flare: 0.05, collar: gown, inner: '#f6f1e4', trim: '#7a4c2e', front: '#f6f1e4', sprig: '#d8b27c', hat: cap, curls: true, shoe: '#5b4032' } }
   sky: '#f4d3b8'
   ground: '#b88f74'
   prop: window
-  me: '#b0685a'
-  people: { ta: '#5b7fa6', mom: '#8f86a8' }
-  cast: { me: { age: 27, pronoun: she, hair: black }, ta: { age: 28, pronoun: he, hair: black }, mom: { age: 53, pronoun: she, hair: black } }
+  me: '#4a6a85'
+  people: { ta: '#d98a6a', mom: '#a5768a' }
+  cast: { me: { age: 27, pronoun: me, hair: black }, ta: { age: 28, pronoun: mate, hair: brown }, mom: { age: 55, pronoun: she, hair: black } }

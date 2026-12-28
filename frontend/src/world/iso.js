@@ -213,4 +213,87 @@
     },
   };
 
+  /* ---------- 故事关的房子：照 src/world/house.js 的户型画，家具和门的位置跟 3D 一样 ----------
+     一格是一米。frame 给出画布的大小和从米到画布的换算；house 画房子，能动的门单独留着，leaf 给出一扇门开到几成时的四个角 */
+  const UP = 40, HI = 74, INNER = 15, PAD = 26, TOPPAD = 98, LEAF = 40;   /* 一米高、外墙、内墙、四周留白、门扇，画布单位 */
+  CY.iso.frame = plan => { const ox = plan.full * 36 + PAD; return { vw: (plan.w + plan.full) * 36 + PAD * 2, vh: (plan.w + plan.full) * 18 + TOPPAD + PAD, at: (x, z, y = 0) => [ox + (x - z) * 36, TOPPAD + (x + z) * 18 - y * UP] }; };
+  CY.iso.leaf = (plan, q, open) => {
+    const F = CY.iso.frame(plan), p = (x, z, h) => { const [a, b] = F.at(x, z); return a.toFixed(1) + ',' + (b - h).toFixed(1); }; let a, b;
+    if (q.kind === 'slide') { const l = q.x - q.w / 2 + open * (q.w / 2 - 0.04); a = [l, q.z]; b = [l + q.w / 2, q.z]; } else { const t = open * 1.5; a = [q.x + q.hinge * q.w / 2, q.z]; b = [a[0] - q.hinge * q.w * Math.cos(t), q.z + q.into * q.w * Math.sin(t)]; }
+    return [p(...a, 0), p(...b, 0), p(...b, LEAF), p(...a, LEAF)].join(' ');
+  };
+  CY.iso.house = (plan, hour, id = 'h') => {
+    const F = CY.iso.frame(plan), out = [], look = plan.room, has = k => plan.props.includes(k), tone = look.walls || ['#efe3d3', '#e9e2d2', '#e4e4d6'], rugs = look.rug || ['#c98a70', '#8fa595', '#d9ab84'], sk = sky(hour);
+    const pt = (x, z, h = 0) => { const [a, b] = F.at(x, z); return `${a.toFixed(1)},${(b - h).toFixed(1)}`; };
+    const mk = (pts, fill, extra = '') => `<polygon points="${pts.join(' ')}" fill="${fill}" ${extra}/>`, tag = at => (at ? ` data-at="${at}"` : '');
+    const box = (x, z, w, d, h, col, z0 = 0, at) => mk([pt(x, z + d, z0), pt(x + w, z + d, z0), pt(x + w, z + d, z0 + h), pt(x, z + d, z0 + h)], shade(col, 0.92), tag(at)) + mk([pt(x + w, z, z0), pt(x + w, z + d, z0), pt(x + w, z + d, z0 + h), pt(x + w, z, z0 + h)], shade(col, 0.78), tag(at)) + mk([pt(x, z, z0 + h), pt(x + w, z, z0 + h), pt(x + w, z + d, z0 + h), pt(x, z + d, z0 + h)], shade(col, 1.12), tag(at));
+    const flat = (x, z, w, d, col, extra) => mk([pt(x, z), pt(x + w, z), pt(x + w, z + d), pt(x, z + d)], col, extra);
+    const disc = (x, z, r, col, h = 0) => { const [a, b] = pt(x, z, h).split(','); return `<ellipse cx="${a}" cy="${b}" rx="${(r * 50.9).toFixed(1)}" ry="${(r * 25.5).toFixed(1)}" fill="${col}"/>`; };
+    const dot = (x, z, h, r, col) => { const [a, b] = pt(x, z, h).split(','); return `<circle cx="${a}" cy="${b}" r="${r}" fill="${col}"/>`; }, line = (a, b, col, w = 1.6) => `<path d="M${pt(...a)}L${pt(...b)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
+    /* 精灵图：朝向按四分之一圈取，包围盒的中心放在这一点 */
+    const spr = (nm, yaw, x, z, lift = 0, at, k = 1) => { const e = (SPR()[nm] || {})[((Math.round(yaw / 90) % 4) + 4) % 4]; if (!e) return ''; const [a, b] = pt(x - e.cx * k, z - e.cz * k).split(',').map(Number); return `<image href="assets/iso/furn/${nm}_${((Math.round(yaw / 90) % 4) + 4) % 4}.png" x="${(a - e.ax * k).toFixed(1)}" y="${(b - e.ay * k - lift).toFixed(1)}" width="${(e.w * k).toFixed(1)}" height="${(e.h * k).toFixed(1)}"${tag(at)}/>`; };
+
+    /* 地基和地面 */
+    const edge = (x0, x1, z) => mk([pt(x0, z), pt(x1, z), pt(x1, z, -12), pt(x0, z, -12)], '#b79f82'), side = (x, z0, z1) => mk([pt(x, z0), pt(x, z1), pt(x, z1, -12), pt(x, z0, -12)], '#9c8668');
+    const B = plan.rooms.balcony, door = plan.doors.find(q => q.kind === 'front'); out.push(edge(0, plan.w, plan.d), side(plan.w, 0, plan.d));
+    out.push(flat(door.x - 0.8, door.z, 1.6, 1, '#d8cfc0'), edge(door.x - 0.8, door.x + 0.8, door.z + 1), side(door.x + 0.8, door.z, door.z + 1), flat(door.x - 0.4, door.z + 0.18, 0.8, 0.5, '#9c7b5b'));
+    const WET = { kitchen: '#ece4d2', toilet: '#d5e4e6', balcony: '#ddd5c8' }, wood = mix2('#ead2a8', look.floor);
+    for (const r of Object.values(plan.rooms)) {
+      if (r.open) out.push(edge(r.x, r.x + r.w, r.z + r.d), side(r.x + r.w, r.z, r.z + r.d)); out.push(flat(r.x, r.z, r.w, r.d, WET[r.name] || wood)); let l = '';
+      if (WET[r.name]) { for (let i = 0.6; i < r.w; i += 0.6) l += `M${pt(r.x + i, r.z)}L${pt(r.x + i, r.z + r.d)}`; for (let j = 0.6; j < r.d; j += 0.6) l += `M${pt(r.x, r.z + j)}L${pt(r.x + r.w, r.z + j)}`; } else for (let j = 0.4, n = 0; j < r.d; j += 0.4, n++) { l += `M${pt(r.x, r.z + j)}L${pt(r.x + r.w, r.z + j)}`; for (let i = 0.5 + n % 3 * 0.7; i < r.w; i += 2.1) l += `M${pt(r.x + i, r.z + j - 0.4)}L${pt(r.x + i, r.z + j)}`; }
+      out.push(`<path d="${l}" stroke="#6b451f1c" stroke-width="1" fill="none"/>`);
+    }
+
+    /* 外墙只画后面两面，窗外的天色跟着时间变 */
+    let wn = 0;
+    const onWall = (q, m, h) => pt(q.dir === 'x' ? m : q.at, q.dir === 'x' ? q.at : m, h);
+    for (const q of plan.walls) if (q.outer === 'n' || q.outer === 'w') {
+      out.push(mk([onWall(q, q.from, 0), onWall(q, q.to, 0), onWall(q, q.to, HI), onWall(q, q.from, HI)], q.outer === 'n' ? tone[0] : shade(tone[2], 0.95), 'stroke="#00000022"'));
+      for (const h of q.holes) if (h.window) {
+        const lo = h.sill * 27, hi = h.top * 27, c = (a, y) => onWall(q, a, y), k = id + wn++, [x0, y0] = c(h.from, (lo + hi) / 2).split(',').map(Number), [x1, y1] = c(h.to, (lo + hi) / 2).split(',').map(Number), pane = [c(h.from, lo), c(h.to, lo), c(h.to, hi), c(h.from, hi)];
+        out.push(mk(pane, sk.c, 'stroke="#8a7a66" stroke-width="2"'), `<path d="M${c((h.from + h.to) / 2, lo)}L${c((h.from + h.to) / 2, hi)}M${c(h.from, (lo + hi) / 2)}L${c(h.to, (lo + hi) / 2)}" stroke="#8a7a66" stroke-width="1.4"/>`);
+        out.push(`<clipPath id="${k}"><polygon points="${pane.join(' ')}"/></clipPath><g clip-path="url(#${k})" style="--dx:${((x1 - x0) * 0.8).toFixed(1)}px;--dy:${((y1 - y0) * 0.8).toFixed(1)}px"><path class="wgust" d="M${x0},${y0}l${((x1 - x0) * 0.25).toFixed(1)},${((y1 - y0) * 0.25).toFixed(1)}" stroke="#ffffffcc" stroke-width="1.6" stroke-linecap="round"/>${sk.night ? dotAt(c(h.from * 0.7 + h.to * 0.3, hi * 0.8 + lo * 0.2), '#f6f1c8') : sk.sun ? dotAt(c(h.from * 0.3 + h.to * 0.7, hi * 0.75 + lo * 0.25), '#ffe08a') : ''}</g>`);
+        if (h.curtain) for (const [a, b] of [[h.from - 0.16, h.from + 0.08], [h.to - 0.08, h.to + 0.16]]) out.push(mk([c(a, lo - 7), c(b, lo - 7), c(b, hi + 4), c(a, hi + 4)], look.curtain || '#e7c9b2', 'stroke="#00000018"'));
+      }
+    }
+    for (const q of plan.hung) { const W = plan.walls[q.wall]; if (q.thing === 'pictures' && W.outer === 'n') for (const s of [-1, 1]) out.push(mk([[-0.2, 36], [0.2, 36], [0.2, 58], [-0.2, 58]].map(([a, h]) => onWall(W, q.mid + s * 0.29 + a, h)), s > 0 ? '#dfe7e2' : '#efe3d0', 'stroke="#a57a4a" stroke-width="2"')); }
+
+    /* 一张床：木架、垫子、枕头、照关卡颜色的被子 */
+    const bed = (it, w, col) => { const x = it.x - w / 2, z = it.z - 1.03; return box(x, z, w, 0.08, 34, '#a57a4a', 0, it.name) + box(x, z + 0.08, w, 1.98, 13, '#c89a68', 0, it.name) + box(x + 0.03, z + 0.1, w - 0.06, 1.92, 7, '#fbf4e8', 13, it.name) + (w > 1.5 ? [0.27, 0.73] : [0.5]).map(k => box(x + w * k - 0.29, z + 0.16, 0.58, 0.34, 5, '#fffdf8', 20, it.name)).join('') + box(x - 0.01, z + 0.72, w + 0.02, 1.32, 12, col, 12, it.name) + box(x - 0.01, z + 0.6, w + 0.02, 0.18, 13, shade(col, 1.45), 12, it.name); };
+    const COL = { bed2: look.bed2 || '#8fb0b4', kidbed: rugs[2], elderbed: rugs[1], guestbed: '#c9b48a' };
+    const at = (it, x, z) => { const a = it.yaw * Math.PI / 180; return [it.x + x * Math.cos(a) + z * Math.sin(a), it.z - x * Math.sin(a) + z * Math.cos(a)]; }, turned = (it, w, d) => (Math.round(it.yaw / 90) % 2 ? [d, w] : [w, d]), block = (it, w, d, h, col, z0, name) => { const [a, b] = turned(it, w, d); return box(it.x - a / 2, it.z - b / 2, a, b, h, col, z0, name); };
+    const DRAW = {
+      bed: it => bed(it, 1.84, look.bed || '#d6a48c'), single: it => bed(it, 1, COL[it.name]) + (it.name === 'bed2' && has('rail') ? line([it.x + 0.5, it.z - 0.2, 14], [it.x + 0.5, it.z - 0.2, 40], '#aab0b4', 2) + line([it.x + 0.5, it.z + 0.5, 14], [it.x + 0.5, it.z + 0.5, 40], '#aab0b4', 2) + line([it.x + 0.5, it.z - 0.2, 40], [it.x + 0.5, it.z + 0.5, 40], '#aab0b4', 2) : '') + (it.name === 'bed2' && has('cane') ? line([it.x + 0.58, it.z + 1.05, 0], [it.x + 0.56, it.z + 0.95, 34], '#8a5a3a', 2.4) : '') + (it.name === 'bed2' && has('crutch') ? line([it.x + 0.44, it.z + 1.1, 0], [it.x + 0.42, it.z + 1.02, 44], '#9aa0a4', 2.4) : ''),
+      nightstand: it => spr('sideTableDrawers', 0, it.x, it.z) + spr('lampRoundTable', 0, it.x, it.z, 22), pouf: it => disc(it.x, it.z, 0.2, '#a9b39e') + disc(it.x, it.z, 0.2, '#b9c3ae', 14), drawers: it => block(it, 1, 0.43, 32, '#ead9c2'), shelf: it => block(it, 0.88, 0.28, 32, '#c89a68') + dot(it.x, it.z, 36, 4, '#c98567'),
+      toybox: it => block(it, 0.58, 0.38, 14, '#e4c48f') + dot(it.x - 0.1, it.z, 17, 4, '#d98d66') + dot(it.x + 0.12, it.z, 17, 4, '#8fb2c4'), suitcase: it => block(it, 0.56, 0.24, 17, '#8a5f45'), plant: it => spr('pottedPlant', 0, it.x, it.z, 0, null, 0.8),
+      cot: it => box(it.x - 0.33, it.z - 0.62, 0.66, 1.24, 18, '#fbf6ee', 0, 'baby') + box(it.x - 0.28, it.z - 0.56, 0.56, 1.12, 3, '#dfe9ee', 18, 'baby') + box(it.x - 0.33, it.z - 0.64, 0.66, 0.05, 36, '#f6f1ea', 0, 'baby') + box(it.x + 0.3, it.z - 0.62, 0.03, 1.24, 9, '#f6f1ea', 19, 'baby') + box(it.x - 0.33, it.z + 0.6, 0.66, 0.05, 32, '#f6f1ea', 0, 'baby'),
+      changer: it => block(it, 0.94, 0.52, 32, '#ead9c2', 0, 'baby') + block(it, 0.66, 0.42, 4, '#bcd3cf', 32, 'baby'), armchair: it => spr('loungeChair', 0, it.x, it.z, 0, it.name === 'chair' ? 'chair' : null), sofa: it => spr('loungeSofa', it.yaw, it.x, it.z, 0, 'rest'),
+      rug: it => disc(it.x, it.z, 1.12, rugs[0]) + disc(it.x, it.z, 1.0, '#e9dcc8') + disc(it.x, it.z, 0.74, rugs[1]) + disc(it.x, it.z, 0.67, '#e9dcc8') + disc(it.x, it.z, 0.35, rugs[2]), coffee: it => disc(it.x, it.z, 0.12, '#00000018') + line([it.x, it.z, 0], [it.x, it.z, 14], '#a57a4a', 3) + disc(it.x, it.z, 0.3, '#a57a4a', 13) + disc(it.x, it.z, 0.3, '#c89a68', 16),
+      sideboard: it => block(it, 1.5, 0.38, 26, '#ead9c2') + (has('tv') ? spr('televisionModern', 180, ...at(it, -0.1, 0), 26) : '') + (has('radio') ? spr('radio', 180, ...at(it, 0.55, 0), 26) : ''),
+      desk: it => spr('desk', it.yaw, it.x, it.z, 0, 'work') + spr('computerScreen', it.yaw, ...at(it, 0, -0.1), 32, 'work') + spr('computerKeyboard', it.yaw, ...at(it, 0, 0.16), 32, 'work') + (has('books') ? spr('books', 0, ...at(it, 0.42, 0), 32) : ''), stool: it => spr('chairDesk', it.yaw, it.x, it.z, 0, 'work'), chair: it => spr('chair', it.yaw, it.x, it.z), table: it => spr('table', it.yaw, it.x, it.z) + dot(it.x, it.z, 37, 4, '#d9583f') + dot(it.x + 0.1, it.z, 37, 4, '#e4a23c') + (has('flowers') ? line([it.x + 0.4, it.z - 0.2, 32], [it.x + 0.4, it.z - 0.2, 46], '#8fb2c4', 6) + dot(it.x + 0.33, it.z - 0.2, 53, 4, '#e59a8a') + dot(it.x + 0.45, it.z - 0.2, 55, 4, '#f2c765') + dot(it.x + 0.4, it.z - 0.15, 50, 4, '#fff6ea') : '') + (has('melon') ? dot(it.x - 0.35, it.z, 39, 8, '#3f7a4c') : ''),
+      fridge: it => spr('kitchenFridge', 0, it.x, it.z, 0, 'cook'), kitchen: it => spr('washer', 0, it.x - 0.77, it.z, 0, 'home') + spr('kitchenSink', 0, it.x - 0.1, it.z, 0, 'home') + spr('kitchenStove', 0, it.x + 0.66, it.z, 0, 'cook'), basin: it => spr('bathroomSink', it.yaw, it.x, it.z), toilet: it => spr('toilet', it.yaw, it.x, it.z), tub: it => block(it, 1.68, 0.73, 20, '#fbfaf6') + block(it, 1.46, 0.52, 1, '#bcdde4', 20),
+      rack: it => { let s = ''; for (const a of [-0.42, 0.42]) s += line([...at(it, a, -0.3), 0], [...at(it, a, 0.3), 38], '#f6f1ea', 2) + line([...at(it, a, 0.3), 0], [...at(it, a, -0.3), 38], '#f6f1ea', 2); for (let i = 0; i < 3; i++) { const z = -0.24 + i * 0.24; s += line([...at(it, -0.42, z), 38], [...at(it, 0.42, z), 38], '#e8e2d8', 1.6); for (let k = 0; k < 2; k++) { const [a, b] = at(it, -0.2 + k * 0.4, z), [c, d] = at(it, -0.02 + k * 0.4, z); s += mk([pt(a, b, 37), pt(c, d, 37), pt(c, d, 25), pt(a, b, 25)], ['#d98d66', '#8fb2c4', '#e9c46a', '#fffaf2', '#93a896'][(i * 2 + k) % 5]); } } return s; },
+      piano: it => block(it, 1.4, 0.3, 42, '#9a6f50') + (([x, z]) => box(x - 0.12, z - 0.65, 0.24, 1.3, 4, '#f6f1ea', 26))(at(it, 0, 0.2)), fan: it => disc(it.x, it.z, 0.18, '#f6f1ea') + line([it.x, it.z, 0], [it.x, it.z, 40], '#e8e2d8', 2.4) + dot(it.x, it.z, 46, 10, '#a9d0d6') + dot(it.x, it.z, 46, 2.4, '#7fb1bd'), walker: it => [-0.2, 0.2].map(z => line([it.x - 0.18, it.z + z, 0], [it.x - 0.12, it.z + z, 32], '#9aa0a4', 2) + line([it.x + 0.18, it.z + z, 0], [it.x + 0.12, it.z + z, 32], '#9aa0a4', 2) + line([it.x - 0.13, it.z + z, 32], [it.x + 0.13, it.z + z, 32], '#4a4a4e', 2.6)).join('') + line([it.x - 0.12, it.z - 0.2, 30], [it.x - 0.12, it.z + 0.2, 30], '#9aa0a4', 2),
+      mat: it => block(it, 0.86, 1.84, 4, '#fbf4e8') + (([x, z]) => box(x - 0.6, z - 0.45, 1.2, 0.9, 4, '#e0b25e', 4))(at(it, 0, 0.3)) + (([x, z]) => box(x - 0.15, z - 0.25, 0.3, 0.5, 4, '#fffdf8', 4))(at(it, 0, -0.72)), reed: it => flat(it.x - 0.85, it.z - 0.57, 1.7, 1.15, '#d9c48c'), ball: it => dot(it.x, it.z, 5, 5.5, '#d9803f'), blocks: it => ['#e4b65c', '#d98d66', '#8fb2c4'].map((c, i) => box(it.x - 0.15 + i * 0.13, it.z - 0.05 + i % 2 * 0.1, 0.1, 0.1, 5, c)).join(''),
+    };
+
+    /* 由北往南一排一排画：先是这间北边的矮墙和门，再是家具，近的盖住远的 */
+    const T = plan.walls[0].thick, low = (q, a, b) => (q.dir === 'x' ? box(a, q.at - T / 2, b - a, T, INNER, shade(tone[0], 1.02)) : box(q.at - T / 2, a, T, b - a, INNER, shade(tone[1], 1.02)));
+    const leaf = q => `<polygon data-door="${q.id}" points="${CY.iso.leaf(plan, q, 0)}" fill="${q.kind === 'slide' ? '#cfe4ea88' : q.kind === 'front' ? '#a9795a' : '#f1e6d6'}" stroke="${q.kind === 'slide' ? '#f6f1ea' : '#8a6a4a'}" stroke-width="1.4"${q.kind === 'front' ? ' data-at="door"' : ''}/>`;
+    const list = [];   /* { k: 从远到近, s } */
+    const key = (x, z) => { const r = z < plan.rooms.hall.z ? 0 : z < plan.rooms.living.z ? 1 : z < plan.d ? 2 : 3; return r * 100 + x + z; };
+    for (const it of plan.items) list.push({ k: it.flat ? key(it.x, it.z) - 20 : key(it.x + (it.w - 1) * 0.2, it.z), s: DRAW[it.thing](it) });
+    for (const q of plan.walls) if (!q.outer) { let from = q.from; const cut = (a, b) => { for (let s = a; s < b - 0.01; s = Math.min(b, s + 1)) { const e = Math.min(b, s + 1); list.push({ k: q.dir === 'x' ? key(s, q.at + 0.001) - 10 : key(q.at, (s + e) / 2), s: low(q, s, e) }); } }; for (const h of q.holes) if (h.door) { cut(from, h.from); from = h.to; } cut(from, q.to); }
+    for (const q of plan.doors) if (q.kind === 'swing') list.push({ k: key(q.x, q.z + (q.into < 0 ? -0.05 : 0.05)) + (q.into < 0 ? 5 : -5), s: leaf(q) });
+    { const S = plan.doors.find(q => q.kind === 'slide'); list.push({ k: 299, s: leaf(S) + mk([pt(S.x, S.z), pt(S.x + S.w / 2, S.z), pt(S.x + S.w / 2, S.z, LEAF), pt(S.x, S.z, LEAF)], '#cfe4ea55', 'stroke="#f6f1ea" stroke-width="1.4"') }); }
+    list.sort((a, b) => a.k - b.k).forEach(q => out.push(q.s));
+    /* 前面：大门的门框、阳台的推拉门和栏杆 */
+    const post = (x, z) => box(x - 0.05, z - 0.05, 0.1, 0.1, LEAF, '#8a6a4a'); out.push(leaf(door), post(door.x - door.w / 2 - 0.05, door.z), post(door.x + door.w / 2 + 0.05, door.z), box(door.x - door.w / 2 - 0.1, door.z - 0.05, door.w + 0.2, 0.1, 4, '#6b4a30', LEAF)); if (has('couplet')) for (const s of [-1, 1]) out.push(mk([[-0.07, 8], [0.07, 8], [0.07, 36], [-0.07, 36]].map(([a, h]) => pt(door.x + s * (door.w / 2 + 0.2) + a, door.z, h)), '#c9382f'));
+        { let s = ''; const rail = (x0, z0, x1, z1) => { const n = Math.round(Math.hypot(x1 - x0, z1 - z0) / 0.25); for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, z = z0 + (z1 - z0) * i / n; s += `M${pt(x, z)}L${pt(x, z, 26)}`; } s += `M${pt(x0, z0, 26)}L${pt(x1, z1, 26)}`; }; rail(B.x + B.w, B.z, B.x + B.w, B.z + B.d); rail(B.x, B.z + B.d, B.x + B.w, B.z + B.d); out.push(`<path d="${s}" stroke="#fbf6ee" stroke-width="1.6" fill="none"/>`); }
+    return `<svg viewBox="0 0 ${F.vw.toFixed(1)} ${F.vh.toFixed(1)}">${out.join('')}</svg>`;
+  };
+  const dotAt = (p, col) => { const [x, y] = p.split(','); return `<circle cx="${x}" cy="${y}" r="3.2" fill="${col}"/>`; };
+  /* 木地板的颜色：关卡给的颜色叠在木色上，和 3D 里贴图乘颜色一样 */
+  const mix2 = (a, b) => (b ? '#' + [1, 3, 5].map(i => clampHex(parseInt(a.slice(i, i + 2), 16) * (parseInt(b.slice(i, i + 2), 16) / 255 * 0.5 + 0.5)).toString(16).padStart(2, '0')).join('') : a);
+
 })(globalThis.CY = globalThis.CY || {});

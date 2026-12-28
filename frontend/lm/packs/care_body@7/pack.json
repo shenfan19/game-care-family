@@ -1,0 +1,1162 @@
+{
+ "pack_version": 2,
+ "pack_id": "care_body@7",
+ "kind": "sim",
+ "source": "games/care/care_body",
+ "description": {
+  "problem": "The body of a family member in Care for You, stepped every five minutes of game time. Hunger, thirst, sleepiness, bathroom urgency, and the channels of the illnesses join where one acts on another.",
+  "method": "- Components: daily_needs for hunger, thirst and sleep; one file cond_ for each illness, each switched on by its own has_ parameter, which is 0 here and set for a person by the game or a person file.\n- Eating reaches the glucose: the carbohydrate of a step is carb_per_satiety times the rise of the hunger level the game gave, plus the change a choice of dish makes.\n- High glucose makes thirsty: above 180 mg/dL the water deficit grows faster, in proportion to the excess.\n- Pain spoils sleep: in sleep, sleep pressure falls more slowly in proportion to joint pain.\n- Low spirits tire: awake, sleep pressure rises faster in proportion to how low the spirits are.\n- Nocturia raises night-time bladder pressure; when urgency stays high during sleep it slows recovery. Frequent stools build pressure from meals and time awake. Both feed the one bathroom need in the game.\n- Two switches, both 0 here, add states that change over days and weeks. has_week_body runs week_fluid, week_bladder, week_bowel and week_activity for a person looked after; has_week_sleep runs week_sleep for anybody, first of all the person who gives the care. With both at 0 every variable of version 5 keeps its values step by step.\n- The illnesses share what they have in common. shared_pill holds the regular medicine of diabetes, high blood pressure, heart failure and Parkinson's disease; shared_temperature holds the temperature, the extra thirst and the wish for company of a viral fever and COVID-19.\n- Each illness gives two or three needs as levels, one or two readings in real units or percent, and a risk from 0 to 1 whose name ends in _risk. Above about 0.6 the risk shows in the readings or in the behavior of the person.\n- Fever takes more water and breaks sleep, water in the lungs breaks sleep, COVID-19 tires, a failing memory leaves meals and drinks forgotten, and a poor night lowers clarity, mobility and what a person can do after a stroke.\n- With every switch of an illness at 0 the outputs of version 6 keep their values step by step, as listed in simulation_notes.md.\n- With has_week_body the toilet level follows the bladder of week_bladder, and the urgency index of cond_toileting for nocturia no longer acts on sleep. High glucose adds urine. With has_week_sleep, sleep debt makes sleepiness rise faster.\n- The outputs ending in _level are the levels of the needs of the game, 1 satisfied and 0 at the bottom; the other outputs are quantities of the body for curves.\n- The first plan, example_day, is a day with three meals, drinks and a night of sleep, for runs in the engine. The plan default only declares how the game writes its inputs; in play every meal and drink comes from the game.\n",
+  "limitations": "- The couplings are chosen by direction and given hand-picked magnitudes, not calibrated on measurements.\n- The states over days and weeks carry their own limits in their files. Four-week runs are listed in simulation_notes.md. The studies cited are mostly of healthy or young adults, and none of these states is calibrated on people cared for at home.\n- Two illnesses in one person mostly add up side by side; medicines that act on each other are not modeled.\n- Mood and frailty stay with the game.\n- Urine and stool urgency are simplified pressure stores; the game gives one shared bathroom action and the model applies its relief to both active stores.\n"
+ },
+ "step_minutes": 5.0,
+ "start_date": "2026-01-01",
+ "inputs": {
+  "asleep": {
+   "unit": "dimensionless",
+   "value": 0,
+   "delivery": "level",
+   "description": "1 while the person sleeps, 0 awake."
+  },
+  "hour": {
+   "unit": "hour",
+   "value": 12,
+   "delivery": "level",
+   "description": "Hour of the day on the clock of the game, 0 to 24."
+  },
+  "inpatient": {
+   "unit": "dimensionless",
+   "value": 0,
+   "delivery": "level",
+   "description": "1 while the person stays in hospital, where needs are looked after by staff."
+  },
+  "relief_hunger": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the hunger level the game gave in the step"
+  },
+  "relief_thirst": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the thirst level the game gave in the step."
+  },
+  "relief_rest": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the rest level the game gave in the step."
+  },
+  "medication_dose": {
+   "unit": "dose",
+   "value": 0.0,
+   "delivery": "total",
+   "description": "Doses of the medicine taken in the step."
+  },
+  "relief_pill": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the level of the medicine need the game gave in the step, somebody there while it was taken."
+  },
+  "dm_carbs": {
+   "unit": "g",
+   "value": 0.0,
+   "delivery": "total",
+   "description": "Carbohydrate of the meals eaten in the step."
+  },
+  "extra_carbs": {
+   "unit": "g",
+   "value": 0.0,
+   "delivery": "total",
+   "description": "Carbohydrate added to or taken from a regular meal by a choice of dish, negative for a lighter meal."
+  },
+  "relief_sugar": {
+   "unit": "fraction",
+   "value": 0.0,
+   "delivery": "total",
+   "description": "Rise of the level of the need to check the glucose the game gave in the step, 1 a full check."
+  },
+  "warmth": {
+   "unit": "index",
+   "value": 0,
+   "delivery": "total",
+   "description": "Warmth given to the joints in the step"
+  },
+  "relief_joint": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the joint level the game gave in the step."
+  },
+  "relief_move": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the level of the need to move the game gave in the step."
+  },
+  "company_need": {
+   "unit": "fraction",
+   "value": 0.3,
+   "delivery": "level",
+   "description": "How much the person longs for company"
+  },
+  "company_lift": {
+   "unit": "index",
+   "value": 0,
+   "delivery": "total",
+   "description": "Listening or a walk outside together in the step"
+  },
+  "relief_lowmood": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the level of the low-spirits need the game gave in the step."
+  },
+  "relief_toilet": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the bathroom-need level granted by an action or event."
+  },
+  "fever_dose": {
+   "unit": "dose",
+   "value": 0,
+   "delivery": "total",
+   "description": "One dose of a medicine against fever, as its leaflet or a doctor says, given in the step."
+  },
+  "relief_comfort": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the comfort level the game gave in the step, by staying near."
+  },
+  "relief_temp": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the level of the need to look in the game gave in the step, by taking the temperature, drying the sweat and changing damp clothes."
+  },
+  "relief_control": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the level of the regular inhaler need the game gave in the step."
+  },
+  "relief_breath": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the level of the breath need the game gave in the step."
+  },
+  "extra_salt": {
+   "unit": "g",
+   "value": 0,
+   "delivery": "total",
+   "description": "Salt eaten in the step above the usual of the day, negative for a lighter meal."
+  },
+  "relief_check": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the level of the need to take the pressure the game gave in the step."
+  },
+  "relief_calm": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the level of the need for calm the game gave in the step."
+  },
+  "relief_weigh": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the level of the need to weigh the game gave in the step."
+  },
+  "relief_settle": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the level of the need for company the game gave in the step."
+  },
+  "relief_remind": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the level of the reminder need the game gave in the step."
+  },
+  "relief_ontime": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the level of the need for the dose at its hour the game gave in the step."
+  },
+  "relief_steady": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the level of the need for an arm the game gave in the step."
+  },
+  "relief_rehab": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the level of the need to practice the game gave in the step."
+  },
+  "relief_turn": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the level of the need to turn the game gave in the step."
+  },
+  "relief_swallow": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the level of the need for somebody at meals the game gave in the step."
+  },
+  "relief_oxygen": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the level of the need to look in the game gave in the step."
+  },
+  "walk_min": {
+   "unit": "minute",
+   "value": 0,
+   "delivery": "total",
+   "description": "Minutes standing or walking in the step"
+  },
+  "toilet_help": {
+   "unit": "dimensionless",
+   "value": 0,
+   "delivery": "level",
+   "description": "1 while somebody is at hand, or the person can go alone, so that a call is answered at once."
+  },
+  "pad_change": {
+   "unit": "count",
+   "value": 0,
+   "delivery": "total",
+   "description": "Wet clothing or a pad was changed in the step."
+  }
+ },
+ "outputs": {
+  "hunger_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of the hunger need."
+  },
+  "thirst_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of the thirst need."
+  },
+  "rest_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of the rest need."
+  },
+  "sugar_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of the need to check the glucose."
+  },
+  "joint_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of the joint need."
+  },
+  "lowmood_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of the low-spirits need."
+  },
+  "toilet_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of the shared bathroom need"
+  },
+  "urine_pressure": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Nocturia-related bladder urgency pressure."
+  },
+  "stool_pressure": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Frequent-stool urgency pressure."
+  },
+  "dm_glucose": {
+   "unit": "mg/dL",
+   "bounds": [
+    70.0,
+    400.0
+   ],
+   "description": "Blood glucose. Targets the CDC gives for many people are 80 to 130 mg/dL before a meal and under 180 two hours after its start."
+  },
+  "dm_avg": {
+   "unit": "mg/dL",
+   "bounds": [
+    70.0,
+    400.0
+   ],
+   "description": "Average glucose of the last three days."
+  },
+  "sleep_debt": {
+   "unit": "index",
+   "bounds": [
+    0.0,
+    3.0
+   ],
+   "description": "Debt of sleep, built up by staying awake while very sleepy."
+  },
+  "ar_flare": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "How bad the joints are today, 0 a good day, 1 a rough one."
+  },
+  "drinks_day": {
+   "unit": "mL/day",
+   "bounds": [
+    0.0,
+    10000.0
+   ],
+   "description": "Running mean of the drinks of a day over about two days."
+  },
+  "serum_osm": {
+   "unit": "mOsm/kg",
+   "bounds": [
+    240.0,
+    420.0
+   ],
+   "description": "Serum osmolality predicted from body water; above 300 is the action threshold of the ESPEN guideline for low-intake dehydration."
+  },
+  "urine_rate": {
+   "unit": "mL/h",
+   "bounds": [
+    0.0,
+    900.0
+   ],
+   "description": "Rate at which urine enters the bladder."
+  },
+  "bladder_urge": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Urge to pass urine, 0 none and 1 when it cannot be held."
+  },
+  "toilet_call": {
+   "unit": "dimensionless",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "1 from the moment the person calls until the bladder is emptied or lost."
+  },
+  "night_wakes": {
+   "unit": "count",
+   "bounds": [
+    0.0,
+    100000.0
+   ],
+   "description": "Calls made asleep since the start."
+  },
+  "toilet_visits": {
+   "unit": "count",
+   "bounds": [
+    0.0,
+    100000.0
+   ],
+   "description": "Calls answered by help at hand since the start."
+  },
+  "urine_losses": {
+   "unit": "count",
+   "bounds": [
+    0.0,
+    100000.0
+   ],
+   "description": "Times the bladder was full before anybody came since the start."
+  },
+  "pad_wet": {
+   "unit": "dimensionless",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "1 while the clothing or pad is wet."
+  },
+  "wet_hours": {
+   "unit": "hour",
+   "bounds": [
+    0.0,
+    100000.0
+   ],
+   "description": "Hours spent wet since the start."
+  },
+  "bowel_per_week": {
+   "unit": "1/week",
+   "bounds": [
+    0.0,
+    40.0
+   ],
+   "description": "Current number of bowel movements a week."
+  },
+  "bowel_days_since": {
+   "unit": "day",
+   "bounds": [
+    0.0,
+    60.0
+   ],
+   "description": "Days since the last bowel movement."
+  },
+  "bowel_count": {
+   "unit": "count",
+   "bounds": [
+    0.0,
+    100000.0
+   ],
+   "description": "Bowel movements since the start."
+  },
+  "mv_avg": {
+   "unit": "min/day",
+   "bounds": [
+    0.0,
+    1440.0
+   ],
+   "description": "Running mean of the minutes on the feet."
+  },
+  "leg_strength": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Leg strength as a share of the strength at the start."
+  },
+  "sd_debt": {
+   "unit": "fraction",
+   "bounds": [
+    -0.3,
+    1.0
+   ],
+   "description": "Sleep debt; 0 when the need is met, 1 the limit of no sleep. Below zero after long sleep."
+  },
+  "sleep_short_h": {
+   "unit": "hour",
+   "bounds": [
+    0.0,
+    8.0
+   ],
+   "description": "Nightly shortage of sleep at which the present debt would settle, in hours a night."
+  },
+  "attention_nights": {
+   "unit": "night",
+   "bounds": [
+    0.0,
+    5.0
+   ],
+   "description": "Loss of sustained attention as the number of nights without sleep that give the same number of lapses."
+  },
+  "pill_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of the medicine need, 1 taken and 0 long overdue."
+  },
+  "diabetes_risk": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "How close a visit to hospital is, 1 to go."
+  },
+  "body_temp": {
+   "unit": "°C",
+   "bounds": [
+    35.0,
+    42.0
+   ],
+   "description": "Body temperature. The NHS counts 38 °C or more as a high temperature in a child."
+  },
+  "temp_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of the need to look in, 1 just done and 0 long forgotten."
+  },
+  "comfort_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of the need for comfort, 1 at ease and 0 wretched."
+  },
+  "fever_risk": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "How close a visit to hospital is, 1 to go."
+  },
+  "breath_ease": {
+   "unit": "%",
+   "bounds": [
+    0.0,
+    100.0
+   ],
+   "description": "Ease of the breath, 100 free. Below 60 the child stops for breath in a sentence."
+  },
+  "control_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of that need, 1 just done and 0 long overdue."
+  },
+  "breath_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of that need, 1 just done and 0 long overdue."
+  },
+  "asthma_risk": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "How close a visit to hospital is, 1 to go."
+  },
+  "bp_systolic": {
+   "unit": "mmHg",
+   "bounds": [
+    80.0,
+    240.0
+   ],
+   "description": "Systolic blood pressure. Above 180 with symptoms is an emergency."
+  },
+  "check_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of that need, 1 just done and 0 long overdue."
+  },
+  "calm_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of that need, 1 just done and 0 long overdue."
+  },
+  "hypertension_risk": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "How close a visit to hospital is, 1 to go."
+  },
+  "joint_pain": {
+   "unit": "points",
+   "bounds": [
+    0.0,
+    10.0
+   ],
+   "description": "Joint pain on a scale of 0 to 10, 0 none and 10 the worst."
+  },
+  "move_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of the need to move, 1 loose and 0 stiff."
+  },
+  "arthritis_risk": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "How close a visit to hospital is, 1 to go."
+  },
+  "hf_weight": {
+   "unit": "kg",
+   "bounds": [
+    30.0,
+    160.0
+   ],
+   "description": "Body weight. A gain of more than about 1 kg within a week went with more hospital visits."
+  },
+  "weigh_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of that need, 1 just done and 0 long overdue."
+  },
+  "heart_risk": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "How close a visit to hospital is, 1 to go."
+  },
+  "clarity": {
+   "unit": "%",
+   "bounds": [
+    0.0,
+    100.0
+   ],
+   "description": "Clarity of the hour, 100 fully clear."
+  },
+  "settle_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of that need, 1 just done and 0 long overdue."
+  },
+  "remind_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of that need, 1 just done and 0 long overdue."
+  },
+  "forgetful_risk": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "How close a visit to hospital is, 1 to go."
+  },
+  "pk_mobility": {
+   "unit": "%",
+   "bounds": [
+    0.0,
+    100.0
+   ],
+   "description": "Ease of moving, 100 free."
+  },
+  "ontime_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of that need, 1 just done and 0 long overdue."
+  },
+  "steady_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of that need, 1 just done and 0 long overdue."
+  },
+  "parkinson_risk": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "How close a visit to hospital is, 1 to go."
+  },
+  "st_function": {
+   "unit": "%",
+   "bounds": [
+    0.0,
+    100.0
+   ],
+   "description": "What the person can do alone this hour, 100 everything."
+  },
+  "rehab_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of that need, 1 just done and 0 long overdue."
+  },
+  "turn_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of that need, 1 just done and 0 long overdue."
+  },
+  "swallow_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of that need, 1 just done and 0 long overdue."
+  },
+  "stroke_risk": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "How close a visit to hospital is, 1 to go."
+  },
+  "spo2": {
+   "unit": "%",
+   "bounds": [
+    50.0,
+    100.0
+   ],
+   "description": "Blood oxygen saturation at the finger. It is 95 to 100 percent in most healthy people."
+  },
+  "oxygen_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of that need, 1 just done and 0 long overdue."
+  },
+  "covid_risk": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "How close a visit to hospital is, 1 to go."
+  }
+ },
+ "plans": [
+  "example_day",
+  "default"
+ ],
+ "people": [
+  "arthritis_advanced",
+  "arthritis_mild",
+  "asthma_advanced",
+  "asthma_mild",
+  "covid_advanced",
+  "covid_mild",
+  "depress_advanced",
+  "depress_mild",
+  "diabetes_advanced",
+  "diabetes_mild",
+  "fever_advanced",
+  "fever_mild",
+  "forgetful_advanced",
+  "forgetful_mild",
+  "heart_advanced",
+  "heart_mild",
+  "hypertension_advanced",
+  "hypertension_mild",
+  "parkinson_advanced",
+  "parkinson_mild",
+  "paternal_grandpa",
+  "stage_child",
+  "stage_infant",
+  "stage_toddler",
+  "stroke_advanced",
+  "stroke_mild"
+ ],
+ "signature": "96dd3bf9303859f6",
+ "parity": {
+  "relative": 1e-06,
+  "absolute": 1e-09
+ },
+ "versions": {
+  "package": "lm-sim",
+  "runtime": "0.3.0",
+  "contract": 2
+ },
+ "sources": [
+  {
+   "path": "games/care/care_body",
+   "sha256": "b5ec9f925a9162f196327d2a11d58b1cf22c168606fb4d9cd41b03df803dcb1e"
+  },
+  {
+   "path": "games/care/components/day",
+   "sha256": "764af453cfe493b0e2df179535c62cc88fa959cc7e3999ccf6b012041452e6d6"
+  },
+  {
+   "path": "games/care/components/daily_needs",
+   "sha256": "4b11e19919125a083dd4fdbd7aeb32e51253fb15d648c0ab0d66b8c56b3b6f02"
+  },
+  {
+   "path": "games/care/components/shared_pill",
+   "sha256": "9f5f19125ce63a3e91c2629fdda3a409657428080fbfd959929fa632bc3a3243"
+  },
+  {
+   "path": "games/care/components/cond_diabetes",
+   "sha256": "06fe5e18f1e83cb14cb4f40487275d58d49c282b09e10e3c9df14c6eb7844344"
+  },
+  {
+   "path": "games/care/components/cond_arthritis",
+   "sha256": "9d1eb5e2d73b6bd78dffb73e95d9e502b17faa3c4a3e76af88496bbe97dfcf2e"
+  },
+  {
+   "path": "games/care/components/cond_depress",
+   "sha256": "223820892a3892961a8c4acfeae52117b79ec39e71e51aaa89e9aef5175701bd"
+  },
+  {
+   "path": "games/care/components/cond_toileting",
+   "sha256": "bd5fb8c84c25d66789c590d6da61d24759cd29f2f88303f6a46fc63a5a4f5886"
+  },
+  {
+   "path": "games/care/components/shared_temperature",
+   "sha256": "30b7bff348b1dde4c0d79cade17637a91b0dfb2acd490fbf73317f5e1636fe3e"
+  },
+  {
+   "path": "games/care/components/cond_fever",
+   "sha256": "ffbee5c6c2a6a3ff48b53b834ef73fa82d5881308bc77405180c3959209b2400"
+  },
+  {
+   "path": "games/care/components/cond_asthma",
+   "sha256": "b79cdd0cb936d601db836e67a835418729c089fc26b47844d5e14b94d8480395"
+  },
+  {
+   "path": "games/care/components/cond_hypertension",
+   "sha256": "7c7d8b4859edb2460de9646f7e420cddbe8ae9cab617afce61b7dd971f78c924"
+  },
+  {
+   "path": "games/care/components/cond_heart",
+   "sha256": "ad7d930cd12b4b24ec7947d8119d9fba236de4f32f7fbf1d248ee42e4e3c903b"
+  },
+  {
+   "path": "games/care/components/cond_forgetful",
+   "sha256": "1e6656956fd15726dca2a295936d35cae2fec455cdccc3f5c88badb4cd8f340f"
+  },
+  {
+   "path": "games/care/components/cond_parkinson",
+   "sha256": "7c729cf91deb6beb6d5b24ffdeea4f057462f528a4508a6ecbc74286b14d6037"
+  },
+  {
+   "path": "games/care/components/cond_stroke",
+   "sha256": "a06e621a2d032d8ed2b29b72e129cef6088b4b3a0151f79a009af91526bafee2"
+  },
+  {
+   "path": "games/care/components/cond_covid",
+   "sha256": "339d6f4b5aeb92f9a7f047f9e0918cee57bfb570df938b9ee3f1e3bde39f6e75"
+  },
+  {
+   "path": "games/care/components/week_activity",
+   "sha256": "e9654a4915d3bc0c7c9f81ead704b1dc1e61403b862e39964eb75649acb0b70b"
+  },
+  {
+   "path": "games/care/components/week_fluid",
+   "sha256": "209030f2bfd7745b91708f70f7caa71bbd4478ee8571888288286211b2c546e7"
+  },
+  {
+   "path": "games/care/components/week_bowel",
+   "sha256": "73bed0330834df7cfd581c3268b8aadc70c3983c041155f266d06c04b075c57b"
+  },
+  {
+   "path": "games/care/components/week_bladder",
+   "sha256": "3b139cacc24f4473d73e9858ee60a0ffe6625cb7877f55c84a450d0eccd7df49"
+  },
+  {
+   "path": "games/care/components/week_sleep",
+   "sha256": "c63c97f362aadebc7eb6c974f4e8861b8081b4730959807437836b0718ad9c21"
+  },
+  {
+   "path": "games/care/people/arthritis_advanced",
+   "sha256": "3402284c82fb258c5134a28a5ea0b377a87083a2ea74d1274a50535e5e62dcb5"
+  },
+  {
+   "path": "games/care/people/arthritis_mild",
+   "sha256": "8bdc2dcf53a227fc4b3805b942f38b2d16f809ab08b308ee5ee6a4ac447c8132"
+  },
+  {
+   "path": "games/care/people/asthma_advanced",
+   "sha256": "31bf055b60f0c40be82580f349fe262643860d104e627f6319273383b642beda"
+  },
+  {
+   "path": "games/care/people/asthma_mild",
+   "sha256": "e370e8f6a7ecb6cef11487375cb0fd59df88b1678a7a4bc31f005de6e0512820"
+  },
+  {
+   "path": "games/care/people/covid_advanced",
+   "sha256": "fdcc51b68f39795910da9f4b412aedafd0cac6aa90ec34354fbebed95c603728"
+  },
+  {
+   "path": "games/care/people/covid_mild",
+   "sha256": "8e72606eec2cdb8ef8df9ea3b8804ba56e80a3a2b06bc6f73eb2c997b94afed1"
+  },
+  {
+   "path": "games/care/people/depress_advanced",
+   "sha256": "df3ce7d7c44d90dd6fbda264fc5dfa664136d83a05ca7fa4a9a52a9a23e47e5a"
+  },
+  {
+   "path": "games/care/people/depress_mild",
+   "sha256": "6372e9c39ff6e1ac7f140d786c78b605441765f891010faed0b4af5a3a00a7d7"
+  },
+  {
+   "path": "games/care/people/diabetes_advanced",
+   "sha256": "bd4d5c206984e48ba0b3d60bf7b09d9a355c2516c99557296fa444287d5df1e9"
+  },
+  {
+   "path": "games/care/people/diabetes_mild",
+   "sha256": "997731bf6abe8a7d428ba74afc9d39da7aa39f944e30304691706aaedc466055"
+  },
+  {
+   "path": "games/care/people/fever_advanced",
+   "sha256": "7f3f71fb745f6c4e193bf08f3e5a6ae570eb8b5d8c8d46ee71b048a4aa2c8e79"
+  },
+  {
+   "path": "games/care/people/fever_mild",
+   "sha256": "c3977502d6bb1d2f48314bd93fddc33b7ba515bec30efd2103bd6d9bd1e1b67b"
+  },
+  {
+   "path": "games/care/people/forgetful_advanced",
+   "sha256": "bc626e5eacf330f39ec78ffedbf14b833460a42d6312319a8f8b092f849c0092"
+  },
+  {
+   "path": "games/care/people/forgetful_mild",
+   "sha256": "d3162ed623247c085c29a142d13de2259f2a129a560b5663e7e5fdf9d741993e"
+  },
+  {
+   "path": "games/care/people/heart_advanced",
+   "sha256": "4bd3c30e68625546dabe80d22305ad3ebab61d14ada40f650a9de66b74dbb2f3"
+  },
+  {
+   "path": "games/care/people/heart_mild",
+   "sha256": "b075871a512d60ccbf3a4ba442043c67912eebf46573fca36b78ddd4261dde2f"
+  },
+  {
+   "path": "games/care/people/hypertension_advanced",
+   "sha256": "86efe8addef7a8cf09f39ae2b8ca190d60b4f54537f1ef4ad07b608a1aaab5b8"
+  },
+  {
+   "path": "games/care/people/hypertension_mild",
+   "sha256": "a331d0d1562cc38127525434c316807b67cc6a5e57e67fc506ecc66d40f6ec6d"
+  },
+  {
+   "path": "games/care/people/parkinson_advanced",
+   "sha256": "99e6688b9d60914aff2ad6a975740be4cb1273c79f786b035476a816967e1ca1"
+  },
+  {
+   "path": "games/care/people/parkinson_mild",
+   "sha256": "3a667a2b89200ae7ad0abe2cdb08cfd31c42bc5bf6a39847cde9086c03a3014a"
+  },
+  {
+   "path": "games/care/people/paternal_grandpa",
+   "sha256": "2535ed03c9da8db25c01e28153f97f079117fce5dfad3e029f73d7bd0c0685d3"
+  },
+  {
+   "path": "games/care/people/stage_child",
+   "sha256": "851807837814619cc7ffd9e93f4d46def094364d0484ba0f6b85b6fd38ebbc11"
+  },
+  {
+   "path": "games/care/people/stage_infant",
+   "sha256": "2c7fea89308dca3e13361dd624dcceb065d4c0446cdd704bf3e9b654d68a794b"
+  },
+  {
+   "path": "games/care/people/stage_toddler",
+   "sha256": "5fd201f535d8116975ff9d9f9f76d17eab1de825e365ade29df5d6bdcb2635dc"
+  },
+  {
+   "path": "games/care/people/stroke_advanced",
+   "sha256": "c872b824a4cc584a2e293384fa5a9b6874acfb6d9c1803890e578ea801591443"
+  },
+  {
+   "path": "games/care/people/stroke_mild",
+   "sha256": "aa03153bf75c8ed7cb79f1a15fb4fca38513693a323e8e6f600aeb32ce84d200"
+  }
+ ],
+ "built_at": "2026-12-28T10:09:39+00:00",
+ "checks": [
+  {
+   "name": "runs",
+   "result": "pass",
+   "detail": "1440 minutes on lm-sim"
+  },
+  {
+   "name": "parity",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity arthritis_advanced",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity arthritis_mild",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity asthma_advanced",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity asthma_mild",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity covid_advanced",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity covid_mild",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity depress_advanced",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity depress_mild",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity diabetes_advanced",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity diabetes_mild",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity fever_advanced",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity fever_mild",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity forgetful_advanced",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity forgetful_mild",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity heart_advanced",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity heart_mild",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity hypertension_advanced",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity hypertension_mild",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity parkinson_advanced",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity parkinson_mild",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity paternal_grandpa",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity stage_child",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity stage_infant",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity stage_toddler",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity stroke_advanced",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
+   "name": "parity stroke_mild",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  }
+ ],
+ "status": "draft",
+ "digest": "7de8daa0e0b9f388fa71504f0fcca4519ee4216e32d230e8de72e00d817d0255"
+}

@@ -1,0 +1,211 @@
+# Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
+# Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
+version: 1
+id: second
+hard: mid
+life:
+  needs: { kid: [true], more: [two] }
+  who: { kid: kid, ta: mate }
+  recall:
+    - { did: [adopt, d], text: 老大第一次靠着你睡着，是三年前的事。现在她说，那个位置是她的。 }
+    - { fail: newborn, text: 老大那时候的月子，你们手忙脚乱。这一回，尿布放在哪儿，闭着眼都摸得到。 }
+    - { fail: adopt, text: 老大刚来的时候，你们都走过弯路。这一回，你先跟她打了招呼。 }
+title: 老二来了
+who: 你三十八岁
+intro: 家里多了一个小的，两个月，嗓门很大。老大五岁，说他长得像土豆。喂奶换尿布还是按钟点来，只是现在，有两个人一起喊你。
+fact:
+  text: 在美国，跟两位家长同住的孩子里，约八成五家里还有兄弟姐妹。先来的那个，都当过一阵子独生的。
+  sources:
+    - { name: 美国人口普查局，2020, url: 'https://www.census.gov/library/stories/2020/01/more-children-live-with-half-siblings-than-previously-thought.html' }
+weekday: 17
+week_min: 11
+queue: 5
+slots: [周一傍晚, 周二傍晚, 周三傍晚, 周四傍晚, 周五傍晚, 周六上午, 周六下午, 周日上午, 周日下午]
+acts: { feed: 喂奶, nappy: 换尿布, soothe: 抱着哄, meal: 做饭, wash: 洗涮, kid: 老大, ta: '{mate:丈夫|妻子}', rest: 补一觉 }
+# Times in 24 hours, fewer than in "The First Month": the baby is older and sleeps longer. guess: true marks our estimates.
+minutes: { kid: 30, ta: 30, rest: 60 }
+care:
+  feed:
+    on: baby
+    icon: "\U0001F37C"
+    per_day: [7, 8]
+    minutes: 30
+    guess: true
+    wait: 2.5
+    night: true
+    keep: true
+    pull: { nappy: 2 }
+    share: { who: ta, base: 0.1, step: 0.08 }
+    late: { add: { baby: 0.25 } }
+    ask: [小的咂着嘴，到处找奶。, 小的饿哭了。, 小的把拳头塞进了嘴里。]
+  nappy:
+    on: baby
+    icon: "\U0001F9F7"
+    per_day: [7, 8]
+    minutes: 10
+    guess: true
+    wait: 2.5
+    night: true
+    keep: true
+    share: { who: ta, base: 0.1, step: 0.06 }
+    late: { add: { baby: 0.125 } }
+    ask: [「他臭了！」老大捏着鼻子来报告。, 小的尿布鼓起来了。, 刚换的，又湿了。]
+  soothe:
+    on: baby
+    icon: "\U0001F931"
+    per_day: [3, 4]
+    minutes: 30
+    guess: true
+    wait: 2
+    night: true
+    keep: true
+    share: { who: ta, base: 0.1, step: 0.07 }
+    late: { me: 0.05 }
+    ask: [喂过了，换过了，还是哭。, 一放下就醒。, 老大给他唱歌，他哭得更响了。]
+  meal:
+    on: cook
+    icon: "\U0001F372"
+    at: [7.5, 12, 18]
+    minutes: 40
+    guess: true
+    wait: 3
+    share: { who: ta, base: 0.1, step: 0.08 }
+    late: { add: { mess: 0.25 } }
+    ask: [该做饭了，老大在啃手指。, 锅还是凉的。, 「今天吃什么？不要胡萝卜。」]
+  wash:
+    on: home
+    icon: "\U0001F9FA"
+    per_day: [2, 3]
+    minutes: 30
+    guess: true
+    wait: 5
+    share: { who: ta, base: 0.1, step: 0.08 }
+    late: { add: { mess: 0.25 } }
+    ask: [干净的奶瓶一个不剩。, 两个孩子的袜子，凑不出一双。, 小衣服泡了一盆。]
+people:
+  kid:
+    name: 老大
+    start: 3
+    hold: 2
+    up: 3
+    far: 老大把自己的小椅子，搬到了离婴儿床最远的角落。
+    ask: [「我也要抱。」, 老大钻进了婴儿床，说自己也是宝宝。, 「他什么时候能陪我玩？」, 老大把画贴在你背上，等你发现。, 「你先听我说，我先叫的。」]
+    say: [她问，土豆能不能退。, 她把旧玩具挑了三个，说这些可以借给他。, 她跟邻居介绍，这是我的土豆。]
+  ta:
+    name: '{mate:丈夫|妻子}'
+    start: 3
+    hold: 1
+    up: 2
+    far: '{mate:他|她}抱着小的站在窗边，半天没说话。'
+    ask: ['「我们上一次坐着吃饭，是哪天？」', '{mate:他|她}左手奶瓶，右手一只小鞋，在找第三只手。', 「老大今天问我，她是不是旧的。」, 「你坐下，喝口热的。」]
+    say: ['{mate:他|她}靠着洗衣机睡着了。', '{mate:他|她}一手抱一个，头发乱得像鸟窝。', '{mate:他|她}说，再累两年，就有人陪老大玩了。']
+me:
+  start: 2
+  tire: 2
+  gain: { rest: 2 }
+  lost: 你抱着小的，靠着老大，一起睡过去了
+  say: [你把老大叫成了小的，把小的叫成了水壶。, 你学会了用脚摇婴儿床。, 两个孩子同时睡着了四十分钟。你坐着，什么也没干。]
+meters:
+  baby:
+    name: 漏喂漏换
+    unit: 次
+    limit: 3
+    type: count
+    end: { title: 夜里的急诊, text: 小的不肯吃，也不太醒。医生留他观察了两天。他会好的。老大把她的兔子塞进了住院的包里。 }
+  mess:
+    name: 冷锅和脏衣服
+    unit: 份
+    limit: 3
+    type: count
+    end: { title: 三天饼干, text: 老师打来电话，说老大三天的午饭都是饼干。她说，她觉得挺好的。妈妈连夜拎着锅来了。 }
+  jealous:
+    name: 老大喊了没人应
+    ask: [「我刚才叫你三遍了。」, 老大不肯自己穿鞋，她昨天还会。, 老大把积木推倒了，又推倒一次。]
+    unit: 次
+    limit: 3
+    type: count
+    from: kid
+    hurt: kid
+    end: { title: 她收拾了行李, text: 老大背着书包，说要搬去楼下的滑梯住。你陪她在滑梯上坐到天黑。家里请了人来，每天帮三个小时。 }
+  down:
+    name: 你累垮了
+    unit: 周
+    limit: 1
+    type: streak
+    of: me
+    at: 1
+    end: { title: 三个人一张床, text: 你发烧了。老大把小毯子盖在你身上，又把土豆的奶嘴递给你，说这个管用。妈妈当晚就来了。 }
+night_name: 这一周，夜里小的醒了谁起？
+nights:
+  me: { label: 都是我起, me: 0.5, cover: 0 }
+  turns: { label: 一人一次, cover: 0.5, who: { ta: 0.5 } }
+  ta: { label: '{mate:他|她}来', cover: 1, who: { ta: 2 }, need: ta }
+help: { label: 请妈妈来住一天，做饭洗衣, cover: { items: [meal, wash, soothe], hours: 24 } }
+net:
+  - { from: ta, to: kid, min: 3, say: '{mate:他|她}和老大下楼骑车去了，就两个人，小的不许跟。' }
+  - { from: kid, min: 4, me: 1, say: 老大踮着脚，给你盖了一条洗碗的毛巾。 }
+guest:
+  week: 0
+  card: da_vinci
+  come: 有人推开大门走进来，本子上画满了鸟，问能不能看看这孩子的手是怎么抓东西的。
+  bye: 「大的那个，一直在看你有没有看她。」
+weeks:
+  - title: 土豆
+    text: 老大说，她本来要的是一只狗。
+    need: { jealous: 4 }
+    events:
+      - slot: 2
+        note: 周三傍晚：老大在幼儿园演一棵树，只演这一次。小的正好到了闹的时候，不去的话，家里能清静些。
+        opts:
+          - { label: 去，坐第一排看树, act: kid, bond: { kid: 1 }, add: { mess: 0.5 } }
+          - { label: 留在家里，请人录下来, act: soothe, cover: { items: [wash], hours: 12 }, miss: { kid: 1 } }
+      - name: 退货
+        note: 老大说：「他住够了，把他送回去吧。」
+        opts:
+          - { label: 说今天先不退，请她给他挑双袜子, bond: { kid: 1 } }
+          - { label: 说你是姐姐，要懂事, miss: { kid: 1 } }
+done: { title: 四十分钟, text: 小的抓着老大的手指，抓得很紧。老大不敢动，小声说，别吵，土豆在睡觉。 }
+badges:
+  - { id: a, name: 一只脚摇床, text: 小的几乎没有久等, if: { meter_max: { baby: 0.5 } } }
+  - { id: b, name: 第一排, text: 你去看了那棵树, if: { choice: [0, 0, 0] } }
+  - { id: c, name: 我先叫的, text: 老大每次喊，你都去了, if: { meter_zero: jealous } }
+  - { id: d, name: 不退了, text: 老大跟邻居说，这是我的土豆, if: { person_min: { kid: 4 } } }
+look:
+  d3:
+    room: { nursery: true, walls: ['#f2e4d4', '#ece0d0', '#e3e6da'], bed: '#c58f78', sofa: '#8ba08a', units: '#dcc7a0', curtain: '#f0c79c', rug: ['#e0a86a', '#f1e0b8', '#93ad98'], props: [mat, blocks, ball] }
+    beds: { bed: ta }
+    home: { kid: [play, sofa, table], ta: [sofa, table, window] }
+    with: { kid: [play, sit], ta: [sit] }
+    out: { kid: [8.5, 16] }
+    night: { me: night, kid: mat, ta: sleep }
+    net: { 0: door }
+    help: { age: 66, pronoun: she, hair: gray, top: '#a5768a', apron: '#efe3d0' }
+    guest: { age: 62, pronoun: he, hair: gray, top: '#b5707a', skin: '#f0cbaa', style: long, bottom: '#4a4550', wear: { top: 0.05, len: 0.55, flare: 0.06, sleeve: 0.04, collar: round, trim: '#8a4a55', belt: '#4a3a34', beard: full, flow: true, shoe: '#4a382c' } }
+  sky: '#f3dcc4'
+  ground: '#b9a07c'
+  prop: window
+  extra: crib
+  me: '#4a6a85'
+  people: { kid: '#e0b04a', ta: '#d98a6a' }
+  cast: { me: { age: 38, pronoun: me, hair: black }, kid: { age: 5, pronoun: she, hair: black }, ta: { age: 39, pronoun: mate, hair: brown }, baby: { age: 0.2, pronoun: he, hair: black } }
+variants:
+  - if: { child: [adopt] }
+    set:
+      intro: 家里又接来一个小的，四个月，嗓门很大。老大七岁，说他长得像土豆。喂奶换尿布还是按钟点来，只是现在，有两个人一起喊你。
+      weeks: { 0: { events: { 0: { note: 周三傍晚：老大在学校演一棵树，只演这一次。小的正好到了闹的时候，不去的话，家里能清静些。 } } } }
+      look: { d3: { out: { kid: [8, 16] } }, cast: { kid: { age: 7 }, baby: { age: 0.4 } } }
+  - if: { mate: false }
+    set:
+      life: { who: { ta: mom } }
+      acts: { ta: 妈妈 }
+      people:
+        ta:
+          name: 妈妈
+          far: 妈妈抱着小的站在窗边，捶了捶自己的腰。
+          ask: [「我带你那会儿，也没这么多瓶子。」, 妈妈左手奶瓶，右手一只小鞋，在找第三只手。, 「老大今天问我，她是不是旧的。」, 「你坐下，喝口热的。」]
+          say: [她靠着洗衣机睡着了。, 她一手抱一个，说比当年轻松。, 她说，你小时候也嫌弃过你弟弟。]
+      nights: { ta: { label: 妈妈来 } }
+      help: { label: 请老同学来一天，做饭洗衣 }
+      meters: { mess: { end: { text: 老师打来电话，说老大三天的午饭都是饼干。她说，她觉得挺好的。老同学连夜拎着锅来了。 } }, down: { end: { text: 你发烧了。老大把小毯子盖在你身上，又把土豆的奶嘴递给你，说这个管用。老同学当晚就来了。 } } }
+      net: { 0: { say: 妈妈和老大下楼骑车去了，就两个人，小的不许跟。 } }
+      look: { d3: { beds: { bed: null }, night: { ta: couch }, help: { age: 38, pronoun: he, hair: black, top: '#5f86a8' } }, people: { ta: '#a5768a' }, cast: { ta: { age: 66, pronoun: she, hair: gray } } }

@@ -29,15 +29,15 @@ It is meant to sit in a tab beside your work. In the everyday home nothing is ur
 
 ## How to play
 
-The two modes run at different speeds. The title screen shows both.
+The two modes run at different speeds. The story list shows both.
 
 | Mode | One game hour | One game week |
 |---|---|---|
-| Everyday home, standard | 60 s | 168 min |
-| Everyday home, fast ×2 / ×4 / ×6 | 30 / 15 / 10 s | 84 / 42 / 28 min |
+| Your own home, standard | 60 s | 168 min |
+| Your own home, fast ×2 / ×4 / ×6 | 30 / 15 / 10 s | 84 / 42 / 28 min |
 | Stories | 5 s, nights 1 s | about 10 min |
 
-- The title screen leads to the stories and to your everyday home. The house button at the top right of the room returns to it.
+- The title screen leads to the stories: one person's life in seventeen chapters, all open from the start, where your answers decide who is in the family. Your own home is in the same list, and so are a few weeks in other people's homes. The house button at the top right of the room returns to it.
 - Click a person to see their needs, then click an action to queue it. Click a queued action to remove it.
 - At midnight you get a short summary, and the calendar button keeps every day. Settings and sharing are at the top right of the page.
 - The people button opens the household: add, edit, archive or remove characters.

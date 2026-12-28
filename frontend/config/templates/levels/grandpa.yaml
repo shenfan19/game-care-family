@@ -1,95 +1,64 @@
 # Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
 # Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
+# Keys kept from the earlier version: son is the child or the niece, wife is the partner or, for a single lead, the old classmate.
 version: 1
 id: grandpa
-hard: easy
-title: 爷爷回家
-who: 你是爸爸
-intro: 爷爷髋部骨折，手术后要护理两周。你有工作，妈妈也上班。好在儿子十五岁了，搭得上手。
+hard: mid
+life:
+  needs: {}
+  who: { elder: dad, son: kid, wife: mate, mom: mom }
+  recall:
+    - { did: [ward, a], text: 十五年前他做手术，你陪他走完了每一趟。他还记得，说那时候你走得比他快。 }
+    - { fail: ward, text: 十五年前他做手术，后来是舅舅接过去的。这回他说，哪儿也不去，就住你家。 }
+title: 爸爸老了
+who: 你四十五岁
+intro: 爸爸七十五岁，在浴室门口滑了一跤，髋部骨折。手术做完了，先住到你们家来，妈妈也跟着来了。他一时站不稳，夜里要穿纸尿裤。你和{mate:丈夫|妻子}都上班，好在女儿上中学了，搭得上手。
 fact:
   text: 全世界一年有一千多万人髋部骨折，大约每三秒一个。他们出院那天，也有人在楼下等。
   sources:
-    - name: 国际髋部骨折研究，2023，引用的常用估计
-      url: https://academic.oup.com/jbmr/article/38/8/1064/7610444
+    - { name: 国际髋部骨折研究，2023，引用的常用估计, url: 'https://academic.oup.com/jbmr/article/38/8/1064/7610444' }
 weekday: 19
-slots:
-  - 周一晚
-  - 周二晚
-  - 周三晚
-  - 周四晚
-  - 周五晚
-  - 周六上午
-  - 周六下午
-  - 周日上午
-  - 周日下午
-acts:
-  elder: 爷爷
-  son: 儿子
-  wife: 妈妈
-  work: 赶工
-  rest: 歇着
+slots: [周一晚, 周二晚, 周三晚, 周四晚, 周五晚, 周六上午, 周六下午, 周日上午, 周日下午]
+acts: { elder: 爸爸, mom: 妈妈, son: 女儿, wife: '{mate:丈夫|妻子}', work: 赶工, rest: 歇着 }
 people:
   elder:
-    name: 爷爷
+    name: 爸爸
     start: 3
     hold: 2
     up: 3
-    far: 爷爷走两步就要坐下，说不用扶。
-    ask:
-      - 「水在哪儿？我自己够得着。」
-      - 爷爷撑着床沿，想坐起来。
-      - 「你小时候也摔过，记得不？」
-      - 「电视声音小一点。」
-      - 爷爷盯着窗外的树，看了很久。
-      - 「我拐杖呢？」
-    say:
-      - 水杯是满的。他说：「不用管我。」
-      - 说昨晚醒过，声音不大。
-      - 扶着门框问：「今天还走不走？」
-  son:
-    name: 儿子
-    start: 3
-    hold: 1
-    up: 2
-    far: 儿子戴着耳机，走在最后。
-    ask:
-      - 「爸，这道题你会吗？」
-      - 儿子在厨房门口站着，没走。
-      - 「爸，爷爷会好吗？」
-      - 「爸，家里还有面包吗？」
-      - 儿子把球鞋刷了，晾在门口。
-      - 「你听听这首歌。」
-    say:
-      - 戴着耳机，「嗯」了一声。
-      - 问了一句晚上吃什么。
-      - 自己把爷爷的拐杖擦干净了。
-  wife:
+    far: 爸爸走两步就要坐下，说不用扶。
+    ask: [「水在哪儿？我自己够得着。」, 爸爸撑着床沿，想坐起来。, 「你小时候也摔过，记得不？」, 「电视声音小一点，别吵着孩子。」, 爸爸盯着窗外的树，看了很久。, 「我拐杖呢？」]
+    say: [水杯是满的。他说：「不用管我。」, 说昨晚醒过，声音不大。, 扶着门框问：「今天还走不走？」]
+  mom:
     name: 妈妈
     start: 3
+    hold: 0
+    up: 1
+    far: 妈妈一个人在厨房，把地拖了第三遍。
+    ask: [「他嘴硬，你别跟他急。」, 妈妈站着吃饭，说坐下就不想起来了。, 「你瘦了。」她每天说一遍。]
+    say: [她说，我不累，你先顾你爸。, 她在沙发上打了个盹，手里还捏着抹布。, 她和你爸拌了两句嘴，两个人都有了精神。]
+  son:
+    name: 女儿
+    start: 3
     hold: 1
     up: 2
-    far: 妈妈站在楼门口，没有过来。
-    ask:
-      - 「你过来一下，说两句话。」
-      - 妈妈揉着肩膀，没出声。
-      - 「今天谁都没问我累不累。」
-      - 「药我分好了，你看一眼。」
-      - 妈妈把凉了的茶又热了一遍。
-      - 「我们多久没一起吃饭了？」
-    say:
-      - 话很少，吃完饭就回屋了。
-      - 把饭热好了，自己先睡了。
-      - 「今晚你睡，我听着。」
+    far: 她戴着耳机，走在最后。
+    ask: [「这道题你会吗？不许说问老师。」, 她在厨房门口站着，没走。, '「{me:爷爷|外公}会好吗？」', 「家里还有面包吗？我又饿了。」, 她把球鞋刷了，晾在门口。, 「你听听这首歌。」]
+    say: [戴着耳机，「嗯」了一声。, 问了一句晚上吃什么。, 她把拐杖擦干净，还贴了一张贴纸。]
+  wife:
+    name: '{mate:丈夫|妻子}'
+    start: 3
+    hold: 1
+    up: 2
+    far: '{mate:他|她}站在楼门口，没有马上上来。'
+    ask: [「你过来一下，说两句话。」, '{mate:他|她}揉着肩膀，没出声。', 「药我分好了，你看一眼。」, '{mate:他|她}把凉了的茶又热了一遍。', 「我们多久没一起吃饭了？」]
+    say: [话很少，吃完饭就回屋了。, '{mate:他|她}把饭热好了，自己先睡了。', 「今晚你睡，我听着。」]
 me:
-  start: 3
+  start: 2
   tire: 1
-  gain:
-    rest: 3
+  gain: { rest: 2 }
   lost: 你起不来，躺了一天
-  say:
-    - 同一行字，你看了三遍。
-    - 打着哈欠，还撑得住。
-    - 睡醒了，窗外已经亮了。
+  say: [同一行字，你看了三遍。, 打着哈欠，还撑得住。, 睡醒了，窗外已经亮了。]
 meters:
   skin:
     name: 漏换纸尿裤
@@ -97,22 +66,15 @@ meters:
     limit: 4
     type: count
     hurt: elder
-    end:
-      title: 又住院了
-      text: 皮肤破了，医生要他回医院。他一路没有说话，手抓着你的袖子。
+    end: { title: 又住院了, text: 皮肤破了，医生要他回医院。他一路没有说话，手抓着你的袖子。 }
   walk:
     name: 少走
-    ask:
-      - 「扶我走一趟？」
-      - 爷爷把鞋穿好了，在床边等。
-      - 「今天走到阳台就行。」
+    ask: [「扶我走一趟？」, 爸爸把鞋穿好了，在床边等。, 「今天走到阳台就行。」]
     unit: 趟
     limit: 4
     type: count
     from: elder
-    end:
-      title: 又住院了
-      text: 躺得太久，他站不起来，开始咳嗽。医生让他回来住几天。
+    end: { title: 又住院了, text: 躺得太久，他站不起来，开始咳嗽。医生让他回来住几天。 }
   down:
     name: 你连着累垮
     unit: 周
@@ -120,183 +82,118 @@ meters:
     type: streak
     of: me
     at: 1
-    end:
-      title: 你也倒下了
-      text: 你在厨房坐到地上，起不来。姑姑连夜过来，把爷爷接走了。
+    end: { title: 你也倒下了, text: 你在厨房坐到地上，起不来。弟弟连夜开车过来，把爸妈接走了，说剩下的轮到他。 }
   owed:
     name: 欠活
-    ask:
-      - 老板又发来一份活。
-      - 客户说，还要再改一版。
-      - 手机亮了：明天早上要。
+    ask: [老板又发来一份活。, 客户说，还要再改一版。, 手机亮了：明天早上要。]
     unit: 份
-    limit: 8
+    limit: 6
     type: debt
     from: work
-    end:
-      title: 假没有了
-      text: 公司不再等你。你得回去坐班，爷爷先住进护理院。
+    end: { title: 假没有了, text: 公司不再等你。你得回去坐班，爸爸先住进护理院。 }
 night_name: 夜里换洗
 nights:
-  me:
-    label: 我起
-    me: 2
-  turns:
-    label: 轮流
-    me: 1
-    who:
-      wife: 1
-  wife:
-    label: 妈妈起
-    who:
-      wife: 2
-    need: wife
-  none:
-    label: 没人专门起
-    add:
-      skin: 2
-help:
-  who: son
-  from: 1
-  label: 叫儿子陪爷爷走 1 趟
-  sup:
-    walk: 1
+  me: { label: 我起, me: 2 }
+  turns: { label: '和{mate:他|她}轮流', me: 1, who: { wife: 1 } }
+  wife: { label: '{mate:他|她}起', who: { wife: 2 }, need: wife }
+  none: { label: 没人专门起, add: { skin: 2 } }
+help: { who: son, label: '叫女儿陪{me:爷爷|外公}走 1 趟', sup: { walk: 1 } }
 quirks:
-  - when:
-      from_week: 1
-      person_max:
-        elder: 2
-    add:
-      skin: 1
+  - { when: { from_week: 1, person_max: { elder: 2 } }, add: { skin: 1 } }
 net:
-  - from: son
-    sup:
-      walk: 1
-    say: 儿子自己扶爷爷走了一趟。
-  - from: elder
-    to: son
-    say: 爷爷给儿子讲你小时候的糗事，两个人笑了很久。
-  - from: wife
-    me: 1
-    say: 妈妈把你的闹钟关了，让你多睡一会儿。
+  - { from: son, sup: { walk: 1 }, say: '她自己扶着{me:爷爷|外公}走了一趟，边走边给他讲题。' }
+  - { from: elder, to: son, say: 爸爸给她讲你小时候的糗事，两个人笑了很久。 }
+  - { from: wife, me: 1, say: '{mate:他|她}把你的闹钟关了，让你多睡一会儿。' }
+  - { from: mom, to: elder, min: 4, say: 妈妈给爸爸洗脚，水烫了，两个人为这个吵了几句。 }
 guest:
   week: 1
-  card: nightingale
-  come: 有人推开大门走进来，说自己照顾了太多人，想借一张床。
-  bye: 「你把家人照顾得很好，请继续好好照顾他们。」
+  card: li_shizhen
+  come: 有人推开大门走进来，背着一篓草，蹲在你家花盆前不动了。
+  bye: 「这盆草还活着，是有人天天惦记。你爸也一样。」
 weeks:
-  - title: 手术
-    text: 周四手术。医院有护士，夜里不用你换洗，先顾好家里。
-    quiet: true
-    need:
-      owed: 2
+  - title: 到家
+    text: 夜里要换纸尿裤，白天要有人扶着走几趟。他说，给你们添麻烦了，一天说八遍。
+    need: { owed: 3, walk: 3 }
     events:
       - slot: 3
-        note: 周四晚：儿子的家长会，爷爷刚出手术室。只能去一边。
+        note: 周四晚：女儿的家长会。爸爸今天要自己洗澡，谁劝也不听。
         opts:
-          - act: son
-            bond:
-              son: 1
-            miss:
-              elder: 1
-          - act: elder
-            bond:
-              elder: 1
-            miss:
-              son: 1
-  - title: 回家
-    text: 夜里还要穿纸尿裤，白天要有人扶着走几趟。
-    need:
-      owed: 2
-      walk: 2
-    events:
-      - slot: 2
-        note: 周三晚：姥姥过生日，妈妈等你一起去。当晚也要交活，去了多欠 1 份。
-        opts:
-          - act: wife
-            bond:
-              wife: 1
-            add:
-              owed: 1
-          - act: work
-            miss:
-              wife: 1
+          - { act: son, bond: { son: 1 }, miss: { elder: 1 } }
+          - { act: elder, bond: { elder: 1 }, miss: { son: 1 } }
   - title: 复查
     text: 他能自己坐起来了。周五复查，看能不能不再住院。
-    need:
-      owed: 2
-      walk: 2
+    need: { owed: 3, walk: 3 }
     events:
-      - slot: 3
-        note: 周四晚：儿子明天考试，想找你说说话。当晚也要交活，陪他就多欠 1 份。
+      - slot: 2
+        note: '周三晚：{mate:他|她}过生日，订好了一张小桌子。当晚也要交活，去了多欠 1 份。'
         opts:
-          - act: son
-            bond:
-              son: 1
-            add:
-              owed: 1
-          - act: work
-            miss:
-              son: 1
+          - { act: wife, bond: { wife: 1 }, add: { owed: 1 } }
+          - { act: work, miss: { wife: 1 } }
       - name: 周五复查
         note: 请假带他去，多欠 1 份活，算陪了他两回，不算走路。
         opts:
-          - label: 请假带他去
-            bond:
-              elder: 2
-            add:
-              owed: 1
-          - label: 改期
-            miss:
-              elder: 1
-done:
-  title: 走到楼下
-  text: 复查过了，不用再住院。爷爷撑着拐杖，走到了楼下。
+          - { label: 请假带他去, bond: { elder: 2 }, add: { owed: 1 } }
+          - { label: 改期, miss: { elder: 1 } }
+done: { title: 走到楼下, text: 复查过了，不用再住院。爸爸撑着贴了贴纸的拐杖，走到了楼下。妈妈在楼上窗口看着，喊他慢点。 }
 badges:
-  - id: a
-    name: 尿布大师
-    text: 回家两周，一次都没漏换
-    if:
-      meter_zero: skin
-  - id: b
-    name: 楼道里的脚步声
-    text: 该陪他走的，一趟没少
-    if:
-      meter_zero: walk
-  - id: c
-    name: 考试前一晚
-    text: 你坐在他床边，听他说完
-    if:
-      choice:
-        - 2
-        - 0
-        - 0
-  - id: d
-    name: 睡醒天亮了
-    text: 护理了两周，你自己还有精神
-    if:
-      me_min: 4
+  - { id: a, name: 尿布大师, text: 两周，一次都没漏换, if: { meter_zero: skin } }
+  - { id: b, name: 楼道里的脚步声, text: 该陪他走的，一趟没少, if: { meter_zero: walk } }
+  - { id: c, name: 小桌子, text: 再忙，你也去吃了那顿生日饭, if: { choice: [1, 0, 0] } }
+  - { id: d, name: 睡醒天亮了, text: 护理了两周，你自己还有精神, if: { me_min: 3 } }
 look:
   d3:
-    room: { walls: ['#e8e6d8', '#dfe3d6', '#d9dfd6'], bed: '#8ea6b4', bed2: '#a9bfae', sofa: '#a58a6f', units: '#8fa3b0', curtain: '#b9c7b2', rug: ['#8a9a7c', '#c98a70', '#e0c08a'], props: [rail, walker, tv, books] }
-    beds: { bed2: elder }
-    home: { elder: [bed2, bed2, chair, east], son: [study, sofa, table], wife: [table, sofa, window] }
-    with: { elder: [walk, sit, walk], son: [teach, sit], wife: [sit] }
+    room: { walls: ['#e8e6d8', '#dfe3d6', '#d9dfd6'], bed: '#8ea6b4', bed2: '#a9bfae', sofa: '#a58a6f', units: '#8fa3b0', curtain: '#b9c7b2', rug: ['#8a9a7c', '#c98a70', '#e0c08a'], props: [rail, walker, mat, tv, books] }
+    beds: { bed2: elder, bed: wife }
+    called: { elder: bed2 }
+    home: { elder: [bed2, bed2, chair, east], mom: [cook, table, sofa], son: [study, sofa, table], wife: [table, sofa, window] }
+    with: { elder: [walk, sit, walk], mom: [sit], son: [teach, sit], wife: [sit] }
     out: { son: [7.5, 17], wife: [8, 18] }
-    night: { me: night, wife: sleep, elder: bed2lie, son: couch }
-    net: { 0: stroll, 2: window }
+    night: { me: night, wife: sleep, elder: bed2lie, mom: couch, son: mat }
+    net: { 0: stroll, 2: window, 3: bed2 }
     help_act: stroll
-    guest: { age: 45, pronoun: she, hair: brown, top: '#3d3d47', skin: '#f6dcc6', style: up, wear: { top: 0.08, flare: 0.17, folds: 0.016, collar: white, inner: '#f7f4ec', trim: '#25252c', front: '#f1ede2', apron: true, belt: '#f1ede2', cuff: true, hat: cap, tie: '#f7f4ec', shoe: '#2b2628' } }
+    guest: { age: 60, pronoun: he, hair: gray, top: '#7f8f74', skin: '#e8bc92', style: up, wear: { top: 0.06, flare: 0.07, sleeve: 0.06, collar: cross, inner: '#f1eadb', trim: '#4f5b48', belt: '#4f5b48', hat: dongpo, beard: thin, carry: [satchel], shoe: '#3a332c' } }
   sky: '#f3d9b1'
   ground: '#a9b18a'
   prop: house
-  me: '#4d6b63'
-  people:
-    elder: '#777d86'
-    son: '#d39a37'
-    wife: '#a5563f'
-  cast:
-    me: { age: 44, pronoun: he, hair: black }
-    elder: { age: 78, pronoun: he, hair: white }
-    son: { age: 15, pronoun: he, hair: black }
-    wife: { age: 42, pronoun: she, hair: brown }
+  me: '#4a6a85'
+  people: { elder: '#7f8f78', mom: '#a5768a', son: '#e0b04a', wife: '#d98a6a' }
+  cast: { me: { age: 45, pronoun: me, hair: black }, elder: { age: 75, pronoun: he, hair: white }, mom: { age: 73, pronoun: she, hair: gray }, son: { age: 12, pronoun: she, hair: black }, wife: { age: 46, pronoun: mate, hair: brown } }
+variants:
+  - if: { child: [adopt] }
+    set:
+      look: { cast: { son: { age: 14 } } }
+  - if: { mate: false }
+    set:
+      life: { who: { wife: pal } }
+      intro: 爸爸七十五岁，在浴室门口滑了一跤，髋部骨折。手术做完了，先住到你家来，妈妈也跟着来了。他一时站不稳，夜里要穿纸尿裤。你要上班，好在女儿上中学了，搭得上手，老同学也隔三差五来一趟。
+      acts: { wife: 老同学 }
+      people:
+        wife:
+          name: 老同学
+          far: 老同学发来一句「忙完再说」。
+          ask: [「楼下那家面馆开门了，走，十分钟。」, 他拎着一兜橘子，站在门口换鞋。, 「轮椅我借到了，还带喇叭。」, 他陪你爸下棋，悔了三步。]
+          say: [他说，你先忙，我就是路过。, 他把你家的灯泡换了，没说。, 他说，今晚我在沙发上听着，你睡。]
+      nights:
+        turns: { label: 和妈妈轮流, who: { wife: null, mom: 1 } }
+        wife: { label: 妈妈起, who: { wife: null, mom: 2 }, need: mom }
+      net:
+        2: { say: 老同学把你的闹钟关了，让你多睡了一会儿，早饭也买好了。 }
+      weeks:
+        1: { events: { 0: { note: 周三晚：老同学过生日，订好了一张小桌子，就等你。当晚也要交活，去了多欠 1 份。 } } }
+      look: { d3: { beds: { bed: null }, home: { wife: [table, sofa] }, out: { wife: visit }, night: { wife: table } }, people: { wife: '#5f86a8' }, cast: { wife: { age: 45, pronoun: he, hair: black } } }
+  - if: { kid: false }
+    set:
+      intro: 爸爸七十五岁，在浴室门口滑了一跤，髋部骨折。手术做完了，先住到你们家来，妈妈也跟着来了。他一时站不稳，夜里要穿纸尿裤。你和{mate:丈夫|妻子}都上班，好在侄女在附近上高中，住在你们家，搭得上手。
+      acts: { son: 侄女 }
+      people: { son: { name: 侄女, ask: { 2: 「爷爷会好吗？」 } } }
+      help: { label: 叫侄女陪爷爷走 1 趟 }
+      net: { 0: { say: 她自己扶着爷爷走了一趟，边走边给他讲题。 }, 1: { say: 爸爸给她讲你和她爸小时候的糗事，两个人笑了很久。 } }
+      weeks:
+        0: { events: { 0: { note: 周四晚：侄女的家长会，弟弟赶不回来。爸爸今天要自己洗澡，谁劝也不听。 } } }
+      look: { cast: { son: { age: 15 } } }
+  - if: { kid: false, mate: false }
+    set:
+      intro: 爸爸七十五岁，在浴室门口滑了一跤，髋部骨折。手术做完了，先住到你家来，妈妈也跟着来了。他一时站不稳，夜里要穿纸尿裤。你要上班，好在侄女在附近上高中，住在你家，搭得上手，老同学也隔三差五来一趟。
+  - if: { kid: true, more: [two] }
+    set:
+      weeks: { 0: { text: 夜里要换纸尿裤，白天要有人扶着走几趟。小的抱着枕头去弟弟家住两周，说给病人腾地方。 } }

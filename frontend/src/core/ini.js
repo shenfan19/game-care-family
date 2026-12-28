@@ -15,7 +15,7 @@
     ['play', 'needs_source', 'builtin', 'builtin 是游戏自己算需求的增长；backend 是需求完全由后端用 need_set 指令给，比如接入你自己的 ODE，游戏不再自己涨'],
     ['play', 'api_bridge', 'false', '为 true 时，页面响应 postMessage 的 care.getState 和 care.apply，让外部程序读取每个人的需求和状态，也能写入。默认关闭'],
     ['economy', 'work_hours', '09:00-18:00', '每天的工作时段，按昼夜时钟算'],
-    ['ui', 'story_view', '3d', '故事关的画面：3d 立体，2d 原来的平面画面'],
+    ['ui', 'story_view', '3d', '故事关和自己的家的画面：3d 立体，2d 平面'],
     ['ui', 'story_camera', 'top', '3D 故事关的视角：top 俯视，third 跟随，first 第一人称'],
     ['ui', 'story_speed', 'standard', '故事关走得多快：slow 慢，standard 标准，fast 快。各档的倍数在 templates/levels.yaml 的 live.speeds'],
     ['ui', 'house_view', 'rooms', '家里怎么看：rooms 每个区域一页的小场景；house 整座房子一张大图'],

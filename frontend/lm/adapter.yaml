@@ -1,4 +1,4 @@
-# 宜室宜家与 LM 小包之间的对照，游戏这一侧手写。小包只说 LM 模型的变量名，游戏里的名字在这里对上。游戏的状态与照护写进模型，模型的输出写回需求，界面不显示模型里的量。
+# 灯火阑珊与 LM 小包之间的对照，游戏这一侧手写。小包只说 LM 模型的变量名，游戏里的名字在这里对上。游戏的状态与照护写进模型，模型的输出写回需求，界面不显示模型里的量。
 # species：哪些物种进身体核心。
 # needs：需求 → 小包的输出变量 out 与照护输入 relief。输出是需求的水平，1 满足，0 见底，换算写在模型库的主模型里。
 #   游戏这一步把需求的水平拉高了多少（做饭、喂水、热敷、事件、来客，凡是动了它的），就写进 relief，模型照单收下；比上一步写回的值差不过 relief_min 的不算。
@@ -7,6 +7,7 @@
 # world：每一步按世界快照的字段写入的输入。
 # conditions：疾病编号 → 模型里的开关参数，角色有这个病为 1，没有为 0。
 # rates：需求 → 个性速率倍数参数，取快照的 rate_mult。
+# presets：疾病编号 → 模型库里预设名的前缀，两边叫法不同时才写。
 # 预设：小包 people.json 里的条目依次叠加：年龄段 stage_<阶段>，病情 <疾病>_<轻重>，最后是与角色卡编号同名的人物主文件；没有对应条目的跳过，用主模型的默认值。
 species: [human]
 relief_min: 0.000000001
@@ -18,6 +19,13 @@ needs:
   joint: { out: joint_level, relief: relief_joint }
   lowmood: { out: lowmood_level, relief: relief_lowmood }
   toilet: { out: toilet_level, relief: relief_toilet }
+  medicine: { out: pill_level, relief: relief_pill }
+  fever: { out: temp_level, relief: relief_temp }
+  breath: { out: breath_level, relief: relief_breath }
+  bp: { out: check_level, relief: relief_check }
+  chest: { out: breath_level, relief: relief_breath }
+  reorient: { out: settle_level, relief: relief_settle }
+  tremor: { out: steady_level, relief: relief_steady }
 actions:
   medicine: [{ var: medication_dose, value: 1 }]
   selfmed: [{ var: medication_dose, value: 1 }]
@@ -28,6 +36,11 @@ actions:
   walkout: [{ var: company_lift, value: 1 }]
   carb_heavy: [{ var: extra_carbs, value: 25 }]
   carb_low: [{ var: extra_carbs, value: -20 }]
+  inhaler: [{ var: relief_control, value: 1 }]
+  remind: [{ var: relief_remind, value: 1 }]
+  album: [{ var: relief_remind, value: 1 }]
+  salt_high: [{ var: extra_salt, value: 4 }]
+  salt_low: [{ var: extra_salt, value: -2 }]
 state:
   asleep: { from: sleeping }
   inpatient: { from: flags.hospital }
@@ -40,6 +53,16 @@ conditions:
   depress: has_depress
   nocturia: has_nocturia
   frequent_stool: has_frequent_stool
+  cold: has_fever
+  asthma: has_asthma
+  hypertension: has_hypertension
+  heart: has_heart
+  forgetful: has_forgetful
+  parkinson: has_parkinson
+  stroke: has_stroke
+  covid: has_covid
+presets:
+  cold: fever
 rates:
   hunger: speed_hunger
   thirst: speed_thirst
@@ -47,3 +70,9 @@ rates:
   sugar: speed_sugar
   joint: speed_joint
   lowmood: speed_lowmood
+  medicine: speed_pill
+  fever: speed_temp
+  bp: speed_bp
+  chest: speed_chest
+  reorient: speed_reorient
+  tremor: speed_tremor

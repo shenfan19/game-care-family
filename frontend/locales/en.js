@@ -252,7 +252,7 @@ CY.i18n.register("en", {
  "act.bp": "Check blood pressure",
  "act.heat": "Heat pack",
  "act.massage": "Massage",
- "act.cool": "Cool down",
+ "act.cool": "Dry clothes",
  "act.inhaler": "Use inhaler",
  "act.air": "Open window",
  "act.remind": "Say it again patiently",

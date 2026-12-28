@@ -13,7 +13,7 @@
    事件、台词、谁向谁求助仍由内置后端管。HTTP 页面读取不到导出包或运行时没载入时，路由退回内置后端。 */
 (function (CY) {
   const HERE = typeof document !== 'undefined' && document.currentScript ? document.currentScript.src : null;
-  const K = CY.packs = { error: null, cores: {}, sims: null, adapter: null, emitted: {}, warnings: [], CONTRACT: 2 };   /* const-ok 合同版本 */
+  const K = CY.packs = { error: null, cores: {}, sims: null, adapter: null, emitted: {}, ills: {}, warnings: [], CONTRACT: 2 };   /* const-ok 合同版本 */
   const note = w => { if (!K.warnings.includes(w)) K.warnings.push(w); };
   K.loadFromFolder = async () => {
     if (!HERE || typeof location === 'undefined' || !/^https?:$/.test(location.protocol)) return false;
@@ -44,7 +44,7 @@
     CY.lmPacks = { slots, packs, adapter: await adapterResponse.text() };
     K.sims = null;
     K.adapter = null;
-    K.cores = {};
+    K.cores = {}; K.ills = {};
     return true;
   };
   K.boot = () => {
@@ -68,7 +68,7 @@
   K.config = () => {
     if (!K.adapter) {
       const a = (CY.lmPacks && CY.lmPacks.adapter) ? jsyaml.load(CY.lmPacks.adapter) : null;
-      K.adapter = Object.assign({ species: [], relief_min: 0, needs: {}, actions: {}, state: {}, world: {}, conditions: {}, rates: {} }, a || {});
+      K.adapter = Object.assign({ species: [], relief_min: 0, needs: {}, actions: {}, state: {}, world: {}, conditions: {}, presets: {}, rates: {} }, a || {});
     }
     return K.adapter;
   };
@@ -142,7 +142,7 @@
     let seed = null;
     const use = name => { const e = P[name]; if (!e) return; Object.assign(overrides, e.overrides || {}); if (e.seed !== undefined && e.seed !== null) seed = e.seed; };
     use('stage_' + s.stage);
-    for (const c of s.conditions || []) { const sev = ((s.cond_set || {})[c] || {}).severity; if (sev) use(c + '_' + sev); }
+    for (const c of s.conditions || []) { const sev = ((s.cond_set || {})[c] || {}).severity; if (sev) use((A.presets[c] || c) + '_' + sev); }
     use(s.card);
     for (const [c, v] of Object.entries(A.conditions)) if (v in sim.model.variables) overrides[v] = (s.conditions || []).includes(c) ? 1 : 0;
     for (const [n, v] of Object.entries(A.rates)) if (v in sim.model.variables && s.rate_mult && typeof s.rate_mult[n] === 'number') overrides[v] = s.rate_mult[n];
@@ -186,6 +186,10 @@
         const needs = needsOf(sim, s, p);
         if (!needs.length) continue;
         mine[s.id] = needs;
+        /* 病变了（新得、好了、改了轻重）就按新的开关与预设重建这个主体，各项需求从游戏现在的值接上 */
+        const ill = JSON.stringify((s.conditions || []).map(c => [c, ((s.cond_set || {})[c] || {}).severity || null]));
+        if (K.ills[s.id] !== undefined && K.ills[s.id] !== ill) K.forget(s.id);
+        K.ills[s.id] = ill;
         if (!core.subjects.has(String(s.id))) {
           const r = core.add(K.subjectFor(sim, s, req.world.day_minutes));
           for (const w of r.warnings || []) note(w);
@@ -218,5 +222,5 @@
     return null;
   };
   K.forget = pid => { for (const c of Object.values(K.cores)) c.remove(pid); delete K.emitted[pid]; };
-  K.reset = () => { K.cores = {}; K.sims = null; K.adapter = null; K.emitted = {}; };
+  K.reset = () => { K.cores = {}; K.sims = null; K.adapter = null; K.emitted = {}; K.ills = {}; };
 })(globalThis.CY = globalThis.CY || {});

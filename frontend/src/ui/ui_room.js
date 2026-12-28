@@ -54,7 +54,7 @@
     document.addEventListener('pointerdown', e => { if (!root.contains(e.target) && !e.target.closest('#ringLayer')) U.closeRing(); });
     /* 左右滑动换地点 */
     let sx = null;
-    root.addEventListener('pointerdown', e => { sx = e.target.closest('.cx') || e.target.closest('#ringLayer, #careQueue, #roster') || e.target.closest('#placeNav') || e.target.closest('.navarrow') ? null : e.clientX; });
+    root.addEventListener('pointerdown', e => { sx = e.target.closest('.cx') || e.target.closest('#ringLayer, #careQueue, #roster') || e.target.closest('#placeNav') || e.target.closest('.navarrow, .h3c, .h3v') ? null : e.clientX; });
     root.addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 70) U.cyclePlace(dx < 0 ? 1 : -1); });
     /* 鼠标悬停：移到谁身上，谁的菜单就弹出，不用点 */
     root.addEventListener('pointermove', onHover);
@@ -110,7 +110,8 @@
   U.basePlace = () => String(U.viewPlace).split(':')[0];
   U.viewZone = () => (String(U.viewPlace).includes(':') ? String(U.viewPlace).split(':')[1] : null);
   U.zoneDef = id => U.ZONES.find(z => z.id === id);
-  U.houseView = () => (ini.get(G.cfg, 'ui', 'house_view') === 'house' ? 'house' : 'rooms');
+  /* 3D 的家是连着的一整套，不分页 */
+  U.houseView = () => (U.home3d && U.home3d.on() ? 'house' : ini.get(G.cfg, 'ui', 'house_view') === 'house' ? 'house' : 'rooms');
   U.PAGES = () => {
     if (!G.activePeople().length) return [];
     const out = [], rooms = U.houseView() === 'rooms';
@@ -170,7 +171,7 @@
   /* 斜视里走的方向对应四个朝向：格子 x 增大朝右下 se，y 增大朝左下 sw，x 减小朝左上 nw，y 减小朝右上 ne */
   const dirOf = (dx, dy) => CY.world.dirOf(dx, dy);
   U.moveFig = function (el, place, gx, gy) {
-    if (el._frozen) return;
+    if (el._frozen || (U.home3d && U.home3d.live())) return;   /* 3D 里每一帧由 home3d.js 摆 */
     const cur = el._pos;
     if (cur && cur.place === place && Math.abs(cur.gx - gx) + Math.abs(cur.gy - gy) < 0.01) return;
     el._pos = { place, gx, gy }; paint(el, place, gx, gy);
@@ -186,6 +187,7 @@
 
   /* 悬停或点选的人停在原地，包括正在慢慢走的：把当前位置固定下来，放开后再接着往目标走 */
   const freezeEl = (el, on) => {
+    if (U.home3d && U.home3d.live()) return;   /* 3D 里停下脚步由 house_life.js 管 */
     if (on && !el._frozen) { el.classList.remove('walking'); const cs = win().getComputedStyle(el); el.style.transition = 'none'; el.style.left = cs.left; el.style.top = cs.top; el._frozen = true; }
     else if (!on && el._frozen) { el._frozen = false; el._pos = null; el.style.transition = ''; }
   };
@@ -216,7 +218,7 @@
   U.renderRoom = function (force) {
     const stage = $r('#stage');
     if (!stage) return;
-    U.renderTint(); U.renderScene();
+    U.renderTint(); U.renderScene(); if (U.home3d) U.home3d.sync();
     const pages = U.PAGES(), fam = U.viewPlace === 'family' || !pages.length;
     const zr = U.viewZone() ? U.zoneDef(U.viewZone()).rooms : null;
     const all = G.activePeople(), laid = fam ? null : new Map(CY.world.layout(U.basePlace()).filter(l => !zr || zr.includes(l.room)).map(l => [l.id, l])), people = fam ? all : all.filter(p => laid.has(p.id));
@@ -453,7 +455,7 @@
   const ACT_ICON = {
     park: '🌳', street: '🏪', pet: '🤚', hug: '🤗', water: '💧', feed: '🍼', meal: '🍲', diaper: '🚼', bath: '🛁', play: '🧸', read: '📖', soothe: '🌙', homework: '📚', game: '🎮', chat: '💬', rest: '🛋', walk: '🚶', hand: '🤝', doctor: '🩺',
     groom: '✨', vet: '🏥', clean: '🧹', train: '🎓', teach: '🗣', warm: '🔥', veggie: '🥬', mist: '💦', sun: '☀', fertilize: '🌱', prune: '✂', repot: '🪴',
-    medicine: '💊', sugar: '🩸', bp: '🫀', heat: '♨', massage: '💆', fever: '🌡', cool: '🧊', inhaler: '💨', air: '🌬', remind: '☝', album: '📷',
+    medicine: '💊', sugar: '🩸', bp: '🫀', heat: '♨', massage: '💆', fever: '🌡', cool: '👕', inhaler: '💨', air: '🌬', remind: '☝', album: '📷',
     restsit: '💺', steady: '✋', listen: '👂', walkout: '🚪', lead: '🚽', nightlight: '💡', ointment: '🧴', trimnails: '💅', painkill: '🩹', support: '🤲', rehab: '🏃',
     groceries: '🛒', sleep: '🛏', gift: '🎁', invite_rest: '😴', stayclose: '🤍', warmdrink: '☕', antihist: '🤧', airclean: '🫧',
   };

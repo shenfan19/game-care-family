@@ -126,7 +126,7 @@ flowchart LR
 
 ## Titles and sharing
 
-Every interface uses Care for You for the game header, browser tab and the title of both day and character share cards. The subtitle 宜室宜家 appears in About and the README guides for Simplified Chinese, Traditional Chinese, Japanese and Korean. The author page uses the English names of linked projects.
+Every interface uses Care for You for the game header, browser tab and the title of both day and character share cards. The subtitle 灯火阑珊 appears in About and the README guides for Simplified Chinese, Traditional Chinese, Japanese and Korean. The author page uses the English names of linked projects.
 
 ## 6. Where to read next
 

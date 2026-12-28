@@ -1,0 +1,396 @@
+version: 1
+# The home of the story levels, drawn from this one file in 2D and in 3D.
+# Metres and degrees. x runs east, z runs south. A room is [x, z, width, depth], measured between the middles of its walls.
+# Inside a room a place is [x, z] from its north-west corner; a number below 0 counts from the far wall.
+# Something that faces south has yaw 0, east 90, north 180, west 270.
+height: 2.6
+wall: 0.1          # how thick a wall is
+low: 0.42          # how much of the inner walls the overhead view shows
+body: 0.18         # half the width of somebody who walks by
+door: { height: 2.05, gap: 2.2, open: 0.28, close: 0.5 }   # opening heights; seconds a door takes
+porch: 1.5         # the landing outside the front door
+
+# Which home a level gets when look.d3.room says nothing: `three` from this many people on.
+three_from: 4
+
+houses:
+  two:
+    size: [8.8, 8.35]
+    rooms: { bedroom: [0, 0, 3.6, 3.2], kids: [3.6, 0, 3.2, 3.2], toilet: [6.8, 0, 2.0, 3.2], hall: [0, 3.2, 8.8, 1.25], living: [0, 4.45, 5.3, 3.9], kitchen: [5.3, 4.45, 3.5, 3.9], balcony: [5.3, 8.35, 3.5, 1.15] }
+    sets: { toilet: [toilet_north] }
+    nursery: { kids: [nursery, spare] }
+  two_guest:
+    size: [10.1, 8.35]
+    rooms: { bedroom: [0, 0, 3.6, 3.2], kids: [3.6, 0, 3.4, 3.2], guest: [7.0, 0, 3.1, 3.2], hall: [0, 3.2, 10.1, 1.25], toilet: [0, 4.45, 1.9, 3.9], living: [1.9, 4.45, 4.8, 3.9], kitchen: [6.7, 4.45, 3.4, 3.9], balcony: [6.7, 8.35, 3.4, 1.15] }
+    nursery: { kids: [nursery, spare] }
+  three:
+    size: [10.1, 8.35]
+    rooms: { bedroom: [0, 0, 3.6, 3.2], kids: [3.6, 0, 3.4, 3.2], elder: [7.0, 0, 3.1, 3.2], hall: [0, 3.2, 10.1, 1.25], toilet: [0, 4.45, 1.9, 3.9], living: [1.9, 4.45, 4.8, 3.9], kitchen: [6.7, 4.45, 3.4, 3.9], balcony: [6.7, 8.35, 3.4, 1.15] }
+    nursery: { elder: [nursery] }
+  three_guest:
+    size: [12.6, 8.35]
+    rooms: { bedroom: [0, 0, 3.6, 3.2], kids: [3.6, 0, 3.4, 3.2], elder: [7.0, 0, 2.8, 3.2], guest: [9.8, 0, 2.8, 3.2], hall: [0, 3.2, 12.6, 1.25], toilet: [0, 4.45, 2.0, 3.9], living: [2.0, 4.45, 6.2, 3.9], kitchen: [8.2, 4.45, 4.4, 3.9], balcony: [8.2, 8.35, 4.4, 1.15] }
+    nursery: { elder: [nursery] }
+
+# What stands in a room. doors: side of the room, middle along that side, width; hinge 1 is at the far end. A window is made only where the wall looks out.
+# spots are places to stand that belong to no piece of furniture.
+sets:
+  bedroom:
+    doors: [{ side: s, at: -0.62, w: 0.85, kind: swing, hinge: 1 }]
+    windows: [{ side: n, at: -0.72, w: 0.9, sill: 1.1, h: 1.1, curtain: true }, { side: w, at: 1.75, w: 1.3, sill: 0.9, h: 1.3, curtain: true }]
+    hung: [{ thing: pictures, side: n, at: 1.6 }]
+    items:
+      - { thing: bed, name: bed, at: [1.6, 1.13] }
+      - { thing: nightstand, at: [2.77, 0.29] }
+      - { thing: pouf, at: [2.84, 1.03] }
+      - { thing: drawers, at: [0.85, -0.3], yaw: 180 }
+  kids:
+    doors: [{ side: s, at: 1.65, w: 0.85, kind: swing, hinge: -1 }]
+    windows: [{ side: n, at: 1.7, w: 1.1, sill: 1.0, h: 1.2, curtain: true }]
+    items:
+      - { thing: single, name: bed2, at: [0.6, 1.1] }
+      - { thing: single, name: kidbed, at: [-0.6, 1.1], side: -1 }
+      - { thing: nightstand, at: [1.7, 0.29], small: true }
+      - { thing: shelf, at: [0.62, -0.22], yaw: 180 }
+      - { thing: toybox, at: [-0.55, -0.32], yaw: 180 }
+  elder:
+    doors: [{ side: s, at: -0.8, w: 0.85, kind: swing, hinge: 1 }]
+    windows: [{ side: n, at: 1.55, w: 1.1, sill: 1.0, h: 1.2, curtain: true }, { side: e, at: 1.9, w: 1.1, sill: 0.95, h: 1.2, curtain: true }]
+    items:
+      - { thing: single, name: elderbed, at: [0.6, 1.1] }
+      - { thing: nightstand, at: [1.36, 0.29] }
+      - { thing: drawers, at: [-0.3, 0.75], yaw: 270 }
+      - { thing: plant, at: [0.3, -0.35] }
+  guest:
+    doors: [{ side: s, at: -0.8, w: 0.85, kind: swing, hinge: 1 }]
+    windows: [{ side: n, at: 1.55, w: 1.1, sill: 1.0, h: 1.2, curtain: true }, { side: e, at: 1.9, w: 1.1, sill: 0.95, h: 1.2, curtain: true }]
+    items:
+      - { thing: single, name: guestbed, at: [0.6, 1.1] }
+      - { thing: nightstand, at: [1.36, 0.29] }
+      - { thing: shelf, at: [-0.23, 0.75], yaw: 270 }
+      - { thing: suitcase, at: [0.45, -0.32] }
+  nursery:
+    doors: [{ side: s, at: 1.75, w: 0.85, kind: swing, hinge: -1 }]
+    windows: [{ side: n, at: 1.55, w: 1.1, sill: 1.2, h: 1.0, curtain: true }, { side: e, at: 1.9, w: 1.1, sill: 0.95, h: 1.2, curtain: true }]
+    items:
+      - { thing: cot, name: baby, at: [0.45, 0.85] }
+      - { thing: changer, name: baby, at: [1.5, 0.37] }
+      - { thing: armchair, name: feed, at: [0.65, 2.3], yaw: 20 }
+    spots: { soothe: { stand: [1.65, 1.6], yaw: 20 } }
+  # Rooms of the player's own home, where more people sleep in one room.
+  bedroom_cot:
+    doors: [{ side: s, at: -0.62, w: 0.85, kind: swing, hinge: 1 }]
+    windows: [{ side: n, at: -0.72, w: 0.9, sill: 1.1, h: 1.1, curtain: true }, { side: w, at: 1.75, w: 1.3, sill: 0.9, h: 1.3, curtain: true }]
+    hung: [{ thing: pictures, side: n, at: 1.6 }]
+    items:
+      - { thing: bed, name: bed, at: [1.6, 1.13] }
+      - { thing: nightstand, at: [0.36, 0.29] }
+      - { thing: cot, name: baby, at: [-0.42, 0.74] }
+      - { thing: drawers, at: [0.85, -0.3], yaw: 180 }
+    spots: { crib: { stand: [2.83, 1.75], yaw: 160 } }
+  elder_two:
+    doors: [{ side: s, at: -0.8, w: 0.85, kind: swing, hinge: 1 }]
+    windows: [{ side: n, at: 1.4, w: 1.1, sill: 1.0, h: 1.2, curtain: true }]
+    items:
+      - { thing: single, name: elderbed, at: [0.6, 1.1] }
+      - { thing: single, name: elderbed2, at: [-0.6, 1.1], side: -1 }
+      - { thing: plant, at: [0.3, -0.35] }
+  guest_two:
+    doors: [{ side: s, at: -0.8, w: 0.85, kind: swing, hinge: 1 }]
+    windows: [{ side: n, at: 1.4, w: 1.1, sill: 1.0, h: 1.2, curtain: true }]
+    items:
+      - { thing: single, name: guestbed, at: [0.6, 1.1] }
+      - { thing: single, name: guestbed2, at: [-0.6, 1.1], side: -1 }
+      - { thing: suitcase, at: [0.45, -0.32] }
+  guest_three:
+    doors: [{ side: s, at: -0.8, w: 0.85, kind: swing, hinge: 1 }]
+    windows: [{ side: n, at: 1.4, w: 1.1, sill: 1.0, h: 1.2, curtain: true }]
+    items:
+      - { thing: bunk, name: guestbed, at: [0.6, 1.1] }
+      - { thing: single, name: guestbed2, at: [-0.6, 1.1], side: -1 }
+      - { thing: suitcase, at: [0.45, -0.32] }
+  balcony_pots:      # room for the household's own pots
+    items: [{ thing: rack, name: hang, at: [-0.5, 0.57], yaw: 270 }]
+    spots: { balcony: { stand: [1.0, 0.6], yaw: 0 } }
+  spare:
+    items: [{ thing: single, name: kidbed, at: [-0.57, 1.1], side: -1 }]
+  toilet:
+    doors: [{ side: n, at: 1.2, w: 0.8, kind: swing, hinge: 1 }]
+    windows: [{ side: w, at: 2.6, w: 0.7, sill: 1.5, h: 0.6 }]
+    items:
+      - { thing: basin, at: [0.3, 1.15], yaw: 90 }
+      - { thing: toilet, at: [0.4, 2.15], yaw: 90 }
+      - { thing: tub, at: [0.95, -0.45], yaw: 180 }
+  toilet_north:
+    doors: [{ side: s, at: 1.2, w: 0.8, kind: swing, hinge: 1 }]
+    windows: [{ side: e, at: 1.4, w: 0.7, sill: 1.5, h: 0.6 }]
+    items:
+      - { thing: tub, at: [0.95, 0.45] }
+      - { thing: toilet, at: [0.4, 1.45], yaw: 90 }
+      - { thing: basin, at: [0.3, 2.25], yaw: 90 }
+  hall:
+    windows: [{ side: w, at: 0.62, w: 0.6, sill: 1.1, h: 1.0 }, { side: e, at: 0.62, w: 0.6, sill: 1.1, h: 1.0 }]
+    spots:
+      lane: { stand: [0.5, 0.42], yaw: 90 }
+      lane2: { stand: [-0.5, 0.42], yaw: 270 }
+      hall: { stand: [-1.6, 0.62], yaw: 0 }
+  living:
+    doors: [{ side: n, at: 2.85, w: 1.7, kind: gap }, { side: e, at: 1.45, w: 1.0, kind: gap }, { side: s, at: 2.65, w: 0.92, kind: front, hinge: 1 }]
+    windows: [{ side: s, at: -0.8, w: 1.15, sill: 0.6, h: 1.55, curtain: true }, { side: w, at: 2.3, w: 1.6, sill: 0.85, h: 1.3, curtain: true }]
+    hung: [{ thing: clock, side: e, at: 3.65 }, { thing: books, side: e, at: 2.65 }, { thing: calendar, side: s, at: 1.75 }]
+    items:
+      - { thing: sofa, name: rest, at: [0.98, 0.5] }
+      - { thing: rug, at: [1.5, 2.0], flat: true }
+      - { thing: coffee, at: [1.0, 1.75] }
+      - { thing: sideboard, at: [1.2, -0.26], yaw: 180 }
+      - { thing: armchair, name: chair, at: [-0.56, 0.58], yaw: 330, side: -1 }
+      - { thing: desk, name: work, at: [-0.36, 2.65], yaw: 270 }
+      - { thing: stool, at: [-1.11, 2.65], yaw: 90 }
+      - { thing: plant, at: [0.27, -0.3] }
+    spots:
+      lead: { stand: [2.75, 0.9], yaw: 15 }
+      stretch: { stand: [3.4, 1.5], yaw: 0 }
+      window: { stand: [-1.05, -0.33], yaw: 0 }
+      play: { stand: [1.75, 2.25], yaw: 90, by: [[play2, squat]] }
+      play2: { stand: [2.65, 2.25], yaw: 270, by: [[play, squat]] }
+  kitchen:
+    doors: [{ side: s, at: 1.65, w: 1.6, kind: slide, hinge: -1 }]
+    windows: [{ side: e, at: 2.1, w: 1.5, sill: 0.95, h: 1.2, curtain: true }]
+    items:
+      - { thing: fridge, name: cook, at: [0.4, 0.4] }
+      - { thing: kitchen, name: cook, at: [1.84, 0.4] }
+      - { thing: table, at: [1.65, 2.4] }
+      - { thing: chair, name: table, at: [1.3, 3.12], yaw: 180, by: [[table2, sit], [table3, sit]] }
+      - { thing: chair, name: table3, at: [2.0, 3.12], yaw: 180, by: [[table4, sit], [table, sit]] }
+      - { thing: chair, name: table2, at: [1.3, 1.68], by: [[table, sit], [table4, sit]] }
+      - { thing: chair, name: table4, at: [2.0, 1.68], by: [[table3, sit], [table2, sit]] }
+    spots:
+      east: { stand: [-0.35, 2.2], yaw: 90, by: [[east2, stand]] }
+      east2: { stand: [-0.35, 1.6], yaw: 60 }
+  balcony:
+    items:
+      - { thing: rack, name: hang, at: [-0.5, 0.57], yaw: 270 }
+      - { thing: plant, at: [0.3, 0.32] }
+      - { thing: plant, at: [0.3, 0.83] }
+    spots: { balcony: { stand: [1.0, 0.6], yaw: 0 } }
+
+# Things a level may add with look.d3.room.props, when they take room of their own. The rest lie on the furniture.
+props:
+  piano: { room: living, at: [0.32, 2.35], yaw: 90 }
+  fan: { room: living, at: [0.32, 1.78], yaw: 90 }
+  walker: { room: living, at: [0.35, 1.78], yaw: 90 }
+  mat: { room: living, at: [1.22, 2.99], yaw: 90 }
+  reed: { room: living, at: [2.2, 2.25], flat: true }
+  ball: { room: living, at: [2.2, 2.25], flat: true }
+  blocks: { room: living, at: [2.2, 1.7], flat: true }
+  runner: { room: hall, at: [1.9, 0.62], flat: true }
+  meal: { room: kitchen, at: [1.65, 2.4], flat: true, name: meal, loose: true }
+
+# A thing faces south here and is turned by its yaw. size is what it covers on the floor, width by depth.
+# spots: stand is where the feet go; seat is where the body rests, y counted above a chair; `$` is the name the room gave the thing.
+# use: two spots that share a word cannot be taken together. by: where somebody sits or stands to keep that person company, and how. side: -1 mirrors the spots.
+things:
+  bed:
+    size: [1.86, 2.16]
+    spots:
+      $: { stand: [1.18, 0.95], seat: [0.38, 0.45, -0.62], yaw: 0, use: [bed], by: [[beside, beside]] }
+      $lie: { stand: [1.18, 0.95], seat: [0.38, 0.6, 0.9], yaw: 0, lie: true, use: [bed], by: [[beside, beside]] }
+      mybed: { stand: [-1.2, 0.8], seat: [-0.42, 0.6, 0.94], yaw: 0, lie: true }
+      give: { stand: [1.22, 0.5], yaw: 244, use: [give] }
+      tend: { stand: [1.22, 0.5], yaw: 244, use: [give] }
+      beside: { stand: [1.24, 0.5], seat: [1.24, 0, -0.1], yaw: 261, use: [give] }
+  single:
+    size: [1.0, 2.06]
+    spots:
+      $: { stand: [0.8, 0.8], seat: [0, 0.45, -0.58], yaw: 0, use: [$], by: [[$side, help]] }
+      $lie: { stand: [0.8, 0.8], seat: [0, 0.58, 0.92], yaw: 0, lie: true, use: [$], by: [[$side, help]] }
+      $side: { stand: [0.82, 0.25], yaw: 270 }
+  bunk:              # two beds, one over the other
+    size: [1.0, 2.06]
+    spots:
+      $: { stand: [0.8, 0.8], seat: [0, 0.45, -0.58], yaw: 0, use: [$], by: [[$side, help]] }
+      $lie: { stand: [0.8, 0.8], seat: [0, 0.58, 0.92], yaw: 0, lie: true, use: [$], by: [[$side, help]] }
+      $3lie: { stand: [0.8, 0.8], seat: [0, 1.6, 0.92], yaw: 0, lie: true, use: [$3], by: [[$side, help]] }
+      $side: { stand: [0.82, 0.25], yaw: 270 }
+  nightstand: { size: [0.44, 0.42] }
+  pouf: { size: [0.38, 0.38] }
+  drawers: { size: [1.0, 0.45] }
+  shelf: { size: [0.9, 0.3] }
+  toybox: { size: [0.6, 0.4] }
+  suitcase: { size: [0.6, 0.35] }
+  plant: { size: [0.34, 0.34] }
+  cot: { size: [0.7, 1.3], baby: { cot: [0, 0.565, 0.04] } }
+  changer:
+    size: [0.96, 0.6]
+    baby: { pad: [-0.04, 0.925, 0.01] }
+    spots: { nappy: { stand: [0, 0.76], yaw: 180 } }
+  armchair:
+    size: [0.82, 0.68]
+    spots:
+      $: { stand: [0.03, 0.62], seat: [0, 0, 0], yaw: 0, by: [[$side, help]] }
+      $side: { stand: [0.74, 0.32], yaw: 260 }
+  sofa:
+    size: [1.72, 0.86]
+    spots:
+      sofa: { stand: [0.32, 0.7], seat: [0.32, 0, 0], yaw: 0, by: [[sofa2, sit]] }
+      sofa2: { stand: [-0.4, 0.7], seat: [-0.32, 0, 0], yaw: 0, by: [[sofa, sit]] }
+      rest: { stand: [-0.05, 0.72], seat: [0.6, 0.42, 0.02], yaw: 90, lie: true, use: [sofa, sofa2] }
+  rug: { size: [2.24, 2.24] }
+  coffee: { size: [0.6, 0.6] }
+  sideboard: { size: [1.5, 0.4] }
+  desk:
+    size: [1.2, 0.6]
+    anchors: { work: [0, 1.1, 0.08] }
+    spots:
+      work: { stand: [-0.55, 0.9], seat: [0, 0, 0.68], yaw: 180, by: [[tutor, teach]] }
+      tutor: { stand: [-0.82, 0.25], yaw: 100 }
+  stool: { size: [0.42, 0.42] }
+  table: { size: [1.36, 0.78] }
+  chair:
+    size: [0.42, 0.42]
+    spots:
+      $: { stand: [0, -0.46], seat: [0, 0, 0], yaw: 0 }
+  fridge: { size: [0.62, 0.66] }
+  kitchen:
+    size: [2.2, 0.66]
+    anchors: { home: [-0.71, 1.35, 0.17], cook: [0.24, 1.35, 0.17] }
+    spots:
+      cook: { stand: [0.09, 0.74], yaw: 180 }
+      wash: { stand: [-0.71, 0.74], yaw: 180 }
+  basin:
+    size: [0.6, 0.46]
+    spots: { bath: { stand: [0, 0.6], yaw: 180 } }
+  toilet: { size: [0.42, 0.66] }
+  tub: { size: [1.7, 0.75] }
+  rack:
+    size: [1.0, 0.75]
+    spots: { hang: { stand: [0, 0.72], yaw: 180 } }
+  piano: { size: [1.4, 0.5] }
+  fan: { size: [0.38, 0.38] }
+  walker: { size: [0.46, 0.42] }
+  reed: { size: [1.7, 1.15] }
+  ball: { size: [0.24, 0.24] }
+  blocks: { size: [0.4, 0.25] }
+  runner: { size: [2.4, 0.75] }
+  meal: { size: [1.2, 0.7] }
+  # Things that find their own place by a wall: what the player bought, and the pots, tanks and cages of the household. tall: not in front of a window.
+  cabinet: { size: [1.0, 0.36], tall: true }
+  bookcase: { size: [0.8, 0.3], tall: true }
+  floorlamp: { size: [0.32, 0.32] }
+  teddy: { size: [0.4, 0.36] }
+  stroller: { size: [0.52, 0.8] }
+  wheelchair: { size: [0.62, 0.8] }
+  pot: { size: [0.42, 0.42], spots: { $: { stand: [0, 0.5], seat: [0, 0, 0], yaw: 0 } } }
+  perch: { size: [0.6, 0.38], spots: { $: { stand: [0, 0.5], seat: [0, 0, 0], yaw: 0 } } }
+  floorbed: { size: [0.8, 1.8], spots: { $: { stand: [0, 1.12], seat: [0, 0.17, 0.72], yaw: 0, lie: true } } }
+  mat:
+    size: [0.88, 1.84]
+    spots: { mat: { stand: [0.2, 1.18], seat: [0, 0.17, 0.72], yaw: 0, lie: true } }
+  front:             # the front door makes these itself, seen from the middle of the door
+    size: [0, 0]
+    spots:
+      door: { stand: [0, -0.52], yaw: 0, by: [[door2, help]] }
+      door2: { stand: [0.55, -0.85], yaw: 325 }
+      out: { stand: [0, 1.15], yaw: 0 }
+
+# What an act looks like: the spots it can be done at, the first free one is taken; the pose; where the baby is meanwhile.
+# These are the names for home, called, night, do, net and help_act in a level's look.d3.
+acts:
+  feed: { at: [feed, chair], pose: feed, baby: arms }
+  nappy: { at: [nappy, lead], pose: change, baby: pad }
+  soothe: { at: [soothe, lead], pose: cradle, baby: arms }
+  pill: { at: [give], pose: give }
+  wound: { at: [tend], pose: tend }
+  cook: { at: [cook, wash], pose: cook }
+  home: { at: [wash, cook], pose: wash }
+  hang: { at: [hang, balcony], pose: hang }
+  work: { at: [work, table, table2], pose: type }
+  study: { at: [work, table2, table], pose: type }
+  rest: { at: [rest, chair, table4] }
+  self: { at: [stretch, window], pose: stretch }
+  play: { at: [play, play2], pose: cheer }
+  door: { at: [door, door2], pose: fix }
+  leave: { at: [out], pose: stand }
+  enter: { at: [door2, door], pose: stand }
+  lead: { at: [lead], pose: stand }
+  sofa: { at: [sofa, sofa2, table3, table4], pose: sit }
+  chair: { at: [chair, sofa2, sofa, table3], pose: sit }
+  window: { at: [window, east], pose: stand }
+  east: { at: [east, window], pose: stand }
+  balcony: { at: [balcony, window], pose: stand }
+  hall: { at: [hall], pose: stand }
+  bath: { at: [bath], pose: wash }
+  table: { at: [table, table2, table3, table4], pose: sit }
+  bed: { at: [bed], pose: bed }
+  sleep: { at: [bedlie], pose: lie }
+  night: { at: [mybed], pose: lie }
+  bed2: { at: [bed2, kidbed, elderbed], pose: bed }
+  bed2lie: { at: [bed2lie, kidbedlie, elderbedlie, rest], pose: lie }
+  kidbed: { at: [kidbed, bed2, elderbed], pose: bed }
+  kidbedlie: { at: [kidbedlie, bed2lie, elderbedlie, rest], pose: lie }
+  elderbed: { at: [elderbed, bed2, kidbed], pose: bed }
+  elderbedlie: { at: [elderbedlie, bed2lie, kidbedlie, rest], pose: lie }
+  guestbed: { at: [guestbed, sofa, sofa2], pose: bed }
+  guestbedlie: { at: [guestbedlie, kidbedlie, elderbedlie, rest], pose: lie }
+  couch: { at: [kidbedlie, elderbedlie, rest], pose: lie }          # a bed that is free, else the sofa
+  mat: { at: [mat, kidbedlie, elderbedlie, rest], pose: lie }       # the mattress on the floor where the level has one
+  doze: { at: [chair, table3], pose: sit }
+  stroll: { at: [lane], pose: slow }
+
+# The player's own home, drawn with the same rooms. src/world/world.js says who is in which room; this says what they do there.
+# A place to be is [spot, pose]. The first one nobody has taken is used, then a free piece of floor.
+home:
+  two: two_guest
+  three: three_guest
+  look: { walls: ['#f1e6d6', '#ebe2d3', '#e5e5d8'], bed: '#c98f78', bed2: '#8fb0b4', sofa: '#9fb0a2', units: '#a9b8a4', curtain: '#e7cbb0', rug: ['#c98a70', '#8fa595', '#d9ab84'] }
+  props: [tv, meal]
+  # rooms of world.js that are part of another room here
+  part: { study: living, yard: balcony, hall: living }
+  desk: 1.15                       # metres round the desk that count as the study
+  mat: [2.2, 2.25]                 # where a baby lies in the living room
+  rooms:
+    living: [[sofa, sit], [chair, sit], [window, stand], [sofa2, sit], [stretch, stretch], [lead, stand]]
+    kitchen: [[table, sit], [table2, sit], [east, stand], [table3, sit], [table4, sit], [east2, stand]]
+    study: [[tutor, stand]]
+    yard: [[balcony, stand], [hang, hang]]
+    toilet: [[bath, wash]]
+    bedroom: [[bed, bed]]
+    kids: [[bed2, bed], [kidbed, bed]]
+    elder: [[elderbed, bed], [elderbed2, bed]]
+    guest: [[guestbed, bed], [guestbed2, bed]]
+  small: [[play, squat], [play2, squat]]                               # children in the living room
+  work: [[work, type], [table2, type], [table, type], [table3, type], [table4, type]]
+  beds: { bedroom: [bedlie, mybed], kids: [bed2lie, kidbedlie], elder: [elderbedlie, elderbed2lie], guest: [guestbedlie, guestbed2lie, guestbed3lie], living: [rest, floorbed, floorbed2] }
+  # what the lead does for somebody: at a spot, or beside them in a pose. arms: a baby is held meanwhile
+  care:
+    meal: { at: [cook, cook] }
+    warmdrink: { at: [cook, cook] }
+    veggie: { at: [cook, cook] }
+    feed: { arms: [chair, feed] }
+    hug: { arms: [crib, cradle] }
+    soothe: { arms: [crib, cradle] }
+    hand: { arms: [crib, cradle] }
+    diaper: { pose: tend }
+    water: { pose: give }
+    medicine: { pose: give }
+    homework: { pose: teach }
+    walk: { act: escort }
+    sleep: { bed: true }
+  # who does not walk about, and what holds them; anybody else walks
+  kept:
+    pot: [succulent, cactus, flower, tree, orchid, bamboo]
+    perch: [fish, axolotl, turtle, snake, gecko, hamster, bird]
+  near: [living, kitchen, hall, kids, bedroom, elder, guest]           # where a kept one goes when its own room is full
+  size: { cat: 0.36, dog: 0.6, rabbit: 0.3, duck: 0.4, chicken: 0.42, default: 0.25 }
+  rest: { pets: [stand, sit, lie, sit], hours: 2 }                     # what a pet does when it stays; everybody looks for another place after so many hours
+  # what the shop sells: a prop on the furniture, or a thing that finds its own place
+  goods:
+    toy: [{ thing: teddy, rooms: [kids, living, kitchen] }]
+    books: [{ thing: bookcase, rooms: [living, kitchen, kids, guest] }]
+    fruit: [{ prop: fruitbowl }]
+    cabinet: [{ thing: cabinet, rooms: [living, kitchen, hall] }]
+    stroller: [{ thing: stroller, name: stroller, loose: true, rooms: [living, kitchen, kids, guest, elder] }]
+    wheelchair: [{ thing: wheelchair, name: wheelchair, loose: true, rooms: [elder, living, kitchen, guest, kids] }]
+    decor1: [{ thing: plant, rooms: [living, kitchen, hall] }]
+    decor2: [{ prop: runner }, { thing: floorlamp, rooms: [living, kitchen, bedroom] }]
+    decor3: [{ prop: radio }, { thing: plant, rooms: [living, kitchen, hall] }]

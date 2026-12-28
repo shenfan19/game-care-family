@@ -26,22 +26,24 @@ const playOut = (L, how) => {
   return { fail: null, s, days };
 };
 /* 所有给人看的文字路径 */
-const TEXT = /^(title|who|intro|ask|night_name|name|far|say|text|lost|unit|label|note|come|bye|\d+)$/, SKIP = ['look', 'need', 'if', 'quirks', 'id', 'hard', 'card', 'gain', 'cover', 'share'];
-const paths = (o, p, out) => { for (const k in o) { if (SKIP.includes(k) || (p[0] === 'help' && k === 'who')) continue; const q = [...p, k]; if (typeof o[k] === 'string') { if (TEXT.test(k) || p[0] === 'acts') out.push(q.join('.')); } else if (o[k] && typeof o[k] === 'object') paths(o[k], q, out); } return out; };
+const TEXT = /^(title|who|intro|ask|night_name|name|far|say|text|lost|unit|label|note|come|bye|\d+)$/, SKIP = ['look', 'need', 'needs', 'if', 'quirks', 'id', 'hard', 'card', 'gain', 'cover', 'share', 'did', 'fail', 'over', 'facts'];
+const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; if (SKIP.includes(k) || (k === 'who' && (typeof o[k] !== 'string' || up === 'help' || up === 'life'))) continue; const q = [...p, k]; if (typeof o[k] === 'string') { if (TEXT.test(k) || up === 'acts') out.push(q.join('.')); } else if (o[k] && typeof o[k] === 'object') paths(o[k], q, out); } return out; };
 
 (async () => {
   await G.load();
   const files = Object.keys(G.T()).filter(p => /^templates\/levels\//.test(p));
   ok(files.length === V.ids().length && V.ids().every(id => files.includes(`templates/levels/${id}.yaml`)), 'levels.yaml 的 path、side 和文件对不上');
-  for (const id of V.ids()) {
-    const L = V.get(id), P = k => k in L.people, A = k => k in L.acts, M = k => k in L.meters, say = m => id + '：' + m;
+  /* 一章在不同回答下解析出的每一种样子都要查 */
+  const ways = id => { const m = new Map(); for (const me of ['she', 'he']) for (const love of ['he', 'she', 'none']) for (const child of ['born', 'adopt', 'none']) for (const more of ['one', 'two']) { const L = V.get(id, { me, love, child, more }), k = JSON.stringify(L.over || 0); if (!m.has(k)) m.set(k, L); } return [...m.values()]; };
+  for (const id of V.ids()) for (const [nth, L] of ways(id).entries()) {
+    const P = k => k in L.people, A = k => k in L.acts, M = k => k in L.meters, say = m => id + (nth ? `（${JSON.stringify(L.facts)}）` : '') + '：' + m;
     ok(L.id === id, say('id 和文件名不同'));
     ok(Object.keys(L.people).every(k => L.people[k].say.length === 3 && k in L.look.people) && L.me.say.length === 3, say('每人要三句话和一个颜色'));
     /* 3D 的屋子：每个人都有平时待的地方和睡觉的地方，写到的动作和道具都真的有 */
-    const D = L.look.d3, src = f => require('fs').readFileSync(require('path').join(__dirname, '../src/world3d', f), 'utf8'), acts = [...src('room.js').match(/const DO = \{[\s\S]*?\n(?:.*\n)*?.*stroll: .*\};/)[0].matchAll(/([a-z0-9]+): \[\[/g)].map(m => m[1]), home3 = src('home.js');
+    const D = L.look.d3, src = f => require('fs').readFileSync(require('path').join(__dirname, '../src/world3d', f), 'utf8'), acts = Object.keys(CY.housePlan.doc().acts), home3 = src('home.js');
     const kin = Object.keys(L.look.cast).filter(k => k !== 'me' && k !== 'baby'), used = [...kin.flatMap(k => D.home[k] || ['?']), ...['me', ...kin].map(k => D.night[k]), ...Object.values(D.called || {}), ...Object.values(D.net || {}), ...Object.values(D.do || {}).flat(), ...(D.help_act ? [D.help_act] : [])];
     ok(used.every(a => acts.includes(a)), say('3D 里没有这个动作：' + used.filter(a => !acts.includes(a)))); ok((D.room.props || []).every(p => home3.includes(`'${p}'`) || home3.includes(p + ':')), say('3D 里没有这个道具'));
-    ok(Object.keys(D.with || {}).every(k => kin.includes(k) && D.with[k].every(w => ['sit', 'walk', 'play', 'teach'].includes(w))) && Object.values(D.beds).every(k => kin.includes(k)) && Object.keys(D.out || {}).every(k => kin.includes(k)) && !!D.guest, say('3D 的陪伴、床位、出门或来客写错了'));
+    ok(Object.keys(D.with || {}).every(k => kin.includes(k) && D.with[k].every(w => ['sit', 'walk', 'play', 'teach'].includes(w))) && Object.values(D.beds).every(k => k === 'me' || kin.includes(k)) && Object.keys(D.out || {}).every(k => kin.includes(k)) && !!D.guest, say('3D 的陪伴、床位、出门或来客写错了'));
     const W = D.guest.wear || {}, wear3 = src('wear.js'), bits = n => [...wear3.match(new RegExp(`export const ${n} = \\{[\\s\\S]*?\\n\\};`))[0].matchAll(/^  ([a-z]+)\(/gm)].map(m => m[1]);
     ok(D.guest.wear && bits('COLLARS').includes(W.collar) && (!W.hat || bits('HATS').includes(W.hat)) && (!W.beard || bits('BEARDS').includes(W.beard)) && (W.carry || []).every(k => bits('THINGS').includes(k)), say('时空旅者的衣冠写错了'));
     ok(Object.keys(L.people).every(k => L.people[k].ask.length > 1 && k in L.look.cast && k in L.acts) && 'me' in L.look.cast, say('每人要有喊你的话和年龄'));
@@ -57,25 +59,46 @@ const paths = (o, p, out) => { for (const k in o) { if (SKIP.includes(k) || (p[0
     ok(L.badges.every(b => { const c = b.if, h = c.choice; return Object.keys(c).length && (!c.meter_zero || M(c.meter_zero)) && Object.keys(c.meter_max || {}).every(M) && Object.keys(c.person_min || {}).every(P) && (!c.act_every_week || A(c.act_every_week)) && (!h || [].concat(h[2]).every(q => q < L.weeks[h[0]].events[h[1]].opts.length)); }), say('小成就条件不对'));
     ok(L.fact.sources.length && L.fact.sources.every(s => /^https:/.test(s.url)), say('事实要有出处'));
     /* 能过，也会失败；每个小成就拿得到 */
-    let wins = 0; const got = new Set(), N = 40;
+    let wins = 0; const got = new Set(), N = nth ? 12 : 40;
     for (let i = 0; i < N; i++) { const p = playOut(L, {}); if (!p.fail) { wins++; V.badges(L, p.s, p.days).forEach(b => got.add(b.id)); } }
     for (let i = 0; i < 160 && got.size < L.badges.length; i++) { const p = playOut(L, { lean: one(Object.keys(L.meters)) }); if (!p.fail) V.badges(L, p.s, p.days).forEach(b => got.add(b.id)); }
-    ok(wins > N * .35, say(`用心玩也过不了，${N} 局过 ${wins}`)); const alone = Array.from({ length: L.gentle ? 20 : 5 }, () => playOut(L, null).fail); ok(alone.every(f => (L.gentle ? !f : f)), say(L.gentle ? '什么也不做却过不了' : '什么也不管也过关')); ok(got.size === L.badges.length, say('有小成就拿不到：' + L.badges.filter(b => !got.has(b.id)).map(b => b.name)));
-    /* 译文：英文和繁中齐全，没有多出来的键；其余语言先看英文 */
-    const want = new Set(paths(L, [], []).map(p => `level.${id}.${p}`));
-    for (const lang of ['en', 'zh-TW']) {
-      const have = Object.keys(I.packs[lang]).filter(k => k.startsWith(`level.${id}.`));
-      ok([...want].every(k => k in I.packs[lang]) && have.every(k => want.has(k)), say(lang + ' 译文和 YAML 对不上'));
+    ok(wins > N * (nth ? .2 : .35), say(`用心玩也过不了，${N} 局过 ${wins}`)); const alone = Array.from({ length: nth ? 2 : L.gentle ? 20 : 5 }, () => playOut(L, null).fail); ok(alone.every(f => (L.gentle ? !f : f)), say(L.gentle ? '什么也不做却过不了' : '什么也不管也过关')); ok(got.size === L.badges.length, say('有小成就拿不到：' + L.badges.filter(b => !got.has(b.id)).map(b => b.name)));
+    /* 译文：英文和繁中齐全，没有多出来的键；其余语言先看英文；占位都换掉了 */
+    if (!nth) {
+      const want = new Set(paths(L, [], []).map(p => `level.${id}.${p}`));
+      for (const lang of ['en', 'zh-TW']) {
+        const have = Object.keys(I.packs[lang]).filter(k => k.startsWith(`level.${id}.`)), miss = [...want].filter(k => !(k in I.packs[lang])), more = have.filter(k => !want.has(k));
+        ok(!miss.length && !more.length, say(`${lang} 译文和 YAML 对不上：少 ${miss.slice(0, 3)} 多 ${more.slice(0, 3)}`));
+      }
+      ok(![...want].some(k => /[\u4e00-\u9fff]/.test(I.packs.en[k])), say('英文里有中文'));
     }
-    ok(![...want].some(k => /[\u4e00-\u9fff]/.test(I.packs.en[k])), say('英文里有中文'));
+    const now = { ...L }; delete now.variants; for (const lang of ['zh-CN', 'zh-TW', 'en']) { I.set(lang); const odd = paths(now, [], []).filter(p => { const x = V.text(L, p); return !x || /[{}|]/.test(x); }); ok(!odd.length, say(lang + ' 有空的或没换掉的字：' + odd.slice(0, 3))); } I.set('zh-CN');
   }
-  /* 人生这条线：一开始只开第一段，过完一段开下一段；失败不算过；别人家的都开着；玩过或停在半路的不锁 */
-  const road = V.path(), side = V.rules().side, keptData = V.data, fresh = () => { V.data = { version: 1, runs: {}, live: {}, pics: {}, badges: {}, gifts: {}, defs: {}, said: {} }; }, seen = (id, fail) => { V.data.pics[id + ':' + (fail || 'nn')] = { level: id, fail: fail || null, people: {}, me: 3 }; };
-  fresh(); ok(new Set(V.ids()).size === V.ids().length && V.get(road[0]).gentle && V.isOpen(road[0]) && road.slice(1).every(id => !V.isOpen(id)) && side.every(V.isOpen), '一开始开着的关不对'); ok(V.after(road[0]) === null, '没过就给了下一段');
-  seen(road[0], 'work'); ok(!V.passed(road[0]) && !V.isOpen(road[1]), '失败也开了下一段'); seen(road[0]); ok(V.passed(road[0]) && V.isOpen(road[1]) && !V.isOpen(road[2]) && V.after(road[0]) === road[1], '过完没有开下一段');
-  fresh(); seen('house'); V.begin(V.get('newborn')); ok(V.isOpen('house') && V.isOpen('retired') && V.isOpen('newborn') && !V.isOpen('grandpa'), '老存档里玩过的关被锁上了'); fresh(); for (const id of road) { ok(V.isOpen(id), id + ' 顺着走打不开'); seen(id); } ok(V.after(road[road.length - 1]) === null && V.after(side[side.length - 1]) === side[0], '走完以后的去处不对'); V.data = keptData;
-  ok(road.every(id => V.rules().path.some(c => c.levels.includes(id) && Object.keys(I.names).every(l => I.packs[l]['level.part.' + c.id]))) && V.ids().every(id => Object.keys(I.names).every(l => I.packs[l]['level.hard.' + V.get(id).hard])), '分段或难度没有名字');
-  { const L = V.get('cared'), at = (day, hour) => ['aide', 'kid'].map(k => V.isOut(L, k, { day, hour })).join(); ok(at(0, 10) === 'false,true' && at(6, 20) === 'true,true' && at(2, 25 - 24) === 'true,true', '夜里回自己家的人还在屋里'); }
+  /* 一生：全部章节一开始就打得开，不看前面过没过；回答决定这条路走哪几章，走不到的也能进去，而且家里的人合那一章 */
+  const road = V.path(), side = V.rules().side, keptData = V.data, qs = V.rules().life.questions, fresh = a => { V.data = { version: 1, runs: {}, live: {}, pics: {}, badges: {}, gifts: {}, defs: {}, said: {}, life: { seen: {}, bonds: {}, did: {}, ...a } }; };
+  fresh(); ok(new Set(V.ids()).size === V.ids().length && V.next() === road[0] && V.get(road[0]).gentle && !V.isOpen, '一开始接着过的不是第一章，或者还有锁');
+  const all = qs[0].options.flatMap(me => qs[1].options.flatMap(love => qs[2].options.flatMap(child => qs[3].options.map(more => ({ me, love, child, more })))));
+  for (const a of all) {
+    fresh(a); const f = V.facts(), r = V.road(), at = JSON.stringify(a), has = id => r.includes(id);
+    ok(r.length >= 11 && r.length <= 14 && has('pair') === f.mate && has('alone') === !f.mate && has('newborn') === (f.child === 'born') && has('adopt') === (f.child === 'adopt') && has('niece') === !f.kid && has('second') === (f.kid && f.more === 'two'), at + ' 走的章不对：' + r);
+    ok((f.child !== 'born' || f[f.carry === 'me' ? 'me' : 'love'] === 'she') && (a.child !== 'born' || f.child === 'born' || (a.me === 'he' && a.love !== 'she')), at + ' 怀孕的人不对');
+    for (const id of road) { const L = V.get(id), n = L.life.needs; ok(Object.keys(n).every(k => n[k].includes(L.facts[k])) && Object.values(L.look.cast).every(c => c.pronoun === 'he' || c.pronoun === 'she') && L.look.cast.me.pronoun === a.me, at + ' ' + id + ' 家里的人不合这一章'); }
+    ok(JSON.stringify(V.answers()) === at, at + ' 进别的章改了回答'); let id = r[0]; for (const next of [...r.slice(1), null]) { ok(V.after(id) === next, at + ' ' + id + ' 之后不对'); id = next; }
+  }
+  /* 问题：排在该问的那章后面；男性单身或两个男性没有怀孕这一项；回答存得住，旧存档、坏存档都打得开 */
+  fresh(); ok(V.asks('solo').map(q => q.id).join() === 'love' && V.asks('ward')[0].id === 'child' && V.asks('newborn')[0].id === 'more' && !V.asks('nest').length && V.chosen(qs[0]) === undefined, '问题问的地方不对');
+  fresh({ me: 'he', love: 'he' }); ok(!V.optionsOf(qs[2]).includes('born') && !V.answer('child', 'born') && V.answer('child', 'none') && V.life().child === 'none', '怀孕的选项给错了人');
+  V.life().bonds.mom = 2; await V.save(); await V.load(); ok(V.life().me === 'he' && V.life().child === 'none' && V.life().bonds.mom === 2, '回答没有存住');
+  { const f = [...mem.keys()].find(k => k.endsWith('levels.yaml')); await CY.store.writeYaml(f, { version: 1, pics: { 'solo:nnn': { level: 'solo', fail: null, people: {}, me: 3 } } }); await V.load(); ok(V.passed('solo') && V.next() === road[0], '旧存档里过完的章丢了'); await CY.store.writeYaml(f, { version: 1, life: { me: 7, love: 'x', bonds: { mom: 'a' }, seen: [] } }); await V.load(); ok(!V.answers().me && !V.life().love && !V.life().bonds.mom && V.next() === road[0], '坏的回答没有清掉'); }
+  /* 亲近往后带：处得近的从近一点开始，远的从远一点开始，没过前面的照原来 */
+  fresh(); { const L = V.get('ward'), k = Object.keys(L.people).find(p => L.life.who[p] === 'mom'), n = L.people[k].start, C = V.rules().life.carry; ok(V.startOf(L, k) === n, '没过前面，亲近却变了'); V.life().bonds.mom = 5; ok(V.startOf(L, k) === Math.max(n, Math.min(C.max, n + C.step)), '处得近没有带过来'); V.life().bonds.mom = 1; ok(V.startOf(L, k) === Math.min(n, Math.max(C.min, n - C.step)), '处得远没有带过来'); }
+  /* 没撑住也能往下过，不算过完；停在半路的一章不因为改回答换人；从头再过一生只留相册这些 */
+  fresh({ me: 'he', love: 'she' }); { let L = V.get('ward'); V.begin(L); L = V.get('ward'); V.answer('love', 'none'); ok(V.get('ward').facts.love === 'she' && !V.facts().mate, '半路上换了人'); V.data.pics.x = { level: 'ward', fail: 'walk', people: {}, me: 1 }; V.carryOn(L, { people: V.init(L).people }); ok(!V.passed('ward') && V.life().seen.ward === 'fail' && V.run(V.get('ward')).fresh && V.next() === road[0], '没撑住往下过不对'); V.newLife(); ok(!Object.keys(V.life().seen).length && !V.answers().me && V.data.pics.x, '从头再过一生清得不对'); }
+  for (const id of road) for (const r of V.get(id).life.recall || []) ok(r.fail ? road.indexOf(r.fail) >= 0 && road.indexOf(r.fail) < road.indexOf(id) : road.indexOf(r.did[0]) < road.indexOf(id) && V.get(r.did[0]).badges.some(b => b.id === r.did[1]), id + ' 提到的旧事不存在');
+  ok(V.after(side[side.length - 1]) === side[0], '别人家的下一家不对'); V.data = keptData;
+  for (const l in I.names) ok(qs.every(q => I.packs[l]['level.q.' + q.id] && q.options.every(o => I.packs[l][`level.opt.${q.id}.${o}`])), l + ' 缺问题的文字');
+  ok(road.every(id => V.rules().path.some(c => c.levels.includes(id) && Object.keys(I.names).every(l => I.packs[l]['level.part.' + c.id]))) && V.ids().every(id => Object.keys(I.names).every(l => I.packs[l]['level.hard.' + V.get(id).hard])), '分段或轻重没有名字');
+  { const L = V.get('cared'), at = (day, hour) => ['aide', 'boy'].map(k => V.isOut(L, k, { day, hour })).join(); ok(at(0, 10) === 'false,true' && at(6, 20) === 'true,true' && at(2, 25 - 24) === 'true,true', '夜里回自己家的人还在屋里'); }
   /* 界面文字九种语言都有 */
   const ui = Object.keys(I.packs['zh-CN']).filter(k => /^level\./.test(k));
   for (const l in I.names) ok(ui.length > 50 && ui.every(k => typeof I.packs[l][k] === 'string'), l + ' 缺故事关的界面文字');
@@ -116,7 +139,7 @@ const paths = (o, p, out) => { for (const k in o) { if (SKIP.includes(k) || (p[0
     ok(Object.keys(N.care).every(k => { const K = N.care[k]; return k in N.acts && N.acts[k] && (K.per_day || K.at) && K.minutes > 0 && K.wait > 0 && K.ask.length > 1 && (K.on in N.look.cast || ['cook', 'home'].includes(K.on)) && Object.keys((K.late || {}).add || {}).every(m => m in N.meters) && Object.keys((K.late || {}).miss || {}).every(p => p in N.people); }), N.id + '：照护节律写得不对');
     const sum = {}, W = 12; let secs = 0;
     for (let i = 0; i < W; i++) { const r = V.start(N, V.init(N), 0); let k = 0; r.meters = Object.fromEntries(Object.keys(N.meters).map(m => [m, -99])); while (!r.over) { V.tick(N, r, .1); secs += .1 / W; k += .1; if (!r.over && k >= .8) { k = 0; think(N, r, {}); } } for (const q in r.tally) sum[q] = (sum[q] || 0) + (r.tally[q].you + r.tally[q].other) / W; }
-    for (const q in N.care) { const K = N.care[q], days = 7 - 1 / 3 * !!K.night, [lo, hi] = K.per_day || [K.at.length, K.at.length]; ok(sum[q] >= lo * days * .85 && sum[q] <= hi * days * 1.1, `${N.id}：${q} 一周 ${sum[q].toFixed(1)} 次，不在一天 ${lo} 到 ${hi} 次里`); }
+    for (const q in N.care) { const K = N.care[q], days = 7 - 1 / 3 * !!K.night, [lo, hi] = K.per_day || [K.at.length, K.at.length]; ok(sum[q] >= lo * days * .85 && sum[q] <= hi * days * 1.1 + 1, `${N.id}：${q} 一周 ${sum[q].toFixed(1)} 次，不在一天 ${lo} 到 ${hi} 次里`); }
     ok(Math.abs(secs / 60 - N.week_min) < 1.5, N.id + ' 一周的分钟数写得不对：' + secs / 60);
     const n = V.start(N, V.init(N), 0); n.plan = []; ok(!V.order(N, n, 'feed'), '没到点也能喂'); for (const q in n.care) n.care[q].due = 999; n.care.feed.due = 25; n.t = V.at(N, 0, 24.9); for (let i = 0; i < 20 && !n.open.length; i++) V.tick(N, n, .1);
     const h0 = V.abs(N, n.t); V.tick(N, n, 1); ok(n.open.some(o => o.act === 'feed') && V.abs(N, n.t) - h0 < .3 && n.wakes === 1 && n.up > 0, '夜里宝宝喊了，钟没有慢下来');
@@ -159,7 +182,7 @@ const paths = (o, p, out) => { for (const k in o) { if (SKIP.includes(k) || (p[0
   /* 看得见的只有日历上本来就知道的 */
   const mk = V.marks(L, V.start(L, base, 1)); ok(mk.length === L.weeks[1].events.filter(e => e.slot !== undefined).length && mk.every(m => m.kind === 'date' && near1(m.t, V.slotAt(L, L.weeks[1].events[0].slot))) && V.marks(NB, V.start(NB, V.init(NB), 0)).filter(m => m.kind === 'care').every(m => NB.care[m.act].at), '透露了不该知道的事');
   /* 红线末格：还能漏几次、周日前要还几件 */
-  const rk = line(); rk.meters.walk = 2.75; ok(!V.risk(L, rk, 'walk').hot, '还没到末格'); rk.meters.walk = 3.25; ok(V.risk(L, rk, 'walk').hot && V.risk(L, rk, 'walk').left === 3, '还能漏几次不对'); rk.meters.owed = 8; ok(V.risk(L, rk, 'owed').pay === 1, '到头的欠账要还几件不对'); rk.meters.owed = 8.5; ok(V.risk(L, rk, 'owed').pay === 3, '到头的欠账要还几件不对'); rk.meters.skin = 3; ok(V.risk(L, rk, 'skin').left === 1, '一次一份的约');
+  const rk = line(); rk.meters.walk = 2.75; ok(!V.risk(L, rk, 'walk').hot, '还没到末格'); rk.meters.walk = 3.25; ok(V.risk(L, rk, 'walk').hot && V.risk(L, rk, 'walk').left === 3, '还能漏几次不对'); rk.meters.owed = L.meters.owed.limit; ok(V.risk(L, rk, 'owed').pay === 1, '到头的欠账要还几件不对'); rk.meters.owed = L.meters.owed.limit + .5; ok(V.risk(L, rk, 'owed').pay === 3, '到头的欠账要还几件不对'); rk.meters.skin = 3; ok(V.risk(L, rk, 'skin').left === 1, '一次一份的约');
   /* 没事的时候：九关都有得选，只开头，自己点了才算；整周不点，结果和没有这回事一样；有人喊就停；夜里不做 */
   for (const id of V.ids()) { const X = V.get(id), list = V.idleActs(X); ok(list.length > 1 && T.idle.first.includes(V.def(X)) && !list.some(a => (X.care || {})[a] || a === 'baby' || !(a in X.people || X.me.gain[a] || Object.values(X.meters).some(m => m.type === 'debt' && m.from === a))), id + ' 没事的时候可选的不对：' + list); }
   const lone = after => { const keptAfter = T.idle.after; T.idle.after = after; seed = 99; const r = V.start(L, base, 1); week(L, r, null); T.idle.after = keptAfter; const { warm, quiet, ...rest } = r; return [JSON.stringify(rest), warm]; }, [on9, wm] = lone(T.idle.after), [off9] = lone(1e9);

@@ -1,5 +1,32 @@
 # Changelog
 
+## Unreleased
+
+## 1.13.0, 2026-12-28
+
+- 故事关改成同一个人的一生：从十七岁到八十三岁，十七章。开局选男性或女性，路上回答喜欢上了谁、要不要孩子、再要一个吗，家里的人和走过的章节跟着变，随时能改。
+- 所有章节一开始就打得开，不用解锁，想从哪一章看起都行。没走到的那几章标着「另一种过法」，也能进去看。
+- 前后连起来了：上一章处得近的家人，下一章从近一点开始；做到过的小事，后面会有人提起。
+- 没撑住的时候，除了重来这一周，也可以带着这件事往下过。
+- 平常日子改叫「自己的家」，和故事放在同一张列表里，存档照旧。
+- 房子放大成两室或三室一厅，另有一间客房给来访的时空旅者睡。3D 和 2D 是同一套房子，3D 里人走近门就自己开。
+- 「自己的家」也能用 3D，动物、花草和买来的家具都有，和故事共用一项设置。
+- 用 WASD 可以在屋里走动，按 E 做身边的事，和鼠标点一样。
+- 故事里可以选一位家人病着过：孩子发烧、哮喘，老人的糖尿病、高血压、关节炎、心衰、中风以后、记性变差、帕金森，还有新冠。什么时候要人照顾由 LM 身体模型按病情推出来，读数量过才看得见，页面写着什么情况该去医院。默认大家都好好的。
+- 感冒发烧时的「物理降温」改成「换身干衣服」：英国国民保健署不建议给发烧的孩子脱衣或擦身降温。
+- 中文名统一为「灯火阑珊」。
+
+- The stories are now one life: seventeen chapters about the same person, from seventeen to eighty-three. Choose a man or a woman, and answer on the way whom you fall for, whether there is a child, and whether there is another. The family and the chapters follow, and every answer can be changed at any time.
+- Every chapter is open from the start. The ones your life does not pass through are marked "Another way it could go" and can be played as well.
+- Chapters hang together: somebody you were close to starts a little closer in the next one, and small things you did are remembered.
+- When something gives way, you can try the week again or carry it with you and go on.
+- Homes are bigger: two or three bedrooms, and a guest room where the time traveller sleeps. The 2D and 3D pictures show the same home, and in 3D doors open as somebody comes near.
+- Your own home can be shown in 3D too, with its pets, plants and the furniture you bought. One setting serves it and the stories.
+- Walk about with WASD and press E for what is next to you, the same as a click.
+- In a story, somebody at home can be ill: a child with a fever or asthma; an older person with diabetes, high blood pressure, arthritis, heart failure, a past stroke, failing memory or Parkinson's; or COVID-19. An LM body model works out when care is needed, readings show once they are taken, and the page says when to go to hospital. By default everybody is well.
+- "Cool down" for a cold with a fever is now "Dry clothes": the NHS advises against undressing or sponging down a child with a fever.
+- The everyday home is now "Your Own Home", in the same list as the stories. Saves are unchanged.
+
 ## 1.12.0, 2026-12-28
 
 - 故事关多了一条「从小到老」：十二段，一段一段解锁。从高中住在家里、什么都不做也能过的一周开始，到一个人住、两个人、爷爷回家、爸爸做手术、怀孕、婆婆来帮忙、月子，再到老了搭把手、被人搭着手。其中八段是新写的。过完一段，下一段就开；以前玩过的关不会被锁上。

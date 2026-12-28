@@ -1,14 +1,25 @@
 # Story levels
 
-The story levels are short levels beside the everyday household. The title screen opens them. A level takes one to four weeks, and a week runs by itself in about ten minutes at the standard speed.
+The story levels are short levels beside the everyday household. The title screen opens them, and the everyday household from the same page. A level takes one to three weeks, and a week runs by itself in about ten minutes at the standard speed.
 
-## The path and the other homes
+## One life
 
-- `levels.yaml` lists the levels in two groups. `path` is "A Whole Life", three parts with twelve stages in order: Still at Home, Living Alone, Two of You; Grandpa Comes Home, Dad's Operation, Two Lines, Mother-in-Law Moves In, The First Month, A Full House; Lending a Hand, The Old Couple, A Hand on Your Arm. `side` is "A Few Weeks in Another Home", five levels that are always open.
-- Every stage is another family with another lead. Nothing is carried from one stage to the next.
-- The first stage is open. Any ending that is not a failure opens the next one (`V.isOpen`, `V.passed`). A stage with an ending already in the album, or with a week in progress, is open as well, so saves from before the path keep what they had. This is read from the album; the save has no field for it.
-- The ending page leads to the next stage on the path, or to the next of the other homes (`V.after`).
-- `gentle: true` marks a level that can be finished without doing anything, which its opening page says. The first stage is the only one; in all the others a week left alone ends in failure. `tests/level_test.js` checks both.
+- `path` in `levels.yaml` is "A Whole Life": seventeen chapters about one person, from seventeen to eighty-three, in three parts. Every chapter is open from the start. A life passes through eleven to fourteen of them; the others are shown in the same list as another way it could go and can be played too.
+- The player answers four questions, each shown after the chapter it belongs to and each open to change at any time: man or woman; in love with him, with her, or on one's own; a baby, an adoption or no child; one more or not. The options and the answers used until then are in `life.questions` and `life.default`. A pregnancy is offered when the lead or the partner is a woman.
+- `life.needs` in a chapter lists the answers it is about. `V.onRoad` compares them with the player's; `V.next` is the first chapter on the road not yet seen, and `V.after` the one that follows a given chapter. Opening a chapter off the road uses the answers it needs for that chapter only.
+- Three things are carried on: the answers, how close each person of the family is, and a few small things done. `life.who` says who in the chapter is who in the life. Somebody close at the end of the last chapter together starts one step closer, somebody far one step further (`life.carry`). `life.recall` lines appear on the opening page when the thing they speak of has happened.
+- After a failure the week can be tried again, or the player goes on with what happened (`V.carryOn`), or picks another chapter.
+- A new life clears the answers and what was carried; the album, the keepsakes and the small things done stay.
+- `hard` is `light`, `mid` or `heavy`. `gentle: true` marks a level that can be finished without doing anything. The first chapter is the only one; in all the others a week left alone ends in failure. `tests/level_test.js` checks both, for every way a chapter can turn out.
+- `side` is "A Few Weeks in Another Home", four levels about other people.
+- The everyday home is in the same list, under "Your Own Home".
+
+## Answers in a chapter file
+
+- The file tells the default life. `variants` is a list of `{ if, set }`: `if` names answers or facts (`me`, `love`, `child`, `more`, and `mate`, `kid`, `carry`), and every `set` whose `if` holds is laid over the file in order. Maps merge, `{ 0: … }` changes one entry of a list, a list replaces the list, `null` takes a key away.
+- A text may hold `{me:he|she}` or `{mate:he|she|an old friend}`; the part for the answer is shown. `pronoun` in `look.cast` may be `me` or `mate`.
+- `V.get(id)` returns the chapter as it is for this player, so the rules and the pages know nothing about answers. `V.get(id, answers)` returns it for other answers. A chapter in progress keeps the answers it was started with, and a picture in the album those it was made with.
+- Translations follow the file by path, including `variants.<n>.set`.
 
 ## A running week
 
@@ -37,7 +48,7 @@ With empty hands and nobody calling for `live.idle.after` seconds in the daytime
 
 ## Limits on the page
 
-Each limit is a bar with as many cells as the limit has shares. `count` cells are solid, `debt` cells hatched, `streak` limits are separate boxes, one per week. Numbers show only in the last cell: how many more misses, how many jobs to do before Sunday ends, or that a week ending like this fails (`V.risk`).
+Each limit is a bar with as many cells as the limit has shares. `count` cells are solid, `debt` cells hatched, `streak` limits are separate boxes, one per week. Numbers show only in the last cell: how many more misses, how many jobs to do before Sunday ends, or, from the middle of the week, that a week ending like this fails (`V.risk`, `live.streak_warn`).
 
 ## Real rates
 
@@ -50,20 +61,52 @@ A level with `care` calls things out as often as they really come round. "The Fi
 - A care card can only be tapped while that thing is due. `queue` sets how many tasks can be lined up.
 - The opening page lists the rate and the minutes; `guess: true` marks rates without a source. The end of a week shows how often each thing was done and how many times by the lead.
 
-## The 3D picture
+## The home and its two pictures
 
-A level with a `look.d3` section, which all of them have, is drawn in 3D unless the setting `ui.story_view` is `2d`, the page was opened as a local file, or the module fails to load; then the 2D room is used. Both pictures share the rules, the calls, the names and the task cards.
+The 3D and the 2D picture show the same home with the same people in the same places. A level with a `look.d3` section, which all of them have, is drawn in 3D unless the setting `ui.story_view` is `2d`, the page was opened as a local file, or the module fails to load; then the 2D picture is used. Both share the rules, the calls, the names and the task cards.
 
-- `src/world3d/room.js` is told who does what and what time it is (`sync`), and reports what was tapped. It decides no rule. A job shorter than the walk is still shown for a moment, so the picture may trail the rules by about a second.
-- `home.js` is the room: furniture, places to stand and sit, what blocks the way, sun and lamps. `figure.js` is the people: poses as positions of hands and feet, and a walk driven by the metres walked, so feet do not slide. `kit.js` has the shapes and painted textures. Nothing is downloaded except `vendor/three.module.min.js` (MIT).
-- `look.d3` furnishes the home and says where people are: `room` (nursery or second bed, colours, view, props), `home` (where each person spends the day), `called` (where they are when they call), `with` (how the player keeps them company: `sit`, `walk`, `play`, `teach`, in turn), `do` (what an act looks like when it is not the default), `out` (weekday hours away from home; hours that run past midnight, such as `[19, 7]`, hold every day; `visit` for somebody who lives elsewhere), `night` (who sleeps where), `beds` (whose bed a tap means), `net`, `help`, `help_act` and `guest`. `tests/level_test.js` checks the names. Being out is only a picture: the rules do not know about it.
+- `config/templates/house.yaml` is the floor plan, in metres: rooms, doors, windows, furniture, places to stand and sit (`spots`) and what an act looks like (`acts`). There are two bedrooms or three, each with or without a guest room.
+- `look.d3.room.size` is `two` or `three`; without it, up to three people in `look.cast` get two bedrooms and more get three. `look.d3.room.guest: true|false` decides about the guest room; without it, a level with a `look.d3.guest` has one. A baby in `look.cast` turns the small room into a nursery.
+- Rooms: `living` (with the desk), `kitchen`, `bedroom`, `kids`, `elder`, `guest`, `toilet`, `hall`, `balcony`. In a home with two bedrooms, `kids` is the second one.
+- `src/world/house.js` turns the file into walls, doors, furniture, spots and paths. `src/world/house_life.js` walks the people and opens the doors: a door opens when somebody is near and means to pass, and closes behind them. It knows no rule. A job shorter than the walk is still shown for a moment, so the picture may trail the rules by a second or two.
+- `src/world3d/room.js` draws the 3D picture and its cameras, `home.js` the home, `figure.js` the people, `kit.js` the shapes and painted textures. The walk is driven by the metres walked, so feet do not slide. Nothing is downloaded except `vendor/three.module.min.js` (MIT). `CY.iso.house` in `src/world/iso.js` draws the 2D picture.
+- `look.d3` furnishes the home and says where people are: `room` (`size`, `guest`, colours, props), `home` (where each person spends the day), `called` (where they are when they call), `with` (how the player keeps them company: `sit`, `walk`, `play`, `teach`, in turn), `do` (what an act looks like when it is not the default), `out` (weekday hours away from home; hours that run past midnight, such as `[19, 7]`, hold every day; `visit` for somebody who lives elsewhere), `night` (who sleeps where), `beds` (whose bed a tap means), `net`, `help`, `help_act` and `guest`. `tests/level_test.js` and `tests/house_test.js` check the names. Being out is only a picture: the rules do not know about it.
+- The time traveller comes in by the front door, keeps the host company, sleeps in the guest room and stays until the week ends. Without a guest room the visit lasts under half a minute.
+
+### The everyday home
+
+The everyday home uses the same plan, the same 3D picture and the same setting. `src/world/world.js` still decides where everybody is; `src/ui/home3d.js` only translates its rooms and actions into spots and acts, through the `home` section of `house.yaml`. Other places, such as the park or the hospital, are always 2D; somebody who goes there leaves by the front door.
+
+- The number of bedrooms follows the household. Beds follow the bed plan of `world.js`, and the guest room holds as many beds as the household has. The study is the desk in the living room and the yard is the balcony.
+- `goods` says what an item of the shop looks like and in which rooms it may stand. It finds a free place along a wall; what does not fit is left out of the picture and listed in `plan.left`.
+- `src/world3d/pets.js` has a model for every animal and plant in `species`. Cats, dogs, rabbits, ducks and the like walk, sit and sleep; fish, reptiles, hamsters and birds have a tank or a cage; plants stand in pots and droop when their mood is low. A species without a model of its own gets a small general animal.
+- WASD walks the lead and E opens the actions of whoever is nearest. The position goes to `W.setPlayer`, so its rules hold.
+- Drawing stops while the picture is out of sight or the page is hidden, and slows down to 10 to 20 pictures a second when nobody moves. Without WebGL 2, on a local file, or after an error the home is drawn in 2D.
+
+Names for `home`, `called`, `do`, `night`, `net` and `help_act`:
+
+| Where | Names |
+| --- | --- |
+| Living room | `sofa` `chair` `window` `rest` `self` `play` `work` `study` `door` `enter` `leave` `lead` `mat` |
+| Kitchen and balcony | `cook` `home` `wash` `table` `east` `balcony` `hang` |
+| Hall and toilet | `hall` `stroll` `bath` |
+| Beds, sitting or beside | `bed` `bed2` `kidbed` `elderbed` `guestbed` |
+| Beds, lying | `sleep` `night` `bed2lie` `kidbedlie` `elderbedlie` `guestbedlie` `couch` `doze` |
+| Care | `feed` `nappy` `soothe` `pill` `wound` |
+
+`couch` takes a free bed first and the sofa when there is none. A bed the plan does not have falls back to another bed. `mat` needs the prop `mat`.
+
 - `guest.wear` dresses the time traveller from the shared pieces in `src/world3d/wear.js`: `collar`, `hat`, `beard`, `carry`, and the cut of the robe (`top`, `len`, `flare`, `sleeve`, `belt`, `front`). The hem follows the legs when the person walks or sits. Sources are in [traveller_dress.md](traveller_dress.md).
 - Two people never take the same seat: every act lists the places it can be done at, and the first free one is used.
-- Views: `top`, `third`, `first`, kept in `ui.story_camera`. Walls between the camera and the room are not drawn but still cast their shadow.
+- Views: `top`, `third`, `first`, kept in `ui.story_camera`. Seen from above, the walls inside and the ones nearest the camera are cut low but still cast their full shadow.
+
+### Keys
+
+W, A, S and D walk the lead through the home: by the screen in the view from above and in 2D, by the camera in the other two. Walking slides along walls and furniture, opens doors, takes no time of the rules and is saved nowhere. It does nothing while the lead is busy, and the lead stays where the walk ended until the next task. E does the nearest thing within reach, somebody calling first, and is the same as tapping it; a small label shows what it would be. Keys are read by `event.code` and are left alone while the week is paused, a dialog is open, a field has the focus, or Ctrl, Alt or Meta is held. Touch screens show no key labels.
 
 ## The size of the page
 
-A running week fills the window. The time and the limits take the height they need and the room gets the rest, at least 240 px in 3D. The 2D room keeps its shape: in a wide window its height sets its width, in a tall one its width sets its height. The page scrolls only in a window lower than 560 px. The last few lines of what happened lie over the lower right of the room, and under the frame on a phone. The settings have one choice for the picture: 3D, 2D with dressed figures, or 2D with mini figures. It is stored as `ui.story_view` and `ui.figure`; choosing 3D leaves `ui.figure` as it was, and the everyday home, which is 2D only, uses it.
+A running week fills the window. The time and the limits take the height they need and the home gets the rest, at least 240 px. The 2D picture shows the whole home where people stay large enough to read; on a narrow screen it is enlarged, follows the lead, and can be dragged to look elsewhere. The page scrolls only in a window lower than 560 px. The last few lines of what happened lie over the lower right of the room, and under the frame on a phone. The settings have one choice for the picture: 3D, 2D with dressed figures, or 2D with mini figures. It is stored as `ui.story_view` and `ui.figure`; choosing 3D leaves `ui.figure` as it was, and the places outside the everyday home, which are 2D only, use it.
 
 ## Drawing the page
 
@@ -95,18 +138,35 @@ Levels read nothing from the household and write nothing to it: no money, visito
 | `frontend/src/core/level.js` | rules and saving |
 | `frontend/src/ui/level_room.js` | the room while the week runs |
 | `frontend/src/ui/level_line.js` | the timeline and the row of default tasks |
-| `frontend/src/world3d/` | the 3D room, people and cameras |
+| `frontend/config/templates/house.yaml` | the floor plan, places and acts |
+| `frontend/src/world/house.js`, `frontend/src/world/house_life.js` | walls, doors and paths from the plan; where people are |
+| `frontend/src/world3d/` | the 3D home, people and cameras |
+| `frontend/src/ui/home3d.js` | the everyday home in 3D |
 | `frontend/src/ui/level.js` | the pages, with the album |
 | `frontend/src/ui/title.js`, `frontend/assets/home.svg` | the title screen and its picture |
 | `frontend/tests/level_test.js` | references, solvability, translations, saves |
+| `frontend/tests/house_test.js` | every plan can be walked, doors, keys, names in the levels |
 
 Conditions are data. `quirks[].when` takes `from_week`, `person_max` and `helped`. `badges[].if` takes `meter_zero`, `meter_max`, `me_min`, `person_min`, `helped`, `act_every_week` and `choice: [week, event, option]`, counted from 0, where `option` may be a list. All conditions given must hold.
 
 After editing YAML run `node tools/build_config.js`.
 
+## Illness
+
+On the opening page of a chapter the player can pick one person at home to be ill, which illness, and how severe. By default everybody is well. `config/templates/illness.yaml` lists the illnesses; `src/core/level_ill.js` holds the rules.
+
+- **Who**: people who live in the home and fit the `age` of the illness. Chapters in `closed` offer none. An illness is offered only when the installed body pack has its switch, inputs and outputs.
+- **Body**: the ill person is one subject of the body pack in `lm/packs`, advanced in steps of `step_minutes` with the clock of the chapter, over all its weeks. The snapshot is saved with the week. Meals, drinks and the toilet are written by the rules in `self`, except those the illness lists under `needs`.
+- **Calls**: each entry of `needs` names an output of the model and the input that relieves it. Below `at` (`night` while the home sleeps) somebody calls, at most once per `gap` hours. Answering writes the input; a call nobody answers changes nothing by itself, the model carries the consequence.
+- **Readings**: `read` lists outputs with a unit and bands. They appear after a need marked `shows` has been seen to.
+- **Hospital**: the output named by `risk` fills a bar of `limit` boxes. From `warn` on, the signs are written out; at 1 the chapter ends in hospital.
+- **Text**: Chinese in the YAML file, other languages by path in `locales/illness_<lang>.js`. `{name}` is the person, `{he:他|她}` follows the sex of the person.
+
 ## Save
 
 `world/<world id>/levels.yaml` keeps, for each level in progress, the week, the state at its start, what was done in the finished weeks and the running week itself; also the endings seen, the small things done and the visitors' keepsakes. A running week that no longer fits the rules is dropped and the week starts again.
+
+`life` in the same file holds the answers, which chapters were seen (`done` or `fail`), the closeness carried on and the small things done. A save without it counts the chapters finished in its album as seen.
 
 ## Numbers
 

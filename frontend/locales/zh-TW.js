@@ -453,7 +453,7 @@ CY.i18n.register("zh-TW", {
  "cond.arthritis": "關節炎",
  "need.fever": "體溫高",
  "act.fever": "量體溫退熱",
- "act.cool": "物理降溫",
+ "act.cool": "換身乾衣服",
  "cond.cold": "感冒發燒",
  "need.breath": "喘得厲害",
  "act.inhaler": "用吸入器",

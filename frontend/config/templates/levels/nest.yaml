@@ -2,11 +2,14 @@
 # Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
 version: 1
 id: nest
-hard: free
+hard: light
+life:
+  needs: {}
+  who: { mom: mom, dad: dad }
 gentle: true   # nobody can fail this one: a week without a single tap still passes
 title: 还在家里
 who: 你十七岁
-intro: 你上高二，跟爸妈住。饭有人做，衣服有人洗，早上有人喊你起床。你只要去上学。
+intro: 你上高二，跟爸妈住。弟弟去集训了，这一周家里只有你们三个。饭有人做，衣服有人洗，早上有人喊你起床。你只要去上学。
 fact:
   text: 在十八个国家和地区，八成二的家长说，几乎每天都和十五岁的孩子围着桌子吃一顿正餐。
   sources:
@@ -61,7 +64,7 @@ weeks:
     need: { work: 2 }
     events:
       - slot: 2
-        note: 周三傍晚：同学喊你去打球。爸爸买了你爱吃的鱼。
+        note: 周三傍晚：坐你后排的同学喊你去打球。爸爸买了你爱吃的鱼。
         opts:
           - { act: play }
           - { act: dad, bond: { dad: 1 } }
@@ -88,6 +91,6 @@ look:
   sky: '#f3dcb4'
   ground: '#b9946c'
   prop: house
-  me: '#5b7fa6'
-  people: { mom: '#c4705f', dad: '#6f7a66' }
-  cast: { me: { age: 17, pronoun: she, hair: black }, mom: { age: 44, pronoun: she, hair: black }, dad: { age: 46, pronoun: he, hair: black } }
+  me: '#4a6a85'
+  people: { mom: '#a5768a', dad: '#7f8f78' }
+  cast: { me: { age: 17, pronoun: me, hair: black }, mom: { age: 45, pronoun: she, hair: black }, dad: { age: 47, pronoun: he, hair: black } }

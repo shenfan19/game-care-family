@@ -3,16 +3,23 @@
 version: 1
 id: ward
 hard: mid
+life:
+  needs: {}
+  who: { dad: dad, mom: mom, ta: mate }
+  recall:
+    - { did: [nest, b], text: 十七岁那盘棋，爸爸说还没下完。棋盒就放在他的枕头边。 }
+    - { did: [solo, b], text: 你跟妈妈说过想家。这回，是她住到你这儿来了。 }
+    - { did: [alone, a], text: 你自己病过一场，打过一个电话。这回你知道，开口没有那么难。 }
 title: 爸爸做了手术
 who: 你三十岁
-intro: 爸爸突然进了手术室。住了几天院，医生让他出院养着，先住在你们家。妈妈跟着来了。你要上班，还要跑医院。好在有女朋友搭把手。
+intro: '爸爸突然进了手术室。住了几天院，医生让他出院养着，先住在你这儿。妈妈跟着来了。弟弟的孩子刚满月，走不开。你要上班，还要跑医院。好在有{mate:男朋友|女朋友|老同学}搭把手。'
 fact:
   text: 美国有六千三百万人在照顾家人，十个里有六个同时还在上班。
   sources:
     - { name: 美国退休人员协会，2025, url: 'https://www.aarp.org/press/releases/2025-07-24-new-report-reveals-crisis-point-for-americas-63-million-family-caregivers' }
 weekday: 15
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
-acts: { dad: 爸爸, mom: 妈妈, ta: 女朋友, run: 跑医院, work: 工作, rest: 歇着 }
+acts: { dad: 爸爸, mom: 妈妈, ta: '{mate:男朋友|女朋友|老同学}', run: 跑医院, work: 工作, rest: 歇着 }
 people:
   dad:
     name: 爸爸
@@ -31,16 +38,16 @@ people:
     ask: [妈妈把药盒看了三遍。, 「他夜里又没睡。」, 妈妈站着吃完了一碗饭。, 「单子我看不懂，你看看。」]
     say: [她说，我没事，你管你爸。, 她在沙发上打了个盹。, 她终于坐下来，吃了顿热饭。]
   ta:
-    name: 女朋友
+    name: '{mate:男朋友|女朋友|老同学}'
     start: 4
     hold: 1
     up: 2
-    far: 她回自己家住了，说让你们一家人待着。
-    ask: [「我请了半天假，换你睡。」, 「你今天吃了吗？」, 她把一杯热咖啡，放在你手边。, 「叔叔爱吃什么？」]
-    say: [她发来一句「忙完说一声」。, 她把你的手机充上了电。, 她和妈妈一起，把单子理成了三摞。]
+    far: '{mate:他|她|他}去朋友家住了两天，说让你们一家人待着。'
+    ask: [「我请了半天假，换你睡。」, 「你今天吃了吗？」, '{mate:他|她|他}把一杯热咖啡，放在你手边。', 「叔叔爱吃什么？」]
+    say: ['{mate:他|她|他}发来一句「忙完说一声」。', '{mate:他|她|他}把你的手机充上了电。', '{mate:他|她|他}和妈妈一起，把单子理成了三摞。']
 me:
   start: 3
-  tire: 1
+  tire: 2.8
   gain: { rest: 3 }
   lost: 你在医院走廊的椅子上睡着了，没人叫醒你
   say: [你在电梯里，按错了楼层。, 你记得每一种药的颜色。, 你睡了六个小时，中间没有醒。]
@@ -76,16 +83,16 @@ meters:
     limit: 2
     type: streak
     of: me
-    at: 1
+    at: 2
     end: { title: 两张床, text: 你在挂号窗口前倒了下去。这回，爸爸坐在你的床边。 }
 night_name: 夜里谁陪着
 nights:
   me: { label: 我来, me: 1 }
-  turns: { label: 和她轮流, need: ta, who: { ta: 1 } }
+  turns: { label: '和{mate:他|她|他}轮流', need: ta, who: { ta: 1 } }
   mom: { label: 妈妈陪, who: { mom: 1 } }
-help: { once: true, label: 请女朋友替你陪他走一趟、跑一次医院, sup: { walk: 1, form: 1 }, who: ta }
+help: { once: true, label: '请{mate:男朋友|女朋友|老同学}替你陪爸爸走一趟、跑一次医院', sup: { walk: 1, form: 1 }, who: ta }
 net:
-  - { from: ta, to: mom, say: 她拉着妈妈下楼，去吃了一碗馄饨。 }
+  - { from: ta, to: mom, say: '{mate:他|她|他}拉着妈妈下楼，去吃了一碗馄饨。' }
   - { from: mom, to: dad, say: 妈妈给爸爸剪指甲，一个一个剪。 }
   - { from: dad, me: 1, min: 4, say: 爸爸把被子往你身上拉了拉，以为你没醒。 }
 guest:
@@ -96,7 +103,7 @@ guest:
 weeks:
   - title: 出院
     text: 护士交代了一长串，你都记在手机里。
-    need: { walk: 3, form: 2, job: 3 }
+    need: { walk: 4, form: 3, job: 4 }
     events:
       - slot: 3
         note: 周四下午：爸爸要拆线。公司也在这个时候开会。
@@ -105,7 +112,7 @@ weeks:
           - { act: work, miss: { dad: 1 } }
   - title: 等结果
     text: 化验单还要等。谁也不提这件事。
-    need: { walk: 3, form: 2, job: 4 }
+    need: { walk: 4, form: 3, job: 4 }
     events:
       - name: 他问你
         note: 「结果是不是不好？你跟我说实话。」
@@ -113,7 +120,7 @@ weeks:
           - { label: 说一出来，就先告诉他, bond: { dad: 1 } }
           - { label: 说没事，别多想, me: 1, miss: { dad: 1 } }
       - slot: 6
-        note: 周六下午：她的生日。家里又走不开。
+        note: '周六下午：{mate:男朋友|女朋友|老同学}的生日。家里又走不开。'
         opts:
           - { act: ta, bond: { ta: 1 } }
           - { act: dad, miss: { ta: 1 } }
@@ -121,18 +128,18 @@ done: { title: 没有星号, text: 化验单上，一个星号也没有。爸爸
 badges:
   - { id: a, name: 一趟不少, text: 你陪他走完了每一趟, if: { meter_zero: walk } }
   - { id: b, name: 实话, text: 你没有瞒他, if: { choice: [1, 0, 0] } }
-  - { id: c, name: 一家人, text: 她和你们站在了一起, if: { person_min: { ta: 5 } } }
+  - { id: c, name: 一家人, text: '{mate:他|她|他}和你们站在了一起', if: { person_min: { ta: 4 } } }
   - { id: d, name: 换你睡, text: 你请人搭了把手, if: { helped: true } }
 look:
   d3:
     room: { walls: ['#e6ebe8', '#dde6e4', '#d7e0e3'], floor: '#dcd3c4', bed: '#7f94a6', bed2: '#e8eeee', sofa: '#6f8a80', units: '#bccbd0', curtain: '#a8c0c4', rug: ['#7f94a6', '#d8c79a', '#8fa89a'], props: [rail, walker, books, flowers] }
-    beds: { bed2: dad, bed: mom }
+    beds: { bed2: dad, bed: ta }
     called: { dad: bed2 }
     home: { dad: [bed2, bed2, chair], mom: [table, cook, window], ta: [sofa, table] }
     with: { dad: [walk, sit], mom: [sit], ta: [sit] }
     do: { run: [door] }
     out: { ta: [9, 18] }
-    night: { me: couch, dad: bed2lie, mom: sleep, ta: night }
+    night: { me: night, dad: bed2lie, mom: couch, ta: sleep }
     net: { 2: bed2 }
     help_act: table
     guest: { age: 60, pronoun: he, hair: white, top: '#b98d56', skin: '#cf9a6e', style: up, wear: { top: 0.1, waist: 0.16, flare: 0.07, sleeve: 0.04, collar: open, inner: '#f3ead6', trim: '#a0763f', flow: true, beard: full, shoe: '#7a5236' } }
@@ -141,4 +148,22 @@ look:
   prop: window
   me: '#4a6a85'
   people: { dad: '#7f8f78', mom: '#a5768a', ta: '#d98a6a' }
-  cast: { me: { age: 30, pronoun: he, hair: black }, dad: { age: 60, pronoun: he, hair: gray }, mom: { age: 58, pronoun: she, hair: black }, ta: { age: 29, pronoun: she, hair: brown } }
+  cast: { me: { age: 30, pronoun: me, hair: black }, dad: { age: 60, pronoun: he, hair: gray }, mom: { age: 58, pronoun: she, hair: black }, ta: { age: 31, pronoun: mate, hair: brown } }
+variants:
+  - if: { mate: false }
+    set:
+      life: { who: { ta: pal } }
+      intro: 爸爸突然进了手术室。住了几天院，医生让他出院养着，先住在你这儿。妈妈跟着来了。弟弟的孩子刚满月，走不开。你要上班，还要跑医院。好在老同学听说了，抱着一床被子来了。
+      people:
+        ta:
+          far: 老同学在楼下给你发消息，说东西放门口了。
+          ask: { 3: 「叔叔下棋还悔棋吗？」 }
+          say: { 1: 他修好了那个一直滴水的龙头，没跟你说。 }
+      help: { label: 请老同学替你陪爸爸走一趟、跑一次医院 }
+      badges: { 2: { text: 妈妈盛饭，多盛了他那一碗 } }
+      look:
+        d3:
+          beds: { bed: mom }
+          night: { mom: sleep, ta: couch }
+        people: { ta: '#5f86a8' }
+        cast: { ta: { age: 30, pronoun: he, hair: brown } }

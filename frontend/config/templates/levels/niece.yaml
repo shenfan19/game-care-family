@@ -1,0 +1,148 @@
+# Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
+# Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
+version: 1
+id: niece
+hard: light
+life:
+  needs: { child: [none] }
+  who: { kid: kid, ta: mate }
+  recall:
+    - { did: [ward, d], text: 爸爸住院那年她刚满月，弟弟走不开，你请了别人搭手。这一回，是弟弟开口请你。 }
+    - { fail: ward, text: 爸爸住院那年她刚满月，后面的事是舅舅接过去的。弟弟一直记着你扛过的那几天，说回来请你吃饭。 }
+title: 侄女来住
+who: 你三十六岁
+intro: 弟弟要出差两周，把六岁的女儿送到你们家。她带了一个箱子，箱子里一半是石头。她有一颗牙在晃，谁也不许碰。
+fact:
+  text: 孩子大约从六岁起换牙，早两年晚两年都正常。乳牙一共二十颗，够忙好几年的。
+  sources:
+    - { name: 澳大利亚维多利亚州卫生部，儿童牙齿发育, url: 'https://www.betterhealth.vic.gov.au/health/conditionsandtreatments/teeth-development-in-children' }
+weekday: 17
+slots: [周一傍晚, 周二傍晚, 周三傍晚, 周四傍晚, 周五傍晚, 周六上午, 周六下午, 周日上午, 周日下午]
+acts: { kid: 侄女, ta: '{mate:丈夫|妻子}', work: 工作, home: 她上学的事, rest: 歇着 }
+people:
+  kid:
+    name: 侄女
+    start: 3
+    hold: 1
+    up: 3
+    far: 她在给爸爸发语音，发了十一条。
+    ask: ['「{me:大伯|姑姑}，你摸摸，它在晃。」', 她在浴缸里洗石头。, 「你家为什么没有零食抽屉？」, 她问你，蜗牛有没有膝盖。, 她把沙发垫全拆了，说在造船。, 「再讲一个，最后一个，真的。」]
+    say: [她说，我爸煎的蛋是圆的。, 她把最好看的一块石头，放在了你桌上。, 她跟同学打电话，说「我们家」。]
+  ta:
+    name: '{mate:丈夫|妻子}'
+    start: 4
+    hold: 0
+    up: 2
+    far: '{mate:他|她}戴着耳机在洗碗，没听见你叫。'
+    ask: ['{mate:他|她}被派去当海盗，眼睛上贴着一块胶布。', 「蜗牛到底有没有膝盖？」, 「她睡了。我们把那集看完？」, '{mate:他|她}踩到一块石头，单脚跳着过来。']
+    say: ['{mate:他|她}说，家里怎么这么吵。', '{mate:他|她}给侄女的石头分了类，还写了标签。', '{mate:他|她}说，家里这么吵，挺好的。']
+me:
+  start: 4
+  tire: 1
+  gain: { rest: 2, kid: 1 }
+  lost: 你在她造的船上睡着了，睡了一下午
+  say: [你在公司群里，发了一条「晚安小兔子」。, 你口袋里有一片树叶、两颗扣子。, 你跟着她在路边蹲了十分钟，看一只蜗牛。]
+meters:
+  school:
+    name: 忘了的小事
+    ask: [「老师说，明天要带三片不一样的树叶。」, 作业本要签字，在书包最底下。, 她的水壶落在学校了。, 明天有体育课，运动鞋还是湿的。]
+    unit: 件
+    limit: 5
+    type: count
+    from: home
+    hurt: kid
+    end: { title: 弟弟提前回来了, text: 老师给弟弟打了三个电话。他改签了车票回来，看见女儿举着湿鞋子，笑得直不起腰。你请他吃了顿饭。 }
+  job:
+    name: 没交的活
+    ask: [「这个数字再核一下。」, 会开到一半，她探进来半个脑袋。, 「不急，周五前就行。」今天周四。]
+    unit: 份
+    limit: 7
+    type: debt
+    from: work
+    end: { title: 带着她去加班, text: 周末你带着她去公司补活。她在每个同事桌上放了一块石头。弟弟说，剩下几天让她去外地找他吧。 }
+help: { label: '请{mate:他|她}去开一趟家长会', sup: { school: 1 }, who: ta }
+net:
+  - { from: ta, to: kid, say: '{mate:他|她}趴在地上，和侄女一起找掉进沙发缝里的石头。' }
+  - { from: kid, to: ta, say: '侄女给{mate:他|她}画了一张像，胡子画得特别认真。' }
+  - { from: ta, min: 4, me: 1, say: '{mate:他|她}带侄女下楼买冰棍，让你安静地坐了半小时。' }
+guest:
+  week: 1
+  card: archimedes
+  come: 有人推开大门走进来，头发还湿着，问浴缸里那些石头是谁放的。
+  bye: 「石头放进去，水就涨上来。她六岁就知道了，我那时候多大来着？」
+weeks:
+  - title: 一箱石头
+    text: 你们把书房收拾出来给她睡。她说床很好，就是太安静了。
+    need: { school: 3, job: 2 }
+    events:
+      - name: 圆的煎蛋
+        note: 她看着盘子说：「我爸煎的是圆的。」
+        opts:
+          - { label: 再煎一个，拿碗扣着煎, bond: { kid: 1 } }
+          - { label: 说，我们家的蛋长这样, me: 0.5 }
+      - slot: 6
+        note: '周六下午：{mate:他|她}订了两张电影票。侄女问，小孩能不能坐在爆米花的位子上。'
+        opts:
+          - { label: 换成动画片，三个人去, act: kid, bond: { kid: 1, ta: 1 } }
+          - { label: 请邻居看两小时，你们俩去, act: ta, bond: { ta: 1 } }
+  - title: 那颗牙
+    text: 牙掉了。掉在馄饨里，全家找了一晚上。
+    need: { school: 3, job: 2 }
+    events:
+      - slot: 3
+        note: 周四傍晚：她在学校演一只蜗牛，全场没有台词。你有个会，也在这个时候。
+        opts:
+          - { act: kid, bond: { kid: 1 }, add: { job: 1 } }
+          - { act: work, miss: { kid: 1 } }
+      - name: 弟弟打来视频
+        note: 她钻到桌子底下，说：「你就说我不在。」
+        opts:
+          - { label: 你也钻进去，三个人在桌子底下说话, bond: { kid: 1 } }
+          - { label: 说她在洗澡，回头再打 }
+done: { title: 一只鞋, text: 弟弟来接她，她的鞋少了一只。最后在冰箱里找到了。她说，那就下周再走吧。 }
+badges:
+  - { id: a, name: 三片树叶, text: 她上学的事，一件没忘, if: { meter_zero: school } }
+  - { id: b, name: 圆的, text: 你煎出了一个圆的蛋, if: { choice: [0, 0, 0] } }
+  - { id: c, name: 没有台词的蜗牛, text: 她演蜗牛，你坐在第一排, if: { choice: [1, 0, 0] } }
+  - { id: d, name: 我们家, text: 她跟同学说「我们家」, if: { person_min: { kid: 5 } } }
+look:
+  d3:
+    room: { walls: ['#e6eee6', '#dfe9e2', '#e9e8da'], floor: '#e8d5b6', bed: '#7f98ae', bed2: '#efc36b', sofa: '#c08466', units: '#b8cbb6', curtain: '#f2d58c', rug: ['#efc36b', '#7f98ae', '#d9826a'], props: [ball, blocks, books, tv] }
+    beds: { bed2: kid, bed: ta }
+    home: { kid: [play, sofa, study, window], ta: [sofa, table, cook] }
+    with: { kid: [play, sit, teach], ta: [sit] }
+    do: { home: [study, hang] }
+    out: { kid: [8, 16], ta: [9, 18] }
+    night: { me: night, kid: bed2lie, ta: sleep }
+    net: { 0: play, 2: door }
+    help_act: door
+    guest: { age: 60, pronoun: he, hair: gray, top: '#d8cdb4', skin: '#e3b78f', style: short, wear: { top: 0.2, flare: 0.07, sleeve: 0.03, collar: open, inner: '#efe8d8', trim: '#8a5a44', beard: full, shoe: '#8a6242' } }
+  sky: '#d9e8e6'
+  ground: '#a9b98c'
+  prop: tree
+  me: '#4a6a85'
+  people: { kid: '#e0b04a', ta: '#d98a6a' }
+  cast: { me: { age: 36, pronoun: me, hair: black }, kid: { age: 6, pronoun: she, hair: black }, ta: { age: 37, pronoun: mate, hair: brown } }
+variants:
+  - if: { mate: false }
+    set:
+      life: { who: { ta: pal } }
+      intro: 弟弟要出差两周，把六岁的女儿送到你家。她带了一个箱子，箱子里一半是石头。她有一颗牙在晃，谁也不许碰。老同学听说了，天天来看热闹。
+      acts: { ta: 老同学 }
+      people:
+        ta:
+          name: 老同学
+          far: 老同学说这两天忙，过阵子再来。
+          ask: [他被派去当海盗，眼睛上贴着一块胶布。, 「蜗牛到底有没有膝盖？」, 「我带了馄饨，三个人的。」, 他踩到一块石头，单脚跳着过来。]
+          say: [他说，你家怎么这么吵。, 他给她的石头分了类，还写了标签。, 他说，你家这么吵，挺好的。]
+      help: { label: 请老同学去开一趟家长会 }
+      net:
+        0: { say: 老同学趴在地上，和她一起找掉进沙发缝里的石头。 }
+        1: { say: 她给老同学画了一张像，胡子画得特别认真。他没有胡子。 }
+        2: { say: 老同学带她下楼买冰棍，让你安静地坐了半小时。 }
+      weeks:
+        0:
+          text: 你把书房收拾出来给她睡。她说床很好，就是太安静了。
+          events: { 1: { note: 周六下午：老同学多了两张电影票。侄女问，小孩能不能坐在爆米花的位子上。, opts: { 1: { label: 请邻居看两小时，你和他去 } } } }
+        1: { text: 牙掉了。掉在馄饨里，三个人找了一晚上。 }
+      look: { d3: { beds: { bed: null }, home: { ta: [table, sofa] }, out: { ta: visit }, night: { ta: couch } }, people: { ta: '#5f86a8' }, cast: { ta: { age: 36, pronoun: he, hair: black } } }

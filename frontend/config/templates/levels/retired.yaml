@@ -2,17 +2,24 @@
 # Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
 version: 1
 id: retired
-hard: easy
+hard: light
+life:
+  needs: {}
+  who: { pa: mate, girl: kid }
+  recall:
+    - { did: [afternoon, c], text: 合唱团你还在唱，已经站到了第二排。 }
+    - { did: [newborn, a], text: 当年的尿布你一块没落下。现在换起来，手还是快。 }
+    - { fail: afternoon, text: 那年家里太静了，后来你学会了把灯都打开。现在有人一来，就把灯开开关关玩一下午。 }
 title: 搭把手
-who: 你是外婆，六十六岁
-intro: 你退休了，和老伴两个人住。血压要自己量，路要自己走。女儿在带孩子，忙不过来的时候，你去搭把手。
+who: 你六十六岁
+intro: 你退休了，和老伴两个人住。血压要自己量，路要自己走。女儿在带孩子，忙不过来的时候，你去搭把手。小家伙四岁，正在问为什么。
 fact:
   text: 在欧洲，搭手带孙辈的祖辈，各国从两成多到六成不等。奶奶外婆比爷爷外公更常带。
   sources:
     - { name: 欧洲祖辈照料研究，2023, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10519902/' }
 weekday: 15
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
-acts: { pa: 老伴, girl: 女儿, kid: 外孙, self: 顾自己, cook: 做饭, rest: 歇着 }
+acts: { pa: 老伴, girl: 女儿, kid: 小家伙, self: 顾自己, cook: 做饭, rest: 歇着 }
 people:
   pa:
     name: 老伴
@@ -20,23 +27,23 @@ people:
     hold: 1
     up: 3
     far: 老伴一个人在楼下看人下棋。
-    ask: [「我的老花镜呢？」在他头上。, 「出去走走？」, 老伴的药，数来数去少一颗。, 老伴在跟电视里的人吵架。]
-    say: [他说，你眼里只有外孙。, 他把你的水杯也倒满了。, 他买了两张去海边的票。]
+    ask: ['「我的老花镜呢？」在{mate:他|她}头上。', 「出去走走？」, 老伴的药，数来数去少一颗。, 老伴在跟电视里的人吵架。]
+    say: ['{mate:他|她}说，你眼里只有那个小家伙。', '{mate:他|她}把你的水杯也倒满了。', '{mate:他|她}买了两张去海边的票。']
   girl:
     name: 女儿
     start: 3
     hold: 0
     up: 2
-    far: 女儿说，妈，我自己能行。
-    ask: [「妈，他发烧三十八度，要不要紧？」, 「妈，你那个红烧肉怎么做的？」, 女儿靠在门框上，眼睛闭着。, 「我是不是不会当妈妈？」]
-    say: [她说，现在不这样带孩子了。, 她在你家沙发上，睡着了。, 她说，妈，你当年是怎么过来的？]
+    far: '女儿说，{me:爸|妈}，我自己能行。'
+    ask: ['「{me:爸|妈}，他发烧三十八度，要不要紧？」', '「{me:爸|妈}，你那个红烧肉怎么做的？」', 她靠在门框上，眼睛闭着。, 「我是不是不会带孩子？」]
+    say: [她说，现在不这样带孩子了。, 她在你家沙发上，睡着了。, '她说，{me:爸|妈}，你当年是怎么过来的？']
   kid:
-    name: 外孙
+    name: 小家伙
     start: 3
     hold: 1
     up: 2
-    far: 外孙躲在妈妈的腿后面。
-    ask: [「外婆，抱。」, 「外婆，这个虫子叫什么？」, 外孙把米撒了一地，在上面走。, 「外婆你有几颗牙？」]
+    far: 他躲在妈妈的腿后面。
+    ask: ['「{me:外公|外婆}，抱。」', 「这个虫子叫什么？它妈妈呢？」, 他把米撒了一地，在上面走。, '「{me:外公|外婆}你有几颗牙？」']
     say: [他要妈妈，不要你。, 他把饼干掰了一半给你。, 他睡着了，手还抓着你的手指。]
 me:
   start: 3
@@ -52,10 +59,10 @@ meters:
     limit: 3
     type: count
     from: self
-    end: { title: 换他们来, text: 你头晕，摔在了菜市场。女儿抱着孩子赶来，三个人挤在一张病床边上。 }
+    end: { title: 换他们来, text: 你头晕，在菜市场坐到了地上。女儿抱着孩子赶来，三个人挤在一张病床边上，小家伙给你吹了吹。 }
   meal:
     name: 没做的饭
-    ask: [米还没有下锅。, 老伴拿着碗，在厨房门口站着。, 女儿说晚上带孩子来吃饭。]
+    ask: [米还没有下锅。, 老伴拿着碗，在厨房门口站着。, 她说晚上带孩子来吃饭。]
     unit: 顿
     limit: 4
     type: debt
@@ -68,12 +75,12 @@ meters:
     type: streak
     of: me
     at: 1
-    end: { title: 女儿不让你来了, text: 她说，妈，你歇着。你坐在家里，听着钟响。 }
-help: { once: true, label: 叫老伴去接孩子，顺路带两个菜回来, sup: { meal: 1 }, bond: { kid: 1 }, who: pa }
+    end: { title: 她不让你来了, text: '她说，{me:爸|妈}，你歇着。你坐在家里，听着钟响。周末，她带着孩子和菜，来你家歇着。' }
+help: { once: true, label: '叫老伴去接孩子，顺路带两个菜回来', sup: { meal: 1 }, bond: { kid: 1 }, who: pa }
 net:
-  - { from: girl, to: kid, min: 3, say: 女儿给外孙讲故事。那本书，是你给她讲过的。 }
-  - { from: pa, to: kid, say: 老伴趴在地上，给外孙当大马。 }
-  - { from: girl, min: 4, me: 1, say: 女儿给你买了一双软底鞋，尺码正好。 }
+  - { from: girl, to: kid, min: 3, say: 她给孩子讲故事。那本书，是你给她讲过的。 }
+  - { from: pa, to: kid, say: '老伴趴在地上，给小家伙当大马，起来花了五分钟。' }
+  - { from: girl, min: 4, me: 1, say: 她给你买了一双软底鞋，尺码正好。 }
 guest:
   week: 1
   card: basho
@@ -85,29 +92,29 @@ weeks:
     need: { body: 2, meal: 2 }
     events:
       - slot: 3
-        note: 周四下午：外孙幼儿园放学早，女儿走不开。老伴约了你去跳舞。
+        note: 周四下午：小家伙的幼儿园放学早，他妈妈走不开。老伴约了你去跳舞。
         opts:
           - { act: kid, bond: { kid: 1, girl: 1 } }
           - { act: pa, bond: { pa: 1 }, miss: { girl: 1 } }
   - title: 发烧
-    text: 外孙发烧了。女儿两个晚上没睡。
+    text: 小家伙发烧了。他妈妈两个晚上没睡。
     need: { body: 2, meal: 2 }
     events:
       - name: 怎么退烧
-        note: 女儿的办法，跟你当年的不一样。
+        note: 她的办法，跟你当年的不一样。
         opts:
           - { label: 照她的来，你去洗毛巾, bond: { girl: 1 } }
           - { label: 说「听我的」, miss: { girl: 1 } }
       - slot: 6
-        note: 周六下午：女儿想睡一觉。你自己也走不动了。
+        note: 周六下午：她想睡一觉。你自己也走不动了。
         opts:
           - { act: kid, bond: { kid: 1, girl: 1 }, me: -1 }
           - { act: rest, miss: { kid: 1 } }
-done: { title: 两张票, text: 海边风大，老伴给你系紧了围巾。女儿发来照片，孩子在笑。 }
+done: { title: 两张票, text: 海边风大，老伴给你系紧了围巾。手机响了一下，是小家伙的照片，门牙上沾着米饭。 }
 badges:
   - { id: a, name: 血压正常, text: 你没有忘了自己, if: { meter_zero: body } }
-  - { id: b, name: 照她的来, text: 你把主意让给了女儿, if: { choice: [1, 0, 0] } }
-  - { id: c, name: 抓着手指, text: 外孙在你手边睡着了, if: { person_min: { kid: 4 } } }
+  - { id: b, name: 照她的来, text: 你把主意让给了她, if: { choice: [1, 0, 0] } }
+  - { id: c, name: 抓着手指, text: 小家伙在你手边睡着了, if: { person_min: { kid: 4 } } }
 look:
   d3:
     room: { walls: ['#eee5cf', '#e8dfca', '#e1dfcd'], floor: '#e9d2b0', bed: '#7f8f78', bed2: '#e6c06a', sofa: '#a5765a', units: '#c9ab7c', curtain: '#b9c79a', rug: ['#a5563f', '#e6c98a', '#7f8f78'], view: yard, props: [flowers, ball, blocks, radio, tv] }
@@ -122,6 +129,51 @@ look:
   sky: '#dfe6cc'
   ground: '#a3ad84'
   prop: tree
-  me: '#8a6f8f'
-  people: { pa: '#6f7a66', girl: '#c4705f', kid: '#d39a37' }
-  cast: { me: { age: 66, pronoun: she, hair: gray }, pa: { age: 68, pronoun: he, hair: white }, girl: { age: 36, pronoun: she, hair: black }, kid: { age: 4, pronoun: he, hair: black } }
+  me: '#4a6a85'
+  people: { pa: '#d98a6a', girl: '#e0b04a', kid: '#7fb0a8' }
+  cast: { me: { age: 66, pronoun: me, hair: gray }, pa: { age: 67, pronoun: mate, hair: gray }, girl: { age: 33, pronoun: she, hair: black }, kid: { age: 4, pronoun: he, hair: black } }
+variants:
+  - if: { child: [adopt] }
+    set:
+      look: { cast: { girl: { age: 35 } } }
+  - if: { mate: false }
+    set:
+      life: { who: { pa: pal } }
+      intro: 你退休了，自己住，老同学搬到了对门。血压要自己量，路要自己走。女儿在带孩子，忙不过来的时候，你去搭把手。小家伙四岁，正在问为什么。
+      acts: { pa: 老同学 }
+      people:
+        pa:
+          name: 老同学
+          far: 老同学一个人在楼下看人下棋。
+          ask: [「我的老花镜呢？」在他头上。, 「出去走走？」, 老同学来敲门，说盐用完了。他上周也没盐。, 老同学在跟你家电视里的人吵架。]
+          say: [他说，你眼里只有那个小家伙。, 他把你的水杯也倒满了。, 他买了两张去海边的票。]
+      meters:
+        meal: { ask: { 1: 老同学拿着碗，在你家厨房门口站着。 }, end: { text: 你和老同学吃了三天剩饭，两个人一起闹肚子。女儿说，往后请个人来做饭吧。 } }
+      help: { label: 叫老同学去接孩子，顺路带两个菜回来 }
+      net: { 1: { say: 老同学趴在地上，给小家伙当大马，起来花了五分钟。 } }
+      weeks:
+        0: { events: { 0: { note: 周四下午：小家伙的幼儿园放学早，他妈妈走不开。老同学约了你去跳舞，舞伴已经凑齐了。 } } }
+      done: { text: 海边风大，老同学的帽子飞了，你们俩追了半里地。手机响了一下，是小家伙的照片，门牙上沾着米饭。 }
+      look: { d3: { beds: { bed: null }, home: { pa: [sofa, chair, table] }, out: { pa: [21, 8] }, night: { pa: table } }, people: { pa: '#5f86a8' }, cast: { pa: { age: 66, pronoun: he, hair: gray } } }
+  - if: { kid: false }
+    set:
+      intro: 你退休了，和老伴两个人住。血压要自己量，路要自己走。侄女搬回了这座城市，在带孩子，忙不过来的时候，你去搭把手。小家伙四岁，正在问为什么。
+      acts: { girl: 侄女 }
+      people:
+        girl:
+          name: 侄女
+          far: '侄女说，{me:大伯|姑姑}，我自己能行。'
+          ask: { 0: '「{me:大伯|姑姑}，他发烧三十八度，要不要紧？」', 1: '「{me:大伯|姑姑}，你那个红烧肉怎么做的？」' }
+          say: { 2: 她说，那年我来住，家里是怎么受得了的？ }
+        kid:
+          ask: { 0: '「{me:大外公|姑婆}，抱。」', 3: '「{me:大外公|姑婆}你有几颗牙？」' }
+      meters:
+        body: { end: { text: 你头晕，在菜市场坐到了地上。侄女抱着孩子赶来，三个人挤在一张病床边上，小家伙给你吹了吹。 } }
+        meal: { end: { text: 老伴吃了三天剩饭，胃疼得直不起腰。侄女说，往后请个人来做饭吧。 } }
+        down: { end: { text: '她说，{me:大伯|姑姑}，你歇着。你坐在家里，听着钟响。周末，她带着孩子和菜，来你家歇着。' } }
+      net: { 0: { say: 她给孩子讲故事。讲的是一个人带着一箱石头，去别人家住了两周。 } }
+      look: { cast: { girl: { age: 36 } } }
+  - if: { kid: false, mate: false }
+    set:
+      intro: 你退休了，自己住，老同学搬到了对门。血压要自己量，路要自己走。侄女搬回了这座城市，在带孩子，忙不过来的时候，你去搭把手。小家伙四岁，正在问为什么。
+      meters: { meal: { end: { text: 你和老同学吃了三天剩饭，两个人一起闹肚子。侄女说，往后请个人来做饭吧。 } } }

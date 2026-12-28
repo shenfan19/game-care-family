@@ -640,7 +640,18 @@ body.lvopen { overflow:hidden; }
 .lvmeter.debt .mb b { background:repeating-linear-gradient(135deg, currentColor 0 2px, transparent 2px 4px); opacity:1; } .lvmeter.streak .mb { gap:5px; width:auto; } .lvmeter.streak .mb i { flex:none; width:11px; height:11px; border:1.5px solid currentColor; background:none; }
 .lvmeter.up .mb { animation:mbup .6s ease-out; } .lvmeter.up .mb u { background:#ffb347; opacity:1; animation:mbnew .6s ease-out; } @keyframes mbup { 30% { box-shadow:0 0 0 3px #c8784866; } } @keyframes mbnew { from { filter:brightness(1.6); } to { opacity:.4; } } .lvframe.ring { animation:lvring .7s ease-out 1; } @keyframes lvring { 25% { box-shadow:0 0 0 4px #b04a33; } }
 .room.iso.lvroom { margin:0; border:0; border-radius:0; background:none; isolation:isolate; overflow:hidden; height:auto; } .lvroom .scene, .lvroom .stage { transform-origin:0 0; }
-.room.iso.lvroom .cx, .room.iso.lvroom .cx.lead { transition:left 1.1s ease-in-out, top 1.1s ease-in-out; }
+.room.iso.lvroom .cx, .room.iso.lvroom .cx.lead { transition:none; }
+/* 2D 的房子：大小和位置由 level_room.js 给，步子按走过的路程迈 */
+.lvlive .room.iso.lvroom:not(.d3) { aspect-ratio:auto; flex:1 1 0; min-height:240px; width:100%; } .lvroom.pan { touch-action:none; cursor:grab; }
+.room.iso.lvroom:not(.d3) .scene { inset:auto; left:0; top:0; border-radius:0; overflow:visible; transition:none; } .room.iso.lvroom .stage { transition:none; }
+.room.iso.lvroom .scene svg image { filter:saturate(.8); } .lvroom .scene [data-at] { cursor:pointer; }
+.room.iso.lvroom .cx.walking .body { animation:stroll .44s linear infinite paused; animation-delay:var(--wk, 0s); } .room.iso.lvroom .cx.walking :is(.bean, .foot, .hand) { animation-play-state:paused; animation-delay:var(--wk, 0s); }
+.room.iso.lvroom .cx.lying .body { transform:rotate(var(--lie, 60deg)); transform-origin:50% 94%; } .lvroom .cx.lying .eyes { animation:none; transform:scaleY(.12); }
+.room.iso.lvroom .cx.away .body, .room.iso.lvroom .cx.away .nm, .room.iso.lvroom .cx[data-off=left] .nm, .room.iso.lvroom .cx[data-off=right] .nm { display:none; }
+.lvroom .cx.behind .nm { opacity:.6; }
+/* 键盘的提示：有鼠标的电脑上才有 */
+.room.iso.lvroom .cx.lvkey { width:0; height:0; transform:none; pointer-events:none; z-index:2400; } .lvkey > div { position:absolute; left:0; top:6px; transform:translateX(-50%); width:max-content; padding:3px 9px; border-radius:10px; font-size:13px; background:var(--accent); color:#fff; } .lvkey[hidden] { display:none; } .lvkey kbd { font:600 12px system-ui; padding:1px 6px; border-radius:5px; background:#ffffff; color:#3a322b; }
+.lvkeys { position:absolute; left:12px; top:8px; z-index:3; margin:0; font-size:12px; color:var(--mute); pointer-events:none; } @media (max-width:480px), (pointer:coarse) { .lvkey, .lvkeys { display:none; } }
 .room.iso.lvroom .cx .nm, .room.iso.lvroom .cx .nm .bar { display:block; } .room.iso.lvroom .cx .nm .bar { width:36px; height:4px; margin:1px auto 0; } .room.iso.lvroom .cx .nm b { color:var(--ink); } .lvto { font-weight:700; } .lvto.up { color:var(--ok); } .lvto.down { color:#c0563d; }
 .lvroom .fx { height:calc(10.4cqw * var(--fig, 1)); }
 .lvroom .cx.lvplace { pointer-events:none; } .lvroom .cx.lvplace .pops, .lvroom .cx .bubble { pointer-events:auto; }
@@ -689,7 +700,7 @@ body.lvopen { overflow:hidden; }
 .room.iso.lvroom.d3 .cx .nm { display:block; position:absolute; left:0; bottom:0; transform:translateX(-50%); width:max-content; padding:1px 7px 3px; font-size:12px; border-radius:9px; background:color-mix(in srgb, var(--card) 82%, transparent); text-shadow:none; }
 .lvroom.d3 .cx .pops { position:absolute; left:0; top:0; width:0; height:0; } .lvroom.d3 .cx .slot { left:0; bottom:26px; pointer-events:auto; } .lvroom.d3 .cx.lvplace .slot { bottom:0; }
 .lvroom.d3 .cx .fx { position:absolute; left:-34px; bottom:0; width:68px; height:68px; } .room.iso.lvroom.d3 .cx[data-off=left] .nm, .room.iso.lvroom.d3 .cx[data-off=right] .nm { display:none; }
-.lvroom.d3 .cx[data-off=left] .bubble::before { content:'◀ '; color:var(--accent); } .lvroom.d3 .cx[data-off=right] .bubble::before { content:'▶ '; color:var(--accent); }
+.lvroom .cx[data-off=left] .bubble::before { content:'◀ '; color:var(--accent); } .lvroom .cx[data-off=right] .bubble::before { content:'▶ '; color:var(--accent); }
 .room.iso.lvroom.d3 .cx.away .nm { display:none; } .lvviews { position:absolute; right:10px; top:10px; z-index:2500; display:flex; gap:4px; } .lvviews button { padding:5px 9px; font-size:13px; min-height:34px; background:color-mix(in srgb, var(--card) 88%, transparent); }
 @media (max-width:480px) { .room.iso.lvroom.d3 { height:min(94vw, 46vh); } .lvframe.d3 { padding-bottom:8px; } .lvframe.d3 .lvdock { position:relative; bottom:auto; margin-top:4px; padding:0 8px; } .lvframe.d3 .lvtl { position:sticky; bottom:0; } .lvframe.d3 .lvcardbox, .lvcardbox { position:sticky; bottom:72px; } .lvviews { top:auto; bottom:8px; } .lvviews span { display:none; } .lvviews button { min-width:38px; } }
 
@@ -722,8 +733,9 @@ body.tiopen { overflow:hidden; }
 /* 故事关的列表和相册排成几列 */
 #levels[data-view=home] .lvwrap, #levels[data-view=album] .lvwrap { max-width:1080px; }
 .lvlist { grid-template-columns:repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
-.lvcard { position:relative; padding-right:44px; } .lvno { position:absolute; right:14px; top:10px; font:italic 20px Georgia,serif; opacity:.4; }
-.lvcard.lvnow { border:2px solid var(--accent); } .lvcard .lvok { color:var(--ok); } #levels .lvcard.lvlocked { opacity:.8; background:none; border:1px dashed var(--line); } .lvlocked b { font-weight:500; }
+.lvcard { position:relative; padding-right:44px; display:flex; flex-direction:column; justify-content:flex-start; } .lvno { position:absolute; right:14px; top:10px; font:italic 20px Georgia,serif; opacity:.4; }
+.lvcard.lvnow { border:2px solid var(--accent); } .lvcard .lvok { color:var(--ok); } #levels .lvcard.lvoff { background:none; border:1px dashed var(--line); } .lvoff b { font-weight:500; }
+.lvq { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin:12px 0; padding:10px 14px; border-left:3px solid var(--accent); } .lvq > b { font-size:17px; } .lvopts { display:flex; flex-wrap:wrap; gap:6px; } .lvopts button { min-height:44px; padding:6px 16px; border-radius:22px; } .lvopts [aria-pressed=true] { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); font-weight:600; } .lvq .mute { font-size:13px; }
 /* 过一周的那一页铺满窗口：时间和红线占它们自己的高度，剩下的全给房间。太矮的窗口才上下滚 */
 #levels.lvlive .lvwrap { max-width:none; box-sizing:border-box; height:100vh; height:100dvh; min-height:560px; padding:8px 12px 10px; display:flex; flex-direction:column; }
 .lvlive .lvtop { flex:none; margin-bottom:6px; } .lvlive .lvbody { position:relative; flex:1; min-height:0; display:flex; flex-direction:column; }
@@ -733,10 +745,23 @@ body.tiopen { overflow:hidden; }
   .lvlive .lvfeed { position:absolute; right:14px; bottom:82px; z-index:4; width:min(300px, 30vw); min-height:0; margin:0; font-size:13px; text-align:right; pointer-events:none; }
   #levels.lvlive .lvfeed p { width:fit-content; margin:3px 0 0 auto; padding:2px 9px; border-radius:9px; background:color-mix(in srgb, var(--card) 84%, transparent); }
 }
-/* 2D 的房间比例不变：横着的窗口按高度定宽，竖着的按宽度定高 */
-@media (min-aspect-ratio:1/1) { .lvlive .lvframe:not(.d3) .lvroom { flex:1 1 0; min-height:0; width:auto; max-width:100%; align-self:center; } .lvlive .lvframe:not(.d3) { padding-bottom:8px; } }
-@media (max-aspect-ratio:1/1) { .lvlive .lvframe:not(.d3) .lvroom { margin-block:auto !important; } .lvlive .lvframe:not(.d3) .lvdock { margin-top:4px; } }
+.lvlive .lvframe:not(.d3) { padding-bottom:8px; }
 @media (max-width:480px) { .lvlive .lvfeed { flex:none; min-height:44px; margin-top:6px; } .lvlive .lvfeed p:nth-child(n+3) { display:none; } }
 /* 任务卡的名字放两行；手机上的长名牌和设置里的长选项收在框里 */
 .lvacts .rcard .rn { white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-height:1.15; overflow-wrap:break-word; }
 #modal select { max-width:100%; }
+
+/* 自己的家的 3D 画面：画布垫在场景的位置，小人的框照样在，只是不画小人，框的位置和大小跟着 3D 里的人 */
+.room.iso.h3d .scene { visibility:hidden; } .room.iso.h3d::after { display:none; }
+.h3c { position:absolute; inset:0; width:100%; height:100%; display:none; touch-action:pan-y; cursor:grab; background:radial-gradient(ellipse at 50% 40%, #fffaf2, #ecdfcf); } .h3c:active { cursor:grabbing; } :root[data-theme=dark] .h3c { background:radial-gradient(ellipse at 50% 40%, #4a4440, #2b2725); }
+.room.h3d .h3c { display:block; } .room:not(.h3d) :is(.h3v, .h3tip) { display:none; }
+.room.iso.h3d .cx, .room.iso.h3d .cx.lead { transform:translate(-50%, 0); transition:none; pointer-events:none; animation:none; } .room.iso.h3d .cx .bubble { pointer-events:auto; }
+.room.iso.h3d .cx .body { height:var(--bh, 40px); visibility:hidden; animation:none; } .room.iso.h3d .cx .tears { display:none; } .room.iso.h3d .cx .fx { height:var(--bh, 40px); }
+.room.iso.h3d .cx .badges { top:-20px; transform:none; } .room.iso.h3d .cx .slot { margin-bottom:0; transform:none; }
+.room.iso.h3d .cx .nm { transform:none; width:max-content; position:relative; left:50%; translate:-50% 0; padding:0 6px; border-radius:8px; background:color-mix(in srgb, var(--card) 72%, transparent); } .room.iso.h3d .cx:is(.hov, .sel) .nm { background:var(--card); box-shadow:0 0 0 2px var(--accent); }
+.room.iso.h3d .cx.behind { opacity:.55; } .room.iso.h3d .cx.gone3 { display:none; }
+.lvviews.h3v { top:46px; z-index:26; }
+.lvviews.h3v button[aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:#fff; } .h3tip { position:absolute; z-index:27; transform:translate(-50%, -100%); padding:3px 9px; border-radius:10px; font-size:13px; background:var(--accent); color:#fff; pointer-events:none; white-space:nowrap; } .h3tip[hidden] { display:none; } .h3tip kbd { font:600 12px system-ui; padding:1px 6px; border-radius:5px; background:#fff3; }
+@media (max-width:640px) { .lvviews.h3v span { display:none; } .lvviews.h3v { top:auto; bottom:8px; } }
+.lvill .lvrow { flex:1 0 100%; align-items:center; } .lvill > p, .lvill .lvfact { flex:1 0 100%; margin:0; } .lvill .lvfact ul { margin:4px 0; padding-left:20px; }
+.lvread b { font-variant-numeric:tabular-nums; } .lvread em { font-style:normal; opacity:.8; } .lvread.rd-warn em { color:#a8622b; opacity:1; } .lvread.rd-bad em { color:#a8412b; opacity:1; font-weight:600; } :root[data-theme=dark] .lvread.rd-warn em, :root[data-theme=dark] .lvread.rd-bad em { color:#f0a48c; }

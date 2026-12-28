@@ -1,0 +1,54 @@
+pack_id: care_body_opt@7
+status: draft
+checks:
+- name: decides
+  result: pass
+  detail: 'at 18:30 on lm-opt, chose extra_carbs=-20 among 3 candidates; body unchanged:
+    True'
+sources:
+- path: games/care/care_body
+  sha256: b5ec9f925a9162f196327d2a11d58b1cf22c168606fb4d9cd41b03df803dcb1e
+- path: games/care/components/day
+  sha256: 764af453cfe493b0e2df179535c62cc88fa959cc7e3999ccf6b012041452e6d6
+- path: games/care/components/daily_needs
+  sha256: 4b11e19919125a083dd4fdbd7aeb32e51253fb15d648c0ab0d66b8c56b3b6f02
+- path: games/care/components/shared_pill
+  sha256: 9f5f19125ce63a3e91c2629fdda3a409657428080fbfd959929fa632bc3a3243
+- path: games/care/components/cond_diabetes
+  sha256: 06fe5e18f1e83cb14cb4f40487275d58d49c282b09e10e3c9df14c6eb7844344
+- path: games/care/components/cond_arthritis
+  sha256: 9d1eb5e2d73b6bd78dffb73e95d9e502b17faa3c4a3e76af88496bbe97dfcf2e
+- path: games/care/components/cond_depress
+  sha256: 223820892a3892961a8c4acfeae52117b79ec39e71e51aaa89e9aef5175701bd
+- path: games/care/components/cond_toileting
+  sha256: bd5fb8c84c25d66789c590d6da61d24759cd29f2f88303f6a46fc63a5a4f5886
+- path: games/care/components/shared_temperature
+  sha256: 30b7bff348b1dde4c0d79cade17637a91b0dfb2acd490fbf73317f5e1636fe3e
+- path: games/care/components/cond_fever
+  sha256: ffbee5c6c2a6a3ff48b53b834ef73fa82d5881308bc77405180c3959209b2400
+- path: games/care/components/cond_asthma
+  sha256: b79cdd0cb936d601db836e67a835418729c089fc26b47844d5e14b94d8480395
+- path: games/care/components/cond_hypertension
+  sha256: 7c7d8b4859edb2460de9646f7e420cddbe8ae9cab617afce61b7dd971f78c924
+- path: games/care/components/cond_heart
+  sha256: ad7d930cd12b4b24ec7947d8119d9fba236de4f32f7fbf1d248ee42e4e3c903b
+- path: games/care/components/cond_forgetful
+  sha256: 1e6656956fd15726dca2a295936d35cae2fec455cdccc3f5c88badb4cd8f340f
+- path: games/care/components/cond_parkinson
+  sha256: 7c729cf91deb6beb6d5b24ffdeea4f057462f528a4508a6ecbc74286b14d6037
+- path: games/care/components/cond_stroke
+  sha256: a06e621a2d032d8ed2b29b72e129cef6088b4b3a0151f79a009af91526bafee2
+- path: games/care/components/cond_covid
+  sha256: 339d6f4b5aeb92f9a7f047f9e0918cee57bfb570df938b9ee3f1e3bde39f6e75
+- path: games/care/components/week_activity
+  sha256: e9654a4915d3bc0c7c9f81ead704b1dc1e61403b862e39964eb75649acb0b70b
+- path: games/care/components/week_fluid
+  sha256: 209030f2bfd7745b91708f70f7caa71bbd4478ee8571888288286211b2c546e7
+- path: games/care/components/week_bowel
+  sha256: 73bed0330834df7cfd581c3268b8aadc70c3983c041155f266d06c04b075c57b
+- path: games/care/components/week_bladder
+  sha256: 3b139cacc24f4473d73e9858ee60a0ffe6625cb7877f55c84a450d0eccd7df49
+- path: games/care/components/week_sleep
+  sha256: c63c97f362aadebc7eb6c974f4e8861b8081b4730959807437836b0718ad9c21
+note: 'draft: made from library files that have not been reviewed; the checks say
+  only that the pack runs as the engine does.'

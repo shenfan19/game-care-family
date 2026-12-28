@@ -1,5 +1,5 @@
 /* People for the 3D home: a body cut from round shapes, two-bone arms and legs, and a walk whose steps follow the metres walked.
-   figure(look) -> { root, height, eye, pose(name), tick(dt, moved, mood), headAt(v), firstPerson(on) }.  swaddle(look) -> the baby in a blanket. */
+   figure(look), look.height in metres -> { root, height, eye, pose(name), tick(dt, moved, mood), headAt(v), firstPerson(on) }.  swaddle(look) -> the baby in a blanket. */
 import { THREE, clamp, mix, smooth, limb, lathe, roundBox, mat, mesh, paint } from './kit.js';
 import { dress } from './wear.js';
 const HAIR = { black: '#2b2422', brown: '#5a3d2b', grey: '#b9b4ae', gray: '#b9b4ae', white: '#e4e0da', auburn: '#8a4a2f' };
@@ -68,8 +68,8 @@ function bend(m1, m2, a, b, l1, l2, pole) {
   m1.position.copy(a); m1.quaternion.setFromUnitVectors(UP, d.copy(mid).sub(a).normalize()); m2.position.copy(mid); m2.quaternion.setFromUnitVectors(UP, d.copy(end).sub(mid).normalize()); return end;
 }
 
-export function figure({ age = 33, she = false, hair = 'black', hairStyle, top = '#4d6b63', bottom, skin = '#f0c8a4', apron = null, wear = null, belly = false } = {}) {
-  const old = age >= 60, kid = age < 13, h = kid ? 0.86 + age * 0.055 : (she ? 1.62 : 1.74) - (old ? 0.06 : 0), S = h / 1.72, root = new THREE.Group(), body = new THREE.Group(); root.add(body); body.scale.setScalar(S);
+export function figure({ age = 33, she = false, hair = 'black', hairStyle, top = '#4d6b63', bottom, skin = '#f0c8a4', apron = null, wear = null, belly = false, glasses = false, beard = false, height } = {}) {
+  const old = age >= 60, kid = age < 13, h = height || 1.72, S = h / 1.72, root = new THREE.Group(), body = new THREE.Group(); root.add(body); body.scale.setScalar(S);
   const skinM = mat(skin, { roughness: 0.62 }), topM = mat(top, { map: paint.cloth([5, 5]) }), legM = mat(bottom || (she ? '#c9b3a4' : '#6d7a90'), { map: paint.cloth([4, 4]) }), hairM = mat(HAIR[hair] || hair, { roughness: 0.55 }), shoeM = mat((wear && wear.shoe) || (she ? '#e3c2b4' : '#8a7a6c')), sleeves = old || !she || !!wear;
   const wide = she ? 0.9 : 1, hipG = new THREE.Group(), chest = new THREE.Group(), head = new THREE.Group(); body.add(hipG); hipG.add(chest); chest.add(head); chest.position.y = J.chest; head.position.y = J.neck;
   const seat = mesh(lathe([[0, -0.1], [0.1, -0.095], [0.148, -0.05], [0.15, 0.02], [0.13, 0.08], [0.1, 0.1]]), legM); seat.scale.set(she ? 1.03 : 0.98, 1, 0.74); hipG.add(seat);
@@ -84,7 +84,10 @@ export function figure({ age = 33, she = false, hair = 'black', hairStyle, top =
   skull.add(mesh(new THREE.SphereGeometry(0.0125, 10, 8), skinM, [0, -0.028, r[2] * 0.985]));
   const style = hairStyle || (she ? (old ? 'bun' : 'long') : 'short'), cap = mesh(hairShape(r, style === 'up' ? 'bun' : style), hairM); if (style !== 'bald') skull.add(cap);
   if (style === 'bun') skull.add(mesh(new THREE.SphereGeometry(0.058, 16, 12), hairM, [0, 0.085, -0.15]));
-  if (style === 'long') { const t = mesh(lathe([[0, -0.25], [0.022, -0.23], [0.042, -0.14], [0.046, -0.05], [0.03, 0.03], [0, 0.05]], 14), hairM, [0, -0.09, -0.148], [0.12, 0, 0]); skull.add(t, mesh(new THREE.TorusGeometry(0.03, 0.01, 8, 16), mat('#d98d66'), [0, -0.062, -0.146], [Math.PI / 2, 0, 0])); }
+  if (style === 'curly') { const g = new THREE.SphereGeometry(1, 10, 8); for (let i = 0; i < 70; i++) { const a = i * 2.39996, y = 1 - (i + 0.5) / 70 * 1.25, q = Math.sqrt(Math.max(0, 1 - y * y)), z = Math.sin(a) * q; if (z > 0.35 && y < 0.55) continue; const m = mesh(g, hairM, [Math.cos(a) * q * r[0] * 1.08, y * r[1] * 1.08, z * r[2] * 1.08]); m.scale.setScalar(0.034 + (i % 3) * 0.004); skull.add(m); } }
+  if (beard) { const g = new THREE.SphereGeometry(1, 40, 28), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), on = z > -0.15 && y < -0.32 - 0.12 * (1 - Math.abs(x)) + Math.max(0, Math.abs(x) - 0.62) * 0.9 && !(Math.abs(x) < 0.2 && y > -0.5), k = on ? 1.075 : 0.9, jaw = y < 0 ? 1 + y * 0.17 : 1; P.setXYZ(i, x * r[0] * jaw * k, y * r[1] * k, z * r[2] * k); } g.computeVertexNormals(); skull.add(mesh(g, hairM)); }
+  if (glasses) { const m = mat('#3e3a36', { roughness: 0.35 }), box = glasses === 'square', y = -r[1] * 0.03, x = r[0] * 0.38, z = r[2] * 0.985; for (const s of [-1, 1]) { const o = mesh(new THREE.TorusGeometry(r[0] * (box ? 0.34 : 0.27), 0.0032, 6, box ? 4 : 26), m, [s * x, y, z], [0, s * 0.28, 0], false); if (box) { o.geometry.rotateZ(Math.PI / 4); o.scale.y = 0.8; } skull.add(o, mesh(new THREE.CylinderGeometry(0.0026, 0.0026, r[2] * 0.95, 5), m, [s * r[0] * 0.92, y + 0.006, r[2] * 0.4], [Math.PI / 2, 0, s * 0.12], false)); } skull.add(mesh(new THREE.CylinderGeometry(0.003, 0.003, r[0] * 0.24, 5), m, [0, y + 0.004, z + 0.006], [0, 0, Math.PI / 2], false)); }
+  if (style === 'long' || style === 'ponytail') { const t = mesh(lathe([[0, -0.25], [0.022, -0.23], [0.042, -0.14], [0.046, -0.05], [0.03, 0.03], [0, 0.05]], 14), hairM, [0, -0.09, -0.148], [0.12, 0, 0]); skull.add(t, mesh(new THREE.TorusGeometry(0.03, 0.01, 8, 16), mat('#d98d66'), [0, -0.062, -0.146], [Math.PI / 2, 0, 0])); }
   const limbs = [-1, 1].map((s) => {
     const o = { s, upper: mesh(limb(0.05 * wide + 0.003, 0.041, J.upper), topM), fore: mesh(limb(0.043, 0.031, J.fore), sleeves ? topM : skinM), hand: new THREE.Group(), thigh: mesh(limb(0.082, 0.06, J.thigh), legM), shin: mesh(limb(0.06, 0.043, J.shin), legM), foot: mesh(roundBox(0.094, 0.07, 0.235, 0.034, 3), shoeM) };
     o.hand.add(mesh(new THREE.SphereGeometry(0.037, 14, 12), skinM, [0, 0.03, 0]), mesh(limb(0.012, 0.011, 0.035, 8), skinM, [-s * 0.022, 0.022, 0.016], [0.5, 0, s * 0.7])); o.hand.children[0].scale.set(0.82, 1.2, 0.62);

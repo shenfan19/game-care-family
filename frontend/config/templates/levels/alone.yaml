@@ -1,0 +1,130 @@
+# Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
+# Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
+version: 1
+id: alone
+hard: light
+life:
+  needs: { mate: [false] }
+  who: { mom: mom, pal: pal }
+  recall:
+    - { did: [solo, a], text: 你早就会做一菜一汤了，只是最近懒得开火。 }
+    - { did: [solo, b], text: 你跟妈妈说过想家。后来她来电话，总是先问你想吃什么。 }
+    - { fail: solo, text: 刚搬出来那年，你有一周没撑住。这回你在抽屉里备了药，忘了放在哪一格。 }
+title: 一个人过
+who: 你二十七岁
+intro: 老同学换了工作，搬去两站以外，薄荷留给了你。屋子一下子大了，电视想看哪个台就看哪个台。再过两周就是年，偏偏这时候，你发烧了。
+fact:
+  text: 一百年前，在挪威和瑞典，一个人住的家还很少见。今天，将近一半的家里只住着一个人。
+  sources:
+    - { name: 用数据看世界, url: 'https://ourworldindata.org/living-alone' }
+weekday: 15
+slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
+acts: { pal: 老同学, mom: 妈妈, self: 顾自己, work: 工作, rest: 睡觉 }
+people:
+  pal:
+    name: 老同学
+    start: 3
+    hold: 0
+    up: 2
+    far: 老同学问你在不在，你隔了一天才回。
+    ask: [「薄荷还活着吗？拍一张。」, 「我路过，上来喝口水。」他住在两站以外。, 「你说话怎么像鸭子？」, 老同学来还螺丝刀，是你的那把。, 「楼下面馆涨价了，气人。」]
+    say: [他发来三个问号。, 他把体温计甩了甩，递给你。, 他把备用钥匙挂在了自己的钥匙圈上。]
+  mom:
+    name: 妈妈
+    start: 3
+    hold: 0
+    up: 2
+    far: 妈妈把那床厚被子拿出来，又放了回去。
+    ask: [「今年哪天到家？」, 妈妈来了，拎着半只鸡。, 「声音不对。你是不是病了？」, 「多大了，还不穿秋裤。」, 妈妈摸了摸你的额头，又摸了摸自己的。]
+    say: [她说，忙就别回来了，票也贵。, 她把你爱吃的菜，写了一张单子。, 她把你的房间收拾好了，枕头晒了两遍。]
+me:
+  start: 3
+  tire: 1
+  gain: { rest: 2, self: 1 }
+  lost: 你裹着被子，分不清是早上还是晚上
+  say: [你跟薄荷说了一会儿话。, 你端着一碗粥，看完了一部老电影。, 你一觉睡醒，嗓子不疼了，想唱歌。]
+meters:
+  care:
+    name: 硬扛着的时候
+    ask: [水杯空了一上午。, 药在桌上，忘了吃没吃。, 早饭和午饭，并成了一顿晚饭。, 你咳了一夜，枕头边全是纸团。, 体温计在抽屉最里面，你懒得拿。]
+    unit: 次
+    limit: 4
+    type: count
+    from: self
+    end: { title: 打不开的药瓶, text: 你烧得手发软，半夜和一个药瓶较劲。邻居听见动静，敲开门，陪你去挂了急诊。 }
+  job:
+    name: 没交的活
+    ask: [「年前能收个尾吗？」, 组长发来一个「在？」, 大家都在抢票，活抢到了你这儿。]
+    unit: 份
+    limit: 6
+    type: debt
+    from: work
+    end: { title: 高铁上的年, text: 你在高铁上改表格，改过了四个省。下车的时候，妈妈说，电脑给我拎。 }
+  down:
+    name: 你连着累垮
+    unit: 周
+    limit: 2
+    type: streak
+    of: me
+    at: 1
+    end: { title: 提前回家, text: 妈妈来接你，把你和薄荷一起带回了家。年还没到，饺子先煮上了。 }
+help: { once: true, label: 给老同学打个电话，说你起不来, sup: { care: 1 }, who: pal }
+net:
+  - { from: mom, sup: { care: 1 }, say: 妈妈走了以后，你发现药按早中晚分好了，装在三个小碗里。 }
+  - { from: pal, me: 1, say: 老同学坐在地上打游戏，说你睡你的，我就待一会儿。 }
+  - { from: pal, to: mom, min: 4, say: 老同学跟妈妈报了个平安。妈妈说，你也早点回家。 }
+guest:
+  week: 1
+  card: dickinson
+  come: 有人推开大门走进来，一身白衣裳，先去看了看窗台上的薄荷。
+  bye: 「一个人待着，屋子也可以很满。」
+weeks:
+  - title: 三十八度五
+    text: 体温计上写着三十八度五。家里很安静，烧水壶响的时候，你自己吓了一跳。
+    need: { care: 4, job: 2 }
+    events:
+      - name: 妈妈打来电话
+        note: 「你声音怎么了？」
+        opts:
+          - { label: 说有点发烧, bond: { mom: 1 } }
+          - { label: 说刚睡醒, miss: { mom: 1 } }
+      - slot: 5
+        note: 周六上午：老同学拎着两碗面来了，说要看着你吃完。你还有一份活没交。
+        opts:
+          - { act: pal, bond: { pal: 1 } }
+          - { act: work, miss: { pal: 1 } }
+  - title: 回家过年
+    text: 烧退了，票也抢到了，是站票。周日中午，一家人吃年饭。
+    need: { care: 3, job: 3 }
+    events:
+      - slot: 3
+        note: 周四下午：老同学相亲回来，有一肚子话要说。你困得眼睛都睁不开。
+        opts:
+          - { act: pal, bond: { pal: 1 } }
+          - { act: rest }
+      - name: 大姨问
+        note: 年饭吃到一半。「有对象了没有？」一桌人的筷子都停了。
+        opts:
+          - { label: 说一个人过得挺好, bond: { mom: 1 } }
+          - { label: 说这条鱼真鲜, me: 1 }
+done: { title: 半格冰箱, text: 妈妈给你塞了一箱饺子。你把冰箱腾出半格，又给老同学发了条消息：来拿。 }
+badges:
+  - { id: a, name: 开了口, text: 你病了，给人打了电话, if: { helped: true } }
+  - { id: b, name: 一个人挺好, text: 你当着一桌人说了, if: { choice: [1, 1, 0] } }
+  - { id: c, name: 备用钥匙, text: 有个人随时能进你的门, if: { person_min: { pal: 4 } } }
+look:
+  d3:
+    room: { walls: ['#e9ebe6', '#e1e6e4', '#dbe1e4'], floor: '#e2d3bf', bed: '#5f7d94', bed2: '#c9b48a', sofa: '#8b8f86', units: '#c7cdc8', curtain: '#9fb5a8', rug: ['#6d8a7d', '#d9c48f', '#8aa2b5'], props: [books, radio, flowers, tv] }
+    beds: {}
+    home: { mom: [cook, table, hang], pal: [sofa, window] }
+    with: { mom: [sit], pal: [sit] }
+    do: { self: [table, sofa] }
+    out: { mom: visit, pal: visit }
+    night: { me: night, mom: bed2lie, pal: couch }
+    guest: { age: 35, pronoun: she, hair: brown, top: '#f3f0e8', skin: '#f6dcc6', style: up, wear: { top: 0.06, waist: 0.162, flare: 0.09, folds: 0.012, collar: white, inner: '#fbf9f3', trim: '#e2dccd', cuff: true, shoe: '#4a3a30' } }
+  sky: '#cfdde6'
+  ground: '#a9b0a6'
+  prop: window
+  me: '#4a6a85'
+  people: { mom: '#a5768a', pal: '#5f86a8' }
+  cast: { me: { age: 27, pronoun: me, hair: black }, mom: { age: 55, pronoun: she, hair: black }, pal: { age: 27, pronoun: he, hair: brown } }

@@ -1,0 +1,267 @@
+{
+ "arthritis_advanced": {
+  "overrides": {
+   "has_arthritis": 1,
+   "ar_k": 0.07,
+   "ar_flare_gain": 1.6
+  },
+  "seed": null,
+  "source": "games/care/people/arthritis_advanced"
+ },
+ "arthritis_mild": {
+  "overrides": {
+   "has_arthritis": 1,
+   "ar_k": 0.035,
+   "ar_flare_gain": 0.8,
+   "ar_base10": 0.8,
+   "ar_care10": 3.0,
+   "joint_pain": 2.4
+  },
+  "seed": null,
+  "source": "games/care/people/arthritis_mild"
+ },
+ "asthma_advanced": {
+  "overrides": {
+   "has_asthma": 1,
+   "as_base": 26.0,
+   "as_night": 28.0,
+   "as_play": 18.0,
+   "as_risk_gain": 1.7,
+   "as_tight": 18.0,
+   "breath_ease": 84.0
+  },
+  "seed": null,
+  "source": "games/care/people/asthma_advanced"
+ },
+ "asthma_mild": {
+  "overrides": {
+   "has_asthma": 1,
+   "as_risk_gain": 1.4
+  },
+  "seed": null,
+  "source": "games/care/people/asthma_mild"
+ },
+ "covid_advanced": {
+  "overrides": {
+   "has_covid": 1,
+   "bt_sick": 0.95,
+   "body_temp": 38.1,
+   "cv_usual": 96.0,
+   "cv_dip": 4.2,
+   "cv_fever": 1.8,
+   "cv_risk_gain": 1.6,
+   "spo2": 95.5
+  },
+  "seed": null,
+  "source": "games/care/people/covid_advanced"
+ },
+ "covid_mild": {
+  "overrides": {
+   "has_covid": 1,
+   "bt_sick": 0.95,
+   "body_temp": 37.8,
+   "cv_risk_gain": 1.3
+  },
+  "seed": null,
+  "source": "games/care/people/covid_mild"
+ },
+ "depress_advanced": {
+  "overrides": {
+   "has_depress": 1,
+   "dp_k": 0.055
+  },
+  "seed": null,
+  "source": "games/care/people/depress_advanced"
+ },
+ "depress_mild": {
+  "overrides": {
+   "has_depress": 1,
+   "dp_k": 0.028
+  },
+  "seed": null,
+  "source": "games/care/people/depress_mild"
+ },
+ "diabetes_advanced": {
+  "overrides": {
+   "has_diabetes": 1,
+   "dm_sens": 0.3,
+   "dm_risk_gain": 1.9,
+   "dm_glucose": 165.0,
+   "dm_avg": 165.0
+  },
+  "seed": null,
+  "source": "games/care/people/diabetes_advanced"
+ },
+ "diabetes_mild": {
+  "overrides": {
+   "has_diabetes": 1,
+   "dm_sens": 0.7,
+   "dm_glucose": 125.0,
+   "dm_avg": 125.0
+  },
+  "seed": null,
+  "source": "games/care/people/diabetes_mild"
+ },
+ "fever_advanced": {
+  "overrides": {
+   "has_fever": 1,
+   "bt_sick": 0.95,
+   "body_temp": 38.2,
+   "fv_len_h": 104.0,
+   "fv_rise": 2.0,
+   "fv_swing": 0.7,
+   "fv_risk_gain": 2.0
+  },
+  "seed": null,
+  "source": "games/care/people/fever_advanced"
+ },
+ "fever_mild": {
+  "overrides": {
+   "has_fever": 1,
+   "bt_sick": 0.95,
+   "body_temp": 37.7,
+   "fv_len_h": 80.0,
+   "fv_rise": 1.3,
+   "fv_swing": 0.5,
+   "fv_risk_gain": 1.5
+  },
+  "seed": null,
+  "source": "games/care/people/fever_mild"
+ },
+ "forgetful_advanced": {
+  "overrides": {
+   "has_forgetful": 1,
+   "fg_clear": 66.0,
+   "fg_sundown": 22.0,
+   "fg_settle_k": 0.045,
+   "fg_risk_gain": 1.7,
+   "clarity": 64.0
+  },
+  "seed": null,
+  "source": "games/care/people/forgetful_advanced"
+ },
+ "forgetful_mild": {
+  "overrides": {
+   "has_forgetful": 1,
+   "fg_risk_gain": 1.3
+  },
+  "seed": null,
+  "source": "games/care/people/forgetful_mild"
+ },
+ "heart_advanced": {
+  "overrides": {
+   "has_heart": 1,
+   "hf_retain": 0.8,
+   "hf_risk_base": 0.27,
+   "hf_risk_gain": 1.05,
+   "heart_risk": 0.35,
+   "hf_fluid": 1.6,
+   "hf_weight": 63.6
+  },
+  "seed": null,
+  "source": "games/care/people/heart_advanced"
+ },
+ "heart_mild": {
+  "overrides": {
+   "has_heart": 1
+  },
+  "seed": null,
+  "source": "games/care/people/heart_mild"
+ },
+ "hypertension_advanced": {
+  "overrides": {
+   "has_hypertension": 1,
+   "ht_untreated": 172.0,
+   "ht_drop": 22.0,
+   "ht_risk_gain": 1.7,
+   "bp_systolic": 154.0
+  },
+  "seed": null,
+  "source": "games/care/people/hypertension_advanced"
+ },
+ "hypertension_mild": {
+  "overrides": {
+   "has_hypertension": 1,
+   "ht_untreated": 148.0,
+   "ht_risk_gain": 1.3,
+   "bp_systolic": 139.0
+  },
+  "seed": null,
+  "source": "games/care/people/hypertension_mild"
+ },
+ "parkinson_advanced": {
+  "overrides": {
+   "has_parkinson": 1,
+   "pk_on": 76.0,
+   "pk_off": 32.0,
+   "pk_tau_h": 3.5,
+   "pk_risk_gain": 1.6,
+   "pk_mobility": 55.0
+  },
+  "seed": null,
+  "source": "games/care/people/parkinson_advanced"
+ },
+ "parkinson_mild": {
+  "overrides": {
+   "has_parkinson": 1,
+   "pk_risk_gain": 1.3
+  },
+  "seed": null,
+  "source": "games/care/people/parkinson_mild"
+ },
+ "paternal_grandpa": {
+  "overrides": {
+   "has_diabetes": 1,
+   "dm_sens": 0.4,
+   "dm_glucose": 150.0,
+   "dm_avg": 150.0
+  },
+  "seed": 1951,
+  "source": "games/care/people/paternal_grandpa"
+ },
+ "stage_child": {
+  "overrides": {
+   "k_hunger": 0.1
+  },
+  "seed": null,
+  "source": "games/care/people/stage_child"
+ },
+ "stage_infant": {
+  "overrides": {
+   "k_hunger": 0.22,
+   "k_water_loss": 0.1,
+   "k_rest": 0.12
+  },
+  "seed": null,
+  "source": "games/care/people/stage_infant"
+ },
+ "stage_toddler": {
+  "overrides": {
+   "k_hunger": 0.15,
+   "k_rest": 0.08
+  },
+  "seed": null,
+  "source": "games/care/people/stage_toddler"
+ },
+ "stroke_advanced": {
+  "overrides": {
+   "has_stroke": 1,
+   "st_ceiling": 68.0,
+   "st_risk_gain": 1.7,
+   "st_ability": 34.0,
+   "st_function": 32.0
+  },
+  "seed": null,
+  "source": "games/care/people/stroke_advanced"
+ },
+ "stroke_mild": {
+  "overrides": {
+   "has_stroke": 1,
+   "st_risk_gain": 1.3,
+   "st_ability": 64.0,
+   "st_function": 62.0
+  },
+  "seed": null,
+  "source": "games/care/people/stroke_mild"
+ }
+}

@@ -1,27 +1,35 @@
 # Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
 # Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
+# Written for a lead who is pregnant herself; the variant carry: mate is the home where the partner is.
 version: 1
 id: expecting
 hard: mid
+life:
+  needs: { child: [born] }
+  who: { ta: mate, mom: mom }
+  recall:
+    - { did: [ward, b], text: 爸爸手术那年，你跟他说了实话。这回的实话，先只说给妈妈听。 }
+    - { did: [ward, d], text: 爸爸手术那年，你请人搭过手。这回也用得上。 }
+    - { fail: ward, text: 爸爸手术那年太累，你没撑住。现在他在电话里说，这回换你躺着。 }
 title: 两条杠
-who: 你三十二岁，她怀孕了
-intro: 你们结婚第二年，她怀孕两个月。她闻不了油烟，早上吐，下午困，还在上班。家里的事，先归你。
+who: 你三十二岁，怀孕了
+intro: '你们结婚第二年，你怀孕两个月。你闻不了油烟，早上吐，下午困，还在上班。家里的事，{mate:他|她|老同学}抢着做，做得不太像样。'
 fact:
   text: 十位孕妇里，大约有七位会恶心或呕吐。这个数来自十三个国家、九万多人的研究汇总。
   sources:
     - { name: 孕期恶心呕吐的荟萃分析，2013, url: 'https://pubmed.ncbi.nlm.nih.gov/23863575/' }
 weekday: 15
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
-acts: { wife: 妻子, mom: 妈妈, cook: 做她吃得下的, home: 家务, work: 工作, rest: 歇着 }
+acts: { ta: '{mate:丈夫|妻子|老同学}', mom: 妈妈, cook: 找吃得下的, home: 家务, work: 工作, rest: 歇着 }
 people:
-  wife:
-    name: 妻子
+  ta:
+    name: '{mate:丈夫|妻子|老同学}'
     start: 3
     hold: 2
     up: 3
-    far: 她背对着你躺着，灯没有关。
-    ask: [「谁在煎鱼？」她捂着嘴。, 「我想吃小时候那种酸梅。」, 她把裤子的扣子，松开了一颗。, 「你说，像你还是像我？」, 「我今天在地铁上哭了。」, 她抱着垃圾桶，朝你摆手。]
-    say: [她说，你不懂。, 她吃下了半碗白粥。, 她把你的手，放在了肚子上。]
+    far: '{mate:他|她|老同学}在阳台上站了很久，进来的时候没说话。'
+    ask: [「香皂我也换了，没味道的。」, 「你说，会像谁？」, '{mate:他|她|老同学}拎回来三种酸梅，让你挑。', 「你坐着，我来。」锅盖掉在了地上。, '{mate:他|她|老同学}在看一本讲怀孕的书，折了很多角。', 「书上说，它现在有一颗蓝莓那么大。」]
+    say: ['「多喝热水。」{mate:他|她|老同学}说。', '{mate:他|她|老同学}学会了煮白粥，不糊底的那种。', '{mate:他|她|老同学}把耳朵贴在你肚子上，说听见了。其实是你饿了。']
   mom:
     name: 妈妈
     start: 3
@@ -32,31 +40,30 @@ people:
     say: [她说，你们年轻人有你们的主意。, 她问清楚了，才把东西寄来。, 她学会了先敲门。]
 me:
   start: 3
-  tire: 1
+  tire: 2.6
   gain: { rest: 3 }
   lost: 你靠着洗衣机，睡着了
-  say: [你闻着自己的外套，去楼道里换了一件。, 你在便利店里，找一种没听过的饼干。, 你在她旁边，睡得很沉。]
+  say: [你抱着垃圾桶，坐在卫生间的地上。, 你在便利店里，找一种没听过的饼干。, 你睡了一个午觉，醒来居然饿了。]
 meters:
   meal:
-    name: 她没吃上
-    ask: [她吐完了，肚子是空的。, 「有没有不带味道的？」, 粥凉了，她又饿了。, 她忽然想吃冰的。]
+    name: 你没吃上
+    ask: [你吐完了，肚子是空的。, 什么都有味道，连白开水也有。, 粥凉了，你又饿了。, 你忽然想吃冰的。]
     unit: 顿
     limit: 4
     type: count
     from: cook
-    hurt: wife
-    end: { title: 输液室, text: 她连水也喝不进去了。你们在输液室坐了一夜。护士说，早该来的。 }
+    end: { title: 输液室, text: '你连水也喝不进去了。{mate:他|她|老同学}陪你在输液室坐了一夜。护士说，早该来的。' }
   home:
     name: 攒下的家务
-    ask: [厨房里有味道，她进不去。, 垃圾要在她起床前倒掉。, 她的衣服，换了一件又一件。]
+    ask: [厨房里有味道，你进不去。, 垃圾袋立在门口，你憋着气绕过去。, 你的衣服，换了一件又一件。]
     unit: 份
     limit: 5
     type: debt
     from: home
-    end: { title: 她自己去擦了, text: 你回来的时候，她跪在厨房的地上擦油烟机。你们都没有说话。 }
+    end: { title: 半夜的油烟机, text: 你闻着油烟味睡不着，半夜起来擦油烟机，擦一会儿，吐一会儿。第二天，妈妈搬来住了几天。 }
   job:
     name: 没交的活
-    ask: [「下周能出差吗？」, 要给家里多挣一点，活接多了。, 邮件标题里写着「再次提醒」。]
+    ask: [「下周能出差吗？」, 会开到一半，你跑出去了两次。, 邮件标题里写着「再次提醒」。]
     unit: 份
     limit: 6
     type: debt
@@ -68,17 +75,17 @@ meters:
     limit: 2
     type: streak
     of: me
-    at: 1
-    end: { title: 她来照顾你, text: 你烧到三十九度。她忍着恶心，给你煮了一碗面。 }
-night_name: 她夜里醒了
+    at: 2
+    end: { title: 一碗咸面, text: '你烧到三十九度，请了两周假。{mate:他|她|老同学}给你煮了一碗面，盐放多了。你全吃完了。' }
+night_name: 你夜里醒了，想吐
 nights:
-  me: { label: 起来陪她, me: 1 }
-  half: { label: 递杯水，接着睡, who: { wife: 1 } }
+  me: { label: 自己悄悄起来, me: 1 }
+  half: { label: '叫醒{mate:他|她|老同学}，倒杯水', who: { ta: 1 } }
 help: { once: true, label: 请妈妈来做两顿清淡的, sup: { meal: 2 }, who: mom }
 net:
-  - { from: mom, to: wife, say: 妈妈给她寄来一包陈皮，纸条上写着怎么泡。 }
-  - { from: wife, me: 1, say: 她把你的闹钟调晚了半个小时。 }
-  - { from: wife, to: mom, min: 4, say: 她给妈妈发了一张检查的照片，妈妈设成了桌面。 }
+  - { from: mom, to: ta, say: '妈妈寄来一包陈皮，在电话里教{mate:他|她|老同学}怎么泡。' }
+  - { from: ta, me: 1, say: '{mate:他|她|老同学}把你的闹钟调晚了半个小时。' }
+  - { from: ta, to: mom, min: 4, say: '{mate:他|她|老同学}给妈妈发了一张检查的照片，妈妈设成了桌面。' }
 guest:
   week: 1
   card: scheherazade
@@ -87,50 +94,131 @@ guest:
 weeks:
   - title: 先不说
     text: 除了妈妈，谁也没告诉。你们说好了，满三个月再说。你在电梯里一个人笑。
-    need: { meal: 3, home: 2, job: 3 }
-    events:
-      - slot: 3
-        note: 周四下午：她第一次产检。你下午要汇报。
-        opts:
-          - { act: wife, bond: { wife: 1 }, add: { job: 1 } }
-          - { act: work, miss: { wife: 1 } }
-  - title: 吐得最厉害
-    text: 冰箱门一开，她就要跑。
     need: { meal: 4, home: 2, job: 3 }
     events:
-      - name: 她说，不想上班了
-        note: 她坐在床边，鞋穿了一只。
+      - slot: 3
+        note: '周四下午：第一次产检，{mate:他|她|老同学}请好了假。你下午还有个汇报。'
         opts:
-          - { label: 陪她想一想, bond: { wife: 1 }, me: -1 }
-          - { label: 替她请一天假, me: 1 }
-  - title: 听见了
-    text: 检查室里很暗。你们听见了心跳，快得像一匹小马在跑。
-    need: { meal: 3, home: 2, job: 3 }
+          - { act: ta, bond: { ta: 1 }, add: { job: 1 } }
+          - { act: work, miss: { ta: 1 } }
+  - title: 冰箱门一开
+    text: 这周吐得最厉害，冰箱门一开，你就要跑。周末还有一次检查，听说能听见心跳。
+    need: { meal: 5, home: 3, job: 3 }
     events:
-      - slot: 6
-        note: 周六下午：她想去看小衣服。妈妈也说要来。
+      - name: 不想上班了
+        note: '你坐在床边，鞋穿了一只。{mate:他|她|老同学}拿着另一只，蹲在那儿等。'
         opts:
-          - { act: wife, bond: { wife: 1 }, miss: { mom: 1 } }
-          - { act: mom, bond: { mom: 1 }, miss: { wife: 1 } }
-done: { title: 一张黑白照片, text: 照片上只有很小的一团。你们看了一个晚上。 }
+          - { label: '跟{mate:他|她|老同学}说一说', bond: { ta: 1 }, me: -1 }
+          - { label: 请一天假，接着睡, me: 1, add: { job: 1 } }
+      - slot: 6
+        note: '周六下午：{mate:他|她|老同学}想去看小衣服。妈妈也说要来。'
+        opts:
+          - { act: ta, bond: { ta: 1 }, miss: { mom: 1 } }
+          - { act: mom, bond: { mom: 1 }, miss: { ta: 1 } }
+done: { title: 一张黑白照片, text: 检查室里很暗。你们听见了心跳，快得像一匹小马在跑。照片上只有很小的一团，你们看了一个晚上。 }
 badges:
-  - { id: a, name: 半碗白粥, text: 她每一顿都吃上了, if: { meter_zero: meal } }
-  - { id: b, name: 在走廊里等, text: 第一次产检，你在, if: { choice: [0, 0, 0] } }
-  - { id: c, name: 手放在这儿, text: 她把你的手，放在了肚子上, if: { person_min: { wife: 4 } } }
+  - { id: a, name: 半碗白粥, text: 你每一顿都吃上了, if: { meter_zero: meal } }
+  - { id: b, name: 第一次产检, text: 两个人一起去的, if: { choice: [0, 0, 0] } }
+  - { id: c, name: 其实是饿了, text: '{mate:他|她|老同学}天天来听你的肚子', if: { person_min: { ta: 4 } } }
 look:
   d3:
     room: { walls: ['#f1e7dc', '#ece4d8', '#e4e2d6'], floor: '#ecd9c0', bed: '#a9bfae', bed2: '#efe0c0', sofa: '#c2917a', units: '#d8d2c0', curtain: '#cfdcc4', rug: ['#a9bfae', '#efd9a5', '#c2917a'], props: [flowers, books, radio] }
-    beds: { bed: wife }
-    home: { wife: [bed, sofa, window, chair], mom: [table, chair] }
-    with: { wife: [sit], mom: [sit] }
-    out: { wife: [9, 17], mom: visit }
-    night: { me: night, wife: sleep, mom: bed2lie }
+    beds: { bed: ta }
+    home: { ta: [sofa, window, chair, cook], mom: [table, chair] }
+    with: { ta: [sit], mom: [sit] }
+    out: { ta: [9, 18], mom: visit }
+    night: { me: night, ta: sleep, mom: couch }
     net: { 1: window }
     help_act: cook
     guest: { age: 27, pronoun: she, hair: black, top: '#c98f45', skin: '#e2b48c', style: up, wear: { top: 0.06, flare: 0.07, sleeve: 0.05, collar: open, inner: '#efe3c8', trim: '#8a4a34', belt: '#8a4a34', sprig: '#f3d9a0', hat: veil, hat_color: '#dcae6a', tie: '#c79a3e', carry: [lamp], shoe: '#9a5a3a' } }
   sky: '#f1dfcb'
   ground: '#b7a084'
   prop: window
-  me: '#4f7a6b'
-  people: { wife: '#d98a8a', mom: '#8f86a8' }
-  cast: { me: { age: 32, pronoun: he, hair: black }, wife: { age: 31, pronoun: she, hair: black }, mom: { age: 59, pronoun: she, hair: gray } }
+  me: '#4a6a85'
+  people: { ta: '#d98a6a', mom: '#a5768a' }
+  cast: { me: { age: 32, pronoun: me, hair: black }, ta: { age: 33, pronoun: mate, hair: brown }, mom: { age: 60, pronoun: she, hair: gray } }
+variants:
+  - if: { carry: mate }
+    set:
+      who: 你三十二岁，她怀孕了
+      intro: 你们结婚第二年，她怀孕两个月。她闻不了油烟，早上吐，下午困，还在上班。家里的事，先归你。
+      life:
+        recall: { 2: { text: 爸爸手术那年太累，你没撑住。这回她说，累了就说，别硬扛。 } }
+      acts: { cook: 做她吃得下的 }
+      people:
+        ta:
+          far: 她背对着你躺着，灯没有关。
+          ask: [「谁在煎鱼？」她捂着嘴。, 「我想吃小时候那种酸梅。」, 她把裤子的扣子，松开了一颗。, 「你说，像你还是像我？」, 「我今天在地铁上哭了。」, 她抱着垃圾桶，朝你摆手。]
+          say: [她说，你不懂。, 她吃下了半碗白粥。, 她把你的手，放在了肚子上。]
+      me:
+        say: [你闻着自己的外套，去楼道里换了一件。, 你在便利店里，找一种没听过的饼干。, 你在她旁边，睡得很沉。]
+      meters:
+        meal:
+          name: 她没吃上
+          ask: [她吐完了，肚子是空的。, 「有没有不带味道的？」, 粥凉了，她又饿了。, 她忽然想吃冰的。]
+          hurt: ta
+          end: { text: 她连水也喝不进去了。你们在输液室坐了一夜。护士说，早该来的。 }
+        home:
+          ask: [厨房里有味道，她进不去。, 垃圾要在她起床前倒掉。, 她的衣服，换了一件又一件。]
+          end: { title: 她自己去擦了, text: 你回来的时候，她跪在厨房的地上擦油烟机。你们都没有说话。 }
+        job:
+          ask: { 1: 要给家里多挣一点，活接多了。 }
+        down:
+          end: { title: 她来照顾你, text: 你烧到三十九度。她忍着恶心，给你煮了一碗面。 }
+      night_name: 她夜里醒了
+      nights: { me: { label: 起来陪她 }, half: { label: 递杯水，接着睡 } }
+      net:
+        0: { say: 妈妈给她寄来一包陈皮，纸条上写着怎么泡。 }
+        1: { say: 她把你的闹钟调晚了半个小时。 }
+        2: { say: 她给妈妈发了一张检查的照片，妈妈设成了桌面。 }
+      weeks:
+        0:
+          events: { 0: { note: 周四下午：她第一次产检。你下午要汇报。 } }
+        1:
+          text: 这周她吐得最厉害，冰箱门一开，她就要跑。周末还有一次检查，听说能听见心跳。
+          events:
+            0: { name: 她说，不想上班了, note: 她坐在床边，鞋穿了一只。, opts: { 0: { label: 陪她想一想 }, 1: { label: 替她请一天假，你也留下 } } }
+            1: { note: 周六下午：她想去看小衣服。妈妈也说要来。 }
+      badges:
+        0: { text: 她每一顿都吃上了 }
+        1: { text: 你在走廊里等 }
+        2: { name: 手放在这儿, text: 她把你的手，放在了肚子上 }
+      look:
+        d3: { home: { ta: [bed, sofa, window, chair] }, out: { ta: [9, 17] } }
+  - if: { mate: false }
+    set:
+      life:
+        who: { ta: pal }
+        recall: { 2: { text: 爸爸手术那年太累，你没撑住。现在他在电话里说，这回换你躺着，你妈我给你派过去了。 } }
+      intro: 你想了很久，决定自己要这个孩子。现在两个月，你闻不了油烟，早上吐，下午困，还在上班。妈妈住过来了，老同学下了班也来，两个人都不许你进厨房，菜常常糊了。
+      people:
+        ta:
+          far: 老同学问你要不要带东西，你没回。
+          ask: { 0: 「我今天没喷香水，放心。」老同学从来不喷香水。, 1: 「你说，叫我舅舅还是叔叔？」, 4: 老同学在看一本讲怀孕的书，看得脸都红了。 }
+          say: { 2: 老同学对着你的肚子讲了个笑话，自己先笑了。 }
+        mom:
+          far: 妈妈坐在厨房里，听着你房间的动静。
+          ask: { 0: 妈妈端来一碟腌萝卜。 }
+          say: [她说，你有你的主意。, 她每样菜只放一点盐，先端来让你闻。, 她学会了先敲门。]
+      meters:
+        meal: { end: { text: 你连水也喝不进去了。妈妈陪你在输液室坐了一夜。护士说，早该来的。 } }
+        home: { end: { text: 你闻着油烟味睡不着，半夜起来擦油烟机，擦一会儿，吐一会儿。妈妈站在门口，接过了抹布。 } }
+        down: { end: { text: 你烧到三十九度，请了两周假。妈妈守着你，煮了一碗面，盐放多了。你全吃完了。 } }
+      nights: { half: { label: 叫醒妈妈，倒杯水, who: { ta: null, mom: 1 } } }
+      help: { label: 请妈妈单做两顿清淡的 }
+      net:
+        0: { say: 妈妈给老同学装了一盒饺子，让他路上小心。 }
+        1: { say: 老同学替你把早上的会，说到了十点。 }
+        2: { say: 老同学教会了妈妈用打车软件。她第二天就去了三个菜市场。 }
+      weeks:
+        0: { text: 除了妈妈和老同学，谁也没告诉。你打算满三个月再说。你在电梯里一个人笑。 }
+        1:
+          events:
+            0: { note: 你坐在床边，鞋穿了一只。妈妈拿着另一只，蹲在那儿等。, opts: { 0: { label: 跟妈妈说一说, bond: { ta: null, mom: 1 } } } }
+            1: { note: 周六下午：老同学想拉你去看小衣服。妈妈炖了汤，等你回来喝。 }
+      done: { text: 检查室里很暗。妈妈握着你的手。你们听见了心跳，快得像一匹小马在跑。照片上只有很小的一团，你们看了一个晚上。 }
+      badges: { 1: { text: 老同学陪你去的 }, 2: { name: 一个笑话, text: 有人天天来逗你的肚子 } }
+      look:
+        d3: { beds: { bed: null, bed2: mom }, home: { mom: [cook, table, hang, sofa] }, out: { ta: visit, mom: null }, night: { ta: couch, mom: bed2lie } }
+        people: { ta: '#5f86a8' }
+        cast: { ta: { age: 32, pronoun: he, hair: brown } }

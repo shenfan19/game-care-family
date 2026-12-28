@@ -33,10 +33,10 @@
     }
     I.register(lang, d);
   };
-  /* 故事关的译文：结构和 templates/levels 下的 YAML 一样，只写文字；摊平成 level.<关>.<路径> 的键 */
-  I.levels = (lang, tree) => {
+  /* 故事关的译文：结构和 templates/levels 下的 YAML 一样，只写文字；摊平成 level.<关>.<路径> 的键；给了 root 就用它开头 */
+  I.levels = (lang, tree, root = 'level') => {
     const d = {}, walk = (o, p) => { if (typeof o === 'string') d[p] = o; else for (const k in o) walk(o[k], p + '.' + k); };
-    for (const id in tree) walk(tree[id], 'level.' + id);
+    for (const id in tree) walk(tree[id], root + '.' + id);
     I.register(lang, d);
   };
   I.detect = pref => {

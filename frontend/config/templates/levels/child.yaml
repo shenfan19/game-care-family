@@ -2,7 +2,7 @@
 # Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
 version: 1
 id: child
-hard: easy
+hard: light
 title: 我来看家
 who: 你八岁
 intro: 放寒假了。爸爸跑长途车，过几天才回。奶奶扭了腰，躺着起不来。妹妹四岁。你会煮面，会按电话。

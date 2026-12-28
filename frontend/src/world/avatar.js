@@ -428,7 +428,7 @@ function beanDraw(o) {
     return CY.avatar({ species: { id: arch.species }, state: { mood: 0.7 }, person: { age: years, appearance: look, pronoun: arch.pronoun || 'he' } });
   };
   CY.avatarOptions = {
-    skin: SKIN.map(s => s[0]), hairColor: Object.keys(HAIR), hairColorHex: HAIR, hairStyle: ['short', 'long', 'bob', 'ponytail', 'bun', 'curly', 'bald'],
+    skin: SKIN.map(s => s[0]), skinShade: SKIN.map(s => s[1]), hairColor: Object.keys(HAIR), hairColorHex: HAIR, hairStyle: ['short', 'long', 'bob', 'ponytail', 'bun', 'curly', 'bald'],
     glasses: ['none', 'round', 'square'], clothes: CLOTHES, clothesFamilies: CLOTH_FAMILIES, coat: Object.keys(COAT), coatHex: Object.fromEntries(Object.entries(COAT).map(([k, v]) => [k, v[0]])),
     coatBySpecies: { cat: ['orange', 'gray', 'black', 'white'], dog: ['tan', 'brown', 'black', 'white'], rabbit: ['white', 'gray', 'brown', 'black'], hamster: ['tan', 'white', 'brown', 'gray'], bird: ['yellow', 'green', 'white', 'gray'], fish: ['orange', 'white', 'yellow', 'black'], turtle: ['green', 'brown', 'tan', 'yellow'], snake: ['green', 'yellow', 'brown', 'black'], succulent: ['green', 'tan', 'gray', 'brown'], cactus: ['green', 'tan', 'gray', 'brown'], flower: ['rose', 'orange', 'yellow', 'white'], tree: ['green', 'tan', 'brown', 'yellow'], guineapig: ['tan', 'white', 'brown', 'gray'], hedgehog: ['brown', 'gray', 'tan', 'white'], duck: ['yellow', 'white', 'brown', 'gray'], ferret: ['tan', 'brown', 'white', 'black'], axolotl: ['rose', 'white', 'gray', 'black'], chicken: ['white', 'brown', 'yellow', 'black'], orchid: ['rose', 'white', 'yellow', 'green'], bamboo: ['green', 'yellow', 'tan', 'brown'], gecko: ['green', 'yellow', 'brown', 'black'] },
   };

@@ -79,6 +79,18 @@ export const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, ro
 export function mesh(geo, material, [x, y, z] = [0, 0, 0], rot = null, cast = true) {
   const m = new THREE.Mesh(geo, material); m.position.set(x, y, z); if (rot) m.rotation.set(...rot); m.castShadow = cast; m.receiveShadow = true; return m;
 }
+/* joins the still shapes under root that look alike into one each. Anything with userData.live, and all below it, stays as it is */
+export function bake(root) {
+  root.updateWorldMatrix(true, true); const home = root.matrixWorld.clone().invert(), M = new THREE.Matrix4(), sets = new Map(), gone = [];
+  const sign = (o) => { const m = o.material, t = m.map; return [m.userData.live ? m.uuid : [m.type, m.color.getHex(), m.roughness, m.metalness, m.side, m.opacity, m.transparent, m.emissive && m.emissive.getHex(), t && t.image && (t.image.key = t.image.key || THREE.MathUtils.generateUUID()), t && t.repeat.x, t && t.repeat.y].join(), o.castShadow, o.receiveShadow, o.renderOrder, o.userData.at, o.userData.floor].join('|'); };
+  (function walk(o) { if (o.userData.live) return; if (o.isMesh) { const k = sign(o); if (!sets.has(k)) sets.set(k, []); sets.get(k).push(o); } o.children.forEach(walk); })(root);
+  for (const list of sets.values()) {
+    const geos = list.map((o) => { const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); return g.applyMatrix4(M.multiplyMatrices(home, o.matrixWorld)); }), n = geos.reduce((s, g) => s + g.attributes.position.count, 0), all = new THREE.BufferGeometry();
+    for (const [k, w] of [['position', 3], ['normal', 3], ['uv', 2]]) { const a = new Float32Array(n * w); let at = 0; for (const g of geos) { a.set(g.attributes[k].array, at); at += g.attributes[k].array.length; } all.setAttribute(k, new THREE.BufferAttribute(a, w)); }
+    const first = list[0], m = new THREE.Mesh(all, first.material); m.castShadow = first.castShadow; m.receiveShadow = first.receiveShadow; m.renderOrder = first.renderOrder; m.userData = { at: first.userData.at, floor: first.userData.floor }; gone.push(...list); root.add(m);
+  }
+  for (const o of gone) { o.removeFromParent(); o.geometry.dispose(); }
+}
 export function dispose(root) {
   root.traverse((o) => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) { if (m.map) m.map.dispose(); m.dispose(); } });
 }

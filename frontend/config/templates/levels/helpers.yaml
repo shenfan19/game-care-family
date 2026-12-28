@@ -1,35 +1,43 @@
 # Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
 # Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
+# Written for a lead who is pregnant herself; the variant carry: mate is the home where the partner is.
 version: 1
 id: helpers
 hard: mid
-title: 婆婆来了
+life:
+  needs: { child: [born] }
+  who: { mom: mom, ta: mate }
+  recall:
+    - { did: [expecting, a], text: 吐得最厉害的那阵子，靠的是一碗白粥。现在什么都香，鸡汤除外。 }
+    - { did: [expecting, b], text: 第一次产检的照片，还贴在冰箱上，被妈妈的菜单盖住了一半。 }
+    - { fail: expecting, text: 头三个月你没撑住过一回。妈妈在电话里听完，第二天就去买了车票。 }
+title: 妈妈来帮忙
 who: 你怀孕八个月
-intro: 婆婆从老家来照顾你，带了三只鸡和一床棉被。她一片好心，也样样有主意。你还有三周休产假，待产包没收拾，腰很酸。
+intro: 妈妈从老家来照顾你，带了三只鸡和一床棉被。她一片好心，也样样有主意。你还有两周休产假，待产包没收拾，腰很酸。
 fact:
   text: 怀孕的最后三个月，大约一半的孕妇会腰背疼。
   sources:
     - { name: 孕期腰痛的荟萃分析，2023, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10693090/' }
 weekday: 15
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
-acts: { mil: 婆婆, man: 丈夫, self: 顾自己的腰, pack: 收拾待产包, work: 交接工作, rest: 歇着 }
+acts: { mom: 妈妈, ta: '{mate:丈夫|妻子|老同学}', self: 顾自己的腰, pack: 收拾待产包, work: 交接工作, rest: 歇着 }
 people:
-  mil:
-    name: 婆婆
+  mom:
+    name: 妈妈
     start: 3
     hold: 2
     up: 3
-    far: 婆婆在阳台上打电话，说「她嫌我」。
-    ask: [「趁热喝，油都撇掉了。」, 「空调别开，要着凉的。」, 婆婆把你的书架重新摆了一遍。, 「我们那时候，下地干活到生。」, 婆婆拿着一双小鞋，问你好不好看。, 「你是不是不爱吃我做的？」]
-    say: [她把饭端上桌，回屋去吃了。, 她问你，汤里要不要放姜。, 她说起自己生孩子那天，下着大雪。]
-  man:
-    name: 丈夫
+    far: 妈妈在阳台上给爸爸打电话，说「她嫌我」。
+    ask: [「趁热喝，油都撇掉了。」, 「空调别开，要着凉的。」, 妈妈把你的书架重新摆了一遍。, 「我怀你那会儿，上班上到生。」, 妈妈拿着一双小鞋，问你好不好看。, 「你是不是不爱吃我做的？」]
+    say: [她把饭端上桌，回屋去吃了。, 她问你，汤里要不要放姜。, 她说起生你那天，下着大雪。]
+  ta:
+    name: '{mate:丈夫|妻子|老同学}'
     start: 3
     hold: 1
     up: 3
-    far: 丈夫坐在车里，过了十分钟才上楼。
-    ask: [「我妈是不是又说什么了？」, 「我给你按按腿。」, 他对着婴儿床的说明书发呆。, 「名字想好了没有？」]
-    say: [他说，你们俩我都不敢惹。, 他把两边的话，都只说了好听的一半。, 他当着婆婆的面说，这件事听她的。]
+    far: '{mate:他|她|老同学}坐在车里，过了十分钟才上楼。'
+    ask: [「妈是不是又说什么了？」, 「我给你按按腿。」, '{mate:他|她|老同学}对着婴儿床的说明书发呆。', 「名字想好了没有？」]
+    say: [「你们俩，我都不敢惹。」, '{mate:他|她|老同学}把两边的话，都只说了好听的一半。', '{mate:他|她|老同学}当着妈妈的面说，这件事听你的。']
 me:
   start: 3
   tire: 1
@@ -44,7 +52,7 @@ meters:
     limit: 3
     type: count
     from: self
-    end: { title: 提前住院, text: 你在半夜被送进医院。医生说，躺着，哪儿也别去。婆婆坐在走廊里，一直搓手。 }
+    end: { title: 提前住院, text: 你在半夜被送进医院。医生说，躺着，哪儿也别去。妈妈坐在走廊里，一直搓手。 }
   pack:
     name: 没收拾的东西
     ask: [清单上还有十一样没打勾。, 小衣服洗了，还没叠。, 证件不知道放在哪个抽屉。]
@@ -52,7 +60,7 @@ meters:
     limit: 4
     type: debt
     from: pack
-    end: { title: 空着手去的, text: 宝宝提前来了。你们空着手到了医院，丈夫又跑回去三趟。 }
+    end: { title: 空着手去的, text: '宝宝提前来了。你们空着手到了医院，{mate:他|她|老同学}又跑回去三趟。' }
   job:
     name: 没交接的活
     ask: [「这个只有你清楚。」, 接手的同事问了第三遍。, 交接文档还停在第一页。]
@@ -60,20 +68,20 @@ meters:
     limit: 5
     type: debt
     from: work
-    end: { title: 在病床上开会, text: 产假第一天，你在病床上接了四个电话。丈夫把手机拿走了。 }
+    end: { title: 在病床上开会, text: '产假第一天，你在病床上接了四个电话。{mate:他|她|老同学}把手机拿走了。' }
   cold:
-    name: 你和婆婆连着不说话
+    name: 你和妈妈连着不说话
     unit: 周
     limit: 2
     type: streak
-    of: mil
-    at: 1
-    end: { title: 早班车, text: 婆婆天没亮就走了。桌上有一锅汤，还是热的。 }
-help: { once: true, label: 让丈夫去跟他妈妈说, bond: { mil: 1 }, sup: { pack: 1 }, cost: { man: 1 } }
+    of: mom
+    at: 2
+    end: { title: 早班车, text: 妈妈天没亮就走了。桌上有一锅汤，还是热的。 }
+help: { once: true, label: '让{mate:他|她|老同学}去跟妈妈说', bond: { mom: 1 }, sup: { pack: 1 }, cost: { ta: 1 } }
 net:
-  - { from: mil, sup: { pack: 1 }, say: 婆婆把小衣服一件件叠好，按月份排成了一排。 }
-  - { from: man, to: mil, say: 丈夫陪婆婆去公园，听了一下午的戏。 }
-  - { from: mil, min: 4, me: 1, say: 婆婆在你腰后面，塞了一个热水袋。 }
+  - { from: mom, sup: { pack: 1 }, say: 妈妈把小衣服一件件叠好，按月份排成了一排。 }
+  - { from: ta, to: mom, say: '{mate:他|她|老同学}陪妈妈去公园，听了一下午的戏。' }
+  - { from: mom, min: 4, me: 1, say: 妈妈在你腰后面，塞了一个热水袋。 }
 guest:
   week: 1
   card: su_shi
@@ -82,52 +90,108 @@ guest:
 weeks:
   - title: 三只鸡
     text: 冰箱塞满了。你的冰淇淋不见了。
-    need: { body: 3, pack: 2, job: 2 }
+    need: { body: 5, pack: 2, job: 3 }
     events:
       - slot: 2
-        note: 周三下午：婆婆要带你去拜一位老中医。丈夫约了产前课。
+        note: '周三下午：妈妈要带你去拜一位老中医。{mate:他|她|老同学}约了产前课，也是今天。'
         opts:
-          - { act: mil, bond: { mil: 1 }, miss: { man: 1 } }
-          - { act: man, bond: { man: 1 }, miss: { mil: 1 } }
+          - { act: mom, bond: { mom: 1 }, miss: { ta: 1 } }
+          - { act: ta, bond: { ta: 1 }, miss: { mom: 1 } }
   - title: 谁说了算
-    text: 她把婴儿床挪到了她的房间。
-    need: { body: 3, pack: 3, job: 2 }
+    text: 妈妈把婴儿床挪到了她的房间。这是你上班的最后一周，同事送了你一只很大的熊，也没地方放了。
+    need: { body: 5, pack: 3, job: 3 }
     events:
       - name: 婴儿床
         note: 「夜里我来带，你好睡觉。」
         opts:
-          - { label: 说想自己带，请她白天帮忙, bond: { mil: 1 }, me: -1 }
-          - { label: 什么也不说，自己挪回来, miss: { mil: 1 } }
-          - { label: 先放在她那儿, me: 1, miss: { man: 1 } }
-  - title: 产假
-    text: 最后一天上班，同事送了你一只很大的熊。
-    need: { body: 3, pack: 3, job: 2 }
-    events:
+          - { label: 说想自己带，请她白天帮忙, bond: { mom: 1 }, me: -1 }
+          - { label: 什么也不说，自己挪回来, miss: { mom: 1 } }
+          - { label: 先放在她那儿, me: 1, miss: { ta: 1 } }
       - slot: 6
-        note: 周六下午：婆婆想学用手机，好以后视频。你的脚肿着。
+        note: 周六下午：妈妈想学用手机，好以后视频。你的脚肿着。
         opts:
-          - { act: mil, bond: { mil: 1 } }
-          - { act: rest, miss: { mil: 1 } }
-done: { title: 门口的包, text: 待产包放在门口。婆婆在里面塞了一双红袜子，没告诉你。 }
+          - { act: mom, bond: { mom: 1 } }
+          - { act: rest, miss: { mom: 1 } }
+done: { title: 门口的包, text: 待产包放在门口。妈妈在里面塞了一双红袜子，没告诉你。 }
 badges:
   - { id: a, name: 十一样, text: 清单上的，全打了勾, if: { meter_zero: pack } }
-  - { id: b, name: 说出来了, text: 你跟婆婆说了自己的想法, if: { choice: [1, 0, 0] } }
-  - { id: c, name: 下大雪那天, text: 婆婆讲起了她自己, if: { person_min: { mil: 4 } } }
+  - { id: b, name: 说出来了, text: 你跟妈妈说了自己的想法, if: { choice: [1, 0, 0] } }
+  - { id: c, name: 下大雪那天, text: 妈妈讲起了生你的时候, if: { person_min: { mom: 4 } } }
 look:
   d3:
     room: { walls: ['#f2e3d0', '#eedfcd', '#e6e0d0'], floor: '#ecd4b6', bed: '#c9a08a', bed2: '#b5574a', sofa: '#8a9a7a', units: '#d6b893', curtain: '#e6c79a', rug: ['#b5574a', '#efd9a5', '#8a9a7a'], props: [flowers, blocks, tv] }
-    beds: { bed2: mil, bed: man }
-    home: { mil: [cook, table, hang, sofa], man: [sofa, table, chair] }
-    with: { mil: [sit], man: [sit] }
+    beds: { bed2: mom, bed: ta }
+    home: { mom: [cook, table, hang, sofa], ta: [sofa, table, chair] }
+    with: { mom: [sit], ta: [sit] }
     do: { pack: [hang, table] }
-    out: { man: [8.5, 18.5] }
-    night: { me: night, mil: bed2lie, man: sleep }
+    out: { ta: [8.5, 18.5] }
+    night: { me: night, mom: bed2lie, ta: sleep }
     net: { 0: hang, 2: cook }
     help_act: table
     guest: { age: 48, pronoun: he, hair: black, top: '#b9b39c', skin: '#eec7a2', style: up, wear: { top: 0.07, flare: 0.08, sleeve: 0.09, collar: cross, inner: '#f6f1e4', trim: '#3a3a40', belt: '#3a3a40', hat: dongpo, beard: thin, shoe: '#2f2d30' } }
   sky: '#f2dcc0'
   ground: '#b8926e'
   prop: table
-  me: '#c4705f'
-  people: { mil: '#7d6a8a', man: '#4f7a6b' }
-  cast: { me: { belly: true, age: 31, pronoun: she, hair: black }, mil: { age: 60, pronoun: she, hair: gray }, man: { age: 32, pronoun: he, hair: black } }
+  me: '#4a6a85'
+  people: { mom: '#a5768a', ta: '#d98a6a' }
+  cast: { me: { belly: true, age: 32, pronoun: me, hair: black }, mom: { age: 60, pronoun: she, hair: gray }, ta: { age: 33, pronoun: mate, hair: brown } }
+variants:
+  - if: { carry: mate }
+    set:
+      who: 她怀孕八个月
+      intro: 妈妈从老家来照顾她，带了三只鸡和一床棉被。妈妈一片好心，也样样有主意。她还有两周休产假，待产包没收拾，腰很酸。两边的话，都是说给你听的。
+      life:
+        recall: { 0: { text: 吐得最厉害的那阵子，她靠的是一碗白粥。现在她什么都想吃，鸡汤除外。 }, 2: { text: 头三个月你没撑住过一回。妈妈在电话里听完，第二天就去买了车票。 } }
+      acts: { self: 给她揉腰 }
+      people:
+        mom:
+          far: 妈妈在阳台上给爸爸打电话，说「我还是回去吧」。
+          ask: { 0: 「这汤她喝了没有？油都撇掉了。」, 1: 「你跟她说，空调别开。」, 2: 妈妈把你们的书架重新摆了一遍。, 5: 「她是不是不爱吃我做的？」 }
+          say: { 1: 她来问你，汤里放姜行不行。 }
+        ta:
+          far: 她把房门关上了，说想一个人待会儿。
+          ask: [「妈是不是不高兴了？」, 「帮我按按腿。」, 她对着婴儿床的说明书发呆。, 「名字想好了没有？」, 她坐进沙发里，起不来了，朝你伸手。]
+          say: [「那是你妈，你去说。」, 她把汤喝完了，说姜放得正好。, 她和妈妈坐在一起，叠了一下午小衣服。]
+      me:
+        lost: 你在车里坐着坐着，睡到了天黑
+        say: [你站在两扇门中间，不知道先敲哪一扇。, 她肚子里踢了一脚，正好踢在你手心。, 你一觉睡到天亮，两边都没有喊你。]
+      meters:
+        body:
+          name: 没顾上她的腰
+          ask: [她站久了，腰直不起来。, 她的脚踝又肿了一圈。, 「陪我下楼走一走。」]
+          end: { text: 她在半夜被送进医院。医生说，躺着，哪儿也别去。妈妈坐在走廊里，一直搓手。 }
+        pack: { end: { text: 宝宝提前来了。你们空着手到了医院，你又跑回去三趟。 } }
+        job: { ask: { 0: 「陪产假批了，活先交出来。」 }, end: { title: 在走廊里开会, text: 她提前住院那天，你在走廊里接了四个电话。妈妈把你的手机关了。 } }
+      help: { label: 让她自己去跟妈妈说 }
+      net:
+        1: { say: 她陪妈妈去公园，听了一下午的戏。 }
+        2: { say: 妈妈给你留了一碗汤，在锅里温着。 }
+      weeks:
+        0:
+          text: 冰箱塞满了。她的冰淇淋不见了。
+          events: { 0: { note: 周三下午：妈妈要你一起带她去拜一位老中医。她约了你去上产前课，也是今天。 } }
+        1:
+          text: 妈妈把婴儿床挪到了自己的房间。这是她上班的最后一周，同事送了她一只很大的熊，也没地方放了。
+          events:
+            0: { note: 「夜里我来带，你们好睡觉。」, opts: { 0: { label: 说你们想自己带，请妈妈白天帮忙 }, 2: { label: 先放在妈妈那儿 } } }
+            1: { note: 周六下午：妈妈想学用手机，好以后视频。你困得睁不开眼。 }
+      badges: { 1: { text: 你跟妈妈说了你们的想法 } }
+      look: { cast: { me: { belly: false }, ta: { belly: true } } }
+  - if: { mate: false }
+    set:
+      life:
+        who: { ta: pal }
+        recall: { 2: { text: 头三个月你没撑住过一回。妈妈回了趟老家，把能搬的都搬来了。 } }
+      intro: 妈妈回了趟老家，又带来三只鸡和一床棉被。她一片好心，也样样有主意。老同学隔天来一趟，修修这个，拧拧那个。你还有两周休产假，待产包没收拾，腰很酸。
+      people:
+        ta:
+          far: 老同学把婴儿床的零件放在门口，就走了。
+          ask: [「阿姨是不是又说什么了？」, 「楼下那家面馆，给你带了一碗，没放辣。」, 老同学对着婴儿床的说明书发呆。, 「名字想好了没有？别叫我起。」]
+          say: { 0: 「阿姨和你，我都不敢惹。」 }
+      meters: { job: { end: { text: 产假第一天，你在病床上接了四个电话。妈妈把手机拿走了。 } } }
+      net: { 1: { say: 老同学开车带妈妈去公园，听了一下午的戏。他睡着了。 } }
+      weeks: { 0: { events: { 0: { note: 周三下午：妈妈要带你去拜一位老中医。老同学请了假，陪你去上产前课，也是今天。 } } }, 1: { events: { 0: { opts: { 2: { label: 先放在她那儿, miss: { ta: null } } } } } } }
+      look:
+        d3: { beds: { bed: null }, out: { ta: visit }, night: { ta: couch } }
+        people: { ta: '#5f86a8' }
+        cast: { ta: { age: 32, pronoun: he, hair: brown } }

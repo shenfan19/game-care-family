@@ -2,42 +2,57 @@
 # Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
 version: 1
 id: cared
-hard: easy
+hard: light
+life:
+  needs: {}
+  who: { girl: kid, ta: mate }
+  recall:
+    - { did: [grandpa, b], text: 有一年你扶着爸爸，一趟一趟地走。现在有人扶着你，你才知道，他那时候走得有多小心。 }
+    - { did: [couple, a], text: 上一次你打电话开口请人帮忙，对方说：「你早该打了。」 }
+    - { did: [house, a], text: 你听过妈妈说一整个晚上的话。这阵子，轮到别人坐下来听你说。 }
 title: 有人搭着你的手
 who: 你八十三岁
-intro: 你跟儿子住。白天有陈阿姨照看，重孙女住楼上，有空就跑下来。你照顾了别人一辈子，现在要学的是开口。
+intro: 你们搬来和女儿住了。白天有陈阿姨照看，小家伙二十一岁，一米八，一有空就回来。你照顾了别人大半辈子，现在要学的是开口。
 fact:
   text: 到 2050 年，全世界八十岁以上的人会有四亿两千多万，是 2020 年的三倍。
   sources:
     - { name: 世界卫生组织，老龄化与健康, url: 'https://www.who.int/news-room/fact-sheets/detail/ageing-and-health' }
 weekday: 15
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
-acts: { son: 儿子, aide: 陈阿姨, kid: 重孙女, ask: 开口叫人, self: 慢慢活动, rest: 歇着 }
+acts: { girl: 女儿, aide: 陈阿姨, ta: 老伴, boy: 小家伙, ask: 开口叫人, self: 慢慢活动, rest: 歇着 }
 people:
-  son:
-    name: 儿子
+  girl:
+    name: 女儿
     start: 3
     hold: 1
     up: 2
-    far: 儿子在门外站了一会儿，没有进来。
-    ask: [「爸，今天谁来过？」, 「爸，那张老照片里是谁？」, 儿子蹲下来，给你剪脚趾甲。, 「爸，晚上想吃什么？」]
-    say: [他说，爸，你别动，我来。, 他坐在你旁边，看完了一场球。, 他问你，当年你怕不怕。]
+    far: 她在门外站了一会儿，没有进来。
+    ask: ['「{me:爸|妈}，今天谁来过？」', '「{me:爸|妈}，这张老照片里是谁？」', 她蹲下来，给你剪脚趾甲。, '「{me:爸|妈}，晚上想吃什么？别说随便。」']
+    say: ['她说，{me:爸|妈}，你别动，我来。', 她坐在你旁边，看完了一集电视，手一直搭在你手上。, 她问你，当年你怕不怕。你说，怕啊，天天怕。]
   aide:
     name: 陈阿姨
     start: 3
     hold: 1
     up: 2
     far: 陈阿姨做完了事，坐在厨房里等下班。
-    ask: [「老爷子，下楼晒太阳去？」, 「我儿子今天考试。」, 「这个扣子我来，还是你来？」, 陈阿姨端来一盆热水，试了试烫不烫。]
+    ask: [「走，下楼晒太阳去？」, 「我儿子今天考试。」, 「这个扣子我来，还是你来？」, 陈阿姨端来一盆热水，试了试烫不烫。]
     say: [她说，您又没喊我。, 她记得你喝茶要多放一撮。, 她给你讲她老家的那条河。]
-  kid:
-    name: 重孙女
+  ta:
+    name: 老伴
+    start: 4
+    hold: 0
+    up: 2
+    far: '{mate:他|她}在窗边打瞌睡，毯子滑到了脚上。'
+    ask: ['「{me:老头子|老婆子}，你说这是哪一年？」', '{mate:他|她}把橘子剥好了，一瓣一瓣递给你。', 「收音机声音大点，我爱听这段。」]
+    say: ['{mate:他|她}说，你睡吧，我看着你睡。', '{mate:他|她}把你的眼镜擦干净，又给你戴上了。', '{mate:他|她}记得你们家第一口锅是什么颜色。']
+  boy:
+    name: 小家伙
     start: 3
     hold: 0
     up: 2
-    far: 重孙女的画，还贴在去年那张上面。
-    ask: [「太爷爷，你怎么有这么多皱纹？」, 「太爷爷，教我折纸船。」, 「你小时候有手机吗？」, 重孙女把听诊器按在你的膝盖上。]
-    say: [她跑过去，忘了喊你。, 她把糖纸一张张铺平，送给你。, 她说，我长大了照顾你。]
+    far: 他发来一条消息，说这周也回不来。
+    ask: ['「{me:外公|外婆}，教我折纸船，我忘了。」', 「你二十一岁的时候，在干什么？」, 他进门先低头，还是撞了一下灯。, 他打开冰箱，看了很久。]
+    say: [他戴着耳机，走过去，又退回来，叫了你一声。, 他把你的手机字又调大了一号。, 他说，以后我扶你，我劲大。你说，你十二岁就这么说。]
 me:
   start: 3
   tire: 1
@@ -49,10 +64,10 @@ meters:
     name: 硬撑着没说
     ask: [你想喝水，杯子在桌子那头。, 你想去厕所，腿不听话。, 遥控器掉在地上了。, 你冷，毯子在柜子最上层。, 你站起来，又坐了回去。]
     unit: 次
-    limit: 4
+    limit: 3
     type: count
     from: ask
-    end: { title: 你自己去够了, text: 你踩上凳子，去够柜子上的毯子。儿子在医院里说，爸，你喊我一声啊。 }
+    end: { title: 你自己去够了, text: '你踩上凳子，去够柜子上的毯子，扭了脚。女儿给你敷着冰袋说，{me:爸|妈}，你喊我一声啊。' }
   still:
     name: 没有活动
     ask: [坐了一上午，腿麻了。, 太阳照到了椅子脚边。, 手有点僵，该动一动了。]
@@ -60,68 +75,90 @@ meters:
     limit: 3
     type: count
     from: self
-    end: { title: 起不来了, text: 坐得太久，腿没有了力气。医生说，要从头练起。 }
-  down:
-    name: 你连着没精神
-    unit: 周
-    limit: 2
-    type: streak
-    of: me
-    at: 1
-    end: { title: 窗帘拉着, text: 你不想吃，也不想说话。儿子请了假，在你床边坐了三天。 }
+    end: { title: 起不来了, text: 坐得太久，腿没有了力气。医生说，要从头练起。陈阿姨说，那就从床边到窗边。 }
 help: { label: 按一下床头的铃, sup: { held: 1 }, once: true }
 net:
-  - { from: aide, to: son, min: 3, say: 陈阿姨给加班回来的儿子，留了一碗汤。 }
-  - { from: son, to: kid, min: 3, say: 儿子扶着重孙女学骑车，跑得满头是汗。 }
-  - { from: kid, min: 4, me: 1, say: 重孙女睡着之前，跟你说了晚安。 }
+  - { from: aide, to: girl, min: 3, say: 陈阿姨给加班回来的她，留了一碗汤。 }
+  - { from: boy, to: ta, min: 3, say: '小家伙扶着{mate:他|她}去理发，回来两个人剪了一样的头。' }
+  - { from: ta, me: 1, say: '{mate:他|她}睡着之前，跟你说了晚安，说了两遍。' }
 guest:
-  week: 1
+  week: 0
   card: nightingale
   come: 有人推开大门走进来，看看窗户，看看你的被子，点了点头。
   bye: 「窗户开得对。夜里记得关上。」
 weeks:
   - title: 开口
     text: 陈阿姨把铃放在你手边。你把它推远了一点。
-    need: { held: 3, still: 1 }
+    need: { held: 3, still: 2 }
     events:
+      - name: 她的背
+        note: 女儿抱你起来，皱了一下眉。她也五十了。
+        opts:
+          - { label: 说请陈阿姨来，你去歇着, bond: { girl: 1, aide: 1 } }
+          - { label: 说我自己能起, add: { held: 0.5 }, miss: { girl: 1 } }
       - slot: 5
-        note: 周六上午：重孙女下楼来了，她妈妈忙着给她换衣服。你可以给她念本书，也可以闭一会儿眼睛。
+        note: 周六上午：小家伙回来了，抱着一盆水和一沓纸，要折船。你有点困。
         opts:
-          - { act: kid, bond: { kid: 1 } }
-          - { act: rest, miss: { kid: 1 } }
-  - title: 他也老了
-    text: 儿子弯腰的时候，会扶一下桌子。
-    need: { held: 3, still: 1 }
-    events:
-      - name: 儿子的背
-        note: 他抱你起来，皱了一下眉。
-        opts:
-          - { label: 说请陈阿姨来，你去歇着, bond: { son: 1, aide: 1 } }
-          - { label: 说我自己能起, add: { held: 1 }, miss: { son: 1 } }
-      - slot: 8
-        note: 周日下午：孩子哭了，大人都在忙。她朝你伸出手。
-        opts:
-          - { act: kid, bond: { kid: 1 }, me: -1 }
-          - { act: son, bond: { son: 1 } }
-done: { title: 纸船, text: 你折了一只纸船。她放进盆里，它浮着，走得很慢。 }
+          - { act: boy, bond: { boy: 1 } }
+          - { act: rest, miss: { boy: 1 } }
+done: { title: 灯都亮了, text: '天黑了，屋里的灯一盏一盏亮起来。厨房里有人在切菜，切得很粗。小家伙靠着你睡着了，纸船还在盆里漂。{mate:他|她}把毯子往你这边拉了拉，问你冷不冷。有人搭着你的手。你说，正好。' }
 badges:
   - { id: a, name: 喊了一声, text: 你没有一次硬撑, if: { meter_zero: held } }
-  - { id: b, name: 你去歇着, text: 你看见了儿子的背, if: { choice: [1, 0, 0] } }
-  - { id: c, name: 还能搭把手, text: 重孙女喜欢待在你旁边, if: { person_min: { kid: 5 } } }
+  - { id: b, name: 你去歇着, text: 你看见了她的背, if: { choice: [0, 0, 0] } }
+  - { id: c, name: 一盆纸船, text: 小家伙喜欢待在你旁边, if: { person_min: { boy: 5 } } }
 look:
   d3:
-    room: { walls: ['#efe6d6', '#eae0cf', '#e2dfd2'], floor: '#e6d2b8', bed: '#8fa3a0', bed2: '#d9b48a', sofa: '#94785e', units: '#cdbfa6', curtain: '#d8c7a0', rug: ['#8fa3a0', '#e6d3a5', '#a5765a'], props: [walker, cane, radio, flowers, blocks, tv] }
-    beds: { bed2: son }
-    home: { son: [sofa, table, window], aide: [cook, home, hang, table], kid: [play, window, table] }
-    with: { son: [walk, sit], aide: [walk, sit], kid: [sit, teach] }
+    room: { walls: ['#efe6d6', '#eae0cf', '#e2dfd2'], floor: '#e6d2b8', bed: '#8fa3a0', bed2: '#d9b48a', sofa: '#94785e', units: '#cdbfa6', curtain: '#d8c7a0', rug: ['#8fa3a0', '#e6d3a5', '#a5765a'], props: [walker, cane, radio, flowers, mat, tv] }
+    beds: { bed2: girl, bed: ta }
+    home: { girl: [sofa, table, window], aide: [cook, home, hang, table], ta: [window, sofa, chair], boy: [table, sofa] }
+    with: { girl: [walk, sit], aide: [walk, sit], ta: [sit], boy: [sit, teach] }
     do: { ask: [chair], rest: [chair] }
-    out: { son: [8, 18], aide: [19, 7], kid: visit }
-    night: { me: night, son: bed2lie, aide: couch, kid: mat }
-    net: { 2: window }
+    out: { girl: [8, 18], aide: [19, 7], boy: visit }
+    night: { me: night, girl: bed2lie, aide: table, ta: sleep, boy: mat }
+    net: { 1: door, 2: window }
     guest: { age: 45, pronoun: she, hair: brown, top: '#3d3d47', skin: '#f6dcc6', style: up, wear: { top: 0.08, flare: 0.17, folds: 0.016, collar: white, inner: '#f7f4ec', trim: '#25252c', front: '#f1ede2', apron: true, belt: '#f1ede2', cuff: true, hat: cap, tie: '#f7f4ec', shoe: '#2b2628' } }
   sky: '#f0e2c8'
   ground: '#b39d80'
   prop: tree
-  me: '#6f7a80'
-  people: { son: '#4f7391', aide: '#a5768a', kid: '#e0a03e' }
-  cast: { me: { age: 83, pronoun: he, hair: white }, son: { age: 58, pronoun: he, hair: gray }, aide: { age: 50, pronoun: she, hair: black }, kid: { age: 5, pronoun: she, hair: black } }
+  me: '#4a6a85'
+  people: { girl: '#e0b04a', aide: '#9c8fb0', ta: '#d98a6a', boy: '#7fb0a8' }
+  cast: { me: { age: 83, pronoun: me, hair: white }, girl: { age: 50, pronoun: she, hair: black }, aide: { age: 50, pronoun: she, hair: black }, ta: { age: 84, pronoun: mate, hair: white }, boy: { age: 21, pronoun: he, hair: black } }
+variants:
+  - if: { child: [adopt] }
+    set:
+      weeks: { 0: { events: { 0: { note: 女儿抱你起来，皱了一下眉。她也五十二了。 } } } }
+      look: { cast: { girl: { age: 52 } } }
+  - if: { mate: false }
+    set:
+      life: { who: { ta: pal } }
+      intro: 你搬来和女儿住了，老同学住进了楼下的老年公寓，天天坐电梯上来。白天有陈阿姨照看，小家伙二十一岁，一米八，一有空就回来。你照顾了别人大半辈子，现在要学的是开口。
+      acts: { ta: 老同学 }
+      people:
+        ta:
+          name: 老同学
+          far: 老同学今天没上来，说电梯不听他的。
+          ask: [「班长，你说这是哪一年？」, 他把橘子剥好了，一瓣一瓣递给你。, 「来，下一盘。这回我不悔棋。」]
+          say: [他说，你睡吧，棋我替你下。, 他把你的眼镜擦干净，又给你戴上了。, 他还记得你们合租那年，谁欠谁一顿面。]
+      net:
+        1: { say: 小家伙扶着老同学去理发，回来两个人剪了一样的头。 }
+        2: { say: 老同学回去之前，跟你说了明天见，说了两遍。 }
+      done: { text: 天黑了，屋里的灯一盏一盏亮起来。厨房里有人在切菜，切得很粗。小家伙靠着你睡着了，纸船还在盆里漂。老同学把毯子往你这边拉了拉，说这盘算和棋。有人搭着你的手，问你冷不冷。你说，正好。 }
+      look: { d3: { beds: { bed: null }, home: { ta: [table, sofa] }, out: { ta: [20, 8] }, night: { ta: table } }, people: { ta: '#5f86a8' }, cast: { ta: { age: 83, pronoun: he, hair: white } } }
+  - if: { kid: false }
+    set:
+      intro: 你们搬来和侄女住了。白天有陈阿姨照看，小家伙二十一岁，一米八，一有空就回来。你照顾了别人大半辈子，现在要学的是开口。
+      acts: { girl: 侄女 }
+      people:
+        girl:
+          name: 侄女
+          ask: ['「{me:大伯|姑姑}，今天谁来过？」', 「你看，我那箱石头，居然还留着。」, 她蹲下来，给你剪脚趾甲。, '「{me:大伯|姑姑}，晚上想吃什么？别说随便。」']
+          say: { 0: '她说，{me:大伯|姑姑}，你别动，我来。', 2: 她说，六岁那年她把鞋藏在了冰箱里，是故意的。 }
+        boy:
+          ask: { 0: '「{me:大外公|姑婆}，教我折纸船，我忘了。」' }
+      meters:
+        held: { end: { text: '你踩上凳子，去够柜子上的毯子，扭了脚。侄女给你敷着冰袋说，{me:大伯|姑姑}，你喊我一声啊。' } }
+      weeks: { 0: { events: { 0: { note: 侄女抱你起来，皱了一下眉。她也五十多了。 } } } }
+      look: { cast: { girl: { age: 53 } } }
+  - if: { kid: false, mate: false }
+    set:
+      intro: 你搬来和侄女住了，老同学住进了楼下的老年公寓，天天坐电梯上来。白天有陈阿姨照看，小家伙二十一岁，一米八，一有空就回来。你照顾了别人大半辈子，现在要学的是开口。

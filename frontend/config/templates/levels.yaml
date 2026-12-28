@@ -1,12 +1,22 @@
-version: 3
+version: 4
 # Shared rules of the story levels. One file per level in templates/levels.
-# The path runs through a life, from being looked after to being looked after again; each stage opens when the one before it has been seen through.
-# A stage is another home with another lead. Homes in `side` are open from the start.
+# The path is one life: the same lead from seventeen to eighty-three. Every chapter is open from the start; the order is only a suggestion.
+# Homes in `side` belong to other people.
 path:
-  - { id: young, levels: [nest, solo, pair] }
-  - { id: middle, levels: [grandpa, ward, expecting, helpers, newborn, house] }
-  - { id: old, levels: [retired, couple, cared] }
-side: [afternoon, granny, teen, child, summer]
+  - { id: young, levels: [nest, solo, pair, alone] }
+  - { id: middle, levels: [ward, expecting, helpers, newborn, adopt, niece, second, grandpa, house] }
+  - { id: old, levels: [afternoon, retired, couple, cared] }
+side: [granny, teen, child, summer]
+# What the player is asked on the way. An answer decides who is at home and which chapters the suggested road takes; it can be changed at any time.
+life:
+  default: { me: she, love: other, child: born, more: one }   # until answered; other is the other sex
+  questions:
+    - { id: me, options: [he, she] }
+    - { id: love, after: [solo], options: [he, she, none] }
+    - { id: child, after: [ward], options: [born, adopt, none] }
+    - { id: more, after: [newborn, adopt], if: { kid: true }, options: [one, two] }
+  # Closeness at the end of a chapter moves the start of the next one with the same person by step, kept between min and max.
+  carry: { close: 4, far: 2, step: 1, min: 2, max: 4 }
 # Closeness of a person and the state of the lead both run from min to max.
 scale: { min: 1, max: 5 }
 # Which of the three sentences a person shows: up to low the first, up to mid the second, above that the third.
@@ -24,6 +34,7 @@ hurt_cap: 2
 host_gain: 1
 # The week runs by itself, from Monday morning to Sunday night. All times are seconds unless noted.
 live:
+  streak_warn: 0.5   # part of the week gone before a streak limit warns that the week is heading for failure
   hour: 5           # one hour while the home is awake
   fast: 1           # one hour at night, or while the lead is away at school
   speeds: { slow: 0.5, standard: 1, fast: 2 }   # what the player can pick: real seconds are multiplied by this before they reach the rules, so every number here stays as written

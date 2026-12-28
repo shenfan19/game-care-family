@@ -4,14 +4,30 @@ slots:
     people:
     - games/care/people/arthritis_advanced
     - games/care/people/arthritis_mild
+    - games/care/people/asthma_advanced
+    - games/care/people/asthma_mild
+    - games/care/people/covid_advanced
+    - games/care/people/covid_mild
     - games/care/people/depress_advanced
     - games/care/people/depress_mild
     - games/care/people/diabetes_advanced
     - games/care/people/diabetes_mild
+    - games/care/people/fever_advanced
+    - games/care/people/fever_mild
+    - games/care/people/forgetful_advanced
+    - games/care/people/forgetful_mild
+    - games/care/people/heart_advanced
+    - games/care/people/heart_mild
+    - games/care/people/hypertension_advanced
+    - games/care/people/hypertension_mild
+    - games/care/people/parkinson_advanced
+    - games/care/people/parkinson_mild
     - games/care/people/paternal_grandpa
     - games/care/people/stage_child
     - games/care/people/stage_infant
     - games/care/people/stage_toddler
+    - games/care/people/stroke_advanced
+    - games/care/people/stroke_mild
   diet:
     opt: games/care/care_body
     for: games/care/care_body
