@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 1.16.0, 2026-12-28
+
+- 树上的结不再写数字，年岁统一排在左边一列。点一个结弹出一张纸：这一章讲什么、谁一定在、谁看你选、有没有人生病，选完按「开始」就直接进屋，不再多点一页。
+- 生病可以选两样，在一个人身上，或者分在两个人身上，轻重各选各的。
+- 每个人都有身和心两条线，按吃饭、睡觉、有没有人陪、屋里收没收拾和病情一小时一小时地算。过完一章，结局页画出每个人这些天的曲线，也能看每天的数。
+- 吃饭要有人做。锅里还够几顿写在上面；锅空了，大家凑合着吃，身子一天天往下掉，掉到底要住院。几章里添了「做饭」，家里别人有时会替你做。
+- 点一个人，先看他现在怎么样、缺什么，再选为他做什么：应他的喊、陪一会儿、端一碗热的。做完当场看见他好了多少。家务照旧一点就做。
+- 会过去的喊声带一条倒计时，条越短剩的时间越少，变黄、变红，快没了才闪。欠着的事只写件数，不会消失。
+
+- The knots of the tree carry no numbers any more; the ages stand in one column on the left. A tap on a knot opens one sheet with the story, who is always there, who is up to you and who is ill. "Start" goes straight into the home.
+- Two illnesses can be picked, on one person or on two, each with its own severity.
+- Everybody has a body line and a mind line, worked out hour by hour from meals, sleep, company, the state of the home and illness. The last page of a chapter draws the curves of every person, with the numbers day by day.
+- Somebody has to cook. The top shows how many meals are left in the pot. When it is empty people scrape by, their bodies slip day by day, and in the end somebody goes to hospital. Some chapters have a new "Cook" task, and others at home sometimes cook for you.
+- A tap on a person shows how they are and what is missing, then what you can do: answer a call, spend time together, bring a hot bowl. You see at once how much it helped. Housework still starts with one tap.
+- Calls that will be gone carry a countdown bar. It turns amber, then red, and pulses only near the end. Work that is owed shows a number and stays.
+
 ## 1.15.0, 2026-12-28
 
 - 「一生」改成一棵固定的树，二十五个结，每个结写着年岁。离家以后一枝两个人过、一枝一个人过；两个人那枝又分成生孩子、领养、没有孩子，中年合到一起，再慢慢老去。选什么树都不动，走到分岔处自己挑往哪边走。

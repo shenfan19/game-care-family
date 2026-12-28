@@ -1,5 +1,5 @@
 /* 故事关：配置引用都对得上，每关能过也会失败，规则的几条关键约定，每次不一样，停在半周能接着过，译文齐全。
-   随机数用固定种子，每次结果一样。 */
+   随机数用固定种子，每次结果一样。章节那一段最慢，可以分开同时跑：node tests/level_test.js part=0/6 到 part=5/6，合起来和整跑一遍查的一样多 */
 const { CY, G, mem } = require('./harness.js');
 const V = CY.level, I = CY.i18n;
 let bad = 0;
@@ -15,8 +15,8 @@ const think = (L, r, how) => {
   if (!how.silent && V.canHelp(L, r) && rnd() < .04) V.askHelp(L, r);
   if (r.cur || r.q.length) return;
   /* 没人喊的时候，慢下来了就歇；快见底了，只有照护和红线在喊才不歇 */
-  if (V.tired(r) ? !r.open.some(o => o.kind === 'care' || o.kind === 'task') : V.slow(r) > 1 && !r.open.length) { const a = Object.keys(L.me.gain).find(k => V.canOrder(L, r, k)); if (a) { V.order(L, r, a); return; } }
-  const list = r.open.map(o => [(o.kind === 'care' ? ({ feed: 9, nappy: 8, meal: 8, wash: 6, pill: 6, wound: 5 }[o.act] || 4) : o.kind === 'task' ? 8 : o.kind === 'wish' ? (r.n[o.p] < L.people[o.p].up ? 4 : .5) : 1) - (o.until - r.t) * .05, o.act, o.id]);
+  if (V.tired(r) ? !r.open.some(o => ['care', 'task', 'meal'].includes(o.kind)) : V.slow(r) > 1 && !r.open.length) { const a = Object.keys(L.me.gain).find(k => V.canOrder(L, r, k)); if (a) { V.order(L, r, a); return; } }
+  const list = r.open.map(o => [(o.kind === 'care' ? ({ feed: 9, nappy: 8, meal: 8, wash: 6, pill: 6, wound: 5 }[o.act] || 4) : o.kind === 'task' ? 8 : o.kind === 'meal' ? 7 : o.kind === 'wish' ? (r.n[o.p] < L.people[o.p].up ? 4 : .5) : 1) - (o.until - r.t) * .05, o.act, o.id]);
   for (const m in L.meters) if (L.meters[m].type === 'debt' && r.meters[m] > 0) list.push([(how.lean === m ? 7 : 2) + 7 * r.meters[m] / L.meters[m].limit, L.meters[m].from]);
   const me = V.settle(L, r).state.me; for (const a in L.me.gain) if (r.n[a] < L.me.gain[a]) list.push([L.care ? (V.clock(L, r.t).fast ? 0 : me < 2 ? 8.2 : me < 3 ? 5.5 : 3) : me < 2 ? 6.5 : me < 3 ? 4.2 : 1, a]);
   list.sort((a, b) => b[0] - a[0]); if (list[0]) V.order(L, r, list[0][1], list[0][2]);
@@ -37,7 +37,8 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
   ok(files.length === V.ids().length && V.ids().every(id => files.includes(`templates/levels/${id}.yaml`)), 'levels.yaml 的 path、side 和文件对不上');
   /* 一章在不同回答下解析出的每一种样子都要查 */
   const ways = id => { const m = new Map(); for (const me of ['she', 'he']) for (const love of ['he', 'she', 'none']) for (const child of ['born', 'adopt', 'none']) for (const more of ['one', 'two']) for (const kin of ['both', 'gran', 'mom', 'grand']) { const L = V.get(id, { me, love, child, more, kin }), k = JSON.stringify(L.over || 0); if (!m.has(k)) m.set(k, L); } return [...m.values()]; };
-  for (const id of V.ids()) for (const [nth, L] of ways(id).entries()) {
+  const [nPart, parts] = ((process.argv.find(q => /^part=/.test(q)) || 'part=0/1').slice(5).split('/')).map(Number), mine = V.ids().filter((_, i) => i % parts === nPart);
+  for (const id of mine) for (const [nth, L] of ways(id).entries()) {
     const P = k => k in L.people, A = k => k in L.acts, M = k => k in L.meters, say = m => id + (nth ? `（${JSON.stringify(L.facts)}）` : '') + '：' + m;
     ok(L.id === id, say('id 和文件名不同'));
     ok(Object.keys(L.people).every(k => L.people[k].say.length === 3 && k in L.look.people) && L.me.say.length === 3, say('每人要三句话和一个颜色'));

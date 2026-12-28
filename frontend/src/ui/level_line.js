@@ -116,7 +116,7 @@
         eat = 0; if (g) { eat = performance.now(); drop(); return paint(); } if (menu && !ev.target.closest('.tlmenu') && !ev.target.closest('[data-a=defs]')) shutMenu(); if (ev.button) return;
         const b = ev.target.closest('.tlb, .ckpin, .tlnow button, .lvacts .rcard:not(.lvdef)'); if (!b || b.disabled || !room.ready()) return;
         const [a, v] = b.dataset.a.split(','), q = b.getBoundingClientRect(); g = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, touch: ev.pointerType === 'touch', t: room.run().r.t, off: b.matches('.tlb') ? ev.clientX - q.left : MIN / 2, icon: b.querySelector('.qi, .av').innerHTML, fixed: b.matches('.tlnow button') };   /* const-ok 卡片拖出来的影子对着正中 */
-        if (a === 'act') g.act = v; else g.k = +v; if (b.matches('.tlb, .ckpin')) g.wait = setTimeout(() => { if (!g || g.moved) return; const c = room.run().r.q.find(q => q.k === g.k); if (c) { g.long = true; openMenu({ kind: 'block', k: c.k, act: c.act }); } }, HOLD);
+        if (a === 'act' || a === 'who') g.act = v; else g.k = +v; if (b.matches('.tlb, .ckpin')) g.wait = setTimeout(() => { if (!g || g.moved) return; const c = room.run().r.q.find(q => q.k === g.k); if (c) { g.long = true; openMenu({ kind: 'block', k: c.k, act: c.act }); } }, HOLD);
       });
       f.addEventListener('pointermove', ev => {
         if (!g || ev.pointerId !== g.id || g.fixed) return;

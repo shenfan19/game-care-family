@@ -5,7 +5,7 @@ The story levels are short levels beside the everyday household. The title scree
 ## One life
 
 - `path` in `levels.yaml` is "A Whole Life": seventeen chapters about one person, from seventeen to eighty-three. `tree` lays them out as a tree that never changes: 25 knots, each with a place `at: [column, row]`, an `age`, the chapters that follow (`to`) and the answers that are settled there (`set`). A chapter that is on two branches is there twice, as `ward` and `ward_1`; `level` names the file. After leaving home there is one branch for two people and one for somebody on their own; the first divides again into a baby, an adoption and no child, may pass through a second child, and joins in the middle years. Every knot is open from the start.
-- What the tree does not settle is chosen on the page of a chapter: man or woman, who is at home in the first chapter (parents and a grandmother, a mother, or a grandmother), him or her, a child born or adopted or none, one or two. `V.asks(id)` lists the questions that change something in that chapter and `V.optionsOf` what may be answered there. The options and the answers used until then are in `life.questions` and `life.default`. A pregnancy is offered when the lead or the partner is a woman.
+- What the tree does not settle is chosen in the dialog of a chapter: man or woman, who is at home in the first chapter (parents and a grandmother, a mother, or a grandmother), him or her, a child born or adopted or none, one or two. `V.asks(id)` lists the questions that change something in that chapter and `V.optionsOf` what may be answered there. The options and the answers used until then are in `life.questions` and `life.default`. A pregnancy is offered when the lead or the partner is a woman.
 - `V.visit(n)` stands on a knot, `V.answers(n)` gives the answers it settles, `V.next()` is the knot to go on from and `V.after(n)` the ones that follow. At a fork the last page of a chapter has one button for each branch. An album or a run from before the tree is moved to the knot it belongs to.
 - Three things are carried on: the answers, how close each person of the family is, and a few small things done. `life.who` says who in the chapter is who in the life. Somebody close at the end of the last chapter together starts one step closer, somebody far one step further (`life.carry`). `life.recall` lines appear on the opening page when the thing they speak of has happened.
 - After a failure the week can be tried again, or the player goes on with what happened (`V.carryOn`), or picks another chapter.
@@ -66,7 +66,7 @@ A level with `care` calls things out as often as they really come round. "The Fi
 - A family member may do it instead: `share` rises with closeness, `cover` on a help or a choice hands over the listed things for some hours, and `nights[].cover` is the part of night calls the other parent takes. The night question comes on Monday evening and holds for the week. `pull` does another thing on the way when it is nearly due at night.
 - At night the clock runs fast only while nobody calls and the lead is not busy. Hours spent up cost `live.care.awake` of strength each. Resting is not offered at night.
 - A care card can only be tapped while that thing is due. `queue` sets how many tasks can be lined up.
-- The opening page lists the rate and the minutes; `guess: true` marks rates without a source. The end of a week shows how often each thing was done and how many times by the lead.
+- The dialog of a chapter lists the rate and the minutes; `guess: true` marks rates without a source. The end of a week shows how often each thing was done and how many times by the lead.
 
 ## The home and its two pictures
 
@@ -121,7 +121,7 @@ A running week fills the window. The time and the limits take the height they ne
 
 ## State
 
-- Every person has a closeness from 1 to 5, and so has the lead's own strength. The bar under a name shows it, and the arrow shows where it is heading if the week ended now.
+- Every person has a closeness from 1 to 5, and so has the lead's own strength. The arrow beside a name shows where it is heading if the week ended now.
 - Limits are always visible. `count` only goes up and ends the level at once; `debt` can be worked off and `streak` counts weeks in a row, both are checked when the week ends. After a failure the same week can be tried again.
 - A level has no score and no stars. The ending picture shows who stands close, and a level with a failure also has a picture for it.
 
@@ -146,7 +146,9 @@ Levels read nothing from the household and write nothing to it: no money, visito
 | `frontend/src/ui/level_room.js` | the room while the week runs |
 | `frontend/src/ui/level_line.js` | the timeline and the row of default tasks |
 | `frontend/src/ui/level_clock.js` | the clock, and the colour of the sky at an hour |
-| `frontend/src/ui/level_tree.js` | the tree of a life |
+| `frontend/src/ui/level_tree.js` | the tree of a life, with the ages in a column on the left |
+| `frontend/src/ui/level_curve.js` | the curves of body and mind on the last page |
+| `frontend/src/core/level_well.js` | body and mind of everybody, meals and the pot |
 | `frontend/config/templates/house.yaml` | the floor plan, places and acts |
 | `frontend/src/world/house.js`, `frontend/src/world/house_life.js` | walls, doors and paths from the plan; where people are |
 | `frontend/src/world3d/` | the 3D home, people and cameras |
@@ -170,11 +172,31 @@ After editing YAML run `node tools/build_config.js`.
 - The direction with age follows the National Institute on Aging, [Sleep and Older Adults](https://www.nia.nih.gov/health/sleep/sleep-and-older-adults), on sleep that is shorter, lighter and more often broken, and Fleg et al. 2005, [Circulation](https://pubmed.ncbi.nlm.nih.gov/16043637/), on aerobic capacity that falls faster with every decade. Every size is set for the game.
 - In the everyday home the tiredness of the LM body does this: above `game.vigor.from` care by the lead takes longer and work earns less, at most by `vigor.loss`. The preset `stage_elder` of the body tires sooner and gets less back from sleep.
 
+## Starting a chapter
+
+A knot or a home opens one dialog: the text of the chapter and of its week, who is always there and who depends on the answers (`V.castOf(id)`), the answers, the illnesses, and a fold with the rules, limits and sources. Its button starts the week at once. A page between two weeks sums up the week that is over.
+
+## Body and mind
+
+`src/core/level_well.js` works out two values from 0 to 1 for everybody in `look.cast`, hour by hour; every number is in `config/templates/well.yaml`. The sizes are set for the game and are not measurements.
+
+- **Meals**: at the hours in `meals.at` everybody at home eats from one pot. One cooking adds `serves` meals, at most `most`. With an empty pot a meal counts as `cold`; people who are out eat out. `homes` says which act fills the pot, who else may cook and how likely. Chapters without a cooking act get `pot`; `act: null` means the player never cooks there.
+- **Calls**: when the pot is empty `kitchen.before` hours ahead of a meal, somebody else may cook; otherwise the kitchen calls until the meal.
+- **Body** follows food, the lead's strength, the state of the home, illness and the limits that hang on the person. **Mind** follows company, food, body and the same limits; for the lead it follows the 1 to 5 state.
+- **Effects**: a visit lifts the mind at once and fills company. `bring_<person>` takes one meal to somebody. A hungry lead is slower by `hungry.slow`. A body below `weak` at the end of a week costs one step of closeness or of the lead's state. A body at `out` ends the week with `fail: 'well'`; `over.who` is the person.
+- **Curves**: `r.well.tr` keeps a point every `sample` hours and is saved with the week. `V.close` joins the weeks in `out.curve`; the last page draws one small chart for each person, with a table.
+
+## Calls and people
+
+- A tap on a person, in the room or on a card, opens a panel: body and mind, what is missing now (`W.lack`), the calls of that person and what can be done for them. Time runs at `live.slow` while it is open. A tap on a call answers it straight away. Housework has its own cards and starts with one tap.
+- A call that will be gone carries a bar. Its length is hours, full at `live.countdown.full`, amber from `warn` and red and pulsing from `late`. Work that is owed carries a number and no bar.
+
 ## Illness
 
-On the opening page of a chapter the player can pick one person at home to be ill, which illness, and how severe. By default everybody is well. `config/templates/illness.yaml` lists the illnesses; `src/core/level_ill.js` holds the rules.
+In the dialog of a chapter the player can pick up to `most` illnesses (2), on one person or on two, each with its severity. By default everybody is well. `config/templates/illness.yaml` lists the illnesses; `src/core/level_ill.js` holds the rules.
 
 - **Who**: people who live in the home and fit the `age` of the illness. Chapters in `closed` offer none. An illness is offered only when the installed body pack has its switch, inputs and outputs.
+- **Two at once**: `L.ills` and `r.ills` hold the illnesses in the order picked, with the keys `ill` and `ill2` for acts and limits. Two illnesses of one person share one body in `r.bodies`, and a need they have in common is one task.
 - **Body**: the ill person is one subject of the body pack in `lm/packs`, advanced in steps of `step_minutes` with the clock of the chapter, over all its weeks. The snapshot is saved with the week. Meals, drinks and the toilet are written by the rules in `self`, except those the illness lists under `needs`.
 - **Calls**: each entry of `needs` names an output of the model and the input that relieves it. Below `at` (`night` while the home sleeps) somebody calls, at most once per `gap` hours. Answering writes the input; a call nobody answers changes nothing by itself, the model carries the consequence.
 - **Readings**: `read` lists outputs with a unit and bands. They appear after a need marked `shows` has been seen to.

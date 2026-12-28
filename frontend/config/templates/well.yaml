@@ -1,0 +1,44 @@
+# Body and mind of everybody in a story chapter, 0 to 1, worked out hour by hour from meals, sleep, company, the state of the home and illness.
+# Set for the game: the direction of each effect is ordinary experience, the sizes are not measurements. The rules are in src/core/level_well.js.
+version: 1
+# Where a chapter begins. mind follows the closeness of the person, from 1 to 5; the top of the body follows age, straight in between.
+start: { food: 0.85, mind: [0.3, 0.45, 0.6, 0.74, 0.86], company: [0.25, 0.4, 0.58, 0.74, 0.88], pot: 1 }
+top: [{ age: 45, top: 0.95 }, { age: 65, top: 0.88 }, { age: 85, top: 0.76 }]
+# Meals. at: hours of the day. One cooking puts `serves` meals in the pot, never more than `most`; a meal at the table uses one.
+# hot, cold and out are what a meal adds: from the pot, scraped together when it is empty, and eaten away from home. empties: what an hour uses up.
+meals: { at: [8, 12.5, 18.5], serves: 3, most: 4, hot: 0.42, cold: 0.1, out: 0.34, bring: 0.5, empties: 0.0375, enough: 0.5 }   # at `enough` and above hunger harms nobody
+# When the pot is empty this many hours before a meal, somebody else at home may cook; if nobody does, the kitchen calls the player.
+kitchen: { before: 3.5, minutes: 60, bring_minutes: 20, age: 18, far: 0.5 }   # far: the chance of somebody who has grown distant is multiplied by this
+body: { hours: 52, sleep: 0.25, tidy: 0.12, ill: 0.55, meter: 0.25 }   # hours to close most of the gap; how much each cause can take away
+mind: { hours: 26, alone: 0.7, hunger: 0.35, body: 0.3, meter: 0.25 }
+# One visit fills company by 1 / up of the person times visit and lifts the mind at once by lift; an hour alone empties it. shift is one step of a decision.
+company: { visit: 0.95, lift: 0.16, empties: 0.0036, shift: 0.14, up: 2, bring: 0.12 }
+weak: 0.4            # a body below this at the end of a week costs a step of closeness, or of the player's own state
+out: 0.2             # a body this low ends the week in hospital
+hungry: { from: 0.2, slow: 0.25 }   # a player this hungry takes this much longer
+sample: 6            # hours between two points of the curves
+bands: [0.4, 0.68]   # up to the first is low, up to the second is so-so
+# Who cooks. act: the job of the player that fills the pot; pot is the one added for chapters without such a job, null when the player never cooks.
+# by: others at home and the chance that they cook when the pot is empty. serves: when one cooking feeds less or more than usual.
+homes:
+  nest: { act: null, by: { mom: 1, gran: 1 } }
+  solo: { act: cook }
+  pair: { act: pot, by: { ta: 0.45 } }
+  alone: { act: self }
+  ward: { act: pot, by: { mom: 0.4, ta: 0.3 } }
+  expecting: { act: cook, by: { ta: 0.35 } }
+  helpers: { act: null, by: { mom: 1 } }
+  newborn: { act: meal, serves: 1, by: { ta: 0.6 } }
+  adopt: { act: pot, by: { ta: 0.45 } }
+  niece: { act: pot, by: { ta: 0.35 } }
+  second: { act: meal, serves: 1, by: { ta: 0.35 } }
+  grandpa: { act: pot, by: { mom: 0.55, wife: 0.25 } }
+  house: { act: pot, by: { gran: 0.75 } }
+  afternoon: { act: pot, by: { man: 0.3 } }
+  retired: { act: cook, by: { pa: 0.3 } }
+  couple: { act: cook, by: { wife: 0.3 } }
+  cared: { act: null, by: { ta: 1 } }
+  granny: { act: cook, by: { pa: 0.3, girl: 0.3 } }
+  teen: { act: pot, by: { mom: 0.45 } }
+  child: { act: null, by: { gran: 1 } }
+  summer: { act: null, by: { gpa: 1 } }

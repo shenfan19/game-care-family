@@ -4,6 +4,7 @@
 version: 1
 slot: body
 step_minutes: 5      # the step of the model
+most: 2              # illnesses that can be picked for one chapter, on one person or on two
 limit: 4             # boxes of the bar that ends in hospital; the model's risk of 1 fills it
 warn: 0.6            # risk from which the signs are written out
 levels: [mild, advanced]   # names of the presets in the pack

@@ -1,9 +1,10 @@
-/* 一生这棵树：根在下面，往上长。结和枝照 levels.yaml 的 tree，永远在同一个地方；结是一盏灯，过完一章就亮，灯上写着年岁。
+/* 一生这棵树：根在下面，往上长。结和枝照 levels.yaml 的 tree，永远在同一个地方；结是一盏灯，过完一章就亮。年岁写在左边一列，越往上越大。
    U.lifeTree.html() 出按钮，paint(box) 量好宽度再画树干和叶子，窗口变了重画。只画，不知道规则。 */
 (function (CY) {
   const V = CY.level, U = CY.ui = CY.ui || {}, X = U.lifeTree = {};
   const t = (k, v) => CY.t('level.' + k, v), esc = U.esc;
   const ROW = 78, HEAD = 54, FOOT = 92, WOOD = [30, 5], SEASON = [['#8fb573', '#b5cf8c', '#efb7bd'], ['#6f9a67', '#86ad74', '#a9c07a'], ['#cf9148', '#dfae5c', '#b9683f']];   /* const-ok 像素：一层多高、树梢和地面留多少、树干从多粗到多细；三段日子的叶色 */
+  const NEAR = 0.55;   /* const-ok 几层以内算同一行 */
   const top = () => Math.max(...Object.values(V.nodes()).map(n => n.at[1])), high = () => HEAD + top() * ROW + FOOT, y = r => HEAD + (top() - r) * ROW, x = (c, w) => (c + 0.5) / V.rules().tree.columns * w;   /* const-ok 一格的正中 */
   /* 每次都长成同一个样子 */
   const dice = seed => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);   /* const-ok 随机数 */
@@ -13,10 +14,12 @@
     const seen = V.life().seen, at = V.life().at;
     const knot = ([n, o]) => {
       V.visit(n); const L = V.get(V.levelOf(n)), how = seen[n], w = half[n], state = w !== undefined ? t('at_week', { n: w + 1 }) : how === 'done' ? t('seen_through') : how === 'fail' ? t('carried') : '', title = V.text(L, 'title');
-      return `<button class="knot${how === 'done' ? ' lit' : how ? ' dim' : ''}${n === now ? ' now' : ''}" data-a="open,${n}" style="left:${(o.at[0] + 0.5) / V.rules().tree.columns * 100}%;top:${y(o.at[1])}px" title="${esc(V.text(L, 'who'))}" aria-label="${esc([t('age', { n: o.age }), title, state].filter(Boolean).join(' · '))}"><i>${o.age}</i><b>${esc(title)}</b>${w !== undefined ? `<small>${esc(state)}</small>` : ''}</button>`;   /* const-ok 百分比 */
+      return `<button class="knot${how === 'done' ? ' lit' : how ? ' dim' : ''}${n === now ? ' now' : ''}" data-a="open,${n}" style="left:${(o.at[0] + 0.5) / V.rules().tree.columns * 100}%;top:${y(o.at[1])}px" aria-haspopup="dialog" aria-label="${esc([t('age', { n: o.age }), title, state].filter(Boolean).join(' · '))}"><i></i><b>${esc(title)}</b>${w !== undefined ? `<small>${esc(state)}</small>` : ''}</button>`;   /* const-ok 百分比 */
     };
+    /* 左边的年岁：一行一个，太近的只写一个 */
+    const ages = Object.values(V.nodes()).sort((a, b) => a.at[1] - b.at[1]).reduce((a, o) => (a.length && (o.at[1] - a[a.length - 1].at[1] < NEAR || o.age === a[a.length - 1].age) ? a : [...a, o]), []).map(o => `<span class="yr" style="top:${y(o.at[1])}px">${o.age}</span>`).join('');
     const list = Object.entries(V.nodes()).map(knot).join(''); V.life().at = at;
-    return `<div class="lvtree" style="height:${high()}px"><div class="wood" aria-hidden="true"></div>${parts().map(p => `<span class="season" style="top:${y(p.to) - HEAD / 2}px">${esc(t('part.' + p.id))}</span>`).join('')}${list}</div>`;   /* const-ok 挂在这一段的顶上 */
+    return `<div class="lvtree" style="height:${high()}px"><div class="wood" aria-hidden="true"></div><div class="yrs" aria-hidden="true"><em>${esc(t('age_h'))}</em>${ages}</div>${parts().map(p => `<span class="season" style="top:${y(p.to) - HEAD / 2}px">${esc(t('part.' + p.id))}</span>`).join('')}${list}</div>`;   /* const-ok 挂在这一段的顶上 */
   };
 
   const draw = box => {

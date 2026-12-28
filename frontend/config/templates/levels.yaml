@@ -19,9 +19,9 @@ tree:
   expecting: { at: [2.5, 4], age: 32, set: { love: with, child: born }, to: [helpers] }
   helpers: { at: [2.5, 5], age: 32, set: { love: with, child: born }, to: [newborn] }
   newborn: { at: [2.5, 6], age: 33, set: { love: with, child: born }, to: [second, grandpa] }
-  adopt: { at: [3.6, 5], age: 35, set: { love: with, child: adopt }, to: [second, grandpa] }
-  niece: { at: [1.4, 5.5], age: 36, set: { love: with, child: none }, to: [grandpa] }
-  second: { at: [3.4, 7], age: 38, set: { love: with, more: two }, to: [grandpa] }
+  adopt: { at: [3.6, 6.4], age: 35, set: { love: with, child: adopt }, to: [second, grandpa] }
+  niece: { at: [1.4, 6.6], age: 36, set: { love: with, child: none }, to: [grandpa] }
+  second: { at: [3.4, 7.4], age: 38, set: { love: with, more: two }, to: [grandpa] }
   grandpa: { at: [2.4, 8], age: 45, set: { love: with }, to: [house] }
   house: { at: [2.4, 9], age: 48, set: { love: with }, to: [afternoon] }
   afternoon: { at: [2.4, 10], age: 55, set: { love: with }, to: [retired] }
@@ -29,8 +29,8 @@ tree:
   couple: { at: [2.4, 12], age: 74, set: { love: with }, to: [cared] }
   cared: { at: [2.4, 13], age: 83, set: { love: with }, to: [] }
   alone: { at: [0.5, 2], age: 27, set: { love: none, child: none }, to: [ward_1] }
-  ward_1: { level: ward, at: [0.4, 3.4], age: 30, set: { love: none }, to: [niece_1] }
-  niece_1: { level: niece, at: [0.4, 5.4], age: 36, set: { love: none, child: none }, to: [grandpa_1] }
+  ward_1: { level: ward, at: [0.4, 3], age: 30, set: { love: none }, to: [niece_1] }
+  niece_1: { level: niece, at: [0.4, 6.6], age: 36, set: { love: none, child: none }, to: [grandpa_1] }
   grandpa_1: { level: grandpa, at: [0.4, 8], age: 45, set: { love: none }, to: [house_1] }
   house_1: { level: house, at: [0.4, 9], age: 48, set: { love: none }, to: [afternoon_1] }
   afternoon_1: { level: afternoon, at: [0.4, 10], age: 55, set: { love: none }, to: [retired_1] }
@@ -119,7 +119,9 @@ live:
       - { age: 85, top: 0.62, sleep: 0.65, work: 2.3, bad: 0.5 }
     bad_night: 0.35   # part of the sleep lost in such a night
   # How long a call waits before it is gone, and how long a decision waits.
-  wait: { task: [17, 25], wish: [15, 23], surprise: [9, 13], card: 11 }
+  wait: { task: [17, 30], wish: [15, 34], surprise: [8, 14], card: 11 }
+  # The bar on a call that will be gone. Hours of the level's clock: a full bar, and from when it turns amber and red. What is owed has no bar, only a number.
+  countdown: { full: 6, warn: 2.5, late: 1.2 }
   # When things may start, as a part of the waking week; night is a day of the week, Monday is 0.
   when: { count: [0.02, 0.8], debt: [0.01, 0.7], wish: [0.02, 0.84], surprise: [0.08, 0.85], side: [0.3, 0.7], night: [2, 6], guest: [0.08, 0.25], net: [0.35, 0.9] }
   # What a decision left open costs the lead when nobody else is let down by it.

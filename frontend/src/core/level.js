@@ -55,12 +55,12 @@
   };
   /* 停在半路的那一章按开始时的回答走；相册里的画按画下来时的 */
   const liveOf = id => { const d = V.data && V.data.live[id]; return d && (d.node || id) === V.nodeOf(id) ? d : null; };   /* 同一章在别的枝上停着的不算 */
-  V.get = (id, q, ill) => { const d = liveOf(id), x = ill !== undefined ? ill : !q && d && d.ill, L = make(id, q || (d && d.life) || V.answers()); return x ? CY.levelIll.lay(L, x) : L; };   /* 给了 ill 就按它，null 是没人生病；不给就按停在半路的那一章 */
+  V.get = (id, q, ill) => { const d = liveOf(id), x = ill !== undefined ? ill : !q && d && d.ill, L = CY.levelWell.lay(make(id, q || (d && d.life) || V.answers())); return x ? CY.levelIll.lay(L, x) : L; };   /* 给了 ill 就按它，null 是没人生病；不给就按停在半路的那一章 */
   /* 关卡文字：当前语言有就用，没有就用 YAML 里的中文 */
   const dig = (o, path) => path.split('.').reduce((x, k) => (x === undefined || x === null ? undefined : x[k]), o);
   const PICK = { he: 0, she: 1, none: 2 };
   V.text = (L, path) => {
-    if (L.ill && CY.levelIll.owns(L, path)) return CY.levelIll.text(L, path);
+    if (CY.levelIll.owns(L, path)) return CY.levelIll.text(L, path); if (CY.levelWell.owns(path)) return CY.levelWell.text(path);
     const i = [...(L.over || [])].reverse().find(n => dig(L.variants[n].set, path) !== undefined), s = CY.tOr(`level.${L.id}.${i === undefined ? '' : `variants.${i}.set.`}${path}`, dig(L, path));
     return L.facts && typeof s === 'string' ? s.replace(/\{(me|mate):([^{}]*)\}/g, (m, k, list) => { const c = list.split('|'); return c[PICK[L.facts[k === 'me' ? 'me' : 'love']]] ?? c[0]; }) : s;
   };
@@ -165,7 +165,7 @@
     for (const k in L.care) {
       const c = r.care[k]; if (c.due > h || r.open.some(o => o.act === k)) continue;
       c.due = Math.max(nextDue(L, r, k, c.due), L.care[k].at ? 0 : h + V.rules().live.care.gap);
-      pull(L, r, k, h); const who = covered(L, r, k, h); if (who) { r.tally[k].other++; say(r, 'cover', { act: k, who }); } else careCall(L, r, k, h);
+      pull(L, r, k, h); const who = covered(L, r, k, h); if (who) { r.tally[k].other++; CY.levelWell.cooked(L, r, k); say(r, 'cover', { act: k, who }); } else careCall(L, r, k, h);
     }
   };
   /* 等过了头：记一次耽误。keep 的事还在，接着喊；不 keep 的，她自己撑着去做了 */
@@ -178,18 +178,19 @@
     return false;
   };
   /* 病里的事：身体到了门槛就喊；家里别的大人够亲近，有时替你去；没人应，过一阵再喊，拖着的后果由身体自己算 */
-  const illMinutes = L => (L.ill ? Object.fromEntries(Object.keys(L.ill.def.needs).map(n => ['ill_' + n, 1])) : {});
   const illTick = (L, r) => {
     const Q = CY.levelIll, D = Q.doc(), h = abs(L, r.t); Q.step(L, r, h);
-    for (const n of Q.calls(L, r, h, isNight(L, h))) {
-      const act = 'ill_' + n, q = L.ill.def.needs[n]; if (r.open.some(o => o.act === act) || (r.cur && r.cur.act === act)) continue; r.ill.next[n] = h + q.gap;
-      const who = r.help ? 'help' : !isNight(L, h) && Object.keys(L.people).find(k => k !== L.ill.who && (L.look.cast[k] || {}).age >= D.share.age && r.s.people[k] >= V.rules().ask_min && !V.isOut(L, k, V.clock(L, r.t)));
-      if (who && V.rnd() < (who === 'help' ? D.share.help : D.share.chance)) { Q.done(L, r, n, h); say(r, 'cover', { act, who }); continue; }
-      const until = tOf(L, h + Q.wait(L, n)); r.open.push({ kind: 'ill', act, line: Q.ask(L, r, n), id: ++r.uid, life: until - r.t, until, night: isNight(L, h) }); say(r, 'call', { item: r.uid, act });
+    for (const q of Q.calls(L, r, h, isNight(L, h))) {
+      const act = q.act; if (r.open.some(o => o.act === act) || (r.cur && r.cur.act === act)) continue; r.ills[q.j].next[q.n] = h + q.def.gap;
+      const who = r.help ? 'help' : !isNight(L, h) && Object.keys(L.people).find(k => !L.ills.some(x => x.who === k) && (L.look.cast[k] || {}).age >= D.share.age && r.s.people[k] >= V.rules().ask_min && !V.isOut(L, k, V.clock(L, r.t)));
+      if (who && V.rnd() < (who === 'help' ? D.share.help : D.share.chance)) { Q.done(L, r, act, h); say(r, 'cover', { act, who }); continue; }
+      const until = tOf(L, h + q.def.wait); r.open.push({ kind: 'ill', act, line: Q.ask(r, q), id: ++r.uid, life: until - r.t, until, night: isNight(L, h) }); say(r, 'call', { item: r.uid, act });
     }
   };
+  /* 锅空了，快到饭点：喊你做饭，等到开饭 */
+  const ring = (L, r, act, day, hour) => { const until = V.at(L, day, hour); if (until <= r.t) return; r.open.push({ kind: 'meal', act, id: ++r.uid, life: until - r.t, until }); say(r, 'call', { item: r.uid, act }); };
   /* 夜里有人在喊、或者你还在忙，钟就按白天的快慢走：这就是被叫醒 */
-  const upAtNight = (L, r) => !!(L.care || L.ill) && V.clock(L, r.t).fast && (!!r.cur && (L.care ? !L.me.gain[r.cur.act] : r.cur.act in illMinutes(L)) || r.open.some(o => o.kind === 'care' || o.kind === 'ill'));
+  const upAtNight = (L, r) => !!(L.care || L.ills) && V.clock(L, r.t).fast && (!!r.cur && (L.care ? !L.me.gain[r.cur.act] : !!CY.levelIll.needOf(L, r.cur.act)) || r.open.some(o => o.kind === 'care' || o.kind === 'ill'));
   /* 写给玩家看的频率表 */
   V.freq = L => Object.keys(L.care || {}).map(k => { const K = L.care[k], [a, b] = K.per_day || [K.at.length, K.at.length]; return { k, n: a === b ? String(a) : a + '–' + b, min: K.minutes, guess: !!K.guess }; });
   /* ---------- 体力 ----------
@@ -200,7 +201,7 @@
     const a = A[i - 1], b = A[i], k = (n - a.age) / (b.age - a.age), out = {}; for (const q in a) out[q] = a[q] + (b[q] - a[q]) * k; return out;
   };
   V.pepTop = (L, s) => { const P = V.rules().live.pep.top; return Math.min(1, P.base + P.step * s.me) * byAge(L).top; };
-  V.slow = r => { const P = V.rules().live.pep.slow; return 1 + P.most * Math.max(0, 1 - r.pep / P.from); };
+  V.slow = r => { const P = V.rules().live.pep.slow; return 1 + P.most * Math.max(0, 1 - r.pep / P.from) + (CY.levelWell.hungry(r) ? CY.levelWell.doc().hungry.slow : 0); };
   V.sleepsBadly = L => byAge(L).bad > 0;
   V.tired = r => r.pep < V.rules().live.pep.warn;
   V.resting = (L, act) => act in L.me.gain;
@@ -223,6 +224,8 @@
   };
   /* 现在去做这件事要几个小时，照表上走的算 */
   V.hours = (L, r, act, o) => { const s = takes(L, r, act, o, r.t), min = act[0] !== '!' && (L.care && L.care[act] ? L.care[act].minutes : (L.minutes || {})[act]); return min ? min * (V.resting(L, act) ? 1 : V.slow(r)) / 60 : s / V.rules().live.hour; };   /* const-ok 一小时 60 分钟 */
+  /* 一声喊还剩几个小时，画成条有多长，到了哪一档 */
+  V.leftOf = (L, r, o) => { const C = V.rules().live.countdown, h = Math.max(0, abs(L, o.until) - abs(L, r.t)); return { h, part: Math.min(1, h / C.full), tone: h <= C.late ? 'late' : h <= C.warn ? 'warn' : '' }; };
   V.queueMax = L => L.queue || V.rules().live.queue;
 
   /* 排出这一周会发生什么。什么时候、谁先开口、说哪句，每次都不一样 */
@@ -247,7 +250,7 @@
     const calls = plan.filter(x => x.kind === 'wish' || (x.kind === 'task' && L.meters[x.m].type === 'count')).sort((a, b) => a.at - b.at)[0];
     if (calls) calls.at = Math.min(calls.at, between(T.first));
     if (L.care) careStart(L, r);
-    if (L.ill) { r.ill = CY.levelIll.start(L, s); r.up = r.up || 0; CY.levelIll.step(L, r, r.ill.h); }
+    r.well = CY.levelWell.start(L, s); if (L.ills) { Object.assign(r, CY.levelIll.start(L, s)); r.up = r.up || 0; CY.levelIll.step(L, r, V.rules().live.day[0]); }
     r.plan = plan.sort((a, b) => a.at - b.at); r.pep = V.pepTop(L, s);
     return r;
   };
@@ -262,7 +265,8 @@
   const apply = (L, r, o) => {
     plus(r.bond, o.bond); plus(r.near, o.miss, -1); plus(r.near, o.cost, -1);
     for (const m in o.add || {}) worse(L, r, m, o.add[m]);
-    for (const m in o.sup || {}) give(L, r, m, o.sup[m]);
+    for (const m in o.sup || {}) { give(L, r, m, o.sup[m]); CY.levelWell.cooked(L, r, L.meters[m].from, o.sup[m]); }
+    for (const [f, sign] of [['bond', 1], ['miss', -1], ['cost', -1]]) for (const k in o[f] || {}) CY.levelWell.shift(r, k, sign * o[f][k]);
     if (o.reset) r.reset.push(o.reset);
     if (o.cover) r.cover.push({ items: o.cover.items, until: abs(L, r.t) + o.cover.hours });
   };
@@ -297,7 +301,7 @@
 
   /* 没人应的事 */
   const gone = (L, r, o) => {
-    if (o.kind === 'care') return;
+    if (o.kind === 'care' || o.kind === 'meal') return;
     if (o.kind === 'ill') return say(r, 'late', { act: o.act });
     if (o.kind === 'task') worse(L, r, o.m, part(L, o.m));
     else if (o.kind === 'wish') say(r, 'missed', { p: o.p });
@@ -336,7 +340,8 @@
     const taken = [r.cur, ...r.q].filter(Boolean).map(o => o.item);
     if (item !== undefined && item !== null && (taken.includes(item) || !r.open.some(o => o.id === item && o.act === act))) return null;
     const hit = r.open.filter(o => o.act === act && !taken.includes(o.id)).sort((a, b) => (b.kind === 'task') - (a.kind === 'task') || a.until - b.until)[0], id = item || (hit ? hit.id : null);
-    if (!id && (act[0] === '!' || (L.care && L.care[act]) || act in illMinutes(L))) return null;
+    if (!id && (act[0] === '!' || (L.care && L.care[act]) || CY.levelIll.needOf(L, act))) return null;
+    if (CY.levelWell.bringTo(act) && !CY.levelWell.canBring(L, r, act)) return null;
     if (L.care && L.me.gain[act] && V.clock(L, r.t).fast) return null;   /* 夜里没人喊本来就在睡，不用再点歇着 */
     return r.q.length < V.queueMax(L) || (id && r.q.some(own)) ? { id } : null;
   };
@@ -411,7 +416,7 @@
   };
   /* 一条红线走到哪了。hot 是只剩最后一格；left 是还能漏几次、欠几件，pay 是已经到头的欠账周日前至少要还几件 */
   V.risk = (L, r, m, z) => {
-    if (L.meters[m].type === 'risk') return { type: 'risk', n: r.meters[m], limit: L.meters[m].limit, hot: !!r.ill && CY.levelIll.warned(L, r) };
+    if (L.meters[m].type === 'risk') return { type: 'risk', n: r.meters[m], limit: L.meters[m].limit, hot: CY.levelIll.warned(L, r, m) };
     const M = L.meters[m], streak = M.type === 'streak', n = streak ? r.s.meters[m] : r.meters[m], step = M.from ? part(L, m) : L.care ? V.rules().live.part : 1;
     if (streak) return { type: M.type, n, limit: M.limit, hot: r.t >= V.length(L) * V.rules().live.streak_warn && (z || V.settle(L, r)).state.meters[m] >= M.limit };
     const x = { type: M.type, n, limit: M.limit, hot: n >= M.limit - 1 }, tiny = 1e-6;   /* const-ok 浮点误差 */
@@ -422,12 +427,13 @@
     const c = r.cur, at = r.open.findIndex(o => o.id === c.item), o = at >= 0 ? r.open.splice(at, 1)[0] : null; r.cur = null;
     if (c.act[0] === '!') { r.me += surprise(c.act.slice(1)).ok || 0; say(r, 'done', { act: c.act }); return; }
     if (r.tally && c.act in r.tally) r.tally[c.act].you++;
-    if (L.ill && c.act in illMinutes(L)) CY.levelIll.done(L, r, c.act.slice(4), abs(L, r.t));   /* const-ok 去掉 ill_ 四个字 */
-    const person = c.act in L.people, k = c.sure ? 1 : part(L, o && o.m);
+    if (CY.levelIll.needOf(L, c.act)) CY.levelIll.done(L, r, c.act, abs(L, r.t)); 
+    const person = c.act in L.people, k = c.sure ? 1 : part(L, o && o.m); const whom = CY.levelWell.bringTo(c.act) || c.act, was = r.well.p[whom] && { ...r.well.p[whom] }; if (c.act in L.look.cast) CY.levelWell.visit(L, r, c.act, k);
     if (person && !o && !c.sure) { r.idle[c.act] = (r.idle[c.act] || 0) + k; if (r.idle[c.act] <= V.rules().live.idle_cap) r.n[c.act] += k; }
     else r.n[c.act] += k;
     for (const m in L.meters) if (L.meters[m].from === c.act && !(o && o.m === m) && !(L.meters[m].whole && k < 1)) give(L, r, m, k);
-    say(r, 'done', { act: c.act });
+    CY.levelWell.did(L, r, c.act); const now = r.well.p[whom];
+    say(r, 'done', { act: c.act, ...(was ? { who: whom, mind: now.mind - was.mind, food: now.food - was.food } : {}) });
   };
   V.askHelp = (L, r) => { if (!V.canHelp(L, r)) return false; r.help = true; apply(L, r, L.help); r.me -= L.help.me || 0; say(r, 'help', {}); return true; };
   /* 眼前这件事能选什么 */
@@ -452,11 +458,11 @@
 
   /* 如果这一周停在这里会怎样。界面拿它显示谁在走近、谁在走远 */
   V.settle = (L, r) => {
-    const R = V.rules(), W = L.weeks[r.w], s = r.s, state = { people: {}, meters: { ...r.meters }, me: 0, helped: s.helped || (r.help && !!L.help.once), ...(r.ill ? CY.levelIll.carry(r) : {}) }, delta = {};
+    const R = V.rules(), W = L.weeks[r.w], s = r.s, state = { people: {}, meters: { ...r.meters }, me: 0, helped: s.helped || (r.help && !!L.help.once), ...(r.ills ? CY.levelIll.carry(r) : {}), ...CY.levelWell.carry(r) }, delta = {}, weak = CY.levelWell.weak(L, r);
     for (const m in W.need) if (!L.meters[m].from) state.meters[m] += Math.max(0, W.need[m] - (r.bank[m] || 0));
-    for (const k in L.people) { const p = L.people[k], c = r.n[k] + (r.bond[k] || 0); state.people[k] = s.people[k] + (c >= p.up ? 1 : c >= p.hold ? 0 : -1) + (r.near[k] || 0); }
+    for (const k in L.people) { const p = L.people[k], c = r.n[k] + (r.bond[k] || 0); state.people[k] = s.people[k] + (c >= p.up ? 1 : c >= p.hold ? 0 : -1) + (r.near[k] || 0) - (weak.includes(k) ? 1 : 0); }
     let gain = 0; for (const k in L.me.gain) gain += Math.min(L.me.gain[k], r.n[k]);
-    state.me = clamp(s.me - L.me.tire + Math.min(R.gain_cap, gain) + r.me - (r.up || 0) * R.live.care.awake);
+    state.me = clamp(s.me - L.me.tire + Math.min(R.gain_cap, gain) + r.me - (r.up || 0) * R.live.care.awake - (weak.includes('me') ? 1 : 0));
     for (const m in L.meters) { delta[m] = state.meters[m] - s.meters[m]; if (L.meters[m].hurt && delta[m] > 0) state.people[L.meters[m].hurt] -= Math.min(R.hurt_cap, delta[m]); }
     for (const k in L.people) state.people[k] = clamp(state.people[k]);
     for (const m in L.meters) { const M = L.meters[m]; if (M.type === 'streak') { state.meters[m] = r.reset.includes(m) || (M.of === 'me' ? state.me : state.people[M.of]) > M.at ? 0 : s.meters[m] + 1; delta[m] = state.meters[m] - s.meters[m]; } }
@@ -476,7 +482,8 @@
     for (const o of r.open.filter(o => o.until <= r.t && !(r.cur && r.cur.item === o.id))) { if (o.kind === 'care' && careLate(L, r, o)) continue; r.open.splice(r.open.indexOf(o), 1); r.q = r.q.filter(c => c.item !== o.id); gone(L, r, o); }
     for (let i = 0; i < r.plan.length && r.plan[i].at <= r.t;) { if (CARDS.includes(r.plan[i].kind) && r.card) { i++; continue; } const x = r.plan.splice(i, 1)[0]; SPAWN[x.kind](L, r, x); }
     if (L.care && r.t < V.length(L)) careTick(L, r);
-    if (r.ill && r.t < V.length(L)) illTick(L, r);
+    if (r.ills && r.t < V.length(L)) illTick(L, r);
+    const down = CY.levelWell.tick(L, r, abs(L, r.t), { say, ring }); if (down) { over(L, r, 'well'); r.over.who = down; return; }
     next(L, r); idleTick(L, r, dt);
     const full = Object.keys(L.meters).find(m => ['count', 'risk'].includes(L.meters[m].type) && r.meters[m] >= L.meters[m].limit);
     if (full) return over(L, r, full);
@@ -511,7 +518,7 @@
   const fits = (want, have) => Object.keys(want).every(k => Number.isFinite(obj(have)[k]));
   const goodState = (L, s) => fits(L.people, obj(s).people) && fits(L.meters, obj(s).meters) && Number.isFinite(s.me);
   const goodWeek = (L, r, w) => {
-    try { const q = JSON.parse(JSON.stringify(r)); if (q.v !== 2 || q.w !== w || q.over || !goodState(L, q.s) || !fits(L.acts, q.n) || !fits(L.meters, q.meters) || (L.care && (!Object.keys(L.care).every(k => obj(q.care)[k] && obj(q.tally)[k]) || !Array.isArray(q.cover))) || (L.ill && (!obj(q.ill).level || !obj(q.ill).next || !(q.ill.h >= 0)))) return false; V.settle(L, q); V.options(L, q); return ['open', 'q', 'plan', 'log', 'did', 'choice', 'reset'].every(k => Array.isArray(q[k])) && q.plan.every(x => SPAWN[x.kind]) && [...q.open, ...q.q].every(o => o.act in L.acts || surprise(o.act.slice(1))); } catch (e) { return false; }
+    try { const q = JSON.parse(JSON.stringify(r)); if (q.v !== 2 || q.w !== w || q.over || !goodState(L, q.s) || !fits(L.acts, q.n) || !fits(L.meters, q.meters) || (L.care && (!Object.keys(L.care).every(k => obj(q.care)[k] && obj(q.tally)[k]) || !Array.isArray(q.cover))) || !CY.levelIll.good(L, q) || !CY.levelWell.good(L, q.well)) return false; V.settle(L, q); V.options(L, q); return ['open', 'q', 'plan', 'log', 'did', 'choice', 'reset'].every(k => Array.isArray(q[k])) && q.plan.every(x => SPAWN[x.kind]) && [...q.open, ...q.q].every(o => o.act in L.acts || surprise(o.act.slice(1))); } catch (e) { return false; }
   };
   /* 后来才加的几个字段，旧的半周没有，坏了也只清掉它自己：编号补上，钟点不对的接着做，开头不认识的丢掉、超过的截住 */
   const mend = (L, r) => {
@@ -519,6 +526,8 @@
     for (const c of [r.cur, ...r.q]) if (c && typeof c === 'object') { if (!Number.isFinite(c.k) || seen.has(c.k)) c.k = ++r.uid; seen.add(c.k); if ('at' in c && !(c.at >= 0 && c.at < abs(L, V.length(L)))) delete c.at; }
     if (!(r.quiet >= 0)) delete r.quiet;
     if (!(r.pep >= 0 && r.pep <= 1)) r.pep = goodState(L, r.s) ? V.pepTop(L, r.s) : 1; if (r.nap !== undefined && !Number.isFinite(obj(r.nap).day)) delete r.nap;
+    CY.levelIll.mend(L, r); if (r.n && typeof r.n === 'object') for (const a in L.acts) if (!Number.isFinite(r.n[a])) r.n[a] = 0;
+    if (goodState(L, r.s) && !CY.levelWell.good(L, r.well)) { r.well = CY.levelWell.start(L, r.s); r.well.h = Math.max(r.well.h, Math.floor(abs(L, r.t))); }   /* 没有身心的旧半周，从此刻算起 */
     if (r.warm !== undefined) { const w = obj(r.warm); r.warm = {}; for (const a of V.idleActs(L)) if (w[a] > 0) r.warm[a] = Math.min(w[a], warmMost(L, r, a)); }
   };
   /* 正在玩的一关走到哪了；规则改过、存档对不上时，这一周重来，局面也对不上就整关重来 */
@@ -528,19 +537,20 @@
     mend(L, d.now); return { week: d.week, state: d.state, days: d.days, now: goodWeek(L, d.now, d.week) ? d.now : null, fresh: false };
   };
   /* 重来用现在的回答，不用上次停下时的 */
-  V.begin = (l, ill) => { delete V.data.live[l.id]; const L = V.get(l.id, undefined, ill || null); if (L.life) Object.assign(V.life(), V.answers()); V.data.live[L.id] = { week: 0, state: V.init(L), days: [], now: null, ...(L.life ? { life: V.answers(), node: V.nodeOf(L.id) } : {}), ...(L.ill ? { ill } : {}) }; return V.save(); };
+  V.begin = (l, ill) => { delete V.data.live[l.id]; const L = V.get(l.id, undefined, ill || null); if (L.life) Object.assign(V.life(), V.answers()); V.data.live[L.id] = { week: 0, state: V.init(L), days: [], now: null, ...(L.life ? { life: V.answers(), node: V.nodeOf(L.id) } : {}), ...(L.ills ? { ill: CY.levelIll.list(ill) } : {}) }; return V.save(); };
   V.keep = (L, r) => { const d = V.data.live[L.id]; if (d) d.now = r; return V.save(); };
   /* 这一周过完了，记下来。失败时回到这一周的开头，可以再来一次；结局进相册 */
   V.close = (L, r) => {
-    const d = V.data.live[L.id], { state, delta, fail } = r.over, last = r.w === L.weeks.length - 1;
+    const d = V.data.live[L.id], { state, delta, fail, who } = r.over, last = r.w === L.weeks.length - 1;
     const out = { state, delta, fail, week: r.w, before: r.s, did: r.did, host: r.host, tally: r.tally || null, wakes: r.wakes || 0, up: r.up || 0, end: !!fail || last, badges: [], bonds: [] };
-    const days = fail ? d.days : [...d.days, { n: r.n, did: r.did, choice: r.choice, help: r.help }];
+    const days = fail ? d.days : [...d.days, { n: r.n, did: r.did, choice: r.choice, help: r.help, tr: r.well.tr, hot: r.well.hot, cold: r.well.cold }];
     out.bonds = [...new Set([...days.flatMap(x => x.did), ...r.did])];
     if (L.guest && r.w >= L.guest.week && !(fail && r.w === L.guest.week)) V.data.gifts[L.id] = true;
+    out.curve = CY.levelWell.join([...d.days.map(x => x.tr), r.well.tr]); out.from = Math.max(0, d.days.findIndex(x => x.tr)); out.meals = [...(fail ? d.days : days.slice(0, -1)), r.well].reduce((a, x) => [a[0] + (x.hot || 0), a[1] + (x.cold || 0)], [0, 0]);
     d.now = null;
     if (!out.end) Object.assign(d, { week: r.w + 1, state, days });
     else {
-      const e = { level: L.id, fail, people: state.people, me: state.me, ...(L.life ? { life: d.life || V.answers() } : {}), ...(d.ill ? { ill: d.ill } : {}) };
+      const e = { level: L.id, fail, ...(who ? { who } : {}), people: state.people, me: state.me, ...(L.life ? { life: d.life || V.answers() } : {}), ...(d.ill ? { ill: d.ill } : {}) };
       out.ending = e; V.data.pics[V.picKey(e)] = e;
       if (!fail) { delete V.data.live[L.id]; out.badges = V.badges(L, state, days); V.data.badges[L.id] = [...new Set([...(V.data.badges[L.id] || []), ...out.badges.map(b => b.id)])]; V.mark(L, state, 'done', out.badges.map(b => b.id)); }
     }
@@ -564,6 +574,14 @@
     const on = { me: true, kin: w.ifs.has('kin'), love: f.mate && w.mate, child: !set.child && !n.child && (w.ifs.has('kid') || w.ifs.has('child')), more: f.kid && !set.more && !n.more && w.ifs.has('more') };
     return V.rules().life.questions.filter(q => on[q.id] && V.optionsOf(q, id).length > 1);
   };
+  /* 这一章里谁一定在，谁看你选。of 是有这个人的一种样子，拿来写名字和画像 */
+  V.castOf = id => {
+    const src = V.raw(id), here = Object.keys(V.get(id, undefined, null).look.cast), out = { must: [], maybe: [], here, of: {} }; if (!src.life) { for (const k of here) { out.must.push(k); out.of[k] = V.get(id, undefined, null); } return out; }
+    let ways = [{ ...V.answers() }]; for (const q of V.asks(id)) if (q.id !== 'me') ways = ways.flatMap(a => q.options.map(o => ({ ...a, [q.id]: o })));
+    const set = (V.nodes()[V.nodeOf(id)] || {}).set, all = ways.map(a => V.get(id, set ? fixed(a, V.nodeOf(id)) : a, null)); all.push(V.get(id, undefined, null));
+    for (const L of all) for (const k in L.look.cast) if (!out.of[k] || (here.includes(k) && L === all[all.length - 1])) out.of[k] = L;
+    for (const k in out.of) out[all.every(L => k in L.look.cast) ? 'must' : 'maybe'].push(k); return out;
+  };
   /* 怀孕要你或伴侣是女性 */
   V.optionsOf = (q, id) => { const n = id ? V.raw(id).life.needs : {}, o = V.facts(undefined, n); return q.options.filter(x => (q.id === 'child' ? (x !== 'born' || carrier(o)) && (x !== 'none' || !n.kid) : q.id === 'love' ? x === 'she' || o.me === 'she' || !(n.child || []).includes('born') : true)); };
   V.chosen = (q, id) => V.facts(undefined, id ? V.raw(id).life.needs : {})[q.id];
@@ -577,8 +595,10 @@
   V.halfway = () => Object.entries((V.data && V.data.live) || {}).filter(([id, d]) => V.ids().includes(id) && d && (d.week || d.now)).map(([id, d]) => [d.node || id, d.week, d.life]);
   /* 前面的事在这一章开头提一句：做到过哪件小事，或者哪一章没撑住 */
   V.recall = L => ((L.life && L.life.recall) || []).map((r, i) => ((r.did ? (V.life().did[r.did[0]] || []).includes(r.did[1]) : Object.keys(V.life().seen).some(n => V.levelOf(n) === r.fail && V.life().seen[n] === 'fail')) ? i : -1)).filter(i => i >= 0);
+  /* 停在哪条红线上的话；身子垮了的那种不在关卡文件里 */
+  V.endText = (L, e, k) => (e.fail === 'well' ? CY.t('level.well_end_' + k, { name: e.who === 'me' ? CY.t('level.you') : V.text(L, e.who in L.people ? `people.${e.who}.name` : `acts.${e.who}`) }) : V.text(L, `meters.${e.fail}.end.${k}`));
   const close = n => V.band(n) > 0;
   V.isClose = close;
   /* 同一关里，同样的人站在近处算同一张画面 */
-  V.picKey = e => e.level + (e.life && Object.keys(e.life).length ? `:${e.life.me || ''}-${e.life.love || ''}-${e.life.child || ''}` : '') + (e.fail === 'ill' ? ':' + e.ill.id : '') + ':' + (e.fail || Object.values(e.people).map(x => (close(x) ? 'n' : 'f')).join('') + (close(e.me) ? 'n' : 'f'));
+  V.picKey = e => e.level + (e.life && Object.keys(e.life).length ? `:${e.life.me || ''}-${e.life.love || ''}-${e.life.child || ''}` : '') + (/^ill/.test(e.fail || '') ? ':' + CY.levelIll.list(e.ill).map(x => x.id).join('-') : '') + ':' + (e.fail || Object.values(e.people).map(x => (close(x) ? 'n' : 'f')).join('') + (close(e.me) ? 'n' : 'f'));
 })(globalThis.CY = globalThis.CY || {});
