@@ -37,7 +37,7 @@
 
   /* ---------- 样子 ---------- */
   let wears = null;
-  const wearOf = id => { if (!wears) { wears = {}; try { for (const k of CY.level.ids()) { const L = CY.level.get(k), g = L && L.guest && L.guest.card, d = L && L.look && L.look.d3 && L.look.d3.guest; if (g && d) wears[g] = d; } } catch { /* 故事关的文件还没有 */ } } return wears[id] || null; };
+  const wearOf = id => { if (!wears) { wears = {}; try { for (const k of CY.level.ids()) { const L = CY.level.raw(k), g = L && L.guest && L.guest.card, d = L && L.look && L.look.d3 && L.look.d3.guest; if (g && d) wears[g] = d; } } catch { /* 故事关的文件还没有 */ } } return wears[id] || null; };
   P.look = p => {
     const a = p.person.appearance || {}, O = CY.avatarOptions, size = D().size;
     if (!G.isHuman(p)) { const sp = p.species.id, own = O.coatBySpecies[sp] || []; return { pet: { species: sp, coat: O.coatHex[a.coat] || O.coatHex[own[0]] || O.coatHex.tan }, fixed: !!keptBy(p), height: size[sp] || size.default, age: 0 }; }
@@ -101,7 +101,7 @@
   };
   /* 屋里的一点在 world.js 里是哪一间、哪一格 */
   P.spotIn = (plan, x, z) => {
-    const H = D(), r = CY.housePlan.roomAt(plan, x, z), desk = plan.spots.work.stand, name = !r || r.name === 'hall' ? 'living' : r.name === 'balcony' ? 'yard' : r.name === 'living' && Math.hypot(x - desk[0], z - desk[1]) < H.desk ? 'study' : r.name, R = r || plan.rooms.living, q = W().PLACES.home.rooms[name];
+    const r = CY.housePlan.roomAt(plan, x, z), name = !r || r.name === 'hall' ? 'living' : r.name === 'balcony' ? 'yard' : r.name, R = r || plan.rooms.living, q = W().PLACES.home.rooms[name];
     const f = (v, a, l) => Math.min(0.92, Math.max(0.08, (v - a) / l)); return { place: 'home', room: name, gx: q.gx + f(x, R.x, R.w) * q.w, gy: q.gy + f(z, R.z, R.d) * q.h };   /* const-ok 不贴墙 */
   };
 
@@ -162,7 +162,7 @@
   document.addEventListener('pointerdown', () => { ringOpen = !!U.room && ring(); }, true);
   const call = k => { const p = person(k); if (!p) return; U.sel = p.id; U.ringByHover = false; U.openRing(p.id); };
   /* 点中谁和鼠标移上去亮起来的是同一个人 */
-  const tap = ({ who, at }) => { const c = U.pickAt(...spot); if (c) return call(c.dataset.id); if (who) return call(who); if (ringWas) return; const s = plan.spots[at] || (plan.acts[at] && plan.acts[at].at.map(k => plan.spots[k]).find(Boolean)); if (s) life.stroll(s.stand); };
+  const tap = ({ who, at, busy }) => { if (busy) return; const c = U.pickAt(...spot); if (c) return call(c.dataset.id); if (who) return call(who); if (ringWas) return; const s = plan.spots[at] || (plan.acts[at] && plan.acts[at].at.map(k => plan.spots[k]).find(Boolean)); if (s) life.stroll(s.stand); return !!s; };
   const deaf = () => { const a = doc().activeElement; return !X.live() || slept || U.dialogOpen() || covered() || (!!a && (a.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))); };
   const stride = dt => {
     const me = life.people.me; if (!me) return; let f = 0, a = 0; for (const c of held) { f += KEYS[c][0]; a += KEYS[c][1]; }

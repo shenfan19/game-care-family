@@ -4,9 +4,9 @@ The story levels are short levels beside the everyday household. The title scree
 
 ## One life
 
-- `path` in `levels.yaml` is "A Whole Life": seventeen chapters about one person, from seventeen to eighty-three, in three parts. Every chapter is open from the start. A life passes through eleven to fourteen of them; the others are shown in the same list as another way it could go and can be played too.
-- The player answers four questions, each shown after the chapter it belongs to and each open to change at any time: man or woman; in love with him, with her, or on one's own; a baby, an adoption or no child; one more or not. The options and the answers used until then are in `life.questions` and `life.default`. A pregnancy is offered when the lead or the partner is a woman.
-- `life.needs` in a chapter lists the answers it is about. `V.onRoad` compares them with the player's; `V.next` is the first chapter on the road not yet seen, and `V.after` the one that follows a given chapter. Opening a chapter off the road uses the answers it needs for that chapter only.
+- `path` in `levels.yaml` is "A Whole Life": seventeen chapters about one person, from seventeen to eighty-three. `tree` lays them out as a tree that never changes: 25 knots, each with a place `at: [column, row]`, an `age`, the chapters that follow (`to`) and the answers that are settled there (`set`). A chapter that is on two branches is there twice, as `ward` and `ward_1`; `level` names the file. After leaving home there is one branch for two people and one for somebody on their own; the first divides again into a baby, an adoption and no child, may pass through a second child, and joins in the middle years. Every knot is open from the start.
+- What the tree does not settle is chosen on the page of a chapter: man or woman, who is at home in the first chapter (parents and a grandmother, a mother, or a grandmother), him or her, a child born or adopted or none, one or two. `V.asks(id)` lists the questions that change something in that chapter and `V.optionsOf` what may be answered there. The options and the answers used until then are in `life.questions` and `life.default`. A pregnancy is offered when the lead or the partner is a woman.
+- `V.visit(n)` stands on a knot, `V.answers(n)` gives the answers it settles, `V.next()` is the knot to go on from and `V.after(n)` the ones that follow. At a fork the last page of a chapter has one button for each branch. An album or a run from before the tree is moved to the knot it belongs to.
 - Three things are carried on: the answers, how close each person of the family is, and a few small things done. `life.who` says who in the chapter is who in the life. Somebody close at the end of the last chapter together starts one step closer, somebody far one step further (`life.carry`). `life.recall` lines appear on the opening page when the thing they speak of has happened.
 - After a failure the week can be tried again, or the player goes on with what happened (`V.carryOn`), or picks another chapter.
 - A new life clears the answers and what was carried; the album, the keepsakes and the small things done stay.
@@ -16,14 +16,14 @@ The story levels are short levels beside the everyday household. The title scree
 
 ## Answers in a chapter file
 
-- The file tells the default life. `variants` is a list of `{ if, set }`: `if` names answers or facts (`me`, `love`, `child`, `more`, and `mate`, `kid`, `carry`), and every `set` whose `if` holds is laid over the file in order. Maps merge, `{ 0: … }` changes one entry of a list, a list replaces the list, `null` takes a key away.
+- The file tells the default life. `variants` is a list of `{ if, set }`: `if` names answers or facts (`me`, `kin`, `love`, `child`, `more`, and `mate`, `kid`, `carry`), and every `set` whose `if` holds is laid over the file in order. Maps merge, `{ 0: … }` changes one entry of a list, a list replaces the list, `null` takes a key away.
 - A text may hold `{me:he|she}` or `{mate:he|she|an old friend}`; the part for the answer is shown. `pronoun` in `look.cast` may be `me` or `mate`.
 - `V.get(id)` returns the chapter as it is for this player, so the rules and the pages know nothing about answers. `V.get(id, answers)` returns it for other answers. A chapter in progress keeps the answers it was started with, and a picture in the album those it was made with.
 - Translations follow the file by path, including `variants.<n>.set`.
 
 ## A running week
 
-- The clock runs from Monday 7:00 to Sunday 23:00. An hour takes 5 seconds while the home is awake and 1 second at night, 23:00 to 7:00. A level may set `away`, the weekday hours the lead spends at school: they pass at the night pace and nothing can be lined up. Nobody calls at night, except in a level with real rates, or during `away`. The frame shows the day and the hour, with ⏩ while time runs fast.
+- The clock runs from Monday 7:00 to Sunday 23:00. An hour takes 5 seconds while the home is awake and 1 second at night, 23:00 to 7:00. A level may set `away`, the weekday hours the lead spends at school: they pass at the night pace and nothing can be lined up. Nobody calls at night, except in a level with real rates, or during `away`. The frame shows the day, the part of the day and the time, with ⏩ while time runs fast, and the sky behind the home follows the hour.
 - The player picks a speed in the frame or in the settings: slow, standard or fast (`ui.story_speed`). The factors are `live.speeds`, 0.5, 1 and 2. The page multiplies the real seconds by the factor before it calls `V.tick`; the rules, their seconds and the saves do not know the speed. Calls and decisions therefore wait twice as long in real time at the slow speed and half as long at the fast one. `V.pace` gives the rate at the chosen speed.
 - `need`, `up`, `hold` and `limit` count in shares. One everyday call, visit or job is `live.part` of a share, a quarter. A meter with `whole: true` counts a full share each time, as dialysis three times a week does. Choices, nights, help and the family's own care count in full shares.
 - At the start of a week the game draws up who will call, when, and with which line. The draw is new every time. Somebody always calls within the first seconds.
@@ -33,6 +33,13 @@ The story levels are short levels beside the everyday household. The title scree
 - Asking for help is one button, open whenever the level allows it.
 - The week can be paused, and pauses by itself when the page is hidden.
 - Every page of a level has the settings and the sound at the top right, the same ones as in the everyday home. Time stops while a dialog is open and afterwards goes on as before; a week that was paused stays paused. Language, theme, figures and the 2D or 3D picture change at once and the running week goes on. Esc closes the dialog or the sound panel first and leaves the level only when neither is open.
+
+## The clock
+
+- `level_clock.js` draws a dial of twenty-four hours, noon at the top, coloured like the sky at each hour (`U.skyAt`). The hand is now, white dashes are hours away from home, red ticks are the deadlines of open calls. What is lined up is an arc with its picture; the middle shows the time, the part of the day, and the running task with how far it is.
+- A picture can be dragged round the dial to another hour, and a card from the row below onto it. Both go through the same `V.move` and `V.order` as the timeline. Dragging it off the dial puts the task down.
+- Every card and every call shows how long the task takes now, from `V.hours`: longer when strength is low. The running task and its share done are also written over the lead's head.
+- On a narrow screen the dial stands beside the meters, elsewhere at the top left of the room.
 
 ## The timeline
 
@@ -44,7 +51,7 @@ The story levels are short levels beside the everyday household. The title scree
 
 ## When nothing is on
 
-With empty hands and nobody calling for `live.idle.after` seconds in the daytime, the lead makes a start on the default task, chosen on the page before a week or at the left end of the timeline and kept per level in `defs`. `live.idle.first` lists what is offered first. A start fills at most `live.idle.keep` of the task, a quarter. It counts for nothing: no share, no debt paid, no energy. When the player lines the task up, the part already made is taken off its time. A call stops it at once and what was made is kept until the week ends. A person who is out during the day cannot be started on, nor can care with a due time.
+With empty hands and nobody calling for `live.idle.after` seconds in the daytime, the lead makes a start on the default task, chosen on the page before a week or on the dashed card at the end of the row, and kept per level in `defs`. Until the player picks one it goes by the age of the lead, from `live.idle.first`: play or homework for a child, work for an adult, rest for the old. A start fills at most `live.idle.keep` of the task, a quarter. It counts for nothing: no share, no debt paid, no energy. When the player lines the task up, the part already made is taken off its time. A call stops it at once and what was made is kept until the week ends. A person who is out during the day cannot be started on, nor can care with a due time.
 
 ## Limits on the page
 
@@ -67,11 +74,11 @@ The 3D and the 2D picture show the same home with the same people in the same pl
 
 - `config/templates/house.yaml` is the floor plan, in metres: rooms, doors, windows, furniture, places to stand and sit (`spots`) and what an act looks like (`acts`). There are two bedrooms or three, each with or without a guest room.
 - `look.d3.room.size` is `two` or `three`; without it, up to three people in `look.cast` get two bedrooms and more get three. `look.d3.room.guest: true|false` decides about the guest room; without it, a level with a `look.d3.guest` has one. A baby in `look.cast` turns the small room into a nursery.
-- Rooms: `living` (with the desk), `kitchen`, `bedroom`, `kids`, `elder`, `guest`, `toilet`, `hall`, `balcony`. In a home with two bedrooms, `kids` is the second one.
+- Rooms: `living`, `study` (with the desk), `kitchen`, `bedroom`, `kids`, `elder`, `guest`, `toilet`, `hall`, `balcony`. In a home with two bedrooms, `kids` is the second one. `room.study: false` leaves the study out, and the desk stands in the living room.
 - `src/world/house.js` turns the file into walls, doors, furniture, spots and paths. `src/world/house_life.js` walks the people and opens the doors: a door opens when somebody is near and means to pass, and closes behind them. It knows no rule. A job shorter than the walk is still shown for a moment, so the picture may trail the rules by a second or two.
-- `src/world3d/room.js` draws the 3D picture and its cameras, `home.js` the home, `figure.js` the people, `kit.js` the shapes and painted textures. The walk is driven by the metres walked, so feet do not slide. Nothing is downloaded except `vendor/three.module.min.js` (MIT). `CY.iso.house` in `src/world/iso.js` draws the 2D picture.
+- `src/world3d/room.js` draws the 3D picture and its cameras, `home.js` the home, `figure.js` the people and how they move, `skin.js` their bodies and clothes, each one surface cut from a distance field and bent by the bones, `kit.js` the shapes and painted textures. The walk is driven by the metres walked, so feet do not slide. Nothing is downloaded except `vendor/three.module.min.js` (MIT). `CY.iso.house` in `src/world/iso.js` draws the 2D picture.
 - `look.d3` furnishes the home and says where people are: `room` (`size`, `guest`, colours, props), `home` (where each person spends the day), `called` (where they are when they call), `with` (how the player keeps them company: `sit`, `walk`, `play`, `teach`, in turn), `do` (what an act looks like when it is not the default), `out` (weekday hours away from home; hours that run past midnight, such as `[19, 7]`, hold every day; `visit` for somebody who lives elsewhere), `night` (who sleeps where), `beds` (whose bed a tap means), `net`, `help`, `help_act` and `guest`. `tests/level_test.js` and `tests/house_test.js` check the names. Being out is only a picture: the rules do not know about it.
-- The time traveller comes in by the front door, keeps the host company, sleeps in the guest room and stays until the week ends. Without a guest room the visit lasts under half a minute.
+- The time traveller is left out of the chapters while `travellers` in `levels.yaml` is `false`; what the chapters say about them stays in the files, and `V.raw(id)` reads a file as it is. With `true` they come in by the front door, keep the host company, sleep in the guest room and stay until the week ends. Your Own Home has its visitors either way.
 
 ### The everyday home
 
@@ -138,6 +145,8 @@ Levels read nothing from the household and write nothing to it: no money, visito
 | `frontend/src/core/level.js` | rules and saving |
 | `frontend/src/ui/level_room.js` | the room while the week runs |
 | `frontend/src/ui/level_line.js` | the timeline and the row of default tasks |
+| `frontend/src/ui/level_clock.js` | the clock, and the colour of the sky at an hour |
+| `frontend/src/ui/level_tree.js` | the tree of a life |
 | `frontend/config/templates/house.yaml` | the floor plan, places and acts |
 | `frontend/src/world/house.js`, `frontend/src/world/house_life.js` | walls, doors and paths from the plan; where people are |
 | `frontend/src/world3d/` | the 3D home, people and cameras |

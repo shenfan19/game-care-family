@@ -105,7 +105,7 @@ done: { title: 灯都亮了, text: '天黑了，屋里的灯一盏一盏亮起�
 badges:
   - { id: a, name: 喊了一声, text: 你没有一次硬撑, if: { meter_zero: held } }
   - { id: b, name: 你去歇着, text: 你看见了她的背, if: { choice: [0, 0, 0] } }
-  - { id: c, name: 一盆纸船, text: 小家伙喜欢待在你旁边, if: { person_min: { boy: 5 } } }
+  - { id: c, name: 一盆纸船, text: 小家伙喜欢待在你旁边, if: { person_min: { boy: 4 } } }
 look:
   d3:
     room: { walls: ['#efe6d6', '#eae0cf', '#e2dfd2'], floor: '#e6d2b8', bed: '#8fa3a0', bed2: '#d9b48a', sofa: '#94785e', units: '#cdbfa6', curtain: '#d8c7a0', rug: ['#8fa3a0', '#e6d3a5', '#a5765a'], props: [walker, cane, radio, flowers, mat, tv] }

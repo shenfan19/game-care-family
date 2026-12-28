@@ -5,8 +5,8 @@
   const H = CY.housePlan = {}, PATH = 'templates/house.yaml', RAD = Math.PI / 180;
   let parsed = null;
   H.doc = () => { const x = (CY.game && CY.game.T && CY.game.T()[PATH]) || CY.templatesPacked[PATH]; if (!parsed || parsed.src !== x) parsed = { src: x, doc: jsyaml.load(x) }; return parsed.doc; };
-  /* 哪一种户型：look.d3.room 的 size 和 guest 说了算，没写就看家里几个人；有来客的关有客房 */
-  H.kind = look => { const D = H.doc(), d3 = look.d3 || {}, R = d3.room || {}, size = R.size || (Object.keys(look.cast).length >= D.three_from ? 'three' : 'two'), guest = R.guest === undefined ? !!d3.guest : R.guest; return { size, guest, key: size + (guest ? '_guest' : ''), nursery: !!R.nursery || 'baby' in look.cast }; };
+  /* 哪一种户型：look.d3.room 的 size 和 guest 说了算，没写就看家里几个人；有来客的关有客房；study 写成 false 的小房子没有书房，书桌在客厅 */
+  H.kind = look => { const D = H.doc(), d3 = look.d3 || {}, R = d3.room || {}, size = R.size || (Object.keys(look.cast).length >= D.three_from ? 'three' : 'two'), guest = R.guest === undefined ? !!d3.guest : R.guest, study = R.study !== false; return { size, guest, study, key: size + (guest ? '_guest' : '') + (study ? '_study' : ''), nursery: !!R.nursery || 'baby' in look.cast }; };
 
   /* 局部坐标转到房间里：先按 side 左右翻，再按朝向转 */
   const turn = (it, [x, z]) => { const a = it.yaw * RAD, X = x * it.side; return [it.x + X * Math.cos(a) + z * Math.sin(a), it.z - X * Math.sin(a) + z * Math.cos(a)]; };
@@ -124,6 +124,8 @@
     const pull = (from, pts) => { const out = []; let at = from, i = 0; while (i < pts.length) { let j = pts.length - 1; while (j > i && !clear(at, pts[j])) j--; out.push(pts[j]); at = pts[j]; i = j + 1; } return out; };
     return {
       free: (x, z) => free(...cell(x, z)), clear,
+      /* 点在墙里、柜子上时，离它最近的能站的地方 */
+      nearest(x, z) { if (free(...cell(x, z))) return [x, z]; const [i, j] = near(x, z); return [(i + 0.5) * C, (j + 0.5) * C]; },
       /* 从一处出发走得到哪些地方：返回一个问 (x, z) 的函数 */
       from(at) { const seen = new Uint8Array(NX * NZ), todo = [near(...at)]; seen[todo[0][1] * NX + todo[0][0]] = 1; while (todo.length) { const [i, j] = todo.pop(); for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) if (free(a, b) && !seen[b * NX + a]) { seen[b * NX + a] = 1; todo.push([a, b]); } } return (x, z) => { const [i, j] = cell(x, z); return !!seen[j * NX + i]; }; },
       open: (a, b) => search(a, b).found,

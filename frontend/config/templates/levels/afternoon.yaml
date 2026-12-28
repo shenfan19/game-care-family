@@ -2,7 +2,7 @@
 # Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
 version: 1
 id: afternoon
-hard: light
+hard: mid
 life:
   needs: {}
   who: { man: mate, friend: pal }

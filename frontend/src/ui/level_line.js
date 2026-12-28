@@ -52,8 +52,8 @@
     };
     const now = (L, r) => {
       const c = r.cur, a = V.def(L), n = $('.tlnow');
-      put(n, c ? `<button data-a="drop,${c.k}"${c.sure ? ' disabled' : ''} class="running${c.item || c.sure ? ' urgent' : ''}" title="${room.label(c.act)} · ${esc(t(c.sure ? 'sure_hint' : 'drop'))}" aria-label="${room.label(c.act)} · ${esc(t(c.sure ? 'sure_hint' : 'drop'))}"><span class="qi">${room.icon(c.act)}</span><span class="qn">${room.label(c.act)}</span><i class="qx">${c.sure ? '🔒' : '×'}</i></button>`
-        : `<button data-a="defs" class="tldef" title="${esc(t('idle_h'))}" aria-label="${esc(t('idle_h'))} · ${room.label(a)}" aria-expanded="${!!menu && menu.kind === 'def'}"><span class="qi">${room.icon(a)}</span><span class="qn">${room.label(a)}</span></button>`);
+      put(n, c ? `<button data-a="drop,${c.k}"${c.sure ? ' disabled' : ''} class="running${c.item || c.sure ? ' urgent' : ''}" title="${room.label(c.act)} · ${esc(t(c.sure ? 'sure_hint' : 'drop'))}" aria-label="${room.label(c.act)} · ${esc(t(c.sure ? 'sure_hint' : 'drop'))}"><span class="qi">${room.icon(c.act)}</span><span class="qn">${Math.round(Math.max(0, Math.min(1, (r.t - c.from) / (c.until - c.from))) * 100)}%</span><i class="qx">${c.sure ? '🔒' : '×'}</i></button>`
+        : `<span class="tldef" title="${esc(t('idle_h'))}"><span class="qi">${room.icon(a)}</span><span class="qn">${esc(t('idle_short'))}</span></span>`);
       if (c) n.firstElementChild.style.setProperty('--progress', Math.max(0, Math.min(1, (r.t - c.from) / (c.until - c.from))) * 100 + '%');   /* const-ok 百分比 */
     };
     const paint = () => {
@@ -61,7 +61,7 @@
       if (shown !== r) { shown = r; drop(); shutMenu(); }
       pps = width / span; back(L); const at = g ? g.t : r.t, spot = lay(L, look, (at + span) * pps);
       $('.tlflow').style.transform = `translateX(${(-at * pps).toFixed(1)}px)`; $('.tlflow').classList.toggle('still', !!g);
-      now(L, look); soft(L, look, at, at + span, spot.flow); put($('.tlq'), spot.flow.map(b => block(L, look, b)).join('')); put($('.tlpins'), spot.pins.map(b => block(L, look, b, true)).join(''));
+      if (room.dial) room.dial.paint(look); now(L, look); soft(L, look, at, at + span, spot.flow); put($('.tlq'), spot.flow.map(b => block(L, look, b)).join('')); put($('.tlpins'), spot.pins.map(b => block(L, look, b, true)).join(''));
       const all = [look.cur, ...look.q].filter(Boolean), over = [...spot.flow, ...spot.pins].some(b => b.over);
       put($('.tlhint'), all.length || r.w || r.open.length ? '' : esc(t('axis_hint'))); put($('.tlsay'), [all.some(c => c.sure) && '🔒 ' + t('sure_hint'), over && t('over_hint')].filter(Boolean).map(esc).join(' · '));
       if (menu) drawMenu(L, r);
@@ -69,8 +69,8 @@
 
     /* ---------- 小菜单：长按一块出三个按钮，点「现在」的空位换没事时做什么 ---------- */
     const drawMenu = (L, r) => {
-      const m = $('.tlmenu'), host = $('.lvtl').getBoundingClientRect(), from = menu.kind === 'def' ? $('.tlnow') : $(`.lvtl [data-a="drop,${menu.k}"]`);
-      if (!from || (menu.kind === 'def' && r.cur) || (menu.kind === 'block' && !r.q.some(c => c.k === menu.k))) return shutMenu();
+      const m = $('.tlmenu'), host = $('.lvtl').getBoundingClientRect(), from = menu.kind === 'def' ? $('.lvdef') : $(`.lvtl [data-a="drop,${menu.k}"]`);
+      if (!from || (menu.kind === 'block' && !r.q.some(c => c.k === menu.k))) return shutMenu();
       put(m, menu.kind === 'def' ? U.lvIdle(L, room.icon) : [['sooner', '◀ '], ['later', ''], ['put_down', '× ']].map(([a, s]) => `<button data-a="${a === 'put_down' ? 'drop' : a},${menu.k}"><span>${s}${esc(t(a))}${a === 'later' ? ' ▶' : ''}</span></button>`).join(''));
       m.hidden = false; m.setAttribute('aria-label', menu.kind === 'def' ? t('idle_h') : room.label(menu.act)); const q = from.getBoundingClientRect(); if (!g) m.style.left = Math.max(0, Math.min(host.width - m.offsetWidth, q.left - host.left + q.width / 2 - m.offsetWidth / 2)) + 'px';   /* const-ok 对着块的正中 */
     };
@@ -100,13 +100,13 @@
     const drop = () => { if (!g) return; clearTimeout(g.wait); if (g.ghost) g.ghost.remove(); const n = $('.lvtl'); if (n) n.classList.remove('bad', 'aim'); g = null; };
     const drag = ev => {
       const { L, r } = room.run(), box = $('.tlrail').getBoundingClientRect(), line = $('.lvtl').getBoundingClientRect(), frame = $('.lvframe').getBoundingClientRect();
-      const x = ev.clientX - g.off, over = ev.clientY > line.top - OUT && ev.clientY < line.bottom + OUT && ev.clientX > line.left - OUT && ev.clientX < line.right + OUT;
+      const x = ev.clientX - g.off, hour = room.dial && room.dial.hourAt(ev), over = hour !== null || ev.clientY > line.top - OUT && ev.clientY < line.bottom + OUT && ev.clientX > line.left - OUT && ev.clientX < line.right + OUT;
       g.ghost.style.transform = `translate(${ev.clientX - MIN / 2 - frame.left}px, ${ev.clientY - frame.top - (g.touch ? LIFT + MIN / 2 : MIN / 2)}px)`;   /* const-ok 影子正中对着指针 */
-      const s = Math.max(r.t, g.t + (x - box.left) / pps), left = s * pps, copy = JSON.parse(JSON.stringify(r)), call = r.q.some(c => c.k === g.k && c.item) && r.open.find(o => o.id === r.q.find(c => c.k === g.k).item);
+      const s = hour !== null ? V.tOf(L, hour) : Math.max(r.t, g.t + (x - box.left) / pps), left = s * pps, copy = JSON.parse(JSON.stringify(r)), call = r.q.some(c => c.k === g.k && c.item) && r.open.find(o => o.id === r.q.find(c => c.k === g.k).item);
       /* 先后看指针越过了哪几块的中线，按拖之前的样子算：小事画得比真的宽，按钟点算会错一位。指针还压在前一块上就贴着它，过去了才算推后 */
       const here = g.t * pps + ev.clientX - box.left, index = lay(L, r, Infinity).flow.filter(b => b.k !== g.k && b.x + b.w / 2 < here).length, prev = lay(L, { ...r, q: r.q.filter(c => c.k !== g.k) }, Infinity).flow[index - 1];   /* const-ok 块的正中 */
       const was = prev && lay(L, r, Infinity).flow.find(b => b.k === prev.k), gap = was && here < was.x + was.w ? 0 : left - (prev ? prev.x + prev.w : Math.max(r.t, r.cur ? r.cur.until : 0) * pps);
-      g.to = !over ? null : gap >= T().line.snap * T().hour * pps ? { index, at: V.abs(L, s) } : { index }; const fine = over && (g.k ? V.move(L, copy, g.k, g.to) : V.order(L, copy, g.act, null, g.to)); if (!g.k) g.mine = fine ? Math.max(...[copy.cur, ...copy.q].filter(Boolean).map(c => c.k)) : 0;
+      g.to = !over ? null : hour !== null ? { at: hour } : gap >= T().line.snap * T().hour * pps ? { index, at: V.abs(L, s) } : { index }; const fine = over && (g.k ? V.move(L, copy, g.k, g.to) : V.order(L, copy, g.act, null, g.to)); if (!g.k) g.mine = fine ? Math.max(...[copy.cur, ...copy.q].filter(Boolean).map(c => c.k)) : 0;
       if (g.k && !over) copy.q = copy.q.filter(c => c.k !== g.k);
       g.view = copy; $('.lvtl').classList.toggle('bad', !!over && (!fine || (!!call && s > call.until))); $('.lvtl').classList.toggle('aim', !!over); g.ghost.classList.toggle('out', !over); paint();
     };
@@ -114,9 +114,9 @@
       const f = $('.lvframe'), line = $('.lvtl');
       f.addEventListener('pointerdown', ev => {
         eat = 0; if (g) { eat = performance.now(); drop(); return paint(); } if (menu && !ev.target.closest('.tlmenu') && !ev.target.closest('[data-a=defs]')) shutMenu(); if (ev.button) return;
-        const b = ev.target.closest('.tlb, .tlnow button, .lvacts .rcard'); if (!b || b.disabled || !room.ready()) return;
+        const b = ev.target.closest('.tlb, .ckpin, .tlnow button, .lvacts .rcard:not(.lvdef)'); if (!b || b.disabled || !room.ready()) return;
         const [a, v] = b.dataset.a.split(','), q = b.getBoundingClientRect(); g = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, touch: ev.pointerType === 'touch', t: room.run().r.t, off: b.matches('.tlb') ? ev.clientX - q.left : MIN / 2, icon: b.querySelector('.qi, .av').innerHTML, fixed: b.matches('.tlnow button') };   /* const-ok 卡片拖出来的影子对着正中 */
-        if (a === 'act') g.act = v; else g.k = +v; if (b.matches('.tlb')) g.wait = setTimeout(() => { if (!g || g.moved) return; const c = room.run().r.q.find(q => q.k === g.k); if (c) { g.long = true; openMenu({ kind: 'block', k: c.k, act: c.act }); } }, HOLD);
+        if (a === 'act') g.act = v; else g.k = +v; if (b.matches('.tlb, .ckpin')) g.wait = setTimeout(() => { if (!g || g.moved) return; const c = room.run().r.q.find(q => q.k === g.k); if (c) { g.long = true; openMenu({ kind: 'block', k: c.k, act: c.act }); } }, HOLD);
       });
       f.addEventListener('pointermove', ev => {
         if (!g || ev.pointerId !== g.id || g.fixed) return;
@@ -142,6 +142,7 @@
     };
     return {
       html, wire, paint, act, stop() { drop(); clearTimeout(shut); menu = null; shown = null; drawn = ''; },
+      held: () => (g && g.moved ? g.k || g.mine : 0),
       choose() { if (menu && menu.kind === 'def') shutMenu(); else openMenu({ kind: 'def' }); paint(); }, shut: shutMenu,
       /* Esc 先收起手里的和菜单 */
       esc() { if (g && g.moved) { eat = performance.now(); drop(); paint(); return true; } if (menu) { shutMenu(); paint(); return true; } return false; },

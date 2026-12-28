@@ -207,7 +207,7 @@ done: { title: 满月之前, text: 宝宝睡着之前，第一次盯着你看了
 badges:
   - { id: a, name: 尿布大师, text: 两周，几乎没有让宝宝久等, if: { meter_max: { baby: 0.5 } } }
   - { id: b, name: 挂了号, text: 你低落的时候，去看了医生, if: { choice: [1, 1, 0] } }
-  - { id: c, name: 半首歌, text: 家里有人在哼歌, if: { person_min: { ta: 4 } } }
+  - { id: c, name: 半首歌, text: 家里有人在哼歌, if: { person_min: { ta: 3 } } }
   - { id: d, name: 没有弯腰, text: 重活你几乎没碰, if: { meter_max: { wound: 0.25 } } }
 look:
   d3:

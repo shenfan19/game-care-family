@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+## 1.15.0, 2026-12-28
+
+- 「一生」改成一棵固定的树，二十五个结，每个结写着年岁。离家以后一枝两个人过、一枝一个人过；两个人那枝又分成生孩子、领养、没有孩子，中年合到一起，再慢慢老去。选什么树都不动，走到分岔处自己挑往哪边走。
+- 性别、家里有谁、伴侣、孩子，改成在每一章的开头页选。十七岁那章可以选爸妈和奶奶都在、只有妈妈，或者跟奶奶过。
+- 屋里多了一个二十四小时的钟，颜色就是那个时辰的天色。排好的事画在钟面上，图标可以直接拖到几点；卡片也能拖进去。房子后面的天色跟着清晨、白天、黄昏、夜里变。
+- 每件事都写着要多久。正在做的事写在你头上和钟的正中，做了百分之几看得见。
+- 「没事的时候」做什么，摆到了卡片那一排，随时能换。没挑过时，孩子写作业或玩，大人干活，老了歇着。
+- 3D 里的人重新做了：身体和衣服连成一体，有了手指、鞋、发型和新的脸，孩子、大人、老人的身形不一样，站着会换脚。
+- 家里多了一间书房，工作和写作业在那儿。刚搬出来住的几章没有。
+- 点哪儿走到哪儿：点墙、点家具会走到旁边，大门和阳台门不再卡人。
+- 故事里暂时没有时空旅者来访，「自己的家」照旧。
+- 「空下来的下午」由「轻」改标「中」，规则没有变。
+
+- "A Whole Life" is now one tree that stays the same, with twenty-five knots and an age on each. After leaving home one branch is for two people and one for somebody on their own; the first divides into a baby, an adoption and no child, and joins again in the middle years. At a fork you pick the way.
+- Man or woman, who is at home, the partner and the children are chosen on the page of each chapter. At seventeen there can be both parents and a grandmother, only a mother, or only a grandmother.
+- The room has a clock of twenty-four hours, coloured like the sky. What you have lined up is on it, and its picture can be dragged to another hour; a card can be dragged onto it too. The sky behind the home goes through morning, day, dusk and night.
+- Every task says how long it takes. What you are doing, and how far it is, is written over your head and in the middle of the clock.
+- What you do when nothing is on has its own card in the row. Until you pick one it is homework or play for a child, work for an adult and rest for the old.
+- The people in 3D are new: body and clothes in one piece, with fingers, shoes, hair and new faces, and different builds for children, adults and the old.
+- The home has a study for work and homework, except in the chapters of the first small flats.
+- A tap anywhere walks there, beside a wall or a piece of furniture too, and nobody gets stuck in the front door or the balcony door any more.
+- No time travellers call in the stories for now. They still come to Your Own Home.
+- The chapter at fifty-five is now marked medium instead of light; its rules are the same.
+
 ## 1.14.0, 2026-12-28
 
 - 故事里你有了体力。干活、照顾人、夜里起来会用掉，歇着和睡觉能补回来。体力低了做什么都慢，见底就会坐下来睡过去，手上的事也放下了。最上面有一条体力，竖线是最多能回到哪；快撑不住时，能歇的卡片会亮起来。

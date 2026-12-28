@@ -94,3 +94,106 @@ look:
   me: '#4a6a85'
   people: { mom: '#a5768a', dad: '#7f8f78' }
   cast: { me: { age: 17, pronoun: me, hair: black }, mom: { age: 45, pronoun: she, hair: black }, dad: { age: 47, pronoun: he, hair: black } }
+# Who is at home. The default life has both parents there.
+variants:
+  - if: { kin: [gran] }
+    set:
+      intro: 你上高二，跟爸妈和奶奶住。弟弟去集训了，这一周家里你们四个。饭有人做，衣服有人洗，早上有人喊你起床，还不止一个。你只要去上学。
+      acts: { gran: 奶奶 }
+      people:
+        gran:
+          name: 奶奶
+          start: 4
+          hold: 0
+          up: 2
+          far: 奶奶把收音机关了，坐在床边等人来说话。
+          ask: [「来，帮奶奶穿个针。」, 奶奶往你口袋里塞了两颗糖。, 「你爸小时候，作业也写到这么晚。」, 奶奶在等你回来再开饭。]
+          say: [她说你长高了，说了两遍。, 她给你留着最大的那个橘子。, 她教你包的饺子，你包得站不住。]
+      net:
+        - { from: mom, to: gran, min: 3, say: 妈妈给奶奶剪了指甲，两个人说起你小时候。 }
+        - { from: gran, to: dad, min: 3, say: 奶奶给爸爸盛了第三碗汤，他说吃不下，还是喝完了。 }
+      look:
+        d3:
+          beds: { bed: mom, elderbed: gran }
+          home: { gran: [chair, elderbed, sofa, table] }
+          with: { gran: [sit] }
+          night: { gran: elderbedlie }
+        people: { gran: '#8d8792' }
+        cast: { gran: { age: 73, pronoun: she, hair: grey } }
+  - if: { kin: [mom] }
+    set:
+      intro: 你上高二，跟妈妈住。爸爸在外地的工地上，一个月回来一次，弟弟去集训了，这一周家里只有你们两个。饭有人做，早上有人喊你起床。你只要去上学。
+      life: { who: { dad: null } }
+      acts: { dad: null }
+      people: { dad: null }
+      net: []
+      weeks:
+        0:
+          events:
+            0:
+              note: 周三傍晚：坐你后排的同学喊你去打球。妈妈加班回来，买了你爱吃的鱼。
+              opts:
+                - { act: play }
+                - { act: mom, bond: { mom: 1 } }
+            1:
+              opts:
+                - { label: 问她想要什么, bond: { mom: 1 } }
+                - { label: 打电话跟爸爸商量, bond: { mom: 1 } }
+      done: { title: 灯是亮的, text: 厨房的灯亮着，锅里留着两碗汤，一碗是你的。 }
+      badges: { 1: { name: 两双筷子, text: 你和妈妈坐着吃完了一顿饭, if: { act_every_week: mom } } }
+      look:
+        d3: { home: { dad: null }, with: { dad: null }, out: { dad: null }, night: { dad: null } }
+        people: { dad: null }
+        cast: { dad: null }
+  - if: { kin: [grand] }
+    set:
+      intro: 你上高二，跟奶奶爷爷住。爸妈在外地上班，过年才回来，弟弟去集训了，这一周家里你们三个。饭有人做，衣服有人洗，早上有人喊你起床。你只要去上学。
+      life: { who: { mom: null, dad: null } }
+      acts: { mom: null, dad: null, gran: 奶奶, gpa: 爷爷 }
+      people:
+        mom: null
+        dad: null
+        gran:
+          name: 奶奶
+          start: 4
+          hold: 0
+          up: 2
+          far: 奶奶把饭菜罩好，自己先睡了。
+          ask: [「汤好了，趁热。」, 「来，帮奶奶穿个针。」, 「你妈来电话，问你冷不冷。」, 奶奶往你口袋里塞了两颗糖。]
+          say: [她把饭菜热了第二遍。, 她给你留着最大的那个橘子。, 她把你妈小时候的照片翻给你看。]
+        gpa:
+          name: 爷爷
+          start: 3
+          hold: 0
+          up: 2
+          far: 爷爷在听戏，声音开得很小。
+          ask: [「来，下一盘棋。」, 爷爷在修你自行车的链条。, 「钱够不够花？」, 爷爷站在你门口，又走开了。]
+          say: [他说了句「早点睡」。, 他把你的自行车擦亮了。, 他讲起他十七岁的时候。]
+      me: { lost: 你睡过了头，奶奶替你请了半天假 }
+      meters: { work: { end: { title: 老师打来电话, text: 奶奶接的。她说，知道了，然后给你热了杯牛奶。 } } }
+      net:
+        - { from: gran, to: gpa, min: 3, say: 奶奶给爷爷的茶杯添了水，他没抬头，说了声谢谢。 }
+        - { from: gpa, to: gran, min: 3, say: 爷爷把碗洗了，奶奶坐着听完了一出戏。 }
+      weeks:
+        0:
+          events:
+            0:
+              note: 周三傍晚：坐你后排的同学喊你去打球。爷爷买了你爱吃的鱼。
+              opts:
+                - { act: play }
+                - { act: gpa, bond: { gpa: 1 } }
+            1:
+              name: 奶奶的生日
+              opts:
+                - { label: 问她想要什么, bond: { gran: 1 } }
+                - { label: 给爸妈打电话，一起唱, bond: { gran: 1, gpa: 1 } }
+      badges: { 1: { name: 下一盘棋, text: 你和爷爷坐了一会儿, if: { act_every_week: gpa } } }
+      look:
+        d3:
+          beds: { bed: gran }
+          home: { mom: null, dad: null, gran: [cook, table, chair, sofa], gpa: [chair, sofa, table] }
+          with: { mom: null, dad: null, gran: [sit], gpa: [sit] }
+          out: { dad: null }
+          night: { mom: null, dad: null, gran: sleep, gpa: night }
+        people: { mom: null, dad: null, gran: '#8d8792', gpa: '#7f8f78' }
+        cast: { mom: null, dad: null, gran: { age: 70, pronoun: she, hair: grey }, gpa: { age: 72, pronoun: he, hair: white } }

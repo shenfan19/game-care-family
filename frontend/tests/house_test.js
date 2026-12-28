@@ -15,7 +15,7 @@ for (const key of Object.keys(D.houses)) for (const nursery of [false, true]) fo
   }
   for (const q of P.doors) { const g = .3, thru = o => { const a = q.dir === 'x' ? [q.x + o, q.z - g] : [q.x - g, q.z + o], b = q.dir === 'x' ? [q.x + o, q.z + g] : [q.x + g, q.z + o]; return P.ways.free(...a) && P.ways.free(...b) && P.ways.clear(a, b); }; ok([0, -.25, .25].some(o => thru(o * q.w)), say(q.id + ' 的门洞不通')); }
   for (const [a, A] of Object.entries(P.acts)) ok(A.at.some(k => P.spots[k]), say('动作没有地方做：' + a));
-  ok(!!P.rooms.guest === key.endsWith('guest'), say('客房'));
+  ok(!!P.rooms.guest === key.includes('guest') && !!P.rooms.study === key.includes('study') && P.spots.work.room === (P.rooms.study ? 'study' : 'living'), say('客房或书房'));
 }
 
 /* 各关 */
@@ -48,8 +48,13 @@ for (const key of Object.keys(D.houses)) for (const nursery of [false, true]) fo
   const press = (dx, dz, s) => { let hit = 0; for (let t = 0; t < s; t += DT) { const a = [me.x, me.z]; life.walk(dx, dz, DT); life.step(DT); const b = [me.x, me.z]; if (!P.ways.free(...b)) hit++; const q = crossed(a, b); if (q && life.doorOf[q.id].open < .7) hit++; } return hit; };
   for (const [dx, dz] of [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) ok(press(dx, dz, 6) === 0, `按键走 ${dx},${dz} 穿进了东西`);
   const at = [me.x, me.z]; sync(idle); for (let i = 0; i < 40; i++) life.step(DT); ok(Math.hypot(me.x - at[0], me.z - at[1]) < .01, '走过以后要停在那里');
-  /* 从每扇房门正前方按着键走进去 */
-  for (const q of P.doors.filter(o => o.kind !== 'front')) { const n = q.into || 1, a = q.kind === 'slide' ? [q.x - q.w / 4, q.z - n * .3] : q.dir === 'x' ? [q.x, q.z - n * .8] : [q.x - n * .8, q.z]; ok(P.ways.free(...a), q.id + ' 前面站不了人'); [me.x, me.z] = a; const was = H.roomAt(P, me.x, me.z); press(q.dir === 'x' ? 0 : n, q.dir === 'x' ? n : 0, 2); const now = H.roomAt(P, me.x, me.z); ok(JSON.stringify(was) !== JSON.stringify(now), '按键走不进 ' + q.id); }
+  /* 从每个门洞前按着键走过去，站偏一点也过得去；大门两边都走得通 */
+  for (const q of P.doors) for (const side of [-1, 1]) for (const off of [-.3, 0, .3]) {
+    const mid = q.kind === 'slide' ? q.x - q.w / 4 : q.x, w = q.kind === 'slide' ? q.w / 2 : q.w, a = q.dir === 'x' ? [mid + w * off, q.z + side * .8] : [q.x + side * .8, q.z + w * off]; if (!P.ways.free(...a)) continue;
+    [me.x, me.z] = a; me.path = []; press(q.dir === 'x' ? 0 : -side, q.dir === 'x' ? -side : 0, 2); ok((q.dir === 'x' ? me.z - q.z : me.x - q.x) * side < 0, `按键过不去 ${q.id} ${side} ${off}`);
+  }
+  /* 点哪走哪：点在柜子里、墙里也走到最近的地方，走到门外的平台还回得来 */
+  sync(idle); for (const to of [P.spots.out.stand, P.spots.hall.stand, [P.items[0].x, P.items[0].z], [0, 0], P.spots.out.stand, P.spots.cook.stand]) { life.stroll(to); const end = me.spot.stand; ok(P.ways.free(...end), '点到了站不了的地方'); for (let t = 0; t < 15 && me.path.length; t += DT) life.step(DT); ok(Math.hypot(me.x - end[0], me.z - end[1]) < .02, '点了走不到 ' + to); }
   sync({ me: { id: 'w', act: 'work' }, ...rest }, true); const x = me.x; ok(life.walk(1, 0, DT) === false && me.x === x, '手上有事时按键不走'); for (let i = 0; i < 200; i++) life.step(DT); ok(me.key === 'work', '来了新任务要自己过去');
   sync(idle, false, ['me', 'elder']); for (let i = 0; i < 400; i++) life.step(DT); ok(life.gone('kid'), '出门的人要走出去'); sync(idle); life.step(DT); ok(!life.gone('kid'), '喊了要回来');
   console.log(bad ? `房子：${bad} 处不通过` : '房子：通过'); process.exit(bad ? 1 : 0);

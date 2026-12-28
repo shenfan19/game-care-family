@@ -95,7 +95,7 @@ badges:
   - { id: c, name: 闹钟没响, text: 你把自己照顾好了, if: { me_min: 4 } }
 look:
   d3:
-    room: { walls: ['#e9ebe6', '#e1e6e4', '#dbe1e4'], floor: '#e2d3bf', bed: '#5f7d94', bed2: '#c9b48a', sofa: '#8b8f86', units: '#c7cdc8', curtain: '#9fb5a8', rug: ['#6d8a7d', '#d9c48f', '#8aa2b5'], props: [books, radio] }
+    room: { study: false, walls: ['#e9ebe6', '#e1e6e4', '#dbe1e4'], floor: '#e2d3bf', bed: '#5f7d94', bed2: '#c9b48a', sofa: '#8b8f86', units: '#c7cdc8', curtain: '#9fb5a8', rug: ['#6d8a7d', '#d9c48f', '#8aa2b5'], props: [books, radio] }
     beds: { bed2: pal }
     home: { mom: [table, cook, hang], pal: [sofa, window, table] }
     with: { mom: [sit], pal: [sit] }

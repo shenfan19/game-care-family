@@ -10,7 +10,7 @@
   CY.houseHeight = ({ age = 33, she = false }) => (age < 13 ? 0.86 + age * 0.055 : (she ? 1.62 : 1.74) - (age >= 60 ? 0.06 : 0));
 
   CY.houseLife = (plan, cast, { baby = false } = {}) => {
-    const people = {}, spots = plan.spots, ways = plan.ways, doors = plan.doors.filter(q => q.kind !== 'gap').map(q => ({ ...q, open: 0 })), doorOf = Object.fromEntries(doors.map(q => [q.id, q]));
+    const people = {}, spots = plan.spots, ways = plan.ways, doors = plan.doors.filter(q => q.kind !== 'gap').map(q => ({ ...q, open: 0 })), gates = plan.doors.map(q => (q.kind === 'slide' ? { ...q, x: q.x - q.w / 4 } : q)), doorOf = Object.fromEntries(doors.map(q => [q.id, q]));
     let S = null, rate = 1, now = 0;   /* now 是屋里走过的秒数 */
     const all = () => Object.values(people), use = k => (spots[k] ? spots[k].use : [k]);
     /* 两个人不坐同一个位置 */
@@ -59,7 +59,7 @@
     for (const [k, look] of Object.entries(cast)) enter(k, look);
 
     function step1(p, dt) {
-      if (p.gone || p.look.small) return; p.since += dt; if (p.path.length && S && S.still && S.still.has(p.k)) return; const px = p.x, pz = p.z; if (p.task.act === 'escort') alongside(p, dt);
+      if (p.gone || p.look.small) return; p.since += dt; if (p.path.length && S && S.still && S.still.has(p.k) && !p.strolled) return; const px = p.x, pz = p.z; if (p.task.act === 'escort') alongside(p, dt);
       if (p.path.length) {
         p.settle = Math.max(0, p.settle - dt * 5);
         if (p.settle <= 0.001) { let left = p.speed * dt; while (left > 0 && p.path.length) { const [x, z] = p.path[0], l = Math.hypot(x - p.x, z - p.z); if (l <= left) { p.x = x; p.z = z; left -= l; p.path.shift(); } else { p.yaw = turnTo(p.yaw, Math.atan2(x - p.x, z - p.z), Math.min(1, dt * 14)); p.x += (x - p.x) / l * left; p.z += (z - p.z) / l * left; left = 0; } } }
@@ -80,7 +80,7 @@
     /* 门：有人要从这里过、走近了就开；过去了、门边没有人就关 */
     function swing(dt) {
       for (const q of doors) {
-        const want = all().some(p => { if (p.gone) return false; const dx = p.x - q.x, dz = p.z - q.z, l = Math.hypot(dx, dz), [n, s] = q.dir === 'x' ? [dz * q.into, dx] : [dx * q.into, dz]; return (l < 0.95 + p.speed * 0.3 && p.path.some(b => b.door === q.id)) || (Math.abs(s) < q.w * 0.6 && n > -0.45 && n < 1) || (p.free && q.kind !== 'front' && l < 1.15); });
+        const want = all().some(p => { if (p.gone) return false; const dx = p.x - q.x, dz = p.z - q.z, l = Math.hypot(dx, dz), [n, s] = q.dir === 'x' ? [dz * q.into, dx] : [dx * q.into, dz]; return (l < 0.95 + p.speed * 0.3 && p.path.some(b => b.door === q.id)) || (Math.abs(s) < q.w * 0.6 && n > -0.45 && n < 1) || (p.free && l < 1.15); });
         q.open = clamp(q.open + (want ? dt / plan.timing.open : -dt / plan.timing.close));
       }
     }
@@ -110,15 +110,15 @@
       step(dt) { now += dt; for (const p of all()) step1(p, dt); swing(dt); },
       /* 自己走到点的地方；手上有事时不走 */
       get idle() { const p = people.me; return !!p && !p.gone && !(S && S.busy); },
-      stroll(to) { if (!life.idle) return; begin(people.me, { id: 'walk' + now, act: 'lead', to }); people.me.strolled = now + 20; },
-      /* 按着方向键走：dx dz 是方向，碰到墙和家具贴着滑过去；大门外没有别的地方，走不出去 */
+      stroll(to) { if (!life.idle) return; begin(people.me, { id: 'walk' + now, act: 'lead', to: ways.nearest(...to) }); const p = people.me; p.strolled = now + 20; p.speed = clamp(p.speed, 1.7, 2.6); },
+      /* 按着方向键走：dx dz 是方向，碰到墙和家具贴着滑过去；大门外只有门口那一小块，出得去也回得来 */
       walk(dx, dz, dt) {
         const p = people.me, l = Math.hypot(dx, dz); if (!l || !life.idle) return false;
         if (!p.free) { p.task = { id: 'free', act: 'lead' }; p.wait = null; p.key = 'free'; p.pose = 'stand'; p.hold = null; p.path = []; p.free = true; p.arrived = true; p.step = false; p.speed = 1.9; }
         p.strolled = now + 20; p.spot = { stand: [p.x, p.z], yaw: null }; if (p.settle > 0.001) return true;
-        p.seat = null; p.lie = false; const m = p.speed * dt, ux = dx / l, uz = dz / l, go = (x, z) => { if (!ways.free(x, z) && ways.free(p.x, p.z)) return false; const q = doors.find(o => (o.kind === 'front' || o.open < 0.75) && ((n, a, b) => Math.abs(b) < o.w / 2 && n * a <= 0)(...(o.dir === 'x' ? [p.z - o.z, z - o.z, x - o.x] : [p.x - o.x, x - o.x, z - o.z]))); if (q) return false; const w = Math.hypot(x - p.x, z - p.z); p.x = x; p.z = z; p.gait += w; p.pushed = (p.pushed || 0) + w; return true; };
+        p.seat = null; p.lie = false; const m = p.speed * dt, ux = dx / l, uz = dz / l, go = (x, z) => { if (Math.hypot(x - p.x, z - p.z) < m * 0.2) return false; /* 没挪动不算走成，不然轮不到往门中间让 */ if (!ways.free(x, z) && ways.free(p.x, p.z)) return false; const q = doors.find(o => o.open < 0.75 && ((n, a, b) => Math.abs(b) < o.w / 2 && n * a <= 0)(...(o.dir === 'x' ? [p.z - o.z, z - o.z, x - o.x] : [p.x - o.x, x - o.x, z - o.z]))); if (q) return false; const w = Math.hypot(x - p.x, z - p.z); p.x = x; p.z = z; p.gait += w; p.pushed = (p.pushed || 0) + w; return true; };
         p.yaw = turnTo(p.yaw, Math.atan2(ux, uz), Math.min(1, dt * 14));
-        if (!go(p.x + ux * m, p.z + uz * m)) { const a = Math.abs(ux) >= Math.abs(uz); if (!(a ? go(p.x + ux * m, p.z) || go(p.x, p.z + uz * m) : go(p.x, p.z + uz * m) || go(p.x + ux * m, p.z))) { /* 正对着门框时往门中间让一点 */ const q = doors.find(o => Math.hypot(o.x - p.x, o.z - p.z) < 0.8); if (q) { const side = q.dir === 'x' ? Math.sign(q.x - p.x) * Math.min(m, Math.abs(q.x - p.x)) : Math.sign(q.z - p.z) * Math.min(m, Math.abs(q.z - p.z)); if (q.dir === 'x' && Math.abs(uz) > 0.6) go(p.x + side, p.z); else if (q.dir === 'z' && Math.abs(ux) > 0.6) go(p.x, p.z + side); } } }
+        if (!go(p.x + ux * m, p.z + uz * m)) { const a = Math.abs(ux) >= Math.abs(uz); if (!(a ? go(p.x + ux * m, p.z) || go(p.x, p.z + uz * m) : go(p.x, p.z + uz * m) || go(p.x + ux * m, p.z))) { /* 正对着门框时往门中间让一点 */ const q = gates.find(o => Math.hypot(o.x - p.x, o.z - p.z) < 0.85); if (q) { const side = q.dir === 'x' ? Math.sign(q.x - p.x) * Math.min(m, Math.abs(q.x - p.x)) : Math.sign(q.z - p.z) * Math.min(m, Math.abs(q.z - p.z)); if (q.dir === 'x' && Math.abs(uz) > 0.6) go(p.x + side, p.z); else if (q.dir === 'z' && Math.abs(ux) > 0.6) go(p.x, p.z + side); } } }
         return true;
       },
       /* 身子现在在哪：坐下时滑到座位上 */

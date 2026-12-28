@@ -98,7 +98,8 @@
     const o = r.open.filter(q => !taken.includes(q.id) && (where(q.act) === k || (k === 'home' && where(q.act) === 'cook'))).sort((a, b) => a.until - b.until)[0];
     return o ? { a: 'call', args: [o.id], act: o.act, call: o } : k !== 'me' && k in L.acts && !careOf(k) ? { a: 'act', args: [k], act: k } : null;
   };
-  const tap = hit => { if (!host || paused) return; const q = target(hit); if (q) U.levelRoom.act(q.a, q.args); };
+  let told = 0;
+  const tap = hit => { if (!host || paused) return true; if (hit.busy) { if (r.cur && performance.now() - told > 4000) { told = performance.now(); note(esc(t('busy', { name: V.text(L, 'acts.' + r.cur.act) }))); } return true; } const q = target(hit); if (q) U.levelRoom.act(q.a, q.args); return !!q; };   /* 返回假的时候这一下算走过去 */
 
   /* ---------- 键盘：WASD 在屋里走，E 做身边的事 ----------
      走动只动画面。E 等于点了它，走同一个 tap */
@@ -188,7 +189,7 @@
 
   /* 全在一个画框里：上面是时间和红线，中间是房间，下面是能做的事，最底下是时间轴 */
   const html = l => { const deep = want3d(l); return `<div class="lvframe${deep ? ' d3' : ''}"><div class="lvhead"><b class="lvwhen"></b><div class="lvday"><i></i></div><div class="lvspeed" role="group"></div><button data-a="pause" class="lvpause"></button></div>
-    <div class="lvmeters"></div>
+    <div class="lvtop">${dial.html()}<div class="lvmeters"></div></div>
     <div class="room iso hasscene lvroom${deep ? ' d3' : ''}">${deep ? `<canvas aria-hidden="true"></canvas><p class="lvload">${esc(t('loading'))}</p><div class="lvviews" role="group"></div>` : ''}<p class="lvkeys"></p><div class="scene"></div><div class="stage"></div><div class="lvstop" hidden><button class="primary" data-a="pause"></button></div></div>
     <div class="lvdock"><div class="lvacts"></div></div><div class="lvcardbox" aria-live="assertive"></div>${axis.html()}</div>
     <div class="lvfeed" role="log" aria-live="polite"></div>`; };
@@ -209,7 +210,7 @@
       q.full = open.every(e => Math.abs(e[0] - X) > wide || Math.abs(e[1] - Y) > 120); if (q.full) open.push([X, Y]);   /* const-ok 气泡加人的高，像素 */
     }
     for (const { n, list, o, going, full } of all) {
-      const h = !o ? '' : `<button class="bubble ${going ? 'chip' : full ? 'lvcall ' + o.kind : 'chip lvcall ' + o.kind}" data-a="call,${o.id}" aria-label="${line(o)}">${going ? '…' : !full ? `${o.kind === 'surprise' ? sur(o.s).icon : o.kind === 'care' || o.kind === 'ill' ? icon(o.act) : o.kind === 'task' ? ICON.event : '💬'}<span class="cd"></span>` : `${['surprise', 'care', 'ill'].includes(o.kind) ? icon(o.act) + ' ' : ''}${line(o)}${list.length > 1 ? ` <span class="mute">+${list.length - 1}</span>` : ''}<span class="cd"></span>`}</button>`;
+      const h = !o ? '' : `<button class="bubble ${going ? 'chip' : full ? 'lvcall ' + o.kind : 'chip lvcall ' + o.kind}" data-a="call,${o.id}" aria-label="${line(o)}">${going ? '…' : !full ? `${o.kind === 'surprise' ? sur(o.s).icon : o.kind === 'care' || o.kind === 'ill' ? icon(o.act) : o.kind === 'task' ? ICON.event : '💬'}<span class="cd"></span>` : `${['surprise', 'care', 'ill'].includes(o.kind) ? icon(o.act) + ' ' : ''}${line(o)}${list.length > 1 ? ` <span class="mute">+${list.length - 1}</span>` : ''} <small class="bt">⏱ ${esc(U.lasts(V.hours(L, r, o.act, o)))}</small><span class="cd"></span>`}</button>`;
       if (put(n.querySelector('.slot'), h)) n.classList.toggle('talk', !!o);
       const cd = n.querySelector('.cd'); if (cd) { const p = Math.max(0, (o.until - r.t) / o.life); cd.style.width = p * 100 + '%'; n.classList.toggle('lvlate', p < 0.35); } else n.classList.remove('lvlate');   /* const-ok 剩三分之一变色 */
     }
@@ -217,7 +218,7 @@
   };
   /* 压回框里以后仍叠着的再让一次：展开的话先占位，小标往旁边最近的空处挪 */
   const spread = () => {
-    const box = $('.lvroom').getBoundingClientRect(), gap = 3, seen = [];   /* const-ok 像素 */
+    const box = $('.lvroom').getBoundingClientRect(), gap = 3, dialAt = $('.lvclock').getBoundingClientRect(), seen = dialAt.bottom > box.top + gap ? [dialAt] : [];   /* const-ok 像素；钟盖在屋子上时气泡让开它 */
     const hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
     const by = (a, x, y) => ({ left: a.left + x, right: a.right + x, top: a.top + y, bottom: a.bottom + y });
     const bs = [...host.querySelectorAll('.cx .bubble')].sort((a, b) => a.classList.contains('chip') - b.classList.contains('chip'));
@@ -233,11 +234,13 @@
       seen.push(to);
     }
   };
+  /* 你头上写着正在做什么、做了多少 */
+  const doing = () => { const c = r.cur; if (!c) return ''; const p = Math.round(Math.max(0, Math.min(1, (r.t - c.from) / (c.until - c.from))) * 100); return `<span class="lvdoing"><span class="qi">${icon(c.act)}</span><span>${label(c.act)} ${p}%</span><i><b style="width:${p}%"></b></i></span>`; };   /* const-ok 百分比 */
   const names = z => {
     for (const k of cast()) {
       const n = $(`.cx[data-k="${k}"] .nm`), known = k === 'me' || k in L.people; if (!known) { put(n, `<b>${nameOf(k)}</b>`); continue; }
       const now = k === 'me' ? r.s.me : r.s.people[k], to = k === 'me' ? z.state.me : z.state.people[k], word = to > now ? 'closer' : to < now ? 'away' : 'same';
-      put(n, `<b>${nameOf(k)}</b> <span class="lvto ${to > now ? 'up' : to < now ? 'down' : ''}" title="${k === 'me' ? '' : esc(t(word, { name: V.text(L, `people.${k}.name`) }))}">${to > now ? '↑' : to < now ? '↓' : '·'}</span><div class="bar mood"><i style="width:${mood(k) * 100}%"></i></div>`); n.half = pic.deep ? n.offsetWidth / 2 : 0;
+      put(n, `<b>${nameOf(k)}</b> <span class="lvto ${to > now ? 'up' : to < now ? 'down' : ''}" title="${k === 'me' ? '' : esc(t(word, { name: V.text(L, `people.${k}.name`) }))}">${to > now ? '↑' : to < now ? '↓' : '·'}</span><div class="bar mood"><i style="width:${mood(k) * 100}%"></i></div>${k === 'me' ? doing() : ''}`); n.half = pic.deep ? n.offsetWidth / 2 : 0;
     }
   };
   /* 体力：一条连着的，竖线是今天最多能回到哪；做事慢了写慢多少，快见底时提醒歇一歇 */
@@ -263,12 +266,15 @@
   const faces = new Map(), portrait = k => { const id = [L.id, k, mood(k), CY.figure].join('/'); if (!faces.has(id)) faces.set(id, CY.avatar(figure(k))); return faces.get(id); };
   const small = () => window.innerWidth <= 480;   /* const-ok 与样式里的窄屏一致 */
   const icon = a => (a[0] === '!' ? sur(a.slice(1)).icon : careOf(a) ? careOf(a).icon : ICON[a] || (a in L.look.cast ? portrait(a) : '🤝'));
-  const axis = U.levelLine({ $, put, icon, label, small, run: () => ({ L, r }), ready: () => !!host && !loading && !held, act: (a, args) => U.levelRoom.act(a, args) });
+  const time = h => String(Math.floor(h % 24 + 1e-6)).padStart(2, '0') + ':' + (Math.floor((h % 1) * 6 + 1e-6) * 10 + '').padStart(2, '0');   /* const-ok 十分钟一格 */
+  const dial = U.levelClock({ $, put, icon, label, time, run: () => ({ L, r }), held: () => axis.held() });
+  const axis = U.levelLine({ $, put, icon, label, small, dial, run: () => ({ L, r }), ready: () => !!host && !loading && !held, act: (a, args) => U.levelRoom.act(a, args) });
   /* 急需的：有人在喊、有账要补的是彩色，带件数；其余灰色，也能点，点了就算自己安排的 */
   const actions = () => {
-    put($('.lvacts'), Object.keys(L.acts).map(a => { const n = r.open.filter(o => o.act === a).length + owed(a), who = a in L.look.cast; return `<button class="rcard ${n || (V.tired(r) && V.resting(L, a)) ? 'calling' : 'calm'}" data-a="act,${a}" title="${label(a)}"${V.canOrder(L, r, a) ? '' : ' disabled'}><span class="av">${icon(a)}</span><span class="rn">${label(a)}</span>${who ? `<span class="bar mood"><i style="width:${mood(a) * 100}%"></i></span>` : ''}${n ? `<b class="lvn">${n}</b>` : ''}</button>`; }).join('')
+    const own = V.def(L); put($('.lvacts'), Object.keys(L.acts).map(a => { const n = r.open.filter(o => o.act === a).length + owed(a), who = a in L.look.cast; return `<button class="rcard ${n || (V.tired(r) && V.resting(L, a)) ? 'calling' : 'calm'}" data-a="act,${a}" title="${label(a)}"${V.canOrder(L, r, a) ? '' : ' disabled'}><span class="av">${icon(a)}</span><span class="rn">${label(a)}</span><span class="rt">⏱ ${esc(U.lasts(V.hours(L, r, a)))}</span>${who ? `<span class="bar mood"><i style="width:${mood(a) * 100}%"></i></span>` : ''}${n ? `<b class="lvn">${n}</b>` : ''}</button>`; }).join('')
+      + `<button class="rcard lvdef" data-a="defs" title="${esc(t('idle_note'))}"><span class="rt">${esc(t('idle_h'))}</span><span class="av">${icon(own)}</span><span class="rn">${label(own)} ▾</span></button>`
       + (L.help && r.w >= (L.help.from || 0) ? `<button class="lvhelp" data-a="ask"${V.canHelp(L, r) ? '' : ' disabled'}>🙋 ${x('help.label')}</button>` : ''));
-    for (const b of $('.lvacts').querySelectorAll('.rcard')) b.style.setProperty('--warm', V.warmth(L, r, b.dataset.a.slice(4)) * 100 + '%');   /* const-ok 去掉 act, 四个字；百分比 */
+    for (const b of $('.lvacts').querySelectorAll('.rcard:not(.lvdef)')) b.style.setProperty('--warm', V.warmth(L, r, b.dataset.a.slice(4)) * 100 + '%');   /* const-ok 去掉 act, 四个字；百分比 */
   };
   const card = () => {
     const c = r.card, box = $('.lvcardbox'); let h = '';
@@ -283,7 +289,7 @@
   const weekday = d => new Intl.DateTimeFormat(CY.i18n.lang, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + d)));   /* const-ok 2024-01-01 是周一 */
   const clock = () => {
     const c = V.clock(L, r.t), hr = c.hour;
-    put($('.lvwhen'), `${esc(t('week_n', { n: r.w + 1 }))} · ${esc(weekday(c.day))} ${String(Math.floor(hr)).padStart(2, '0')}:00${c.fast ? ' ⏩' : ''}`); $('.lvday i').style.width = Math.min(1, r.t / V.length(L)) * 100 + '%';   /* const-ok 钟点两位数，百分比 */
+    put($('.lvwhen'), `${esc(t('week_n', { n: r.w + 1 }))} · ${esc(weekday(c.day))} · ${U.partIcon(hr)} ${esc(t('part_' + U.partOf(hr)))} ${time(hr)}${c.fast ? ' ⏩' : ''}`); { const [a, b] = U.skyAt(hr), n = $('.lvroom'), sky = `linear-gradient(${a}, ${b})`; if (n._sky !== sky) { n._sky = sky; n.style.background = sky; } } $('.lvday i').style.width = Math.min(1, r.t / V.length(L)) * 100 + '%';   /* const-ok 钟点两位数，百分比 */
     if (!pic.deep) pic.light(hr);
     put($('.lvpause'), esc(t(paused ? 'go_on' : 'pause'))); $('.lvstop').hidden = !paused; put($('.lvstop button'), esc(t('go_on')));
   };

@@ -92,12 +92,16 @@ export function open(canvas, { plan, life, view = 'top', child = '', rest = null
     on('wheel', (ev) => { if (page && !ev.ctrlKey) return; ev.preventDefault(); near(ev.deltaY > 0 ? 1.08 : 0.926); }, { passive: false }),
   ];
   const near = (k) => { zoom = clamp(zoom * k, view === 'top' ? 0.42 : 0.5, view === 'top' ? 1.25 : 1.5); };
+  /* walk to a place on the floor, and show where that is */
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.13, 0.17, 40), new THREE.MeshBasicMaterial({ color: '#fff4dc', transparent: true, opacity: 0, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; ring.renderOrder = 5; ring.userData.hidden = true; scene.add(ring);
+  const walkTo = (x, z) => { if (!life.idle) return onTap({ busy: true }); life.stroll([x, z]); const to = life.people.me.spot.stand; ring.position.set(to[0], 0.03, to[1]); ring.material.opacity = 0.95; };
+  const fade = (dt) => { const go = life.people.me && life.people.me.path.length, m = ring.material; m.opacity = Math.max(0, m.opacity - dt * (go ? 0.12 : 2.5)); ring.visible = m.opacity > 0.01; };
   function pick(ev) {
     const b = canvas.getBoundingClientRect(), px = ev.clientX - b.left, py = ev.clientY - b.top;
     /* a finger is wide: whoever is close to it on the screen counts */
     let best = null, bd = 24; for (const k of [...Object.keys(people).filter((q) => q !== 'me' && !people[q].p.gone), ...(!child || holder && holder.k !== 'me' ? [] : ['baby'])]) { if (k === 'baby') v.copy(baby.root.position); else people[k].f.chest.getWorldPosition(v); v.project(cam); const d = Math.hypot((v.x + 1) / 2 * b.width - px, (1 - v.y) / 2 * b.height - py); if (v.z < 1 && d < bd) { bd = d; best = k; } } if (best) return onTap({ who: best });
     ray.setFromCamera({ x: (ev.clientX - b.left) / b.width * 2 - 1, y: 1 - (ev.clientY - b.top) / b.height * 2 }, cam);
-    for (const h of ray.intersectObjects(scene.children, true)) { let o = h.object; if (o.userData.hidden || !o.visible || (view === 'first' && o.userData.who === 'me')) continue; for (let p = o; p; p = p.parent) if (!p.visible) o = null; if (!o) continue; if (o.userData.who) return onTap({ who: o.userData.who }); if (o.userData.at) return onTap({ at: o.userData.at }); if (o.userData.floor) life.stroll([clamp(h.point.x, 0.2, plan.w - 0.2), clamp(h.point.z, 0.2, plan.d + 1)]); return; }
+    for (const h of ray.intersectObjects(scene.children, true)) { let o = h.object; if (o.userData.hidden || !o.visible || (view === 'first' && o.userData.who === 'me')) continue; for (let p = o; p; p = p.parent) if (!p.visible) o = null; if (!o) continue; if (o.userData.who) return onTap({ who: o.userData.who }); if (o.userData.at && onTap({ at: o.userData.at }) !== false) return; return walkTo(clamp(h.point.x, 0.2, plan.w - 0.2), clamp(h.point.z, 0.2, plan.full - 0.2)); }
   }
 
   /* the clock of the window the picture is in now; it may have been moved to another one */
@@ -114,7 +118,7 @@ export function open(canvas, { plan, life, view = 'top', child = '', rest = null
       cast(); moveBaby(dt); for (const o of Object.values(people)) if (!o.p.look.small) movePerson(o, dt); for (const o of Object.values(people)) if (o.p.look.small) movePerson(o, dt); const all = Object.values(life.people), doing = (a) => all.some((p) => !p.gone && p.arrived && !p.free && p.task && p.task.act === a), up = all.find((p) => p.step && !p.gone && p.settle > 0.2);
       H.tick(dt, { washing: doing('home'), cooking: doing('cook'), playing: doing('play') }); for (const n in H.loose) H.loose[n].visible = !(S && S.away && S.away[n]); H.step.visible = !!up; if (up) H.step.position.set(up.spot.seat[0], 0.12, up.spot.seat[2]); for (const d of H.leaves) d.set(life.doorOf[d.q.id].open); H.light(h, S && S.dark ? 0.24 : 1, dt);
     }
-    camera(dt); gl.render(scene, cam); onFrame();
+    fade(dt); camera(dt); gl.render(scene, cam); onFrame();
     /* a weak machine draws fewer dots, a very weak one also moves the shadows less often */
     if (eased) eased = false; else slow = mix(slow, (now - (frame.was || now)) / 1000, 0.05); frame.was = now; if (!(frames % 30) && slow > 0.045 && finest > 0.7) { finest = slow > 0.09 ? 0.7 : 1; canvas._w = 0; gl.shadowMap.autoUpdate = finest === 1; slow = 0; }
     if (!gl.shadowMap.autoUpdate) gl.shadowMap.needsUpdate = !(frames % 3);

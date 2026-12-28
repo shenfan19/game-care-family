@@ -109,7 +109,7 @@ badges:
   - { id: c, name: 不吃香菜, text: '妈妈和{mate:他|她}走近了', if: { person_min: { ta: 4, mom: 4 } } }
 look:
   d3:
-    room: { walls: ['#f3e6da', '#efe0d6', '#e8dfd6'], floor: '#eed7bb', bed: '#c98a6f', bed2: '#a9b48f', sofa: '#5f8a86', units: '#e3cdb0', curtain: '#e6a98a', rug: ['#c9764f', '#efd9a5', '#5f8a86'], props: [books, flowers, radio] }
+    room: { study: false, walls: ['#f3e6da', '#efe0d6', '#e8dfd6'], floor: '#eed7bb', bed: '#c98a6f', bed2: '#a9b48f', sofa: '#5f8a86', units: '#e3cdb0', curtain: '#e6a98a', rug: ['#c9764f', '#efd9a5', '#5f8a86'], props: [books, flowers, radio] }
     beds: { bed: ta }
     home: { ta: [sofa, window, table, cook], mom: [table, chair] }
     with: { ta: [sit], mom: [sit] }
