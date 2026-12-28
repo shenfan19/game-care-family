@@ -4,15 +4,15 @@ The story levels are short levels beside the everyday household. The title scree
 
 ## One life
 
-- `path` in `levels.yaml` is "A Whole Life": seventeen chapters about one person, from seventeen to eighty-three. `tree` lays them out as a tree that never changes: 25 knots, each with a place `at: [column, row]`, an `age`, the chapters that follow (`to`) and the answers that are settled there (`set`). A chapter that is on two branches is there twice, as `ward` and `ward_1`; `level` names the file. After leaving home there is one branch for two people and one for somebody on their own; the first divides again into a baby, an adoption and no child, may pass through a second child, and joins in the middle years. Every knot is open from the start.
-- What the tree does not settle is chosen in the dialog of a chapter: man or woman, who is at home in the first chapter (parents and a grandmother, a mother, or a grandmother), him or her, a child born or adopted or none, one or two. `V.asks(id)` lists the questions that change something in that chapter and `V.optionsOf` what may be answered there. The options and the answers used until then are in `life.questions` and `life.default`. A pregnancy is offered when the lead or the partner is a woman.
-- `V.visit(n)` stands on a knot, `V.answers(n)` gives the answers it settles, `V.next()` is the knot to go on from and `V.after(n)` the ones that follow. At a fork the last page of a chapter has one button for each branch. An album or a run from before the tree is moved to the knot it belongs to.
+- `path` in `levels.yaml` is "A Whole Life": seventeen chapters about one person, from seventeen to eighty-three. `road` lists the stops from top to bottom, each with an `age`, the stops that follow (`to`) and the answers that hold there (`set`). A stop with `what: true` stands beside the road as another way it could have gone; `V.next()` never leads to one. Every stop is open from the start.
+- The story is told one way: `life.story` holds the answers for the whole life, and `life.open: false` keeps the dialog from asking. With `life.open: true` `V.asks(id)` lists the questions of a chapter again; the options are in `life.questions` and the tests run every one of them.
+- `V.visit(n)` stands on a stop, `V.answers(n)` gives the answers that hold there, `V.next()` is the stop to go on from. An album or a run from an earlier version is moved to the stop it belongs to.
 - Three things are carried on: the answers, how close each person of the family is, and a few small things done. `life.who` says who in the chapter is who in the life. Somebody close at the end of the last chapter together starts one step closer, somebody far one step further (`life.carry`). `life.recall` lines appear on the opening page when the thing they speak of has happened.
 - After a failure the week can be tried again, or the player goes on with what happened (`V.carryOn`), or picks another chapter.
 - A new life clears the answers and what was carried; the album, the keepsakes and the small things done stay.
 - `hard` is `light`, `mid` or `heavy`. `gentle: true` marks a level that can be finished without doing anything. The first chapter is the only one; in all the others a week left alone ends in failure. `tests/level_test.js` checks both, for every way a chapter can turn out.
-- `side` is "A Few Weeks in Another Home", four levels about other people.
-- The everyday home is in the same list, under "Your Own Home".
+- The levels under `side` are no longer on the page. Their files stay, so that pictures already in an album can still be drawn.
+- "Free Mode", the everyday household, is a card beside the road.
 
 ## Answers in a chapter file
 
@@ -27,31 +27,27 @@ The story levels are short levels beside the everyday household. The title scree
 - The player picks a speed in the frame or in the settings: slow, standard or fast (`ui.story_speed`). The factors are `live.speeds`, 0.5, 1 and 2. The page multiplies the real seconds by the factor before it calls `V.tick`; the rules, their seconds and the saves do not know the speed. Calls and decisions therefore wait twice as long in real time at the slow speed and half as long at the fast one. `V.pace` gives the rate at the chosen speed.
 - `need`, `up`, `hold` and `limit` count in shares. One everyday call, visit or job is `live.part` of a share, a quarter. A meter with `whole: true` counts a full share each time, as dialysis three times a week does. Choices, nights, help and the family's own care count in full shares.
 - At the start of a week the game draws up who will call, when, and with which line. The draw is new every time. Somebody always calls within the first seconds.
-- A call shows over the person's head and waits for a limited time. Tapping it, the person or the card at the bottom left of the frame sends the lead over. Tasks sit inside the frame as in the everyday home: cards at the bottom left are coloured and counted when someone needs them and grey otherwise. The timeline under them holds what is lined up. A task with × in its corner is put down with a tap, and the call it answered stays open. A task with 🔒 was promised in a decision and cannot be put down or moved. The lead does one thing at a time and can keep three more in mind.
+- A call shows over the person's head and waits for a limited time. Tapping it, the person or the card at the bottom left of the frame sends the lead over. Tasks sit inside the frame as in the everyday home: cards at the bottom left are coloured and counted when someone needs them and grey otherwise. The list under the clock holds what is lined up. A tap on × puts a task down, and the call it answered stays open. A task with 🔒 was promised in a decision and cannot be put down or moved. The lead does one thing at a time and can keep five more in mind (`live.queue`).
 - A call answered counts as time with that person. Visits without a call count for at most one share a week per person. A `count` call left alone adds its part to the limit; a wish left alone just passes. Work of the `debt` kind does not go away: it piles up until it is done.
 - Each week has its story decisions, on some weeks a night, and four to seven small surprises. A decision has a time limit, about half a minute by day or night, and time runs slowly while it is open. Left open, everyone who could have been let down is.
-- Asking for help is one button, open whenever the level allows it.
-- The week can be paused, and pauses by itself when the page is hidden.
+- Asking for help is in the panel of the lead, with what it brings and whether it can be asked once in the chapter or once a week.
+- Space, P or the button stops time and starts it again. While it is stopped people can be tapped, tasks lined up, moved and put down, and decisions made; doing so does not start time. It also stops when the page is hidden.
 - Every page of a level has the settings and the sound at the top right, the same ones as in the everyday home. Time stops while a dialog is open and afterwards goes on as before; a week that was paused stays paused. Language, theme, figures and the 2D or 3D picture change at once and the running week goes on. Esc closes the dialog or the sound panel first and leaves the level only when neither is open.
 
 ## The clock
 
-- `level_clock.js` draws a dial of twenty-four hours, noon at the top, coloured like the sky at each hour (`U.skyAt`). The hand is now, white dashes are hours away from home, red ticks are the deadlines of open calls. What is lined up is an arc with its picture; the middle shows the time, the part of the day, and the running task with how far it is.
-- A picture can be dragged round the dial to another hour, and a card from the row below onto it. Both go through the same `V.move` and `V.order` as the timeline. Dragging it off the dial puts the task down.
-- Every card and every call shows how long the task takes now, from `V.hours`: longer when strength is low. The running task and its share done are also written over the lead's head.
-- On a narrow screen the dial stands beside the meters, elsewhere at the top left of the room.
+`level_clock.js` draws a dial of twelve hours. Its ring shows the next twelve hours, coloured like the sky (`U.skyAt`), the arcs are what is lined up, and red ticks are the deadlines of open calls. The middle shows the time, the part of the day and the running task. Every card and every call shows how long the task takes now, from `V.hours`: longer when strength is low. The dial is at the top left of the room, on a narrow screen above it.
 
-## The timeline
+## The list of tasks
 
-- `level_line.js` draws it at the bottom of the frame. The running task is on the left; to the right are the next `live.line.hours` hours (`hours_small` on a narrow screen), scaled by seconds of the rules, so a night takes little room. Bands mark night, school and the time nobody can get up. Marks show only what the household would know: dates in the calendar, care with a clock time, and the deadline of each open call. Surprises are never shown.
-- `V.order` puts an answer to a call before the lead's own tasks, after what was promised and after earlier answers. When the list is full, the last of the lead's own tasks goes back; only a list full of calls and promises refuses. The lead's own task takes the first gap it fits in, else the end.
-- A drag calls `V.move` with a place in the order (`index`), a clock time (`at`), or both. `at` snaps to `live.line.snap` hours and is dropped when the gap before it is smaller than that. A task with `at` does not start earlier. An answer to a call cannot be put after its deadline, and nothing can be put past the end of the week.
-- `V.forecast` walks the list forward and gives each task its start and end, `late` (the call will be gone by then) and `over` (the week will).
-- By touch: tap puts down, a sideways drag moves, a vertical one scrolls the page, a long press opens Earlier, Later and Put down. Dragging out of the timeline puts the task down. A card can be dragged onto the timeline. By keyboard: ← and → change the order, with Shift by an hour, Delete or Enter puts down.
+- `level_queue.js` writes the day of the chapter under the clock, seven marks for the week, and the tasks from the first to the last with the time each one starts. They are done from the top, one after another.
+- `V.order` puts an answer to a call before the lead's own tasks, after what was promised and after earlier answers. When the list is full, the last of the lead's own tasks goes back; only a list full of calls and promises refuses.
+- Dragging a row, or ↑ and ↓ with the keyboard, changes the order through `V.move`. × or Delete puts a task down. A row with 🔒 was promised and stays first.
+- `V.forecast` walks the list and gives each task its start and end, `late` (the call will be gone by then) and `over` (the week will). The next date in the calendar is written below the list. Surprises are never shown.
 
 ## When nothing is on
 
-With empty hands and nobody calling for `live.idle.after` seconds in the daytime, the lead makes a start on the default task, chosen on the page before a week or on the dashed card at the end of the row, and kept per level in `defs`. Until the player picks one it goes by the age of the lead, from `live.idle.first`: play or homework for a child, work for an adult, rest for the old. A start fills at most `live.idle.keep` of the task, a quarter. It counts for nothing: no share, no debt paid, no energy. When the player lines the task up, the part already made is taken off its time. A call stops it at once and what was made is kept until the week ends. A person who is out during the day cannot be started on, nor can care with a due time.
+With empty hands and nobody calling for `live.idle.after` seconds in the daytime, the lead makes a start on the default task, chosen in the panel of the lead or on the page between two weeks, and kept per level in `defs`. Until the player picks one it goes by the age of the lead, from `live.idle.first`: play or homework for a child, work for an adult, rest for the old. A start fills at most `live.idle.keep` of the task, a quarter. It counts for nothing: no share, no debt paid, no energy. When the player lines the task up, the part already made is taken off its time. A call stops it at once and what was made is kept until the week ends. A person who is out during the day cannot be started on, nor can care with a due time.
 
 ## Limits on the page
 
@@ -109,7 +105,7 @@ Names for `home`, `called`, `do`, `night`, `net` and `help_act`:
 
 ### Keys
 
-W, A, S and D walk the lead through the home: by the screen in the view from above and in 2D, by the camera in the other two. Walking slides along walls and furniture, opens doors, takes no time of the rules and is saved nowhere. It does nothing while the lead is busy, and the lead stays where the walk ended until the next task. E does the nearest thing within reach, somebody calling first, and is the same as tapping it; a small label shows what it would be. Keys are read by `event.code` and are left alone while the week is paused, a dialog is open, a field has the focus, or Ctrl, Alt or Meta is held. Touch screens show no key labels.
+W, A, S and D walk the lead through the home: by the screen in the view from above and in 2D, by the camera in the other two. Walking slides along walls and furniture, opens doors, takes no time of the rules and is saved nowhere. It does nothing while the lead is busy, and the lead stays where the walk ended until the next task. E does the nearest thing within reach, somebody calling first, and is the same as tapping it; a small label shows what it would be. Keys are read by `event.code` and are left alone while a dialog is open, a field has the focus, or Ctrl, Alt or Meta is held. Touch screens show no key labels.
 
 ## The size of the page
 
@@ -123,7 +119,13 @@ A running week fills the window. The time and the limits take the height they ne
 
 - Every person has a closeness from 1 to 5, and so has the lead's own strength. The arrow beside a name shows where it is heading if the week ended now.
 - Limits are always visible. `count` only goes up and ends the level at once; `debt` can be worked off and `streak` counts weeks in a row, both are checked when the week ends. After a failure the same week can be tried again.
-- A level has no score and no stars. The ending picture shows who stands close, and a level with a failure also has a picture for it.
+- A level has no score and no stars.
+
+## The album
+
+- Every chapter on the road has one photo for its ending and one for each of its badges, 77 in all. A photo that has not been earned is an empty sheet with its name.
+- `config/templates/album.yaml` lists in `ready` the photos that exist as `assets/album/<chapter>_<slot>.webp`, the slot being `end` or the id of the badge. For the others `level_album.js` draws a simple picture. Photos are 3:2; the road, the album and the last page crop the same file.
+- Pictures of a chapter that did not work out, and those from levels no longer on the page, are at the end under "Other pictures".
 
 ## Looking after each other
 
@@ -138,22 +140,24 @@ Levels read nothing from the household and write nothing to it: no money, visito
 
 | File | Content |
 | --- | --- |
-| `frontend/config/templates/levels.yaml` | shared numbers, the path and the other homes |
+| `frontend/config/templates/levels.yaml` | shared numbers, the road and the levels no longer shown |
 | `frontend/config/templates/levels/<id>.yaml` | one level: numbers, Chinese text, sources |
 | `frontend/locales/level_<lang>.js` | translations by the same structure; a language without one reads English |
 | `frontend/locales/level_ui.js` | interface text in nine languages |
 | `frontend/src/core/level.js` | rules and saving |
 | `frontend/src/ui/level_room.js` | the room while the week runs |
-| `frontend/src/ui/level_line.js` | the timeline and the row of default tasks |
+| `frontend/src/ui/level_queue.js` | the day, the list of tasks and the choice for when nothing is on |
+| `frontend/src/ui/level_album.js`, `frontend/config/templates/album.yaml` | the photos |
+| `frontend/src/ui/face.js` | the portraits |
 | `frontend/src/ui/level_clock.js` | the clock, and the colour of the sky at an hour |
-| `frontend/src/ui/level_tree.js` | the tree of a life, with the ages in a column on the left |
+| `frontend/src/ui/level_tree.js` | the road of a life |
 | `frontend/src/ui/level_curve.js` | the curves of body and mind on the last page |
 | `frontend/src/core/level_well.js` | body and mind of everybody, meals and the pot |
 | `frontend/config/templates/house.yaml` | the floor plan, places and acts |
 | `frontend/src/world/house.js`, `frontend/src/world/house_life.js` | walls, doors and paths from the plan; where people are |
 | `frontend/src/world3d/` | the 3D home, people and cameras |
 | `frontend/src/ui/home3d.js` | the everyday home in 3D |
-| `frontend/src/ui/level.js` | the pages, with the album |
+| `frontend/src/ui/level.js` | the pages |
 | `frontend/src/ui/title.js`, `frontend/assets/home.svg` | the title screen and its picture |
 | `frontend/tests/level_test.js` | references, solvability, translations, saves |
 | `frontend/tests/house_test.js` | every plan can be walked, doors, keys, names in the levels |
@@ -174,7 +178,7 @@ After editing YAML run `node tools/build_config.js`.
 
 ## Starting a chapter
 
-A knot or a home opens one dialog: the text of the chapter and of its week, who is always there and who depends on the answers (`V.castOf(id)`), the answers, the illnesses, and a fold with the rules, limits and sources. Its button starts the week at once. A page between two weeks sums up the week that is over.
+A stop opens one dialog: the text of the chapter and of its week, who is there (`V.castOf(id)`), the illnesses, and a fold with the rules, limits and sources. Its button starts the week at once. A page between two weeks sums up the week that is over.
 
 ## Body and mind
 
@@ -188,7 +192,7 @@ A knot or a home opens one dialog: the text of the chapter and of its week, who 
 
 ## Calls and people
 
-- A tap on a person, in the room or on a card, opens a panel: body and mind, what is missing now (`W.lack`), the calls of that person and what can be done for them. Time runs at `live.slow` while it is open. A tap on a call answers it straight away. Housework has its own cards and starts with one tap.
+- A tap on a person, in the room or on a card, opens a panel. The panel of the lead holds what the lead does alone (`live.own`), asking for help and the choice for when nothing is on; cards of the household hold housework and care only. It shows body and mind, what is missing now (`W.lack`), the calls of that person and what can be done for them. Time runs at `live.slow` while it is open. A tap on a call answers it straight away. Housework has its own cards and starts with one tap.
 - A call that will be gone carries a bar. Its length is hours, full at `live.countdown.full`, amber from `warn` and red and pulsing from `late`. Work that is owed carries a number and no bar.
 
 ## Illness

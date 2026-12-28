@@ -1,0 +1,58 @@
+/* 钟下面那一列：正在做的在最上面，往下是排着的，从上往下一件一件做。拖一拖换先后，点 × 放下；答应了的带锁，动不了。
+   只画 V.forecast 给的东西，挪和放下都交回 V.move、V.cancel；拖动时先在一份副本上试排给人看。停着的时候一样能排。
+   room 是外面那一页给的：{ $, put, icon, label, run(), act(a, args), ready() }。规则在 src/core/level.js */
+(function (CY) {
+  const V = CY.level, U = CY.ui = CY.ui || {};
+  const t = (k, v) => CY.t('level.' + k, v), esc = U.esc, SLIP = 6;   /* const-ok 像素：挪过这么远才算拖 */
+
+  U.levelQueue = room => {
+    const { $, put } = room; let g = null;
+    const html = () => '<div class="lvqueue" role="group"><div class="qnow"></div><div class="qlist"></div><p class="qdate"></p><span class="qread" aria-live="polite"></span></div>';
+    const tell = (...s) => { $('.qread').innerHTML = s.join(' · '); };
+    const row = (L, r, f, i) => {
+      const c = r.q[i], why = c.sure ? t('sure_hint') : f.over ? t('over_hint') : f.late ? t('late_hint') : '', at = esc(U.oclock(V.clock(L, f.start).hour)), name = [room.label(c.act), at, esc(why)].filter(Boolean).join(' · ');
+      return `<div class="qrow${c.item || c.sure ? ' urgent' : ''}${f.late || f.over ? ' late' : ''}${c.sure ? ' sure' : ''}${g && g.moved && g.k === c.k ? ' held' : ''}" data-k="${c.k}" data-a="row,${c.k}" tabindex="0" role="group" aria-label="${name}" title="${esc(why || t('queue_drag'))}"><span class="qi">${room.icon(c.act)}</span><span class="qn">${room.label(c.act)}<small>${f.late || f.over ? '⏰ ' + esc(why) : at}</small></span>${c.sure ? '<i class="qx">🔒</i>' : `<button class="qx" data-a="drop,${c.k}" aria-label="${esc(t('drop'))}${esc(t('comma'))}${room.label(c.act)}">×</button>`}</div>`;
+    };
+    const paint = () => {
+      const { L, r } = room.run(), look = g && g.view ? g.view : r, c = r.cur, F = V.forecast(L, look), p = c ? Math.round(Math.max(0, Math.min(1, (r.t - c.from) / (c.until - c.from))) * 100) : 0, lazy = V.idling(L, r);   /* const-ok 百分比 */
+      put($('.qnow'), c ? `<div class="qrow on${c.item || c.sure ? ' urgent' : ''}" data-a="cur" style="--p:${p}%"><span class="qi">${room.icon(c.act)}</span><span class="qn">${room.label(c.act)}<small>${p}%</small></span>${c.sure ? '<i class="qx">🔒</i>' : `<button class="qx" data-a="drop,${c.k}" aria-label="${esc(t('drop'))}${esc(t('comma'))}${room.label(c.act)}">×</button>`}</div>`
+        : `<div class="qrow idle" data-a="cur"><span class="qi">${lazy ? room.icon(lazy) : '…'}</span><span class="qn">${lazy ? room.label(lazy) : esc(t('idle_short'))}<small>${esc(t('idle_h'))}</small></span></div>`);
+      put($('.qlist'), F.map((f, i) => row(L, look, f, i)).join('') || (c ? '' : `<p class="qhint">${esc(t('queue_hint'))}</p>`));
+      /* 日历上本来就知道的下一件约 */
+      const d = V.marks(L, r).filter(m => m.kind === 'date' && m.t > r.t).sort((a, b) => a.t - b.t)[0], k = d && V.clock(L, d.t + 1e-6);   /* const-ok 正好在边上时算那一天 */
+      put($('.qdate'), d ? `🚩 ${esc(U.lvDay(k.day))} ${esc(U.oclock(k.hour))} ${esc(t('date'))}` : '');
+    };
+    const act = (a, args) => {
+      const { L, r } = room.run(), k = +args[0];
+      if (a === 'drop') { const c = [r.cur, ...r.q].find(q => q && q.k === k); if (c && V.cancel(L, r, k)) tell(room.label(c.act), esc(t('put_down'))); }
+      else if (a === 'place') { if (V.move(L, r, k, { index: args[1] })) { const f = V.forecast(L, r).find(q => q.k === k); if (f) tell(room.label(f.act), esc(U.oclock(V.clock(L, f.start).hour))); } else tell(esc(t('over_hint'))); }
+      else return a === 'row' || a === 'cur';
+      return true;
+    };
+    const drop = () => { g = null; };
+    /* 手里这件该排第几：看指针越过了哪几件的正中 */
+    const drag = ev => {
+      const { L, r } = room.run(); if (!r.q.some(c => c.k === g.k)) return drop();
+      const i = g.mid.filter(q => q.k !== g.k && q.y < ev.clientY).length, copy = JSON.parse(JSON.stringify(r)); g.to = i; g.view = V.move(L, copy, g.k, { index: i }) ? copy : null; paint();
+    };
+    const wire = () => {
+      const f = $('.lvqueue');
+      f.addEventListener('pointerdown', ev => {
+        const b = ev.target.closest('.qlist .qrow'); if (!b || ev.button || ev.target.closest('button') || b.classList.contains('sure') || !room.ready()) return;
+        g = { id: ev.pointerId, k: +b.dataset.k, y: ev.clientY, mid: [...f.querySelectorAll('.qlist .qrow')].map(n => { const q = n.getBoundingClientRect(); return { k: +n.dataset.k, y: q.top + q.height / 2 }; }) };   /* const-ok 正中 */
+        try { f.setPointerCapture(g.id); } catch (e) { /* 指针已经没了 */ }
+      });
+      f.addEventListener('pointermove', ev => { if (!g || ev.pointerId !== g.id) return; if (!g.moved && Math.abs(ev.clientY - g.y) < SLIP) return; g.moved = true; drag(ev); });
+      f.addEventListener('pointerup', ev => { if (!g || ev.pointerId !== g.id) return; const { k, to, moved, view } = g; drop(); if (moved && view) room.act('place', [k, to]); else paint(); });
+      f.addEventListener('pointercancel', () => { if (g) { drop(); paint(); } });
+      f.addEventListener('keydown', ev => {
+        const b = ev.target.closest('.qlist .qrow'), to = { ArrowUp: -1, ArrowDown: 1 }[ev.key]; if (!b || ev.target !== b || !(to || ev.key === 'Delete' || ev.key === 'Backspace')) return;
+        ev.preventDefault(); const k = +b.dataset.k, i = room.run().r.q.findIndex(c => c.k === k); if (!to) room.act('drop', [k]); else if (i + to >= 0) room.act('place', [k, i + to]);
+      });
+    };
+    return { html, wire, paint, act, stop: drop, esc() { if (g && g.moved) { drop(); paint(); return true; } return false; } };
+  };
+  U.lvDay = d => new Intl.DateTimeFormat(CY.i18n.lang, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + d)));   /* const-ok 2024-01-01 是周一 */
+  /* 没事的时候做什么：一排小图标，周头页和自己的小卡上是同一排 */
+  U.lvIdle = (L, icon) => V.idleActs(L).map(a => `<button data-a="def,${a}" aria-pressed="${a === V.def(L)}" title="${esc(V.text(L, 'acts.' + a))}"><span class="qi">${icon(a)}</span><span class="qn">${esc(V.text(L, 'acts.' + a))}</span></button>`).join('');
+})(globalThis.CY = globalThis.CY || {});

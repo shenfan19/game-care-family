@@ -1,46 +1,38 @@
 version: 4
 # Shared rules of the story levels. One file per level in templates/levels.
-# The path is one life: the same lead from seventeen to eighty-three. Every chapter is open from the start; the order is only a suggestion.
-# Homes in `side` belong to other people.
+# The path is one life: the same woman from seventeen to eighty-three. Every chapter is open from the start; the order is only a suggestion.
+# Homes in `side` belong to other people. They are not on any page; their files stay so that pictures already in an album can still be drawn.
 path:
-  - { id: young, levels: [nest, solo, pair, alone] }
+  - { id: young, levels: [nest, solo, alone, pair] }
   - { id: middle, levels: [ward, expecting, helpers, newborn, adopt, niece, second, grandpa, house] }
   - { id: old, levels: [afternoon, retired, couple, cared] }
 side: [granny, teen, child, summer]
-# What the player is asked on the way. An answer decides who is at home and which chapters the suggested road takes; it can be changed at any time.
-# The tree of a whole life. It never changes: an answer changes a chapter, not the tree. One node is one chapter, `level` when the name is another,
-# with the answers `set` that hold on this branch; the other answers are picked on the chapter's own page. at: [column, row], the row grows upwards. to: where life can go on.
-tree:
-  columns: 5
-  nest: { at: [2, 0], age: 17, to: [solo] }
-  solo: { at: [2, 1], age: 24, to: [pair, alone] }
-  pair: { at: [2.5, 2], age: 27, set: { love: with }, to: [ward] }
-  ward: { at: [2.5, 3], age: 30, set: { love: with }, to: [expecting, adopt, niece] }
-  expecting: { at: [2.5, 4], age: 32, set: { love: with, child: born }, to: [helpers] }
-  helpers: { at: [2.5, 5], age: 32, set: { love: with, child: born }, to: [newborn] }
-  newborn: { at: [2.5, 6], age: 33, set: { love: with, child: born }, to: [second, grandpa] }
-  adopt: { at: [3.6, 6.4], age: 35, set: { love: with, child: adopt }, to: [second, grandpa] }
-  niece: { at: [1.4, 6.6], age: 36, set: { love: with, child: none }, to: [grandpa] }
-  second: { at: [3.4, 7.4], age: 38, set: { love: with, more: two }, to: [grandpa] }
-  grandpa: { at: [2.4, 8], age: 45, set: { love: with }, to: [house] }
-  house: { at: [2.4, 9], age: 48, set: { love: with }, to: [afternoon] }
-  afternoon: { at: [2.4, 10], age: 55, set: { love: with }, to: [retired] }
-  retired: { at: [2.4, 11], age: 66, set: { love: with }, to: [couple] }
-  couple: { at: [2.4, 12], age: 74, set: { love: with }, to: [cared] }
-  cared: { at: [2.4, 13], age: 83, set: { love: with }, to: [] }
-  alone: { at: [0.5, 2], age: 27, set: { love: none, child: none }, to: [ward_1] }
-  ward_1: { level: ward, at: [0.4, 3], age: 30, set: { love: none }, to: [niece_1] }
-  niece_1: { level: niece, at: [0.4, 6.6], age: 36, set: { love: none, child: none }, to: [grandpa_1] }
-  grandpa_1: { level: grandpa, at: [0.4, 8], age: 45, set: { love: none }, to: [house_1] }
-  house_1: { level: house, at: [0.4, 9], age: 48, set: { love: none }, to: [afternoon_1] }
-  afternoon_1: { level: afternoon, at: [0.4, 10], age: 55, set: { love: none }, to: [retired_1] }
-  retired_1: { level: retired, at: [0.4, 11], age: 66, set: { love: none }, to: [couple_1] }
-  couple_1: { level: couple, at: [0.4, 12], age: 74, set: { love: none }, to: [cared_1] }
-  cared_1: { level: cared, at: [0.4, 13], age: 83, set: { love: none }, to: [] }
+# The road of a whole life, from the top down in this order. One stop is one chapter, with the answers `set` that differ from life.story.
+# to: where life goes on, the main road first. what: true is a stop beside the road, a life that might have been; it is never suggested as the next one.
+road:
+  nest: { age: 17, to: [solo] }
+  solo: { age: 24, to: [alone] }
+  alone: { age: 25, set: { love: none, child: none }, to: [pair] }
+  pair: { age: 27, to: [ward] }
+  ward: { age: 30, to: [expecting] }
+  expecting: { age: 32, to: [helpers] }
+  helpers: { age: 32, to: [newborn] }
+  newborn: { age: 33, to: [second, adopt, niece] }
+  adopt: { age: 35, what: true, set: { child: adopt }, to: [grandpa] }
+  niece: { age: 36, what: true, set: { child: none }, to: [grandpa] }
+  second: { age: 38, to: [grandpa] }
+  grandpa: { age: 45, to: [house] }
+  house: { age: 48, to: [afternoon] }
+  afternoon: { age: 55, to: [retired] }
+  retired: { age: 66, to: [couple] }
+  couple: { age: 74, to: [cared] }
+  cared: { age: 83, to: [] }
 # Time travellers in the story levels. false leaves them out; what the levels say about them stays in their files.
 travellers: false
-# What the player can choose on the page of a chapter, where it makes a difference there, and the answers used until then.
+# Who the story is about. open: true lets the player pick the answers in `questions` on the sheet of a chapter instead; default is what they are until then.
 life:
+  open: false
+  story: { me: she, love: he, child: born, more: two, kin: both }
   default: { me: she, love: other, child: born, more: one, kin: both }   # other is the other sex
   questions:
     - { id: me, options: [he, she] }
@@ -78,9 +70,10 @@ live:
   take: 10          # looking after someone or doing one job, the walk over included; a meter may set its own take
   out: 20           # how long somebody who breaks down can do nothing
   errand: 3         # a small surprise
-  queue: 3          # how many things the lead can keep in mind
-  # The timeline at the bottom of the picture. Hours are hours of the level's clock, merge is pixels, margin is seconds.
-  line: { hours: 12, hours_small: 8, snap: 1, merge: 16, margin: 0.5 }   # how far it looks on a wide and on a narrow screen; a task moved later starts on whole hours; deadlines closer than merge share one mark; a call is put at least margin before it is gone
+  queue: 5          # how many things can wait in the list
+  own: [rest, self, play, ask]   # what the lead does for herself: on her own card, not among the housework
+  # The list of what comes next. margin is seconds.
+  line: { snap: 1, margin: 0.5 }   # a task put off starts on whole hours; a call is put at least margin before it is gone
   # With nothing to do the lead makes a start on one thing the player chose. It never finishes: a start only shortens the job once the player asks for it.
   idle: { after: 2, keep: 0.25, first: [{ until: 13, acts: [play, study] }, { until: 18, acts: [study, play] }, { until: 60, acts: [work, study, home, wash, cook, rest] }, { acts: [rest, self, play] }] }   # quiet seconds before it begins; the most that can be done ahead, as a part of the job; what it is until the player picks something, by the age of the lead: the first of acts the level has
   idle_cap: 1       # visits a week that count although nobody called

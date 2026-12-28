@@ -10,19 +10,19 @@
   V.path = () => V.rules().path.flatMap(c => c.levels);
   V.ids = () => [...V.path(), ...V.rules().side];
   /* ---------- 一生 ----------
-     一棵固定的树，levels.yaml 的 tree：一个结是一章加上这根枝上定死的回答（set），比如一个人过的「爸爸做了手术」。
-     树不随回答变；没定死的回答在这一章自己的页上选，记在 V.data.life：me 是男是女，kin 小时候家里有谁，love 喜欢上了谁，child 孩子怎么来，more 两个孩子吗。
-     没选的按 life.default。V.data.life.at 是正看着的结。规则和界面只看 facts：mate 有没有伴侣，kid 有没有孩子，carry 谁怀孕。
+     一条往下走的路，levels.yaml 的 road：一站是一章，加上和 life.story 不一样的回答（set）。路和回答都是定死的，V.data.life.at 是正看着的一站。
+     life.open 打开时，回答改在每一章的弹窗里选，记在 V.data.life：me 是男是女，kin 小时候家里有谁，love 喜欢上了谁，child 孩子怎么来，more 两个孩子吗；没选的按 life.default。
+     规则和界面只看 facts：mate 有没有伴侣，kid 有没有孩子，carry 谁怀孕。
      一章的 variants 按 facts 套在原文上：映射逐层合并，列表整个换，写成 {0: …} 只改列表里那一项，null 是去掉；文字里的 {me:他|她}、{mate:他|她|老同学} 按性别取一段；单身而没写第三段的取第一段，那时说的是老同学，他是男的 */
   const QS = ['me', 'kin', 'love', 'child', 'more'];
   V.life = () => (V.data && V.data.life) || {};
-  V.nodes = () => { const { columns, ...n } = V.rules().tree; return n; };
-  V.levelOf = n => (V.nodes()[n] || {}).level || n;
+  V.nodes = () => V.rules().road;
+  V.levelOf = n => n;
   /* 这一章现在算哪个结：正看着的那个，不是它就取和它同名的 */
   V.nodeOf = id => (V.levelOf(V.life().at) === id && V.nodes()[V.life().at] ? V.life().at : id);
   V.visit = n => { V.life().at = V.nodes()[n] ? n : null; return V.levelOf(n); };
-  const fixed = (o, n) => { const set = (V.nodes()[n] || {}).set || {}, out = { ...o, ...set }; if (set.love === 'with') { if (o.love && o.love !== 'none') out.love = o.love; else delete out.love; } return out; };
-  V.answers = (n = V.life().at) => fixed(Object.fromEntries(QS.map(k => [k, V.life()[k]]).filter(x => x[1])), n);
+  const fixed = (o, n) => ({ ...o, ...(V.nodes()[n] || {}).set });
+  V.answers = (n = V.life().at) => { const K = V.rules().life; return fixed(K.open ? Object.fromEntries(QS.map(k => [k, V.life()[k]]).filter(x => x[1])) : K.story, n); };
   const carrier = q => (q.me === 'she' ? 'me' : q.love === 'she' ? 'mate' : null);
   /* needs 是这一章要的回答；和现在的回答不合，就按这一章的来，不改玩家的回答 */
   const suit = (q, needs) => {
@@ -509,11 +509,12 @@
     for (const p in obj(o.bonds)) if (Number.isFinite(o.bonds[p])) out.bonds[p] = o.bonds[p];
     if (o.love === 'none') out.love = 'none'; const T = V.nodes();
     if (!x) for (const e of Object.values(pics)) if (e && !e.fail && V.path().includes(e.level)) out.seen[e.level] = 'done';
-    /* 树还没固定时的存档：一个人过的，走过的章搬到那一根枝上；接着的地方取最靠后的一章 */
-    if (!T[o.last]) { if (o.love === 'none') for (const n in T) if (T[n].level && out.seen[T[n].level]) { out.seen[n] = out.seen[T[n].level]; delete out.seen[T[n].level]; } out.last = Object.keys(T).filter(n => out.seen[n]).sort((a, b) => T[b].age - T[a].age)[0]; } else out.last = o.last;
+    /* 早先有两根枝的存档：一个人过的那根枝上走过的章，算在现在的路上 */
+    const now = n => (T[n] ? n : String(n).replace(/_1$/, '')); for (const n in out.seen) if (!T[n]) { if (T[now(n)] && !out.seen[now(n)]) out.seen[now(n)] = out.seen[n]; delete out.seen[n]; }
+    out.last = T[now(o.last)] ? now(o.last) : Object.keys(T).filter(n => out.seen[n]).sort((a, b) => T[b].age - T[a].age)[0];
     if (T[o.at]) out.at = o.at; return out;
   };
-  V.load = async () => { const d = obj(await store.readYaml(file())); V.data = Object.assign({}, d, { version: 1, runs: obj(d.runs), live: obj(d.live), pics: obj(d.pics), badges: obj(d.badges), gifts: obj(d.gifts), defs: obj(d.defs), said: obj(d.said), life: goodLife(d.life, obj(d.pics)) }); return V.data; };
+  V.load = async () => { const d = obj(await store.readYaml(file())); V.data = Object.assign({}, d, { version: 1, runs: obj(d.runs), live: obj(d.live), pics: obj(d.pics), badges: obj(d.badges), gifts: obj(d.gifts), defs: obj(d.defs), said: obj(d.said), life: goodLife(d.life, obj(d.pics)) }); for (const id in V.data.live) { const q = obj(V.data.live[id]); if (q.node && !V.nodes()[q.node]) q.node = id; } return V.data; };
   V.save = () => store.writeYaml(file(), V.data);
   const fits = (want, have) => Object.keys(want).every(k => Number.isFinite(obj(have)[k]));
   const goodState = (L, s) => fits(L.people, obj(s).people) && fits(L.meters, obj(s).meters) && Number.isFinite(s.me);
@@ -537,7 +538,7 @@
     mend(L, d.now); return { week: d.week, state: d.state, days: d.days, now: goodWeek(L, d.now, d.week) ? d.now : null, fresh: false };
   };
   /* 重来用现在的回答，不用上次停下时的 */
-  V.begin = (l, ill) => { delete V.data.live[l.id]; const L = V.get(l.id, undefined, ill || null); if (L.life) Object.assign(V.life(), V.answers()); V.data.live[L.id] = { week: 0, state: V.init(L), days: [], now: null, ...(L.life ? { life: V.answers(), node: V.nodeOf(L.id) } : {}), ...(L.ills ? { ill: CY.levelIll.list(ill) } : {}) }; return V.save(); };
+  V.begin = (l, ill) => { delete V.data.live[l.id]; const L = V.get(l.id, undefined, ill || null); if (L.life && V.rules().life.open) Object.assign(V.life(), V.answers()); V.data.live[L.id] = { week: 0, state: V.init(L), days: [], now: null, ...(L.life ? { life: V.answers(), node: V.nodeOf(L.id) } : {}), ...(L.ills ? { ill: CY.levelIll.list(ill) } : {}) }; return V.save(); };
   V.keep = (L, r) => { const d = V.data.live[L.id]; if (d) d.now = r; return V.save(); };
   /* 这一周过完了，记下来。失败时回到这一周的开头，可以再来一次；结局进相册 */
   V.close = (L, r) => {
@@ -570,7 +571,7 @@
   const talks = {};
   const words = id => { const src = V.raw(id); if (!talks[id] || talks[id].src !== src) { const ifs = new Set((src.variants || []).flatMap(v => Object.keys(v.if))); talks[id] = { src, ifs, mate: JSON.stringify(src).includes('{mate:') || Object.values(src.look.cast).some(c => c.pronoun === 'mate') }; } return talks[id]; };
   V.asks = id => {
-    const src = V.raw(id); if (!src.life) return []; const n = src.life.needs, set = (V.nodes()[V.nodeOf(id)] || {}).set || {}, f = V.facts(undefined, n), w = words(id);
+    const src = V.raw(id); if (!src.life || !V.rules().life.open) return []; const n = src.life.needs, set = (V.nodes()[V.nodeOf(id)] || {}).set || {}, f = V.facts(undefined, n), w = words(id);
     const on = { me: true, kin: w.ifs.has('kin'), love: f.mate && w.mate, child: !set.child && !n.child && (w.ifs.has('kid') || w.ifs.has('child')), more: f.kid && !set.more && !n.more && w.ifs.has('more') };
     return V.rules().life.questions.filter(q => on[q.id] && V.optionsOf(q, id).length > 1);
   };
@@ -587,14 +588,14 @@
   V.chosen = (q, id) => V.facts(undefined, id ? V.raw(id).life.needs : {})[q.id];
   V.answer = (id, x, at) => { const q = V.rules().life.questions.find(o => o.id === id); if (!q || !V.optionsOf(q, at).includes(x)) return false; V.life()[id] = x; V.save(); return true; };
   V.passed = n => (V.nodes()[n] ? V.life().seen[n] === 'done' : Object.values(V.data.pics).some(e => e && e.level === n && !e.fail));
-  /* 过完一章接着去哪：树上往后的几个结，别人家的去下一家 */
+  /* 过完一章接着去哪：路上往后的一站和路边的几站，别人家的去下一家 */
   V.after = n => { const T = V.nodes(), side = V.rules().side; return T[n] ? T[n].to : [side[(side.indexOf(n) + 1) % side.length]]; };
-  /* 接着过：从最近过的那一章往后，第一个没过的；还没开始就是第一章，走到头了就没有 */
-  V.next = () => { const T = V.nodes(), seen = V.life().seen; let n = V.life().last; if (!T[n]) return Object.keys(T)[0]; while (n && seen[n]) n = T[n].to.find(k => !seen[k]) || T[n].to[0]; return n || null; };
+  /* 接着过：从最近过的那一章顺着路往后，第一个没过的；还没开始就是第一章，走到头了就没有。路边的不算 */
+  V.next = () => { const T = V.nodes(), seen = V.life().seen; let n = V.life().last; if (!T[n]) return Object.keys(T)[0]; while (n && seen[n]) n = T[n].to[0]; return n || null; };
   /* 停在半路的几章：[结, 第几周] */
   V.halfway = () => Object.entries((V.data && V.data.live) || {}).filter(([id, d]) => V.ids().includes(id) && d && (d.week || d.now)).map(([id, d]) => [d.node || id, d.week, d.life]);
   /* 前面的事在这一章开头提一句：做到过哪件小事，或者哪一章没撑住 */
-  V.recall = L => ((L.life && L.life.recall) || []).map((r, i) => ((r.did ? (V.life().did[r.did[0]] || []).includes(r.did[1]) : Object.keys(V.life().seen).some(n => V.levelOf(n) === r.fail && V.life().seen[n] === 'fail')) ? i : -1)).filter(i => i >= 0);
+  V.recall = L => ((L.life && L.life.recall) || []).map((r, i) => (!(V.nodes()[r.did ? r.did[0] : r.fail] || {}).what && (r.did ? (V.life().did[r.did[0]] || []).includes(r.did[1]) : Object.keys(V.life().seen).some(n => V.levelOf(n) === r.fail && V.life().seen[n] === 'fail')) ? i : -1)).filter(i => i >= 0);
   /* 停在哪条红线上的话；身子垮了的那种不在关卡文件里 */
   V.endText = (L, e, k) => (e.fail === 'well' ? CY.t('level.well_end_' + k, { name: e.who === 'me' ? CY.t('level.you') : V.text(L, e.who in L.people ? `people.${e.who}.name` : `acts.${e.who}`) }) : V.text(L, `meters.${e.fail}.end.${k}`));
   const close = n => V.band(n) > 0;

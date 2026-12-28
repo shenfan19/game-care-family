@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+## 1.17.0, 2026-12-28
+
+- 「一生」改成一条往下走的灯路，从清晨走到深夜。过完一站，灯就亮，旁边贴上那一章的照片。故事定了下来：一个人，十七岁到八十三岁；「接她回家」和「侄女来住」在路边，是另一种可能。每一站仍然一开始就点得开。
+- 「自己的家」改名「自由模式」，放在路的旁边：家里有谁、你是谁，都由你定。「别人家的几周」从页面上拿掉了，画过的画还在相册里。
+- 空格键停住时间。停着照样可以点人、排事、换先后、做决定，再按一下接着过。
+- 钟改成十二小时的表盘，下面写第几天。时间轴去掉了，要做的事排在钟下面，从上往下一件一件做，拖一拖换先后，点 × 放下，最多能排五件。
+- 歇着、运动这些自己的事，还有请人帮忙、没事的时候做什么，都收进「你」的卡片里。请人帮忙写明能换来什么、能请几次。
+- 每个人都有了新头像，年纪、发型、衣服颜色和屋里的人一致。
+- 相册按路上的十七章排好，每章一张结局、每件小成就一张，一共七十七张。
+
+- "A Whole Life" is now a lamp-lit road that runs down the page from early morning into the night. A finished stop lights its lamp and keeps a photo of the chapter. The story is settled: one woman, from seventeen to eighty-three. "Bringing Her Home" and the niece's stay stand beside the road as other ways it could have gone. Every stop is still open from the start.
+- "Your Own Home" is now "Free Mode", beside the road: who you are and who lives with you is up to you. The weeks in other people's homes are no longer on the page; their pictures stay in the album.
+- Space stops time. While it stands still you can tap people, line up tasks, change their order and decide; press again to go on.
+- The clock has a twelve-hour dial, with the day written below it. The timeline is gone. What you will do is a list under the clock, done from the top; drag to change the order, tap × to drop a task. Up to five can wait.
+- Resting, exercise and other things for yourself are in your own card, with asking for help and what you do when nothing is on. Asking for help says what it brings and how often it can be asked.
+- Everybody has a new portrait that matches the age, hair and clothes of the person in the home.
+- The album follows the seventeen chapters: one photo for each ending and one for each small thing you managed, seventy-seven in all.
+
 ## 1.16.0, 2026-12-28
 
 - 树上的结不再写数字，年岁统一排在左边一列。点一个结弹出一张纸：这一章讲什么、谁一定在、谁看你选、有没有人生病，选完按「开始」就直接进屋，不再多点一页。

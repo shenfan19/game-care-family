@@ -21,7 +21,7 @@ It is meant to sit in a tab beside your work. In the everyday home nothing is ur
 - A household you build: more than 40 kinds of people (babies to grandparents, relatives, friends), 16 kinds of animals and 6 kinds of plants, with 14 health conditions and 20 personality traits that change how they behave and talk.
 - Every character is a small agent. They move between rooms on a daily routine, eat at mealtimes, sleep at night, and help each other. Needs push them off their routine.
 - Care is done by pressing and holding an action. In the everyday household there are no countdown penalties and no failure states.
-- Story levels: "A Whole Life", twelve stages from a school week at home to being looked after at eighty-three, each opening the next, and "A Few Weeks in Another Home", five more families open from the start. One to four weeks each. Time runs, people call out, and you can only be with one of them at a time; family members look after each other, and a visible limit reached ends the level. No score. See [docs/levels.md](docs/levels.md).
+- Story levels: "A Whole Life", one woman's life in seventeen chapters, from a school week at home to being looked after at eighty-three, all open from the start. One to three weeks each. Time runs, people call out, and you can only be with one of them at a time; family members look after each other, and a visible limit reached ends the level. Space stops time while you plan. No score; every chapter leaves photos in the album. See [docs/levels.md](docs/levels.md).
 - A calm, quiet loop: questions you can answer in your own words, small events, festivals and anniversaries on an in-game calendar, and a shop where the money you earn at the desk buys beds, daily goods, decorations and gifts for visitors.
 - A front door in the house: historical and literary visitors stay for a few days, you try to work out what they need, and they leave a keepsake for the cabinet. A short summary of every day goes into a calendar you can browse. See [docs/visitors.md](docs/visitors.md).
 - Nine interface languages: English, 简体中文, 繁體中文, Français, 日本語, 한국어, Español, Deutsch and Русский. Dialogue and visitors are written in the first eight; Russian reads them in English for now.
@@ -33,11 +33,11 @@ The two modes run at different speeds. The story list shows both.
 
 | Mode | One game hour | One game week |
 |---|---|---|
-| Your own home, standard | 60 s | 168 min |
-| Your own home, fast ×2 / ×4 / ×6 | 30 / 15 / 10 s | 84 / 42 / 28 min |
+| Free Mode, standard | 60 s | 168 min |
+| Free Mode, fast ×2 / ×4 / ×6 | 30 / 15 / 10 s | 84 / 42 / 28 min |
 | Stories | 5 s, nights 1 s | about 10 min |
 
-- The title screen leads to the stories: one person's life in seventeen chapters, all open from the start, where your answers decide who is in the family. Your own home is in the same list, and so are a few weeks in other people's homes. The house button at the top right of the room returns to it.
+- The title screen leads to the stories: one person's life in seventeen chapters, all open from the start. Free Mode, where you decide who is in the family, is on the same page. The house button at the top right of the room returns to it.
 - Click a person to see their needs, then click an action to queue it. Click a queued action to remove it.
 - At midnight you get a short summary, and the calendar button keeps every day. Settings and sharing are at the top right of the page.
 - The people button opens the household: add, edit, archive or remove characters.

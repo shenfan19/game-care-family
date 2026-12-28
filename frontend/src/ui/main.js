@@ -51,7 +51,7 @@
     $('aboutBtn').onclick = () => U.aboutDialog();
     document.addEventListener('visibilitychange', () => { if (document.hidden) G.save(true); });
     window.addEventListener('pagehide', () => G.save(true));
-    if (q.get('onboard') !== '0') await U.openTitle();   /* 先到启动界面，开局在进「自己的家」时走 */
+    if (q.get('onboard') !== '0') await U.openTitle();   /* 先到启动界面，开局在进自由模式时走 */
     else if (U.afterStart) U.afterStart();
   }
 

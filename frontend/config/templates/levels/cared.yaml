@@ -76,7 +76,7 @@ meters:
     type: count
     from: self
     end: { title: 起不来了, text: 坐得太久，腿没有了力气。医生说，要从头练起。陈阿姨说，那就从床边到窗边。 }
-help: { label: 按一下床头的铃, sup: { held: 1 }, once: true }
+help: { label: 请陈阿姨这几天多过来看看你, sup: { held: 1 }, once: true }
 net:
   - { from: aide, to: girl, min: 3, say: 陈阿姨给加班回来的她，留了一碗汤。 }
   - { from: boy, to: ta, min: 3, say: '小家伙扶着{mate:他|她}去理发，回来两个人剪了一样的头。' }

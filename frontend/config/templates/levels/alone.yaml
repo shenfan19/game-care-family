@@ -11,7 +11,7 @@ life:
     - { did: [solo, b], text: 你跟妈妈说过想家。后来她来电话，总是先问你想吃什么。 }
     - { fail: solo, text: 刚搬出来那年，你有一周没撑住。这回你在抽屉里备了药，忘了放在哪一格。 }
 title: 一个人过
-who: 你二十七岁
+who: 你二十五岁
 intro: 老同学换了工作，搬去两站以外，薄荷留给了你。屋子一下子大了，电视想看哪个台就看哪个台。再过两周就是年，偏偏这时候，你发烧了。
 fact:
   text: 一百年前，在挪威和瑞典，一个人住的家还很少见。今天，将近一半的家里只住着一个人。
@@ -127,4 +127,4 @@ look:
   prop: window
   me: '#4a6a85'
   people: { mom: '#a5768a', pal: '#5f86a8' }
-  cast: { me: { age: 27, pronoun: me, hair: black }, mom: { age: 55, pronoun: she, hair: black }, pal: { age: 27, pronoun: he, hair: brown } }
+  cast: { me: { age: 25, pronoun: me, hair: black }, mom: { age: 53, pronoun: she, hair: black }, pal: { age: 25, pronoun: he, hair: brown } }

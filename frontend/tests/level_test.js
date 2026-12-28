@@ -65,7 +65,7 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
     /* 能过，也会失败；每个小成就拿得到 */
     let wins = 0; const got = new Set(), N = nth ? 12 : 40;
     for (let i = 0; i < N; i++) { const p = playOut(L, {}); if (!p.fail) { wins++; V.badges(L, p.s, p.days).forEach(b => got.add(b.id)); } }
-    for (let i = 0; i < 400 && got.size < L.badges.length; i++) { const p = playOut(L, { lean: one(Object.keys(L.meters)) }); if (!p.fail) V.badges(L, p.s, p.days).forEach(b => got.add(b.id)); }
+    for (let i = 0; i < 400 && got.size < L.badges.length; i++) { const p = playOut(L, { lean: Object.keys(L.meters)[i % Object.keys(L.meters).length] }); if (!p.fail) V.badges(L, p.s, p.days).forEach(b => got.add(b.id)); }
     ok(wins > N * (nth ? .2 : .35), say(`用心玩也过不了，${N} 局过 ${wins}`)); const alone = Array.from({ length: nth ? 2 : L.gentle ? 20 : 5 }, () => playOut(L, null).fail); ok(alone.every(f => (L.gentle ? !f : f)), say(L.gentle ? '什么也不做却过不了' : '什么也不管也过关')); ok(got.size === L.badges.length, say('有小成就拿不到：' + L.badges.filter(b => !got.has(b.id)).map(b => b.name)));
     /* 译文：英文和繁中齐全，没有多出来的键；其余语言先看英文；占位都换掉了 */
     if (!nth) {
@@ -81,35 +81,40 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
   /* 一生：树是固定的，结都打得开，不随回答变；每个结上的回答合得上那一章 */
   const road = V.path(), side = V.rules().side, keptData = V.data, qs = V.rules().life.questions, Q = Object.fromEntries(qs.map(q => [q.id, q])), T0 = V.nodes(), knots = Object.keys(T0), fresh = a => { V.data = { version: 1, runs: {}, live: {}, pics: {}, badges: {}, gifts: {}, defs: {}, said: {}, life: { seen: {}, bonds: {}, did: {}, ...a } }; };
   fresh(); ok(new Set(V.ids()).size === V.ids().length && V.next() === road[0] && V.get(road[0]).gentle && !V.isOpen, '一开始接着过的不是第一章，或者还有锁');
-  ok(road.every(id => knots.some(n => V.levelOf(n) === id)) && knots.every(n => road.includes(V.levelOf(n)) && T0[n].at.length === 2 && T0[n].at[0] >= 0 && T0[n].at[0] <= V.rules().tree.columns - 1 && T0[n].to.every(k => T0[k] && T0[k].at[1] > T0[n].at[1] && T0[k].age >= T0[n].age)), '树上的结或枝写错了');
-  { const reach = new Set([knots[0]]); for (const n of reach) T0[n].to.forEach(k => reach.add(k)); ok(reach.size === knots.length, '有的结长不到'); }
-  const shape = JSON.stringify(T0);
+  ok(road.every(id => knots.includes(id)) && knots.every((n, i) => road.includes(n) && T0[n].to.every(k => T0[k] && T0[k].age >= T0[n].age && knots.indexOf(k) > i) && (!i || T0[n].age >= T0[knots[i - 1]].age) && (!T0[n].what || T0[n].to.every(k => !T0[k].what))), '路上的站或去处写错了');
+  { const reach = new Set([knots[0]]); for (const n of reach) T0[n].to.forEach(k => reach.add(k)); ok(reach.size === knots.length, '有的站走不到'); }
+  const shape = JSON.stringify(T0), LIFE = V.rules().life, story = LIFE.story;
+  /* 路上的故事是定死的：没有要选的，存档里留着的旧回答也不管用，每一站都合得上那一章；人的年纪和路牌一样 */
+  ok(!LIFE.open, '故事没有定死'); fresh({ me: 'he', love: 'none', child: 'none', more: 'one', kin: 'mom' }); for (const n of knots) { const L = V.get(V.visit(n)), f = L.facts, want = { ...story, ...T0[n].set }; ok(!V.asks(n).length && Object.keys(want).every(k => f[k] === want[k]) && L.look.cast.me.age === T0[n].age && V.castOf(n).maybe.length === 0, n + ' 的故事没有定住'); }
+  { const A = CY.game.T()['templates/album.yaml'], D = jsyamlLoad(A), keys = knots.flatMap(n => ['end', ...V.raw(n).badges.map(b => b.id)].map(k => n + '_' + k)), fs = require('fs'), dir = require('path').join(__dirname, '..', D.folder), have = fs.existsSync(dir) ? fs.readdirSync(dir).map(f => f.replace(/\.webp$/, '')) : []; ok(keys.length === 77 && D.ready.every(k => keys.includes(k) && have.includes(k)) && have.every(k => D.ready.includes(k)), '相册的清单和图片对不上：' + keys.length); }
+  LIFE.open = true;   /* 下面查可以自己选的时候 */
   for (const me of Q.me.options) for (const love of Q.love.options) for (const child of Q.child.options) for (const more of Q.more.options) for (const n of knots) {
     fresh({ me, love, child, more }); const id = V.visit(n), L = V.get(id), set = T0[n].set || {}, at = JSON.stringify({ n, me, love, child, more }), need = L.life.needs, f = L.facts;
     ok(Object.keys(need).every(k => need[k].includes(f[k])) && f.me === me && L.look.cast.me.pronoun === me && Object.values(L.look.cast).every(c => c.pronoun === 'he' || c.pronoun === 'she'), at + ' 家里的人不合这一章');
-    ok((!set.love || f.mate === (set.love === 'with')) && (!set.child || f.child === set.child) && (!set.more || !f.kid || f.more === set.more), at + ' 枝上定死的回答变了'); ok(f.child !== 'born' || f[f.carry === 'me' ? 'me' : 'love'] === 'she', at + ' 怀孕的人不对');
+    ok((!set.love || f.love === set.love) && (!set.child || f.child === set.child) && (!set.more || !f.kid || f.more === set.more), at + ' 枝上定死的回答变了'); ok(f.child !== 'born' || f[f.carry === 'me' ? 'me' : 'love'] === 'she', at + ' 怀孕的人不对');
     ok(JSON.stringify(V.nodes()) === shape && V.life().love === love, at + ' 看一眼就改了树或回答');
     for (const q of V.asks(id)) { ok(V.optionsOf(q, id).includes(V.chosen(q, id)), at + ' ' + q.id + ' 选中的不在选项里'); for (const o of V.optionsOf(q, id)) { const was = V.life()[q.id]; ok(V.answer(q.id, o, id) && V.get(id).facts[q.id] === o, at + ' ' + q.id + ' 选了 ' + o + ' 没有用'); V.life()[q.id] = was; } }
   }
   const asked = (n, a) => { fresh(a); return V.asks(V.visit(n)).map(q => q.id).join(); };
-  ok(asked('nest') === 'me,kin' && asked('pair') === 'me,love' && asked('grandpa') === 'me,love,child,more' && asked('second') === 'me,love,child' && asked('alone') === 'me' && asked('grandpa_1', { child: 'none' }) === 'me,child' && !V.asks('teen').length, '每章能选的不对');
+  ok(asked('nest') === 'me,kin' && asked('pair') === 'me,love' && asked('grandpa') === 'me,love,child,more' && asked('second') === 'me,love,child' && asked('alone') === 'me' && !V.asks('teen').length, '每章能选的不对');
   fresh({ me: 'he', love: 'he' }); V.visit('grandpa'); ok(!V.optionsOf(Q.child, 'grandpa').includes('born') && !V.answer('child', 'born', 'grandpa') && V.answer('child', 'none', 'grandpa') && V.life().child === 'none', '怀孕的选项给错了人');
   V.life().bonds.mom = 2; await V.save(); await V.load(); ok(V.life().me === 'he' && V.life().child === 'none' && V.life().bonds.mom === 2 && V.life().at === 'grandpa', '回答没有存住');
-  /* 接着过：沿着树往后，过完走到头就没有；同一章在两根枝上各算各的 */
-  fresh(); { let n = V.next(), count = 0; while (n && count < 40) { const L = V.get(V.visit(n)); V.begin(L); V.mark(V.get(L.id), V.init(L), 'done', []); V.data.live = {}; const to = V.after(n); n = V.next(); ok(to.length ? to.includes(n) : n === null, '接着过的不在树上'); count++; } ok(count >= 11 && count <= 14, '一生走了 ' + count + ' 章'); }
-  fresh(); { V.visit('ward'); V.begin(V.get('ward')); V.data.live.ward.week = 1; V.data.live.ward.days = [{}]; V.visit('ward_1'); ok(V.run(V.get('ward')).fresh && !V.get('ward').facts.mate, '另一根枝上的半路带过来了'); V.visit('ward'); ok(!V.run(V.get('ward')).fresh && V.halfway()[0][0] === 'ward', '半路的一章丢了'); V.mark(V.get('ward'), V.init(V.get('ward')), 'done', []); ok(V.passed('ward') && !V.passed('ward_1'), '两根枝算到了一起'); }
+  LIFE.open = false;
+  /* 接着过：顺着路往后，路边的不算，过完走到头就没有 */
+  fresh(); { let n = V.next(), went = []; while (n && went.length < 40) { const L = V.get(V.visit(n)); V.begin(L); V.mark(V.get(L.id), V.init(L), 'done', []); V.data.live = {}; went.push(n); n = V.next(); } ok(went.join() === knots.filter(k => !T0[k].what).join(), '一生走成了 ' + went); }
+  fresh(); { const L = V.get(V.visit('second')); V.life().did.adopt = ['d']; V.life().seen.adopt = 'fail'; V.life().seen.newborn = 'fail'; ok(V.recall(L).length === 1, '把没走的那条路当成了旧事'); }
   { const f = [...mem.keys()].find(k => k.endsWith('levels.yaml')), put = async x => { await CY.store.writeYaml(f, { version: 1, ...x }); await V.load(); };
-    await put({ pics: { 'solo:nnn': { level: 'solo', fail: null, people: {}, me: 3 } } }); ok(V.passed('solo') && ['pair', 'alone'].includes(V.next()), '旧存档里过完的章丢了');
-    await put({ life: { love: 'none', child: 'none', seen: { nest: 'done', solo: 'done', alone: 'done', ward: 'done', niece: 'fail' }, bonds: {}, did: {} } }); ok(V.passed('ward_1') && !V.passed('ward') && V.life().seen.niece_1 === 'fail' && V.next() === 'grandpa_1', '一个人过的旧存档没有搬到那根枝上');
-    await put({ life: { me: 7, love: 'x', bonds: { mom: 'a' }, seen: [], at: 'nope', last: 3 } }); ok(!V.answers().me && !V.life().love && !V.life().bonds.mom && V.next() === road[0], '坏的回答没有清掉'); }
+    await put({ pics: { 'solo:nnn': { level: 'solo', fail: null, people: {}, me: 3 } } }); ok(V.passed('solo') && V.next() === 'alone', '旧存档里过完的章丢了');
+    await put({ live: { ward: { week: 1, state: {}, days: [], node: 'ward_1', life: { love: 'none', child: 'none' } } }, life: { love: 'none', child: 'none', last: 'niece_1', seen: { nest: 'done', solo: 'done', alone: 'done', ward_1: 'done', niece_1: 'fail' }, bonds: {}, did: {} } }); ok(V.passed('ward') && V.life().seen.niece === 'fail' && !('ward_1' in V.life().seen) && V.next() === 'grandpa' && V.data.live.ward.node === 'ward' && !V.get('ward').facts.mate, '另一根枝上的旧存档没有接到路上');
+    await put({ life: { me: 7, love: 'x', bonds: { mom: 'a' }, seen: [], at: 'nope', last: 3 } }); ok(!V.life().me && !V.life().love && !V.life().bonds.mom && V.next() === road[0], '坏的回答没有清掉'); }
   /* 亲近往后带：处得近的从近一点开始，远的从远一点开始，没过前面的照原来 */
   fresh(); { const L = V.get('ward'), k = Object.keys(L.people).find(p => L.life.who[p] === 'mom'), n = L.people[k].start, C = V.rules().life.carry; ok(V.startOf(L, k) === n, '没过前面，亲近却变了'); V.life().bonds.mom = 5; ok(V.startOf(L, k) === Math.max(n, Math.min(C.max, n + C.step)), '处得近没有带过来'); V.life().bonds.mom = 1; ok(V.startOf(L, k) === Math.min(n, Math.max(C.min, n - C.step)), '处得远没有带过来'); }
   /* 没撑住也能往下过，不算过完；停在半路的一章不因为改回答换人；从头再过一生只留相册这些 */
-  fresh({ me: 'she', love: 'she' }); { V.visit('ward'); let L = V.get('ward'); V.begin(L); L = V.get('ward'); V.answer('love', 'he', 'ward'); ok(V.get('ward').facts.love === 'she' && V.facts().love === 'he', '半路上换了人'); V.data.pics.x = { level: 'ward', fail: 'walk', people: {}, me: 1 }; V.carryOn(L, { people: V.init(L).people }); ok(!V.passed('ward') && V.life().seen.ward === 'fail' && V.run(V.get('ward')).fresh && V.after('ward').includes(V.next()), '没撑住往下过不对'); V.newLife(); ok(!Object.keys(V.life().seen).length && !V.answers().me && V.data.pics.x, '从头再过一生清得不对'); }
+  LIFE.open = true; fresh({ me: 'she', love: 'she' }); { V.visit('ward'); let L = V.get('ward'); V.begin(L); L = V.get('ward'); V.answer('love', 'he', 'ward'); ok(V.get('ward').facts.love === 'she' && V.facts().love === 'he', '半路上换了人'); V.data.pics.x = { level: 'ward', fail: 'walk', people: {}, me: 1 }; V.carryOn(L, { people: V.init(L).people }); ok(!V.passed('ward') && V.life().seen.ward === 'fail' && V.run(V.get('ward')).fresh && V.after('ward').includes(V.next()), '没撑住往下过不对'); V.newLife(); ok(!Object.keys(V.life().seen).length && !V.answers().me && V.data.pics.x, '从头再过一生清得不对'); } LIFE.open = false;
   for (const id of road) for (const r of V.get(id).life.recall || []) ok(r.fail ? road.indexOf(r.fail) >= 0 && road.indexOf(r.fail) < road.indexOf(id) : road.indexOf(r.did[0]) < road.indexOf(id) && V.get(r.did[0]).badges.some(b => b.id === r.did[1]), id + ' 提到的旧事不存在');
   ok(V.after(side[side.length - 1])[0] === side[0], '别人家的下一家不对'); V.data = keptData;
   for (const l in I.names) ok(qs.every(q => I.packs[l]['level.q.' + q.id] && q.options.every(o => I.packs[l][`level.opt.${q.id}.${o}`])), l + ' 缺问题的文字');
-  ok(road.every(id => V.rules().path.some(c => c.levels.includes(id) && Object.keys(I.names).every(l => I.packs[l]['level.part.' + c.id]))) && V.ids().every(id => Object.keys(I.names).every(l => I.packs[l]['level.hard.' + V.get(id).hard])), '分段或轻重没有名字');
+  ok(V.ids().every(id => Object.keys(I.names).every(l => I.packs[l]['level.hard.' + V.get(id).hard])), '轻重没有名字');
   { const L = V.get('cared'), at = (day, hour) => ['aide', 'boy'].map(k => V.isOut(L, k, { day, hour })).join(); ok(at(0, 10) === 'false,true' && at(6, 20) === 'true,true' && at(2, 25 - 24) === 'true,true', '夜里回自己家的人还在屋里'); }
   /* 界面文字九种语言都有 */
   const ui = Object.keys(I.packs['zh-CN']).filter(k => /^level\./.test(k));
@@ -117,6 +122,7 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
   I.set('fr'); ok(V.text(V.get('teen'), 'title') === 'After School', '没有译文的语言要先回退到英文'); I.set('zh-CN'); ok(V.text(V.get('teen'), 'title') === '放学以后', '中文以 YAML 为准');
 
   /* 每次开局不一样：同一周两次，喊你的时刻和次序不同；一开头很快就有人喊 */
+  ok(V.rules().live.queue === 5, '能排的件数变了'); V.rules().live.queue = 3;   /* 下面查满了以后的规矩，用三件来量 */
   const L = V.get('grandpa'), base = V.init(L), T = V.rules().live, W1 = V.start(L, base, 1), W2 = V.start(L, base, 1);
   ok(JSON.stringify(W1.plan) !== JSON.stringify(W2.plan), '两次开局一模一样');
   ok([W1, W2].every(r => r.plan.some(x => ['wish', 'task'].includes(x.kind) && x.at <= T.first[1])), '开头半天没人喊');
@@ -241,7 +247,7 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
   const odd = JSON.parse(JSON.stringify(oldWeek)); odd.q[0].at = 'x'; odd.q[1].at = 999; odd.warm = { rest: 1e6, nobody: 3, work: -2 }; odd.quiet = 'z'; V.data.live.grandpa.now = odd; const r3 = V.run(L).now; ok(r3 && !r3.q.some(c => 'at' in c) && near1(r3.warm.rest, T.take * T.idle.keep) && Object.keys(r3.warm).length === 1 && r3.quiet === undefined, '坏字段没有只清自己');
   await V.setDef(L, 'son'); V.begin(L); await V.load(); ok(V.def(L) === 'son', '选的默认任务没有留下'); V.data.defs.grandpa = 'nobody'; ok(V.def(L) === 'work', '坏的默认任务没有回到照年纪给的'); V.data.defs = {};
   V.data.live.grandpa.now = { v: 1, w: 0 }; ok(V.run(L).now === null && !V.run(L).fresh, '坏掉的半周没有挡住');
-  const lose = week(L, V.start(L, V.run(L).state, 0), null); lose.over.fail = 'owed'; const o1 = V.close(L, lose); ok(o1.end && V.run(L).week === 0 && !V.run(L).fresh && V.data.pics['grandpa:owed'], '失败以后不能从这一周重来');
+  const lose = week(L, V.start(L, V.run(L).state, 0), null); lose.over.fail = 'owed'; const o1 = V.close(L, lose); ok(o1.end && V.run(L).week === 0 && !V.run(L).fresh && Object.values(V.data.pics).some(e => e.level === 'grandpa' && e.fail === 'owed'), '失败以后不能从这一周重来');
   let out; for (let i = 0; i < 60 && !(out && out.end && !out.fail); i++) { const u = V.run(L); out = V.close(L, week(L, V.start(L, u.state, u.week), {})); }
   ok(out.end && !out.fail && !V.data.live.grandpa && V.data.pics[V.picKey(out.ending)] && !!V.data.gifts.grandpa === !!L.guest, '过关以后没有收进相册');
   V.data.live.teen = { week: 1, state: {}, days: [] }; V.data.live.child = null; V.data.runs.child = [{ slots: 'x' }]; ok(V.run(V.get('teen')).fresh && V.run(C).fresh, '坏存档没有挡住');

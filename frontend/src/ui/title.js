@@ -1,4 +1,4 @@
-/* 启动界面：打开游戏先到这里，选故事、相册、设置或关于；自己的家在故事的列表里。盖在房间上面，家里的时钟照走。
+/* 启动界面：打开游戏先到这里，选故事、相册、设置或关于；自由模式在路的旁边。盖在房间上面，家里的时钟照走。
    网址带 onboard=0 时跳过，直接进房间。 */
 (function (CY) {
   const G = CY.game, I = CY.i18n, U = CY.ui = CY.ui || {};
@@ -24,7 +24,7 @@
     el.querySelectorAll('[data-ti]').forEach(b => b.onclick = () => ACTS[b.dataset.ti]());
   };
   const house = on => { const app = document.getElementById('app'); app.inert = on; document.body.classList.toggle('tiopen', on); };
-  /* 进自己的家：第一次进来先走原来的开局 */
+  /* 进自由模式：第一次进来先走原来的开局 */
   U.enterDays = () => {
     if (el) { el.remove(); el = null; }
     house(false);

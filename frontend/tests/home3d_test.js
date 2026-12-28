@@ -1,4 +1,4 @@
-/* 自己的家的 3D：各种大小的一家，每个时辰都有房子住得下，床位对得上 world.js，两个人不占同一处，要去的地方都走得到，每个物种都有模型。 */
+/* 自由模式的 3D：各种大小的一家，每个时辰都有房子住得下，床位对得上 world.js，两个人不占同一处，要去的地方都走得到，每个物种都有模型。 */
 const fs = require('fs'), path = require('path');
 const { CY, G, root } = require('./harness.js');
 const P = CY.homePlan, W = CY.world, H = CY.housePlan, D = H.doc().home;

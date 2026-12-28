@@ -1,4 +1,4 @@
-/* 「自己的家」的 3D 画面。谁在哪一间、在做什么由 world.js 说了算，这里把它对到 templates/house.yaml 的 home 一节里的位置和动作，交给 house_life.js 走、world3d/room.js 画。
+/* 「自由模式」的 3D 画面。谁在哪一间、在做什么由 world.js 说了算，这里把它对到 templates/house.yaml 的 home 一节里的位置和动作，交给 house_life.js 走、world3d/room.js 画。
    画面和故事关是同一个设置（ui.story_view、ui.story_camera）。名牌、气泡、徽标、操作圈还是 ui_room.js 的 .cx，每一帧挪到 3D 里这个人的身上。
    CY.homePlan 只算不画：sig() 房子和东西的签名，make() 户型，stage(plan, seats) 每个人此刻的任务；测试直接用它。
    U.home3d：on() 要不要 3D，live() 正画着，sync() 每次刷新时调。 */
