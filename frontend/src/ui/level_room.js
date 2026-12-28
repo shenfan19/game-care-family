@@ -7,8 +7,8 @@
   /* 房间里的位置，格子坐标：家人待着的地方，做各样事的地方 */
   const SPOTS = [[1.0, 7.3], [2.6, 5.0], [6.9, 6.6], [0.9, 5.4], [5.7, 5.4], [3.2, 7.6]];
   const PLACE = { home: [7.2, 5.6], cook: [6.6, 5.5], work: [4.9, 6.2], study: [4.9, 6.2], rest: [2.7, 6.0], self: [2.2, 7.2], play: [2.2, 7.2], door: [7.3, 7.5], lead: [5.1, 7.4] };
-  const ICON = { home: '🧺', cook: '🍳', work: '💼', study: '📚', rest: '🛋️', self: '🌿', play: '⚽', baby: '🍼', night: '🌙', guest: '🚪', event: '❗' };
-  const FX = { home: 'clean', cook: 'feed', rest: 'soothe', self: 'medicine', play: 'play', baby: 'feed', nappy: 'clean', soothe: 'soothe', pill: 'water', wound: 'medicine', meal: 'feed', wash: 'clean' };
+  const ICON = { home: '🧺', cook: '🍳', work: '💼', study: '📚', rest: '🛋️', self: '🌿', play: '⚽', baby: '🍼', night: '🌙', guest: '🚪', event: '❗', run: '🏥', pack: '🧳', ask: '🙋' };
+  const FX = { home: 'clean', cook: 'feed', rest: 'soothe', self: 'medicine', play: 'play', baby: 'feed', ask: 'water', nappy: 'clean', soothe: 'soothe', pill: 'water', wound: 'medicine', meal: 'feed', wash: 'clean' };
   let d3 = null, loading = false, home = {}, spell = {}, near = {}, idle = 0, lazing = null;   /* 3D 画面；家人待在哪；谁正临时做什么 */
   let host = null, L = null, r = null, timer = null, prev = 0, paused = false, held = false, seen = 0, kept = 0, moved = 0, doneCb = null, pos = {}, notes = [], last = {};
 
@@ -49,7 +49,7 @@
   /* 每关的屋子、谁平时待在哪、谁白天出门、怎样陪，都在关卡的 look.d3 里 */
   const plan = () => L.look.d3, kin = () => cast().filter(k => k !== 'me' && k !== 'baby');
   const pick = (list, n) => list[n % list.length];
-  const look3 = (k, c = L.look.cast[k]) => ({ age: c.age, she: c.pronoun === 'she', hair: c.hair, top: c.top || (k === 'me' ? L.look.me : L.look.people[k] || '#a9b7c4'), apron: c.apron, skin: c.skin, bottom: c.bottom, hairStyle: c.style, wear: c.wear, start: k === 'me' ? 'lead' : (plan().home[k] || ['door'])[0] });   /* const-ok 造型 */
+  const look3 = (k, c = L.look.cast[k]) => ({ age: c.age, she: c.pronoun === 'she', hair: c.hair, top: c.top || (k === 'me' ? L.look.me : L.look.people[k] || '#a9b7c4'), apron: c.apron, skin: c.skin, bottom: c.bottom, hairStyle: c.style, wear: c.wear, belly: c.belly, start: k === 'me' ? 'lead' : (plan().home[k] || ['door'])[0] });   /* const-ok 造型 */
   /* 白天上班上学的不在家；喊了你，或你去找他，就在家 */
   const isOut = (k, c) => V.isOut(L, k, c);
   const sync3 = () => {
@@ -78,7 +78,7 @@
   };
   const frame3 = () => {
     if (!host || !d3) return;
-    for (const n of host.querySelectorAll('.cx')) { const p = d3.at(n.dataset.k), c = $('canvas'), low = c.clientHeight - (+c.dataset.foot) - 12; if (p.y > low) p.y = low; if (!p.off) p.off = p.x < 46 ? -1 : p.x > c.clientWidth - 46 ? 1 : 0; n.classList.toggle('away', d3.gone(n.dataset.k)); n.style.left = p.x.toFixed(1) + 'px'; n.style.top = p.y.toFixed(1) + 'px'; const s = p.off ? (p.off < 0 ? 'left' : 'right') : ''; if (n.dataset.off !== s) n.dataset.off = s; }
+    for (const n of host.querySelectorAll('.cx')) { const p = d3.at(n.dataset.k), c = $('canvas'), low = c.clientHeight - (+c.dataset.foot) - 12; if (p.y > low) p.y = low; if (!p.off) p.off = p.x < 46 ? -1 : p.x > c.clientWidth - 46 ? 1 : 0; n.classList.toggle('away', d3.gone(n.dataset.k)); n.style.left = p.x.toFixed(1) + 'px'; n.style.top = p.y.toFixed(1) + 'px'; const s = p.off ? (p.off < 0 ? 'left' : 'right') : ''; if (n.dataset.off !== s) n.dataset.off = s; const nm = n.querySelector('.nm'), half = nm && nm.half || 0; if (half) nm.style.marginLeft = (Math.max(half + 4, Math.min(c.clientWidth - half - 4, p.x)) - p.x).toFixed(1) + 'px'; }   /* const-ok 名牌不出框 */
     /* 镜头转得快时，气泡每一帧都压回框里 */
     const box = $('.lvroom').getBoundingClientRect(), gap = 4, out = [...host.querySelectorAll('.cx .bubble')].map(b => { const q = b.getBoundingClientRect(); return [b, Math.max(box.left + gap - q.left, 0) || Math.min(box.right - gap - q.right, 0), Math.max(box.top + gap - q.top, 0) || Math.min(box.bottom - gap - q.bottom, 0)]; });   /* const-ok 像素 */
     for (const [b, dx, dy] of out) if (Math.abs(dx) > 1 || Math.abs(dy) > 1) { const [x, y] = (b.style.translate || '0 0').split(' ').map(v => parseFloat(v) || 0); b.style.translate = `${x + dx}px ${(y || 0) + dy}px`; }
@@ -178,10 +178,11 @@
     }
   };
   const names = z => {
+    if (!d3) { const n = $('.cx[data-k=me]'), off = V.clock(L, r.t).away && !r.cur ? 'hidden' : ''; if (n.style.visibility !== off) n.style.visibility = off; }   /* 上学去了，不在屋里；3D 由 here 管 */
     for (const k of cast()) {
       const n = $(`.cx[data-k="${k}"] .nm`), known = k === 'me' || k in L.people; if (!known) { put(n, `<b>${nameOf(k)}</b>`); continue; }
       const now = k === 'me' ? r.s.me : r.s.people[k], to = k === 'me' ? z.state.me : z.state.people[k], word = to > now ? 'closer' : to < now ? 'away' : 'same';
-      put(n, `<b>${nameOf(k)}</b> <span class="lvto ${to > now ? 'up' : to < now ? 'down' : ''}" title="${k === 'me' ? '' : esc(t(word, { name: V.text(L, `people.${k}.name`) }))}">${to > now ? '↑' : to < now ? '↓' : '·'}</span><div class="bar mood"><i style="width:${mood(k) * 100}%"></i></div>`);
+      put(n, `<b>${nameOf(k)}</b> <span class="lvto ${to > now ? 'up' : to < now ? 'down' : ''}" title="${k === 'me' ? '' : esc(t(word, { name: V.text(L, `people.${k}.name`) }))}">${to > now ? '↑' : to < now ? '↓' : '·'}</span><div class="bar mood"><i style="width:${mood(k) * 100}%"></i></div>`); if (d3) n.half = n.offsetWidth / 2;
     }
   };
   /* 红线：上限几份就几格，按份连着填。平时不写数字，只剩最后一格时才写还能漏几次；刚涨的那一截闪一下 */

@@ -1,0 +1,93 @@
+# Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
+# Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
+version: 1
+id: nest
+hard: free
+gentle: true   # nobody can fail this one: a week without a single tap still passes
+title: 还在家里
+who: 你十七岁
+intro: 你上高二，跟爸妈住。饭有人做，衣服有人洗，早上有人喊你起床。你只要去上学。
+fact:
+  text: 在十八个国家和地区，八成二的家长说，几乎每天都和十五岁的孩子围着桌子吃一顿正餐。
+  sources:
+    - { name: 经合组织 PISA 2015 学生幸福感报告, url: 'https://www.ibe.edu.pl/images/download/PISA-2015-Results-Students-Well-being-Volume-III-Overview.pdf' }
+weekday: 17
+away: [8, 16]
+slots: [周一傍晚, 周二傍晚, 周三傍晚, 周四傍晚, 周五傍晚, 周六上午, 周六下午, 周日上午, 周日下午]
+acts: { mom: 妈妈, dad: 爸爸, study: 作业, play: 玩 }
+people:
+  mom:
+    name: 妈妈
+    start: 4
+    hold: 0
+    up: 2
+    far: 妈妈在厨房里，听见你关上了房门。
+    ask: [「汤好了，趁热。」, 「校服脱下来，我一起洗。」, 「明天降温，外套放你椅子上了。」, 妈妈端着一盘切好的苹果。, 「今天在学校吃的什么？」]
+    say: [她把饭菜热了第二遍。, 她问你周末想吃什么。, 她哼着歌，在阳台上收你的衣服。]
+  dad:
+    name: 爸爸
+    start: 3
+    hold: 0
+    up: 2
+    far: 爸爸在看电视，声音调得很小。
+    ask: [「来，下一盘棋。」, 爸爸在修你自行车的链条。, 「钱够不够花？」, 爸爸站在你门口，又走开了。]
+    say: [他说了句「早点睡」。, 他把你的自行车擦亮了。, 他讲起他十七岁的时候。]
+me:
+  start: 4
+  tire: 0
+  gain: { play: 2 }
+  lost: 你睡过了头，妈妈替你请了半天假
+  say: [你趴在桌上，头发压出了印子。, 你在课本边上画小人。, 你下楼的时候，一步跨三级。]
+meters:
+  work:
+    name: 欠下的作业
+    ask: [数学卷子还有两道大题。, 英语单词抄到一半。, 作文只写了题目。]
+    unit: 份
+    limit: 6
+    type: debt
+    from: study
+    end: { title: 老师打来电话, text: 妈妈接的。她说，知道了，然后给你热了杯牛奶。 }
+net:
+  - { from: mom, to: dad, min: 3, say: 妈妈给爸爸的茶杯添了水，他没抬头，说了声谢谢。 }
+  - { from: dad, to: mom, min: 3, say: 爸爸把碗洗了，妈妈坐着看完了一集电视。 }
+guest:
+  week: 0
+  card: ramanujan
+  come: 有人推开大门走进来，看见你摊开的数学卷子，眼睛亮了。
+  bye: 「这道题很美，你慢慢做。」
+weeks:
+  - title: 平常的一周
+    text: 期中考刚过。什么都不管，这一周也会好好过去。
+    need: { work: 2 }
+    events:
+      - slot: 2
+        note: 周三傍晚：同学喊你去打球。爸爸买了你爱吃的鱼。
+        opts:
+          - { act: play }
+          - { act: dad, bond: { dad: 1 } }
+      - name: 妈妈的生日
+        note: 日历上，周日那天画了一个很小的圈。
+        opts:
+          - { label: 问她想要什么, bond: { mom: 1 } }
+          - { label: 偷偷去买蛋糕, bond: { mom: 1, dad: 1 } }
+done: { title: 灯是亮的, text: 厨房的灯亮着，锅里还给你留着汤。 }
+badges:
+  - { id: a, name: 小小的圈, text: 你看见了日历上那天, if: { choice: [0, 1, [0, 1]] } }
+  - { id: b, name: 下一盘棋, text: 你和爸爸坐了一会儿, if: { act_every_week: dad } }
+  - { id: c, name: 写完了, text: 作业一份没欠, if: { meter_zero: work } }
+look:
+  d3:
+    room: { walls: ['#f0e4cf', '#ebe0cd', '#e2e2d4'], floor: '#efd9bd', bed: '#8a6f8f', bed2: '#6f9bb5', sofa: '#b07a55', units: '#d9b98f', curtain: '#e0b27c', rug: ['#c9764f', '#e6c98a', '#7f9a88'], props: [books, ball, tv, flowers] }
+    beds: { bed: mom }
+    home: { mom: [cook, table, hang, sofa], dad: [sofa, chair, table] }
+    with: { mom: [sit], dad: [sit] }
+    do: { study: [work], play: [play] }
+    out: { dad: [8, 18] }
+    night: { me: bed2lie, mom: sleep, dad: night }
+    guest: { age: 29, pronoun: he, hair: black, top: '#565a63', bottom: '#565a63', skin: '#a8714b', wear: { top: 0.02, len: 0.16, waist: 0.162, flare: 0.03, folds: 0.004, collar: suit, inner: '#f6f3ea', trim: '#5a2f34', shoe: '#2c2624' } }
+  sky: '#f3dcb4'
+  ground: '#b9946c'
+  prop: house
+  me: '#5b7fa6'
+  people: { mom: '#c4705f', dad: '#6f7a66' }
+  cast: { me: { age: 17, pronoun: she, hair: black }, mom: { age: 44, pronoun: she, hair: black }, dad: { age: 46, pronoun: he, hair: black } }

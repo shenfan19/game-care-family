@@ -48,12 +48,17 @@
   /* ---------- 各页 ---------- */
   const PAGES = {
     home() {
-      const d = V.data, ids = V.ids(), rows = ids.map(id => {
-        L = V.get(id); const u = V.run(L), w = u.week, on = !u.fresh && (w || u.now);
-        return `<button class="lvcard" data-a="open,${id}"><b>${x('title')}</b><span class="mute">${x('who')} · ${esc(t('hard.' + L.hard))} · ${esc(t('weeks', { n: L.weeks.length }))}</span>${on ? `<span>${esc(t('at_week', { n: w + 1 }))}</span>` : ''}</button>`;
-      }).join('');
-      L = null;
-      return `<h1>${esc(t('title'))}</h1><p>${esc(t('intro', { n: ids.length }))}</p><div class="lvlist">${rows}</div><p class="mute">${esc(t('note'))}</p>${big('album', t('album_h'))}`;
+      const { path, side } = V.rules(), line = V.path();
+      /* 没开的只写名字和要先过哪一段；过完的打勾，照样能再过一遍 */
+      const row = id => {
+        L = V.get(id); const n = line.indexOf(id), no = n < 0 ? '' : `<i class="lvno">${n + 1}</i>`;
+        if (n >= 0 && !V.isOpen(id)) return `<button class="lvcard lvlocked" disabled>${no}<b>🔒 ${x('title')}</b><span class="mute">${esc(t('locked', { title: V.text(V.get(line[n - 1]), 'title') }))}</span></button>`;
+        const u = V.run(L), w = u.week, on = !u.fresh && (w || u.now), done = V.passed(id);
+        return `<button class="lvcard${done ? ' lvdone' : ''}${id === now ? ' lvnow' : ''}" data-a="open,${id}">${no}<b>${x('title')}</b><span class="mute">${x('who')} · ${esc(t('hard.' + L.hard))} · ${esc(t(L.weeks.length === 1 ? 'one_week' : 'weeks', { n: L.weeks.length }))}</span>${on ? `<span>${esc(t('at_week', { n: w + 1 }))}</span>` : done ? `<span class="lvok">✓ ${esc(t('seen_through'))}</span>` : ''}</button>`;
+      };
+      const now = line.find(id => V.isOpen(id) && !V.passed(id)), list = ids => `<div class="lvlist">${ids.map(row).join('')}</div>`;
+      const html = `<h1>${esc(t('path_h'))}</h1><p>${esc(t('path_note'))}</p>${path.map(c => `<h2>${esc(t('part.' + c.id))}</h2>${list(c.levels)}`).join('')}<h2>${esc(t('title'))}</h2><p>${esc(t('intro', { n: side.length }))}</p>${list(side)}<p class="mute">${esc(t('note'))}</p>${big('album', t('album_h'))}`;
+      L = null; return html;
     },
     album() {
       const d = V.data, ids = V.ids();
@@ -62,11 +67,11 @@
       const did = ids.flatMap(id => { L = V.get(id); return L.badges.map((b, i) => ((d.badges[id] || []).includes(b.id) ? `<p><b>${x(`badges.${i}.name`)}</b><br>${x(`badges.${i}.text`)}</p>` : '')); }).join('');
       L = null;
       return `<h1>${esc(t('album_h'))}</h1>${pics.length ? `<div class="lvgal">${pics.map(e => `<figure>${picture(e)}<figcaption class="mute">${esc(V.text(V.get(e.level), 'title'))} · ${esc(title(e))}</figcaption></figure>`).join('')}</div>` : `<p>${esc(t('album_empty'))}</p>`}
-        ${gifts ? `<h2>${esc(t('gifts_h'))}</h2><div class="card">${gifts}</div>` : ''}${did ? `<h2>${esc(t('did_h'))}</h2><div class="card">${did}</div>` : ''}${big('home', t('title'), !pics.length)}`;
+        ${gifts ? `<h2>${esc(t('gifts_h'))}</h2><div class="card">${gifts}</div>` : ''}${did ? `<h2>${esc(t('did_h'))}</h2><div class="card">${did}</div>` : ''}${big('home', t('path_h'), !pics.length)}`;
     },
     open() {
       const u = V.run(L), w = u.week, on = !u.fresh && (w || u.now);
-      return `<h1>${x('title')}</h1><p class="mute">${x('who')} · ${esc(t('hard.' + L.hard))} · ${esc(t('weeks', { n: L.weeks.length }))}<br>⏱ ${esc(V.pace(L))}</p><p>${x('intro')}</p>${fact()}${freq()}
+      return `<h1>${x('title')}</h1><p class="mute">${x('who')} · ${esc(t('hard.' + L.hard))} · ${esc(t(L.weeks.length === 1 ? 'one_week' : 'weeks', { n: L.weeks.length }))}<br>⏱ ${esc(V.pace(L))}</p><p>${x('intro')}</p>${L.gentle ? `<p>${esc(t('gentle'))}</p>` : ''}${fact()}${freq()}
         ${on ? big('resume', t('resume', { n: w + 1 }), true) + big('begin', t('restart')) : big('begin', t('start'), true)}${big('home', t('others'))}`;
     },
     /* 一周的开头：上一周怎么样，这一周是什么事。点了才开始走时间 */
@@ -83,12 +88,12 @@
     },
     live: () => U.levelRoom.html(L),
     end() {
-      const r = last, e = r.ending, ids = V.ids(), nx = V.get(ids[(ids.indexOf(L.id) + 1) % ids.length]);
+      const r = last, e = r.ending, to = V.after(L.id), nx = to && V.get(to), on = V.path().includes(L.id);
       return `${picture(e)}<h1>${esc(title(e))}</h1><p>${esc(words(e))}</p>
         ${r.fail ? '' : `<div class="card">${near(r.state)}${meters().filter(k => L.meters[k].type === 'debt').map(k => `<div class="lvrow"><b>${x('acts.' + L.meters[k].from)}</b><span>${r.state.meters[k] ? esc(t('owed', { amount: t('amount', { n: U.lvNum(r.state.meters[k]), unit: V.text(L, `meters.${k}.unit`) }) })) : esc(t('paid'))}</span></div>`).join('')}</div>`}
         ${tally(r)}${r.bonds.length ? `<h2>${esc(t('bonds_h'))}</h2><div class="card">${r.bonds.map(i => `<p>${x(`net.${i}.say`)}</p>`).join('')}</div>` : ''}
         ${r.badges.length ? `<h2>${esc(t('weeks_h'))}</h2><div class="card">${r.badges.map(b => { const i = L.badges.indexOf(b); return `<p><b>${x(`badges.${i}.name`)}</b><br>${x(`badges.${i}.text`)}</p>`; }).join('')}</div>` : ''}
-        ${fact()}${r.fail ? big('resume', t('retry'), true) : ''}${big('open,' + nx.id, t('other', { title: V.text(nx, 'title') }), !r.fail)}${big('home', t('others'))}`;
+        ${fact()}${r.fail ? big('resume', t('retry'), true) : ''}${nx ? big('open,' + nx.id, t(on ? 'next' : 'other', { title: V.text(nx, 'title') }), !r.fail) : ''}${big('home', t('others'))}`;
     },
   };
 
@@ -104,7 +109,7 @@
     if (still) return;
     el.scrollTop = 0; const h = body.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
   };
-  const go = v => { U.levelRoom.stop(); view = v; el.classList.toggle('lvlive', v === 'live'); if (v === 'brief' && L) U.levelRoom.warm(L); draw(); };
+  const go = v => { U.levelRoom.stop(); view = v; el.dataset.view = v; el.classList.toggle('lvlive', v === 'live'); if (v === 'brief' && L) U.levelRoom.warm(L); draw(); };
   const live = (r, paused) => { go('live'); U.levelRoom.start(el.querySelector('.lvbody'), L, r, paused, done => { last = Object.assign(V.close(L, done), { level: L.id }); go(last.end ? 'end' : 'brief'); }); };
   const ACTS = {
     home: () => go('home'),

@@ -1,0 +1,136 @@
+# Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
+# Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
+version: 1
+id: expecting
+hard: mid
+title: 两条杠
+who: 你三十二岁，她怀孕了
+intro: 你们结婚第二年，她怀孕两个月。她闻不了油烟，早上吐，下午困，还在上班。家里的事，先归你。
+fact:
+  text: 十位孕妇里，大约有七位会恶心或呕吐。这个数来自十三个国家、九万多人的研究汇总。
+  sources:
+    - { name: 孕期恶心呕吐的荟萃分析，2013, url: 'https://pubmed.ncbi.nlm.nih.gov/23863575/' }
+weekday: 15
+slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
+acts: { wife: 妻子, mom: 妈妈, cook: 做她吃得下的, home: 家务, work: 工作, rest: 歇着 }
+people:
+  wife:
+    name: 妻子
+    start: 3
+    hold: 2
+    up: 3
+    far: 她背对着你躺着，灯没有关。
+    ask: [「谁在煎鱼？」她捂着嘴。, 「我想吃小时候那种酸梅。」, 她把裤子的扣子，松开了一颗。, 「你说，像你还是像我？」, 「我今天在地铁上哭了。」, 她抱着垃圾桶，朝你摆手。]
+    say: [她说，你不懂。, 她吃下了半碗白粥。, 她把你的手，放在了肚子上。]
+  mom:
+    name: 妈妈
+    start: 3
+    hold: 0
+    up: 2
+    far: 妈妈打来电话，说了两句就挂了。
+    ask: [妈妈送来一罐腌萝卜。, 「头三个月，要当心。」, 「我当年怀你，吐到生。」, 妈妈翻出了你小时候的毛衣。]
+    say: [她说，你们年轻人有你们的主意。, 她问清楚了，才把东西寄来。, 她学会了先敲门。]
+me:
+  start: 3
+  tire: 1
+  gain: { rest: 3 }
+  lost: 你靠着洗衣机，睡着了
+  say: [你闻着自己的外套，去楼道里换了一件。, 你在便利店里，找一种没听过的饼干。, 你在她旁边，睡得很沉。]
+meters:
+  meal:
+    name: 她没吃上
+    ask: [她吐完了，肚子是空的。, 「有没有不带味道的？」, 粥凉了，她又饿了。, 她忽然想吃冰的。]
+    unit: 顿
+    limit: 4
+    type: count
+    from: cook
+    hurt: wife
+    end: { title: 输液室, text: 她连水也喝不进去了。你们在输液室坐了一夜。护士说，早该来的。 }
+  home:
+    name: 攒下的家务
+    ask: [厨房里有味道，她进不去。, 垃圾要在她起床前倒掉。, 她的衣服，换了一件又一件。]
+    unit: 份
+    limit: 5
+    type: debt
+    from: home
+    end: { title: 她自己去擦了, text: 你回来的时候，她跪在厨房的地上擦油烟机。你们都没有说话。 }
+  job:
+    name: 没交的活
+    ask: [「下周能出差吗？」, 要给家里多挣一点，活接多了。, 邮件标题里写着「再次提醒」。]
+    unit: 份
+    limit: 6
+    type: debt
+    from: work
+    end: { title: 奖金没有了, text: 项目给了别人。你在楼下坐了一会儿，才上去。 }
+  down:
+    name: 你连着累垮
+    unit: 周
+    limit: 2
+    type: streak
+    of: me
+    at: 1
+    end: { title: 她来照顾你, text: 你烧到三十九度。她忍着恶心，给你煮了一碗面。 }
+night_name: 她夜里醒了
+nights:
+  me: { label: 起来陪她, me: 1 }
+  half: { label: 递杯水，接着睡, who: { wife: 1 } }
+help: { once: true, label: 请妈妈来做两顿清淡的, sup: { meal: 2 }, who: mom }
+net:
+  - { from: mom, to: wife, say: 妈妈给她寄来一包陈皮，纸条上写着怎么泡。 }
+  - { from: wife, me: 1, say: 她把你的闹钟调晚了半个小时。 }
+  - { from: wife, to: mom, min: 4, say: 她给妈妈发了一张检查的照片，妈妈设成了桌面。 }
+guest:
+  week: 1
+  card: scheherazade
+  come: 有人推开大门走进来，提着一盏灯，说肚子里的孩子也爱听故事。
+  bye: 「今晚讲到这里，明晚再接着讲。」
+weeks:
+  - title: 先不说
+    text: 除了妈妈，谁也没告诉。你们说好了，满三个月再说。你在电梯里一个人笑。
+    need: { meal: 3, home: 2, job: 3 }
+    events:
+      - slot: 3
+        note: 周四下午：她第一次产检。你下午要汇报。
+        opts:
+          - { act: wife, bond: { wife: 1 }, add: { job: 1 } }
+          - { act: work, miss: { wife: 1 } }
+  - title: 吐得最厉害
+    text: 冰箱门一开，她就要跑。
+    need: { meal: 4, home: 2, job: 3 }
+    events:
+      - name: 她说，不想上班了
+        note: 她坐在床边，鞋穿了一只。
+        opts:
+          - { label: 陪她想一想, bond: { wife: 1 }, me: -1 }
+          - { label: 替她请一天假, me: 1 }
+  - title: 听见了
+    text: 检查室里很暗。你们听见了心跳，快得像一匹小马在跑。
+    need: { meal: 3, home: 2, job: 3 }
+    events:
+      - slot: 6
+        note: 周六下午：她想去看小衣服。妈妈也说要来。
+        opts:
+          - { act: wife, bond: { wife: 1 }, miss: { mom: 1 } }
+          - { act: mom, bond: { mom: 1 }, miss: { wife: 1 } }
+done: { title: 一张黑白照片, text: 照片上只有很小的一团。你们看了一个晚上。 }
+badges:
+  - { id: a, name: 半碗白粥, text: 她每一顿都吃上了, if: { meter_zero: meal } }
+  - { id: b, name: 在走廊里等, text: 第一次产检，你在, if: { choice: [0, 0, 0] } }
+  - { id: c, name: 手放在这儿, text: 她把你的手，放在了肚子上, if: { person_min: { wife: 4 } } }
+look:
+  d3:
+    room: { walls: ['#f1e7dc', '#ece4d8', '#e4e2d6'], floor: '#ecd9c0', bed: '#a9bfae', bed2: '#efe0c0', sofa: '#c2917a', units: '#d8d2c0', curtain: '#cfdcc4', rug: ['#a9bfae', '#efd9a5', '#c2917a'], props: [flowers, books, radio] }
+    beds: { bed: wife }
+    home: { wife: [bed, sofa, window, chair], mom: [table, chair] }
+    with: { wife: [sit], mom: [sit] }
+    out: { wife: [9, 17], mom: visit }
+    night: { me: night, wife: sleep, mom: bed2lie }
+    net: { 1: window }
+    help_act: cook
+    guest: { age: 27, pronoun: she, hair: black, top: '#c98f45', skin: '#e2b48c', style: up, wear: { top: 0.06, flare: 0.07, sleeve: 0.05, collar: open, inner: '#efe3c8', trim: '#8a4a34', belt: '#8a4a34', sprig: '#f3d9a0', hat: veil, hat_color: '#dcae6a', tie: '#c79a3e', carry: [lamp], shoe: '#9a5a3a' } }
+  sky: '#f1dfcb'
+  ground: '#b7a084'
+  prop: window
+  me: '#4f7a6b'
+  people: { wife: '#d98a8a', mom: '#8f86a8' }
+  cast: { me: { age: 32, pronoun: he, hair: black }, wife: { age: 31, pronoun: she, hair: black }, mom: { age: 59, pronoun: she, hair: gray } }

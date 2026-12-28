@@ -1,0 +1,133 @@
+# Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
+# Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
+version: 1
+id: helpers
+hard: mid
+title: 婆婆来了
+who: 你怀孕八个月
+intro: 婆婆从老家来照顾你，带了三只鸡和一床棉被。她一片好心，也样样有主意。你还有三周休产假，待产包没收拾，腰很酸。
+fact:
+  text: 怀孕的最后三个月，大约一半的孕妇会腰背疼。
+  sources:
+    - { name: 孕期腰痛的荟萃分析，2023, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10693090/' }
+weekday: 15
+slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
+acts: { mil: 婆婆, man: 丈夫, self: 顾自己的腰, pack: 收拾待产包, work: 交接工作, rest: 歇着 }
+people:
+  mil:
+    name: 婆婆
+    start: 3
+    hold: 2
+    up: 3
+    far: 婆婆在阳台上打电话，说「她嫌我」。
+    ask: [「趁热喝，油都撇掉了。」, 「空调别开，要着凉的。」, 婆婆把你的书架重新摆了一遍。, 「我们那时候，下地干活到生。」, 婆婆拿着一双小鞋，问你好不好看。, 「你是不是不爱吃我做的？」]
+    say: [她把饭端上桌，回屋去吃了。, 她问你，汤里要不要放姜。, 她说起自己生孩子那天，下着大雪。]
+  man:
+    name: 丈夫
+    start: 3
+    hold: 1
+    up: 3
+    far: 丈夫坐在车里，过了十分钟才上楼。
+    ask: [「我妈是不是又说什么了？」, 「我给你按按腿。」, 他对着婴儿床的说明书发呆。, 「名字想好了没有？」]
+    say: [他说，你们俩我都不敢惹。, 他把两边的话，都只说了好听的一半。, 他当着婆婆的面说，这件事听她的。]
+me:
+  start: 3
+  tire: 1
+  gain: { rest: 2, self: 1 }
+  lost: 你的脚肿得穿不进鞋，躺了两天
+  say: [你翻一个身，要歇一会儿。, 宝宝踢了你一脚，正好在肋骨上。, 你侧躺着，睡到了天亮。]
+meters:
+  body:
+    name: 没顾上自己
+    ask: [你站久了，腰直不起来。, 你的脚踝又肿了一圈。, 你该起来走一走了。]
+    unit: 次
+    limit: 3
+    type: count
+    from: self
+    end: { title: 提前住院, text: 你在半夜被送进医院。医生说，躺着，哪儿也别去。婆婆坐在走廊里，一直搓手。 }
+  pack:
+    name: 没收拾的东西
+    ask: [清单上还有十一样没打勾。, 小衣服洗了，还没叠。, 证件不知道放在哪个抽屉。]
+    unit: 份
+    limit: 4
+    type: debt
+    from: pack
+    end: { title: 空着手去的, text: 宝宝提前来了。你们空着手到了医院，丈夫又跑回去三趟。 }
+  job:
+    name: 没交接的活
+    ask: [「这个只有你清楚。」, 接手的同事问了第三遍。, 交接文档还停在第一页。]
+    unit: 份
+    limit: 5
+    type: debt
+    from: work
+    end: { title: 在病床上开会, text: 产假第一天，你在病床上接了四个电话。丈夫把手机拿走了。 }
+  cold:
+    name: 你和婆婆连着不说话
+    unit: 周
+    limit: 2
+    type: streak
+    of: mil
+    at: 1
+    end: { title: 早班车, text: 婆婆天没亮就走了。桌上有一锅汤，还是热的。 }
+help: { once: true, label: 让丈夫去跟他妈妈说, bond: { mil: 1 }, sup: { pack: 1 }, cost: { man: 1 } }
+net:
+  - { from: mil, sup: { pack: 1 }, say: 婆婆把小衣服一件件叠好，按月份排成了一排。 }
+  - { from: man, to: mil, say: 丈夫陪婆婆去公园，听了一下午的戏。 }
+  - { from: mil, min: 4, me: 1, say: 婆婆在你腰后面，塞了一个热水袋。 }
+guest:
+  week: 1
+  card: su_shi
+  come: 有人推开大门走进来，闻见鸡汤，问能不能讨一碗。
+  bye: 「汤是好汤，火再小一点更好。」
+weeks:
+  - title: 三只鸡
+    text: 冰箱塞满了。你的冰淇淋不见了。
+    need: { body: 3, pack: 2, job: 2 }
+    events:
+      - slot: 2
+        note: 周三下午：婆婆要带你去拜一位老中医。丈夫约了产前课。
+        opts:
+          - { act: mil, bond: { mil: 1 }, miss: { man: 1 } }
+          - { act: man, bond: { man: 1 }, miss: { mil: 1 } }
+  - title: 谁说了算
+    text: 她把婴儿床挪到了她的房间。
+    need: { body: 3, pack: 3, job: 2 }
+    events:
+      - name: 婴儿床
+        note: 「夜里我来带，你好睡觉。」
+        opts:
+          - { label: 说想自己带，请她白天帮忙, bond: { mil: 1 }, me: -1 }
+          - { label: 什么也不说，自己挪回来, miss: { mil: 1 } }
+          - { label: 先放在她那儿, me: 1, miss: { man: 1 } }
+  - title: 产假
+    text: 最后一天上班，同事送了你一只很大的熊。
+    need: { body: 3, pack: 3, job: 2 }
+    events:
+      - slot: 6
+        note: 周六下午：婆婆想学用手机，好以后视频。你的脚肿着。
+        opts:
+          - { act: mil, bond: { mil: 1 } }
+          - { act: rest, miss: { mil: 1 } }
+done: { title: 门口的包, text: 待产包放在门口。婆婆在里面塞了一双红袜子，没告诉你。 }
+badges:
+  - { id: a, name: 十一样, text: 清单上的，全打了勾, if: { meter_zero: pack } }
+  - { id: b, name: 说出来了, text: 你跟婆婆说了自己的想法, if: { choice: [1, 0, 0] } }
+  - { id: c, name: 下大雪那天, text: 婆婆讲起了她自己, if: { person_min: { mil: 4 } } }
+look:
+  d3:
+    room: { walls: ['#f2e3d0', '#eedfcd', '#e6e0d0'], floor: '#ecd4b6', bed: '#c9a08a', bed2: '#b5574a', sofa: '#8a9a7a', units: '#d6b893', curtain: '#e6c79a', rug: ['#b5574a', '#efd9a5', '#8a9a7a'], props: [flowers, blocks, tv] }
+    beds: { bed2: mil, bed: man }
+    home: { mil: [cook, table, hang, sofa], man: [sofa, table, chair] }
+    with: { mil: [sit], man: [sit] }
+    do: { pack: [hang, table] }
+    out: { man: [8.5, 18.5] }
+    night: { me: night, mil: bed2lie, man: sleep }
+    net: { 0: hang, 2: cook }
+    help_act: table
+    guest: { age: 48, pronoun: he, hair: black, top: '#b9b39c', skin: '#eec7a2', style: up, wear: { top: 0.07, flare: 0.08, sleeve: 0.09, collar: cross, inner: '#f6f1e4', trim: '#3a3a40', belt: '#3a3a40', hat: dongpo, beard: thin, shoe: '#2f2d30' } }
+  sky: '#f2dcc0'
+  ground: '#b8926e'
+  prop: table
+  me: '#c4705f'
+  people: { mil: '#7d6a8a', man: '#4f7a6b' }
+  cast: { me: { belly: true, age: 31, pronoun: she, hair: black }, mil: { age: 60, pronoun: she, hair: gray }, man: { age: 32, pronoun: he, hair: black } }

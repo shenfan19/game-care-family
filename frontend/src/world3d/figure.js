@@ -68,12 +68,13 @@ function bend(m1, m2, a, b, l1, l2, pole) {
   m1.position.copy(a); m1.quaternion.setFromUnitVectors(UP, d.copy(mid).sub(a).normalize()); m2.position.copy(mid); m2.quaternion.setFromUnitVectors(UP, d.copy(end).sub(mid).normalize()); return end;
 }
 
-export function figure({ age = 33, she = false, hair = 'black', hairStyle, top = '#4d6b63', bottom, skin = '#f0c8a4', apron = null, wear = null } = {}) {
+export function figure({ age = 33, she = false, hair = 'black', hairStyle, top = '#4d6b63', bottom, skin = '#f0c8a4', apron = null, wear = null, belly = false } = {}) {
   const old = age >= 60, kid = age < 13, h = kid ? 0.86 + age * 0.055 : (she ? 1.62 : 1.74) - (old ? 0.06 : 0), S = h / 1.72, root = new THREE.Group(), body = new THREE.Group(); root.add(body); body.scale.setScalar(S);
   const skinM = mat(skin, { roughness: 0.62 }), topM = mat(top, { map: paint.cloth([5, 5]) }), legM = mat(bottom || (she ? '#c9b3a4' : '#6d7a90'), { map: paint.cloth([4, 4]) }), hairM = mat(HAIR[hair] || hair, { roughness: 0.55 }), shoeM = mat((wear && wear.shoe) || (she ? '#e3c2b4' : '#8a7a6c')), sleeves = old || !she || !!wear;
   const wide = she ? 0.9 : 1, hipG = new THREE.Group(), chest = new THREE.Group(), head = new THREE.Group(); body.add(hipG); hipG.add(chest); chest.add(head); chest.position.y = J.chest; head.position.y = J.neck;
   const seat = mesh(lathe([[0, -0.1], [0.1, -0.095], [0.148, -0.05], [0.15, 0.02], [0.13, 0.08], [0.1, 0.1]]), legM); seat.scale.set(she ? 1.03 : 0.98, 1, 0.74); hipG.add(seat);
   const torso = mesh(lathe([[0.1, -0.12], [0.163, -0.115], [0.17, -0.09], [0.158, 0.02], [0.155, 0.12], [0.17, 0.28], [0.172, 0.36], [0.15, 0.43], [0.085, 0.485], [0.058, 0.5], [0.05, 0.49]]), topM); torso.scale.set(wide, 1, 0.68); chest.add(torso);
+  if (belly) { const b = mesh(new THREE.SphereGeometry(1, 28, 22), topM, [0, 0.03, 0.085]); b.scale.set(0.138, 0.165, 0.135); chest.add(b); }
   if (apron) { const a = mesh(lathe([[0.176, -0.2], [0.172, -0.05], [0.166, 0.1], [0.17, 0.24]], 28), mat(apron, { side: THREE.DoubleSide, map: paint.cloth([4, 4]) })); a.geometry = new THREE.LatheGeometry([[0.186, -0.24], [0.178, -0.05], [0.168, 0.1], [0.178, 0.27]].map(([x, y]) => new THREE.Vector2(x, y)), 16, -1.05, 2.1); a.scale.set(wide * 1.02, 1, 0.72); chest.add(a); }
   chest.add(mesh(limb(0.05, 0.046, 0.1), skinM, [0, 0.46, 0]));
   const r = kid ? [0.142, 0.15, 0.142] : [0.128, 0.152, 0.134], skull = mesh(new THREE.SphereGeometry(1, 32, 26), skinM, [0, 0.15, 0.012]);

@@ -13,9 +13,9 @@ h1 { font-size:20px; margin:0; } h2 { font-size:16px; margin:24px 0 8px; } h3 { 
 a { color:var(--accent); }
 .mute { color:var(--mute); }
 
-header { display:flex; flex-wrap:wrap; gap:12px; align-items:baseline; padding:16px 20px 0; max-width:980px; margin:0 auto; }
+header { display:flex; flex-wrap:wrap; gap:12px; align-items:baseline; padding:16px 20px 0; max-width:var(--page); margin:0 auto; }
 header .tools { margin-left:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-main { max-width:980px; margin:0 auto; padding:14px 20px 80px; }
+main { max-width:var(--page); margin:0 auto; padding:14px 20px 80px; }
 .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px; }
 .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px; }
 .bar2 { margin:10px 0 0; }
@@ -716,3 +716,27 @@ body.tiopen { overflow:hidden; }
   .tiver { left:0; right:0; text-align:center; }
 }
 @media (max-height:560px) { .tiart { padding:8px 0; } .tiart p { margin:6px 0 10px; } .tiart nav { gap:5px; } .tiart nav button { padding:4px 12px; } }
+
+/* 界面跟着窗口长大。平常日子：房间按窗口的高度放宽，下面还留得下记录；窄窗口和竖屏照旧占满宽度 */
+:root { --page:clamp(980px, calc((100vh - 230px) * 1.54), 1640px); }
+/* 故事关的列表和相册排成几列 */
+#levels[data-view=home] .lvwrap, #levels[data-view=album] .lvwrap { max-width:1080px; }
+.lvlist { grid-template-columns:repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.lvcard { position:relative; padding-right:44px; } .lvno { position:absolute; right:14px; top:10px; font:italic 20px Georgia,serif; opacity:.4; }
+.lvcard.lvnow { border:2px solid var(--accent); } .lvcard .lvok { color:var(--ok); } #levels .lvcard.lvlocked { opacity:.8; background:none; border:1px dashed var(--line); } .lvlocked b { font-weight:500; }
+/* 过一周的那一页铺满窗口：时间和红线占它们自己的高度，剩下的全给房间。太矮的窗口才上下滚 */
+#levels.lvlive .lvwrap { max-width:none; box-sizing:border-box; height:100vh; height:100dvh; min-height:560px; padding:8px 12px 10px; display:flex; flex-direction:column; }
+.lvlive .lvtop { flex:none; margin-bottom:6px; } .lvlive .lvbody { position:relative; flex:1; min-height:0; display:flex; flex-direction:column; }
+.lvlive .lvframe { flex:1; min-height:0; display:flex; flex-direction:column; } .lvlive .lvframe > * { flex:none; }
+.lvlive .lvframe.d3 .lvroom.d3 { flex:1 1 0; height:auto; min-height:240px; }
+@media (min-width:481px) {
+  .lvlive .lvfeed { position:absolute; right:14px; bottom:82px; z-index:4; width:min(300px, 30vw); min-height:0; margin:0; font-size:13px; text-align:right; pointer-events:none; }
+  #levels.lvlive .lvfeed p { width:fit-content; margin:3px 0 0 auto; padding:2px 9px; border-radius:9px; background:color-mix(in srgb, var(--card) 84%, transparent); }
+}
+/* 2D 的房间比例不变：横着的窗口按高度定宽，竖着的按宽度定高 */
+@media (min-aspect-ratio:1/1) { .lvlive .lvframe:not(.d3) .lvroom { flex:1 1 0; min-height:0; width:auto; max-width:100%; align-self:center; } .lvlive .lvframe:not(.d3) { padding-bottom:8px; } }
+@media (max-aspect-ratio:1/1) { .lvlive .lvframe:not(.d3) .lvroom { margin-block:auto !important; } .lvlive .lvframe:not(.d3) .lvdock { margin-top:4px; } }
+@media (max-width:480px) { .lvlive .lvfeed { flex:none; min-height:44px; margin-top:6px; } .lvlive .lvfeed p:nth-child(n+3) { display:none; } }
+/* 任务卡的名字放两行；手机上的长名牌和设置里的长选项收在框里 */
+.lvacts .rcard .rn { white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-height:1.15; overflow-wrap:break-word; }
+#modal select { max-width:100%; }

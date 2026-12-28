@@ -1,0 +1,127 @@
+# Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
+# Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
+version: 1
+id: cared
+hard: easy
+title: 有人搭着你的手
+who: 你八十三岁
+intro: 你跟儿子住。白天有陈阿姨照看，重孙女住楼上，有空就跑下来。你照顾了别人一辈子，现在要学的是开口。
+fact:
+  text: 到 2050 年，全世界八十岁以上的人会有四亿两千多万，是 2020 年的三倍。
+  sources:
+    - { name: 世界卫生组织，老龄化与健康, url: 'https://www.who.int/news-room/fact-sheets/detail/ageing-and-health' }
+weekday: 15
+slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
+acts: { son: 儿子, aide: 陈阿姨, kid: 重孙女, ask: 开口叫人, self: 慢慢活动, rest: 歇着 }
+people:
+  son:
+    name: 儿子
+    start: 3
+    hold: 1
+    up: 2
+    far: 儿子在门外站了一会儿，没有进来。
+    ask: [「爸，今天谁来过？」, 「爸，那张老照片里是谁？」, 儿子蹲下来，给你剪脚趾甲。, 「爸，晚上想吃什么？」]
+    say: [他说，爸，你别动，我来。, 他坐在你旁边，看完了一场球。, 他问你，当年你怕不怕。]
+  aide:
+    name: 陈阿姨
+    start: 3
+    hold: 1
+    up: 2
+    far: 陈阿姨做完了事，坐在厨房里等下班。
+    ask: [「老爷子，下楼晒太阳去？」, 「我儿子今天考试。」, 「这个扣子我来，还是你来？」, 陈阿姨端来一盆热水，试了试烫不烫。]
+    say: [她说，您又没喊我。, 她记得你喝茶要多放一撮。, 她给你讲她老家的那条河。]
+  kid:
+    name: 重孙女
+    start: 3
+    hold: 0
+    up: 2
+    far: 重孙女的画，还贴在去年那张上面。
+    ask: [「太爷爷，你怎么有这么多皱纹？」, 「太爷爷，教我折纸船。」, 「你小时候有手机吗？」, 重孙女把听诊器按在你的膝盖上。]
+    say: [她跑过去，忘了喊你。, 她把糖纸一张张铺平，送给你。, 她说，我长大了照顾你。]
+me:
+  start: 3
+  tire: 1
+  gain: { rest: 2, self: 1 }
+  lost: 你一整天没有下床
+  say: [你看着窗户，天黑得很早。, 你扶着椅背，站了一会儿。, 你自己系好了每一颗扣子。]
+meters:
+  held:
+    name: 硬撑着没说
+    ask: [你想喝水，杯子在桌子那头。, 你想去厕所，腿不听话。, 遥控器掉在地上了。, 你冷，毯子在柜子最上层。, 你站起来，又坐了回去。]
+    unit: 次
+    limit: 4
+    type: count
+    from: ask
+    end: { title: 你自己去够了, text: 你踩上凳子，去够柜子上的毯子。儿子在医院里说，爸，你喊我一声啊。 }
+  still:
+    name: 没有活动
+    ask: [坐了一上午，腿麻了。, 太阳照到了椅子脚边。, 手有点僵，该动一动了。]
+    unit: 次
+    limit: 3
+    type: count
+    from: self
+    end: { title: 起不来了, text: 坐得太久，腿没有了力气。医生说，要从头练起。 }
+  down:
+    name: 你连着没精神
+    unit: 周
+    limit: 2
+    type: streak
+    of: me
+    at: 1
+    end: { title: 窗帘拉着, text: 你不想吃，也不想说话。儿子请了假，在你床边坐了三天。 }
+help: { label: 按一下床头的铃, sup: { held: 1 }, once: true }
+net:
+  - { from: aide, to: son, min: 3, say: 陈阿姨给加班回来的儿子，留了一碗汤。 }
+  - { from: son, to: kid, min: 3, say: 儿子扶着重孙女学骑车，跑得满头是汗。 }
+  - { from: kid, min: 4, me: 1, say: 重孙女睡着之前，跟你说了晚安。 }
+guest:
+  week: 1
+  card: nightingale
+  come: 有人推开大门走进来，看看窗户，看看你的被子，点了点头。
+  bye: 「窗户开得对。夜里记得关上。」
+weeks:
+  - title: 开口
+    text: 陈阿姨把铃放在你手边。你把它推远了一点。
+    need: { held: 3, still: 1 }
+    events:
+      - slot: 5
+        note: 周六上午：重孙女下楼来了，她妈妈忙着给她换衣服。你可以给她念本书，也可以闭一会儿眼睛。
+        opts:
+          - { act: kid, bond: { kid: 1 } }
+          - { act: rest, miss: { kid: 1 } }
+  - title: 他也老了
+    text: 儿子弯腰的时候，会扶一下桌子。
+    need: { held: 3, still: 1 }
+    events:
+      - name: 儿子的背
+        note: 他抱你起来，皱了一下眉。
+        opts:
+          - { label: 说请陈阿姨来，你去歇着, bond: { son: 1, aide: 1 } }
+          - { label: 说我自己能起, add: { held: 1 }, miss: { son: 1 } }
+      - slot: 8
+        note: 周日下午：孩子哭了，大人都在忙。她朝你伸出手。
+        opts:
+          - { act: kid, bond: { kid: 1 }, me: -1 }
+          - { act: son, bond: { son: 1 } }
+done: { title: 纸船, text: 你折了一只纸船。她放进盆里，它浮着，走得很慢。 }
+badges:
+  - { id: a, name: 喊了一声, text: 你没有一次硬撑, if: { meter_zero: held } }
+  - { id: b, name: 你去歇着, text: 你看见了儿子的背, if: { choice: [1, 0, 0] } }
+  - { id: c, name: 还能搭把手, text: 重孙女喜欢待在你旁边, if: { person_min: { kid: 5 } } }
+look:
+  d3:
+    room: { walls: ['#efe6d6', '#eae0cf', '#e2dfd2'], floor: '#e6d2b8', bed: '#8fa3a0', bed2: '#d9b48a', sofa: '#94785e', units: '#cdbfa6', curtain: '#d8c7a0', rug: ['#8fa3a0', '#e6d3a5', '#a5765a'], props: [walker, cane, radio, flowers, blocks, tv] }
+    beds: { bed2: son }
+    home: { son: [sofa, table, window], aide: [cook, home, hang, table], kid: [play, window, table] }
+    with: { son: [walk, sit], aide: [walk, sit], kid: [sit, teach] }
+    do: { ask: [chair], rest: [chair] }
+    out: { son: [8, 18], aide: [19, 7], kid: visit }
+    night: { me: night, son: bed2lie, aide: couch, kid: mat }
+    net: { 2: window }
+    guest: { age: 45, pronoun: she, hair: brown, top: '#3d3d47', skin: '#f6dcc6', style: up, wear: { top: 0.08, flare: 0.17, folds: 0.016, collar: white, inner: '#f7f4ec', trim: '#25252c', front: '#f1ede2', apron: true, belt: '#f1ede2', cuff: true, hat: cap, tie: '#f7f4ec', shoe: '#2b2628' } }
+  sky: '#f0e2c8'
+  ground: '#b39d80'
+  prop: tree
+  me: '#6f7a80'
+  people: { son: '#4f7391', aide: '#a5768a', kid: '#e0a03e' }
+  cast: { me: { age: 83, pronoun: he, hair: white }, son: { age: 58, pronoun: he, hair: gray }, aide: { age: 50, pronoun: she, hair: black }, kid: { age: 5, pronoun: she, hair: black } }

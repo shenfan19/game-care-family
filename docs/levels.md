@@ -1,6 +1,14 @@
 # Story levels
 
-"A Few Weeks in Another Home" is a set of short levels beside the everyday household. The title screen opens them. A level takes three or four weeks, and a week runs by itself in about ten minutes at the standard speed.
+The story levels are short levels beside the everyday household. The title screen opens them. A level takes one to four weeks, and a week runs by itself in about ten minutes at the standard speed.
+
+## The path and the other homes
+
+- `levels.yaml` lists the levels in two groups. `path` is "A Whole Life", three parts with twelve stages in order: Still at Home, Living Alone, Two of You; Grandpa Comes Home, Dad's Operation, Two Lines, Mother-in-Law Moves In, The First Month, A Full House; Lending a Hand, The Old Couple, A Hand on Your Arm. `side` is "A Few Weeks in Another Home", five levels that are always open.
+- Every stage is another family with another lead. Nothing is carried from one stage to the next.
+- The first stage is open. Any ending that is not a failure opens the next one (`V.isOpen`, `V.passed`). A stage with an ending already in the album, or with a week in progress, is open as well, so saves from before the path keep what they had. This is read from the album; the save has no field for it.
+- The ending page leads to the next stage on the path, or to the next of the other homes (`V.after`).
+- `gentle: true` marks a level that can be finished without doing anything, which its opening page says. The first stage is the only one; in all the others a week left alone ends in failure. `tests/level_test.js` checks both.
 
 ## A running week
 
@@ -44,14 +52,18 @@ A level with `care` calls things out as often as they really come round. "The Fi
 
 ## The 3D picture
 
-A level with a `look.d3` section, which all nine have, is drawn in 3D unless the setting `ui.story_view` is `2d`, the page was opened as a local file, or the module fails to load; then the 2D room is used. Both pictures share the rules, the calls, the names and the task cards.
+A level with a `look.d3` section, which all of them have, is drawn in 3D unless the setting `ui.story_view` is `2d`, the page was opened as a local file, or the module fails to load; then the 2D room is used. Both pictures share the rules, the calls, the names and the task cards.
 
 - `src/world3d/room.js` is told who does what and what time it is (`sync`), and reports what was tapped. It decides no rule. A job shorter than the walk is still shown for a moment, so the picture may trail the rules by about a second.
 - `home.js` is the room: furniture, places to stand and sit, what blocks the way, sun and lamps. `figure.js` is the people: poses as positions of hands and feet, and a walk driven by the metres walked, so feet do not slide. `kit.js` has the shapes and painted textures. Nothing is downloaded except `vendor/three.module.min.js` (MIT).
-- `look.d3` furnishes the home and says where people are: `room` (nursery or second bed, colours, view, props), `home` (where each person spends the day), `called` (where they are when they call), `with` (how the player keeps them company: `sit`, `walk`, `play`, `teach`, in turn), `do` (what an act looks like when it is not the default), `out` (weekday hours away from home, or `visit` for somebody who lives elsewhere), `night` (who sleeps where), `beds` (whose bed a tap means), `net`, `help`, `help_act` and `guest`. `tests/level_test.js` checks the names. Being out is only a picture: the rules do not know about it.
+- `look.d3` furnishes the home and says where people are: `room` (nursery or second bed, colours, view, props), `home` (where each person spends the day), `called` (where they are when they call), `with` (how the player keeps them company: `sit`, `walk`, `play`, `teach`, in turn), `do` (what an act looks like when it is not the default), `out` (weekday hours away from home; hours that run past midnight, such as `[19, 7]`, hold every day; `visit` for somebody who lives elsewhere), `night` (who sleeps where), `beds` (whose bed a tap means), `net`, `help`, `help_act` and `guest`. `tests/level_test.js` checks the names. Being out is only a picture: the rules do not know about it.
 - `guest.wear` dresses the time traveller from the shared pieces in `src/world3d/wear.js`: `collar`, `hat`, `beard`, `carry`, and the cut of the robe (`top`, `len`, `flare`, `sleeve`, `belt`, `front`). The hem follows the legs when the person walks or sits. Sources are in [traveller_dress.md](traveller_dress.md).
 - Two people never take the same seat: every act lists the places it can be done at, and the first free one is used.
 - Views: `top`, `third`, `first`, kept in `ui.story_camera`. Walls between the camera and the room are not drawn but still cast their shadow.
+
+## The size of the page
+
+A running week fills the window. The time and the limits take the height they need and the room gets the rest, at least 240 px in 3D. The 2D room keeps its shape: in a wide window its height sets its width, in a tall one its width sets its height. The page scrolls only in a window lower than 560 px. The last few lines of what happened lie over the lower right of the room, and under the frame on a phone. The settings have one choice for the picture: 3D, 2D with dressed figures, or 2D with mini figures. It is stored as `ui.story_view` and `ui.figure`; choosing 3D leaves `ui.figure` as it was, and the everyday home, which is 2D only, uses it.
 
 ## Drawing the page
 
@@ -76,7 +88,7 @@ Levels read nothing from the household and write nothing to it: no money, visito
 
 | File | Content |
 | --- | --- |
-| `frontend/config/templates/levels.yaml` | shared numbers and the order of the levels |
+| `frontend/config/templates/levels.yaml` | shared numbers, the path and the other homes |
 | `frontend/config/templates/levels/<id>.yaml` | one level: numbers, Chinese text, sources |
 | `frontend/locales/level_<lang>.js` | translations by the same structure; a language without one reads English |
 | `frontend/locales/level_ui.js` | interface text in nine languages |
@@ -88,7 +100,7 @@ Levels read nothing from the household and write nothing to it: no money, visito
 | `frontend/src/ui/title.js`, `frontend/assets/home.svg` | the title screen and its picture |
 | `frontend/tests/level_test.js` | references, solvability, translations, saves |
 
-Conditions are data. `quirks[].when` takes `from_week`, `person_max` and `helped`. `badges[].if` takes `meter_zero`, `meter_max`, `me_min`, `person_min`, `helped`, `act_every_week` and `choice: [week, event, option]`, counted from 0. All conditions given must hold.
+Conditions are data. `quirks[].when` takes `from_week`, `person_max` and `helped`. `badges[].if` takes `meter_zero`, `meter_max`, `me_min`, `person_min`, `helped`, `act_every_week` and `choice: [week, event, option]`, counted from 0, where `option` may be a list. All conditions given must hold.
 
 After editing YAML run `node tools/build_config.js`.
 

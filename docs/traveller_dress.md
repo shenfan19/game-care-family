@@ -1,6 +1,6 @@
 # What the time travellers wear in 3D
 
-Each story has one traveller. The clothes are set in `look.d3.guest` of the level file and drawn by `frontend/src/world3d/wear.js`. The shapes are simplified. "Guess" marks what no source was found for.
+Each story has one traveller; a traveller may come to more than one story, in the same clothes. The clothes are set in `look.d3.guest` of the level file and drawn by `frontend/src/world3d/wear.js`. The shapes are simplified. "Guess" marks what no source was found for.
 
 | Traveller | Worn | Source | Guess |
 |---|---|---|---|

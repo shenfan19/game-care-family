@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.12.0, 2026-12-28
+
+- 故事关多了一条「从小到老」：十二段，一段一段解锁。从高中住在家里、什么都不做也能过的一周开始，到一个人住、两个人、爷爷回家、爸爸做手术、怀孕、婆婆来帮忙、月子，再到老了搭把手、被人搭着手。其中八段是新写的。过完一段，下一段就开；以前玩过的关不会被锁上。
+- 原来的另外五家收在「别人家的几周」里，一直开着。
+- 故事关的画面铺满窗口：电脑上宽和高都用足，竖屏的平板和手机上房间也更高。平常日子的房间在大屏幕上也变大了。
+- 设置里「人物造型」和「故事关画面」合成一项「画面与人物」：3D、2D 穿衣小豆、2D 迷你小人。
+- 新的八段有简体中文、繁体中文和英文，其余语言暂时显示英文。
+
+- Stories now have a path, "A Whole Life": twelve stages, each opening the next. It starts with a school week at home that you can get through without doing anything, goes on to living alone, living together, a grandfather and then a father to nurse, a pregnancy, a mother-in-law who comes to help and the first month, and ends with lending a hand and being given one. Eight of the stages are new. Stories you have already played stay open.
+- The other five homes are under "A Few Weeks in Another Home" and are always open.
+- A running story fills the window: the full width and height on a computer, and a taller room on tablets and phones held upright. The everyday home is larger on big screens too.
+- "Figures" and "Story picture" in the settings are now one choice: 3D, 2D with dressed figures, or 2D with mini figures.
+- The eight new stages are in Simplified Chinese, Traditional Chinese and English; the other languages show English for now.
+
 ## 1.11.0, 2026-12-28
 
 - 故事关里排好的事又能取消了：点一下就放下。以前点了常常没反应，尤其是家人的头像。现在每件事角上有 ×；答应了别人的有一把锁，不能放下。左下的卡片和 2D 画面里头上的话也不会再点不中。

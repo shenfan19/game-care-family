@@ -32,7 +32,7 @@ const paths = (o, p, out) => { for (const k in o) { if (SKIP.includes(k) || (p[0
 (async () => {
   await G.load();
   const files = Object.keys(G.T()).filter(p => /^templates\/levels\//.test(p));
-  ok(files.length === V.ids().length && V.ids().every(id => files.includes(`templates/levels/${id}.yaml`)), 'levels.yaml 的 order 和文件对不上');
+  ok(files.length === V.ids().length && V.ids().every(id => files.includes(`templates/levels/${id}.yaml`)), 'levels.yaml 的 path、side 和文件对不上');
   for (const id of V.ids()) {
     const L = V.get(id), P = k => k in L.people, A = k => k in L.acts, M = k => k in L.meters, say = m => id + '：' + m;
     ok(L.id === id, say('id 和文件名不同'));
@@ -54,13 +54,13 @@ const paths = (o, p, out) => { for (const k in o) { if (SKIP.includes(k) || (p[0
     ok(L.net.some(x => x.to || x.sup) || Object.values(L.care || {}).some(K => K.share), say('没有家人之间的互相照顾'));
     ok(L.guest && L.guest.week < L.weeks.length && CY.visitors.cards[L.guest.card], say('来客卡不存在'));
     ok(L.weeks.every(w => Object.keys(w.need).every(M) && w.events.every(e => (e.slot !== undefined ? e.slot < L.slots.length : !!e.name) && e.opts.length > 1 && e.opts.every(o => bag(o) && (e.slot === undefined ? !!o.label : A(o.act))))), say('约定引用不对'));
-    ok(L.badges.every(b => { const c = b.if, h = c.choice; return Object.keys(c).length && (!c.meter_zero || M(c.meter_zero)) && Object.keys(c.meter_max || {}).every(M) && Object.keys(c.person_min || {}).every(P) && (!c.act_every_week || A(c.act_every_week)) && (!h || h[2] < L.weeks[h[0]].events[h[1]].opts.length); }), say('小成就条件不对'));
+    ok(L.badges.every(b => { const c = b.if, h = c.choice; return Object.keys(c).length && (!c.meter_zero || M(c.meter_zero)) && Object.keys(c.meter_max || {}).every(M) && Object.keys(c.person_min || {}).every(P) && (!c.act_every_week || A(c.act_every_week)) && (!h || [].concat(h[2]).every(q => q < L.weeks[h[0]].events[h[1]].opts.length)); }), say('小成就条件不对'));
     ok(L.fact.sources.length && L.fact.sources.every(s => /^https:/.test(s.url)), say('事实要有出处'));
     /* 能过，也会失败；每个小成就拿得到 */
     let wins = 0; const got = new Set(), N = 40;
     for (let i = 0; i < N; i++) { const p = playOut(L, {}); if (!p.fail) { wins++; V.badges(L, p.s, p.days).forEach(b => got.add(b.id)); } }
     for (let i = 0; i < 160 && got.size < L.badges.length; i++) { const p = playOut(L, { lean: one(Object.keys(L.meters)) }); if (!p.fail) V.badges(L, p.s, p.days).forEach(b => got.add(b.id)); }
-    ok(wins > N * .35, say(`用心玩也过不了，${N} 局过 ${wins}`)); ok([1, 2, 3, 4, 5].every(() => playOut(L, null).fail), say('什么也不管也过关')); ok(got.size === L.badges.length, say('有小成就拿不到：' + L.badges.filter(b => !got.has(b.id)).map(b => b.name)));
+    ok(wins > N * .35, say(`用心玩也过不了，${N} 局过 ${wins}`)); const alone = Array.from({ length: L.gentle ? 20 : 5 }, () => playOut(L, null).fail); ok(alone.every(f => (L.gentle ? !f : f)), say(L.gentle ? '什么也不做却过不了' : '什么也不管也过关')); ok(got.size === L.badges.length, say('有小成就拿不到：' + L.badges.filter(b => !got.has(b.id)).map(b => b.name)));
     /* 译文：英文和繁中齐全，没有多出来的键；其余语言先看英文 */
     const want = new Set(paths(L, [], []).map(p => `level.${id}.${p}`));
     for (const lang of ['en', 'zh-TW']) {
@@ -69,6 +69,13 @@ const paths = (o, p, out) => { for (const k in o) { if (SKIP.includes(k) || (p[0
     }
     ok(![...want].some(k => /[\u4e00-\u9fff]/.test(I.packs.en[k])), say('英文里有中文'));
   }
+  /* 人生这条线：一开始只开第一段，过完一段开下一段；失败不算过；别人家的都开着；玩过或停在半路的不锁 */
+  const road = V.path(), side = V.rules().side, keptData = V.data, fresh = () => { V.data = { version: 1, runs: {}, live: {}, pics: {}, badges: {}, gifts: {}, defs: {}, said: {} }; }, seen = (id, fail) => { V.data.pics[id + ':' + (fail || 'nn')] = { level: id, fail: fail || null, people: {}, me: 3 }; };
+  fresh(); ok(new Set(V.ids()).size === V.ids().length && V.get(road[0]).gentle && V.isOpen(road[0]) && road.slice(1).every(id => !V.isOpen(id)) && side.every(V.isOpen), '一开始开着的关不对'); ok(V.after(road[0]) === null, '没过就给了下一段');
+  seen(road[0], 'work'); ok(!V.passed(road[0]) && !V.isOpen(road[1]), '失败也开了下一段'); seen(road[0]); ok(V.passed(road[0]) && V.isOpen(road[1]) && !V.isOpen(road[2]) && V.after(road[0]) === road[1], '过完没有开下一段');
+  fresh(); seen('house'); V.begin(V.get('newborn')); ok(V.isOpen('house') && V.isOpen('retired') && V.isOpen('newborn') && !V.isOpen('grandpa'), '老存档里玩过的关被锁上了'); fresh(); for (const id of road) { ok(V.isOpen(id), id + ' 顺着走打不开'); seen(id); } ok(V.after(road[road.length - 1]) === null && V.after(side[side.length - 1]) === side[0], '走完以后的去处不对'); V.data = keptData;
+  ok(road.every(id => V.rules().path.some(c => c.levels.includes(id) && Object.keys(I.names).every(l => I.packs[l]['level.part.' + c.id]))) && V.ids().every(id => Object.keys(I.names).every(l => I.packs[l]['level.hard.' + V.get(id).hard])), '分段或难度没有名字');
+  { const L = V.get('cared'), at = (day, hour) => ['aide', 'kid'].map(k => V.isOut(L, k, { day, hour })).join(); ok(at(0, 10) === 'false,true' && at(6, 20) === 'true,true' && at(2, 25 - 24) === 'true,true', '夜里回自己家的人还在屋里'); }
   /* 界面文字九种语言都有 */
   const ui = Object.keys(I.packs['zh-CN']).filter(k => /^level\./.test(k));
   for (const l in I.names) ok(ui.length > 50 && ui.every(k => typeof I.packs[l][k] === 'string'), l + ' 缺故事关的界面文字');
@@ -154,7 +161,7 @@ const paths = (o, p, out) => { for (const k in o) { if (SKIP.includes(k) || (p[0
   /* 红线末格：还能漏几次、周日前要还几件 */
   const rk = line(); rk.meters.walk = 2.75; ok(!V.risk(L, rk, 'walk').hot, '还没到末格'); rk.meters.walk = 3.25; ok(V.risk(L, rk, 'walk').hot && V.risk(L, rk, 'walk').left === 3, '还能漏几次不对'); rk.meters.owed = 8; ok(V.risk(L, rk, 'owed').pay === 1, '到头的欠账要还几件不对'); rk.meters.owed = 8.5; ok(V.risk(L, rk, 'owed').pay === 3, '到头的欠账要还几件不对'); rk.meters.skin = 3; ok(V.risk(L, rk, 'skin').left === 1, '一次一份的约');
   /* 没事的时候：九关都有得选，只开头，自己点了才算；整周不点，结果和没有这回事一样；有人喊就停；夜里不做 */
-  for (const id of V.ids()) { const X = V.get(id), list = V.idleActs(X); ok(list.length > 1 && T.idle.first.includes(V.def(X)) && !list.some(a => (X.care || {})[a] || a === 'cook' || a === 'baby'), id + ' 没事的时候可选的不对：' + list); }
+  for (const id of V.ids()) { const X = V.get(id), list = V.idleActs(X); ok(list.length > 1 && T.idle.first.includes(V.def(X)) && !list.some(a => (X.care || {})[a] || a === 'baby' || !(a in X.people || X.me.gain[a] || Object.values(X.meters).some(m => m.type === 'debt' && m.from === a))), id + ' 没事的时候可选的不对：' + list); }
   const lone = after => { const keptAfter = T.idle.after; T.idle.after = after; seed = 99; const r = V.start(L, base, 1); week(L, r, null); T.idle.after = keptAfter; const { warm, quiet, ...rest } = r; return [JSON.stringify(rest), warm]; }, [on9, wm] = lone(T.idle.after), [off9] = lone(1e9);
   ok(on9 === off9 && wm && near1(wm.rest, T.take * T.idle.keep), '默认任务改了别的东西，或者开头没有封顶');
   const l8 = line(); for (let i = 0; i < 60; i++) V.tick(L, l8, .1); ok(V.idling(L, l8) === 'rest' && l8.n.rest === 0, '闲下来没有开头'); V.order(L, l8, 'rest'); ok(near1(l8.cur.until - l8.t, T.take * (1 - T.idle.keep)) && !l8.warm.rest && l8.log.some(e => e.kind === 'warm'), '开了头却没有变快'); V.cancel(L, l8, l8.cur.k);

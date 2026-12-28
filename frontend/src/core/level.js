@@ -1,4 +1,4 @@
-/* 故事关：时间自己往前走，家人随时会喊你，点了就去；一关三四周，每周一段。规则只有这一份，数和中文都在 templates/levels.yaml 与
+/* 故事关：时间自己往前走，家人随时会喊你，点了就去；一关一到四周，每周一段。规则只有这一份，数和中文都在 templates/levels.yaml 与
    templates/levels/<关>.yaml，其他语言在 locales/level_<语言>.js 里按路径覆盖。和「平常日子」互不相通：不读家里的钱和来客，也不写回去。
    正在过的一周 r 是一个普通对象，不含函数和引用，可以原样存档。界面只调 V.tick、V.order、V.move、V.cancel、V.choose、V.askHelp、V.setDef，看 r 和 V.forecast 画图 */
 (function (CY) {
@@ -7,7 +7,8 @@
   const parsed = {};
   const read = p => { const x = G.T()[p]; if (x === undefined) throw new Error('缺少配置 ' + p); const hit = parsed[p]; return (hit && hit.src === x ? hit : (parsed[p] = { src: x, doc: jsyaml.load(x) })).doc; };
   V.rules = () => read('templates/levels.yaml');
-  V.ids = () => V.rules().order;
+  V.path = () => V.rules().path.flatMap(c => c.levels);
+  V.ids = () => [...V.path(), ...V.rules().side];
   V.get = id => read(`templates/levels/${id}.yaml`);
   /* 关卡文字：当前语言有就用，没有就用 YAML 里的中文 */
   V.text = (L, path) => CY.tOr(`level.${L.id}.${path}`, path.split('.').reduce((o, k) => (o === undefined || o === null ? undefined : o[k]), L));
@@ -51,8 +52,8 @@
   V.speeds = () => Object.keys(V.rules().live.speeds);
   V.speedKey = () => [CY.ini.get(G.cfg, 'ui', 'story_speed'), CY.ini.get({}, 'ui', 'story_speed')].find(k => has(V.rules().live.speeds, k));
   V.speed = k => V.rules().live.speeds[k || V.speedKey()];
-  /* 写给玩家看的速率，和平常日子同一种写法；不给关就用第一关，不给档位就用正选着的 */
-  V.pace = (L, k) => { const x = L || V.get(V.ids()[0]), by = V.speed(k), min = (x.week_min || V.length(x) / 60) / by, num = n => new Intl.NumberFormat(CY.i18n.lang, { maximumFractionDigits: 1 }).format(n);   /* const-ok 单位换算；夜里会被叫醒的关比日历长，写在 YAML */
+  /* 写给玩家看的速率，和平常日子同一种写法；不给关就用第一个整周都在家的关，不给档位就用正选着的 */
+  V.pace = (L, k) => { const x = L || V.ids().map(V.get).find(q => !q.away && !q.care), by = V.speed(k), min = (x.week_min || V.length(x) / 60) / by, num = n => new Intl.NumberFormat(CY.i18n.lang, { maximumFractionDigits: 1 }).format(n);   /* const-ok 单位换算；夜里会被叫醒的关比日历长，写在 YAML */
      return [CY.t('pace.hour', { s: num(V.rules().live.hour / by) }), CY.t('pace.night'), CY.t('pace.week', { m: Math.round(min) })].join(' · '); };
   /* 第 t 秒是星期几几点；fast 是正在快进，away 是你在学校，家里的事做不了 */
   V.clock = (L, t) => { const x = week(L).find(q => t < q.end) || week(L)[week(L).length - 1], h = x.from + Math.min(1, (t - x.t) / (x.end - x.t)) * (x.to - x.from); return { day: (x.day + (h >= 24 ? 1 : 0)) % 7, hour: h % 24, fast: x.fast && t < x.end, away: x.away }; };   /* const-ok 日历 */
@@ -291,7 +292,8 @@
   V.setDef = (L, a) => { V.data.defs[L.id] = a; return V.save(); };
   /* 谁白天出门几点到几点，写在 look.d3.out；visit 是不住在这里的 */
   const outOf = L => (L.look.d3 && L.look.d3.out) || {};
-  V.isOut = (L, k, c) => { const o = outOf(L)[k]; return !!o && (o === 'visit' || (c.day < 5 && c.hour >= o[0] && c.hour < o[1])); };   /* const-ok 周一到周五 */
+  /* [从, 到] 是平日不在的钟点；从比到大，是每天夜里回自己家 */
+  V.isOut = (L, k, c) => { const o = outOf(L)[k]; return !!o && (o === 'visit' || (o[0] > o[1] ? c.hour >= o[0] || c.hour < o[1] : c.day < 5 && c.hour >= o[0] && c.hour < o[1])); };   /* const-ok 周一到周五 */
   const quiet = (L, r) => !r.over && !r.cur && !r.card && !r.out && !r.open.length && r.t < V.length(L) && !V.clock(L, r.t).fast;
   /* 正在给哪件事开头，没有就是 null */
   V.idling = (L, r) => (quiet(L, r) && r.quiet >= V.rules().live.idle.after ? V.def(L) : null);
@@ -386,7 +388,7 @@
     const c = b.if;
     return (c.meter_zero === undefined || s.meters[c.meter_zero] === 0) && Object.keys(c.meter_max || {}).every(k => s.meters[k] <= c.meter_max[k]) && (c.me_min === undefined || s.me >= c.me_min)
       && Object.keys(c.person_min || {}).every(k => s.people[k] >= c.person_min[k]) && (!c.helped || days.some(d => d.help))
-      && (!c.act_every_week || days.every(d => d.n[c.act_every_week] > 0)) && (!c.choice || days[c.choice[0]].choice[c.choice[1]] === c.choice[2]);
+      && (!c.act_every_week || days.every(d => d.n[c.act_every_week] > 0)) && (!c.choice || [].concat(c.choice[2]).includes(days[c.choice[0]].choice[c.choice[1]]));
   });
 
   /* ---------- 存档：world/<世界>/levels.yaml ----------
@@ -432,6 +434,12 @@
     V.save();
     return out;
   };
+  /* 过没过关，看相册里有没有这一关的好结局，不另存。人生这条线一段一段开：第一段开着，前一段过了开下一段；
+     玩过或停在半路的一直开着，后来在前面插进新的一段也不会锁上。别人家的几关都开着 */
+  V.passed = id => Object.values(V.data.pics).some(e => e && e.level === id && !e.fail);
+  V.isOpen = id => { const p = V.path(), i = p.indexOf(id); return i <= 0 || V.passed(p[i - 1]) || Object.values(V.data.pics).some(e => e && e.level === id) || !V.run(V.get(id)).fresh; };
+  /* 过完一关接着去哪：线上的去下一段，别人家的去下一家；线走完了，或下一段还没开，就没有 */
+  V.after = id => { const p = V.path(), i = p.indexOf(id), side = V.rules().side; if (i < 0) return side[(side.indexOf(id) + 1) % side.length]; return p[i + 1] && V.isOpen(p[i + 1]) ? p[i + 1] : null; };
   const close = n => V.band(n) > 0;
   V.isClose = close;
   /* 同一关里，同样的人站在近处算同一张画面 */

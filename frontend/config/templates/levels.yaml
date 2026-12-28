@@ -1,6 +1,12 @@
-version: 2
+version: 3
 # Shared rules of the story levels. One file per level in templates/levels.
-order: [grandpa, afternoon, newborn, couple, house, granny, teen, child, summer]
+# The path runs through a life, from being looked after to being looked after again; each stage opens when the one before it has been seen through.
+# A stage is another home with another lead. Homes in `side` are open from the start.
+path:
+  - { id: young, levels: [nest, solo, pair] }
+  - { id: middle, levels: [grandpa, ward, expecting, helpers, newborn, house] }
+  - { id: old, levels: [retired, couple, cared] }
+side: [afternoon, granny, teen, child, summer]
 # Closeness of a person and the state of the lead both run from min to max.
 scale: { min: 1, max: 5 }
 # Which of the three sentences a person shows: up to low the first, up to mid the second, above that the third.
