@@ -1,4 +1,4 @@
-version: 1
+version: 2
 # Shared rules of the story levels. One file per level in templates/levels.
 order: [grandpa, afternoon, newborn, couple, house, granny, teen, child, summer]
 # Closeness of a person and the state of the lead both run from min to max.
@@ -20,6 +20,7 @@ host_gain: 1
 live:
   hour: 5           # one hour while the home is awake
   fast: 1           # one hour at night, or while the lead is away at school
+  speeds: { slow: 0.5, standard: 1, fast: 2 }   # what the player can pick: real seconds are multiplied by this before they reach the rules, so every number here stays as written
   day: [7, 23]      # hours the home is awake
   weekend: [[5, 9], [5, 15], [6, 9], [6, 15]]   # day and hour of calendar slots 5 to 8; slots 0 to 4 are Monday to Friday at the level's weekday hour
   night: [25, 28]   # hour of the night decision, counted on past midnight
@@ -28,6 +29,10 @@ live:
   out: 20           # how long somebody who breaks down can do nothing
   errand: 3         # a small surprise
   queue: 3          # how many things the lead can keep in mind
+  # The timeline at the bottom of the picture. Hours are hours of the level's clock, merge is pixels, margin is seconds.
+  line: { hours: 12, hours_small: 8, snap: 1, merge: 16, margin: 0.5 }   # how far it looks on a wide and on a narrow screen; a task moved later starts on whole hours; deadlines closer than merge share one mark; a call is put at least margin before it is gone
+  # With nothing to do the lead makes a start on one thing the player chose. It never finishes: a start only shortens the job once the player asks for it.
+  idle: { after: 2, keep: 0.25, first: [rest, play] }   # quiet seconds before it begins; the most that can be done ahead, as a part of the job; what it is until the player picks something
   idle_cap: 1       # visits a week that count although nobody called
   extra: 1          # a person calls up to this much more than needed to come closer, in visits
   slow: 0.35        # how fast time runs while a decision is open

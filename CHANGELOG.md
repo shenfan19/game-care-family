@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.11.0, 2026-12-28
+
+- 故事关里排好的事又能取消了：点一下就放下。以前点了常常没反应，尤其是家人的头像。现在每件事角上有 ×；答应了别人的有一把锁，不能放下。左下的卡片和 2D 画面里头上的话也不会再点不中。
+- 故事关可以调快慢：慢、标准、快，就在画框上面，选了会记住。慢的时候，喊你的和要你决定的都等得更久。各处写的「1 小时 = 几秒」跟着变。
+- 故事关底下多了一条时间轴，画着接下来几个小时：排好的事、夜里、上学、约好的日子、喊你的人还等多久。横着拖可以换先后或推后，左下的卡片也能直接拖上去，长按有提前、推后、放下三个按钮，键盘方向键也行。有人喊你，你点了，会插到自己安排的事前面。
+- 故事关里没事的时候，你会自己先给一件事开个头，做什么可以选。开头最多做到四分之一，不算做过；你自己点了才算，会快一点。
+- 故事关上面的红线改成一格一格的，平时不写数字；只剩最后一格时变红，写明还能漏几次。
+- 故事关每一页右上角都有设置和声音，和平常日子是同一个。打开设置时时间停住，关掉接着走；换语言、明暗、人物造型、2D 或 3D 立刻生效，这一周的进度不丢。
+
+- Tasks lined up in a story can be cancelled again: tap one to put it down. Taps used to get lost, above all on the faces of family members. Each task now has an ×; something you promised shows a lock and stays. The cards at the bottom left, and the words over people's heads in the 2D picture, no longer miss taps either.
+- Stories have a speed: slow, standard or fast, on top of the picture, and your choice is remembered. At the slow speed, calls and decisions wait longer. The "1 hour = N s" shown everywhere follows.
+- A timeline at the bottom of a story shows the next few hours: what is lined up, nights, school, appointments and how long each caller will wait. Drag sideways to reorder or put off, drag a card straight onto it, long-press for Earlier, Later and Put down, or use the arrow keys. When you answer a call it goes in before your own plans.
+- With nothing on in a story, you make a start on something by yourself, and you choose what. A start fills at most a quarter and does not count as done; when you tap the task yourself it goes a little faster.
+- The limits at the top of a story are now bars with cells and no numbers. In the last cell the bar turns red and says how many more misses are left.
+- Every story page has the settings and the sound at the top right, the same as in the everyday home. Time stops while the settings are open and goes on when you close them. Language, theme, figures and 2D or 3D change at once, and the week you are in goes on.
+
 ## 1.10.0, 2026-12-27
 
 - 来借住的时空旅者穿上了自己时代的衣服：苏轼戴东坡巾，杜甫裹软脚幞头，芭蕉背着斗笠，泰戈尔一身长袍，拉马努金穿着偏大的西装，奥斯汀是棕绸外衣配白帽，南丁格尔黑衣白帽，西科尔黄裙蓝帽红飘带，山鲁佐德披着头巾、手里托一盏油灯。

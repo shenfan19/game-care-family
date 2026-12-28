@@ -56,11 +56,13 @@
     m.innerHTML = `<div class="box ${wide ? 'wide' : ''}">${html}</div>`;
     m.style.display = 'grid';
     m.onclick = e => { if (e.target === m) U.closeDialog(); };
+    if (U.levelsBehind) U.levelsBehind(true);
     return m.firstChild;
   };
   /* 键盘：Esc 关掉当前弹窗，回到游戏 */
   if (typeof document !== 'undefined') document.addEventListener('keydown', e => { if (e.key === 'Escape') { const pop = $('cornerPop'); if (pop) { const anchor = $(pop.dataset.for); e.preventDefault(); U.closePopover(); if (anchor) anchor.focus(); return; } const m = $('modal'); if (m && m.style.display !== 'none' && m.innerHTML) { e.preventDefault(); U.closeDialog(); } } });
-  U.closeDialog = function () { const m = $('modal'); m.style.display = 'none'; m.innerHTML = ''; const tp = $('shopTip'); if (tp) tp.style.display = 'none'; };
+  U.closeDialog = function () { const m = $('modal'); m.style.display = 'none'; m.innerHTML = ''; const tp = $('shopTip'); if (tp) tp.style.display = 'none'; if (U.levelsBehind) U.levelsBehind(false); };
+  U.dialogOpen = () => { const m = $('modal'); return m.style.display !== 'none' && !!m.innerHTML; };
 
   /* ---------- 顶栏：经历了多少时间，现在是几点 ---------- */
   /* 顶栏不再显示时间，信息越少越好 */
@@ -84,9 +86,7 @@
     }
     const ms = root.querySelector('#cornerMusic');
     if (ms) {
-      const on = CY.sound ? CY.sound.musicVol() > 0 : true;
-      ms.textContent = on ? '🎵' : '🔇'; ms.classList.toggle('off', !on);
-      ms.title = t('corner.music_tip');
+      U.soundIcon(ms);
       ms.onclick = e => { e.stopPropagation(); U.soundPopover(ms); };
     }
     if (U.layoutNarrow) U.layoutNarrow();
@@ -100,21 +100,22 @@
     U.closePopover(); if (same) return;
     const box = document.createElement('div'); box.id = 'cornerPop'; box.className = 'cpop'; box.dataset.for = anchor.id; box.innerHTML = html;
     if (anchor.hasAttribute('aria-expanded')) anchor.setAttribute('aria-expanded', 'true');
-    const host = anchor.closest('.cornerbox') || document.body; host.appendChild(box);
+    const host = anchor.closest('.cornerbox, .lvtop') || document.body; host.appendChild(box);
     const hb = host.getBoundingClientRect(), ab = anchor.getBoundingClientRect();
     box.style.right = Math.max(0, hb.right - ab.right) + 'px'; box.style.top = (ab.bottom - hb.top + 6) + 'px';
     if (window.innerWidth <= 640 && !below) { box.style.top = 'auto'; box.style.bottom = (hb.bottom - ab.top + 6) + 'px'; }
     wire(box); setTimeout(() => document.addEventListener('click', U.popOutside, true), 0);
   };
+  U.soundIcon = b => { const on = CY.sound ? CY.sound.musicVol() > 0 : true; b.textContent = on ? '🎵' : '🔇'; b.classList.toggle('off', !on); b.title = t('corner.music_tip'); b.setAttribute('aria-label', b.title); };
   /* 声音：总静音，音乐，音效 */
-  U.soundPopover = function (anchor) {
+  U.soundPopover = function (anchor, below) {
     const mute = ini.bool(G.cfg, 'audio', 'mute'), val = k => { const v = parseFloat(ini.get(G.cfg, 'audio', k)); return isNaN(v) ? 50 : v; };
     U.popover(anchor, `<label class="prow2"><input type="checkbox" id="pmute" ${mute ? 'checked' : ''}> ${esc(t('pop.mute'))}</label>
       <label class="prow2">${esc(t('pop.music'))}<input type="range" id="pmusic" min="0" max="100" value="${val('music_volume')}"></label>
       <label class="prow2">${esc(t('pop.sfx'))}<input type="range" id="psfx" min="0" max="100" value="${val('sfx_volume')}"></label>`, box => {
-      const save = async () => { G.cfg.audio = G.cfg.audio || {}; G.cfg.audio.mute = box.querySelector('#pmute').checked ? 'true' : 'false'; G.cfg.audio.music_volume = box.querySelector('#pmusic').value; G.cfg.audio.sfx_volume = box.querySelector('#psfx').value; await G.saveCfg(); if (CY.sound) CY.sound.apply(); U.renderClock(); };
+      const save = async () => { G.cfg.audio = G.cfg.audio || {}; G.cfg.audio.mute = box.querySelector('#pmute').checked ? 'true' : 'false'; G.cfg.audio.music_volume = box.querySelector('#pmusic').value; G.cfg.audio.sfx_volume = box.querySelector('#psfx').value; await G.saveCfg(); if (CY.sound) CY.sound.apply(); U.renderClock(); U.soundIcon(anchor); };
       box.querySelectorAll('input').forEach(i => { i.oninput = save; i.onchange = save; });
-    });
+    }, below);
   };
   /* 时间：二十四小时制或十二小时制，工作时段。钟面只到小时，不显示分钟；工作时段只选小时。十二小时制也看得懂，不依赖系统的区域设置 */
   U.is12h = () => ini.bool(G.cfg, 'ui', 'clock_12h');

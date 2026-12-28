@@ -9,8 +9,8 @@
   const PLACE = { home: [7.2, 5.6], cook: [6.6, 5.5], work: [4.9, 6.2], study: [4.9, 6.2], rest: [2.7, 6.0], self: [2.2, 7.2], play: [2.2, 7.2], door: [7.3, 7.5], lead: [5.1, 7.4] };
   const ICON = { home: '🧺', cook: '🍳', work: '💼', study: '📚', rest: '🛋️', self: '🌿', play: '⚽', baby: '🍼', night: '🌙', guest: '🚪', event: '❗' };
   const FX = { home: 'clean', cook: 'feed', rest: 'soothe', self: 'medicine', play: 'play', baby: 'feed', nappy: 'clean', soothe: 'soothe', pill: 'water', wound: 'medicine', meal: 'feed', wash: 'clean' };
-  let d3 = null, loading = false, home = {}, spell = {}, near = {}, idle = 0;   /* 3D 画面；家人待在哪；谁正临时做什么 */
-  let host = null, L = null, r = null, timer = null, prev = 0, paused = false, seen = 0, kept = 0, moved = 0, doneCb = null, pos = {}, notes = [];
+  let d3 = null, loading = false, home = {}, spell = {}, near = {}, idle = 0, lazing = null;   /* 3D 画面；家人待在哪；谁正临时做什么 */
+  let host = null, L = null, r = null, timer = null, prev = 0, paused = false, held = false, seen = 0, kept = 0, moved = 0, doneCb = null, pos = {}, notes = [], last = {};
 
   const x = p => esc(V.text(L, p));
   const T = () => V.rules().live;
@@ -18,7 +18,7 @@
   const $ = s => host.querySelector(s);
   /* 屋里有谁：你、家人，还有不会自己走动的宝宝或老人 */
   const cast = () => Object.keys(L.look.cast);
-  const figure = k => { const c = L.look.cast[k], look = L.look; return { species: { id: 'human' }, state: { mood: mood(k) }, person: { id: 'lv-' + L.id + '-' + k, age: c.age, pronoun: c.pronoun, appearance: { hair_color: c.hair, hair_style: c.pronoun === 'she' ? (c.age >= 60 ? 'bun' : 'long') : 'short', cloth: k === 'me' ? look.me : look.people[k] || '#a9b7c4' } } }; };   /* const-ok 造型 */
+  const figure = (k, l = L, m = mood(k)) => { const c = l.look.cast[k], look = l.look; return { species: { id: 'human' }, state: { mood: m }, person: { id: 'lv-' + l.id + '-' + k, age: c.age, pronoun: c.pronoun, appearance: { hair_color: c.hair, hair_style: c.pronoun === 'she' ? (c.age >= 60 ? 'bun' : 'long') : 'short', cloth: k === 'me' ? look.me : look.people[k] || '#a9b7c4' } } }; };   /* const-ok 造型 */
   const mood = k => { const c = V.rules().scale; return k === 'me' ? r.s.me / c.max : k in r.s.people ? r.s.people[k] / c.max : 0.6; };   /* const-ok 表情 */
   const nameOf = k => (k === 'me' ? esc(t('you')) : x(k in L.people ? `people.${k}.name` : `acts.${k}`));
   const label = act => (act[0] === '!' ? esc(t('sur.' + act.slice(1))) : x('acts.' + act));
@@ -27,18 +27,22 @@
   const careOf = act => (L.care || {})[act];
   const where = act => (act[0] === '!' ? 'door' : careOf(act) ? careOf(act).on : act in L.look.cast ? act : act in PLACE ? act : 'lead');
 
-  /* 换了内容才重写，原来有焦点的按钮重写以后还在焦点上 */
+  const same = (o, c) => { for (const q of c.attributes) if (o.getAttribute(q.name) !== q.value) o.setAttribute(q.name, q.value); for (const q of [...o.attributes]) if (q.name !== 'style' && !c.hasAttribute(q.name)) o.removeAttribute(q.name); };
+  /* 换了内容才动。按钮按 data-a 认：还在的那几个留着原来的元素，只改不同的地方，按下和松开之间重画也不会丢掉这一下。
+     有焦点的按钮没了，焦点给顶上来的那个 */
   const put = (n, html) => {
     if (n._h === html) return false;
-    const a = document.activeElement, key = a && n.contains(a) && a.dataset.a;
-    n._h = html; n.innerHTML = html;
-    if (key) { const b = [...n.querySelectorAll('[data-a]')].find(q => q.dataset.a === key); if (b) b.focus({ preventScroll: true }); }
+    n._h = html; const box = document.createElement('template'), was = document.activeElement, at = [...n.children].indexOf(was), old = new Map([...n.children].filter(c => c.dataset.a).map(c => [c.dataset.a, c])); box.innerHTML = html;
+    const next = [...box.content.childNodes].map(c => { const inner = c.innerHTML, o = c.dataset && old.get(c.dataset.a), use = o || c; if (o) { same(o, c); if (o._i !== inner) o.innerHTML = inner; } use._i = inner; return use; });
+    for (const c of [...n.childNodes]) if (!next.includes(c)) c.remove();
+    next.forEach((c, i) => { if (n.childNodes[i] !== c) n.insertBefore(c, n.childNodes[i] || null); });
+    if (at >= 0 && !n.contains(document.activeElement)) { const bs = [...n.querySelectorAll('button:not(:disabled)')], b = bs.includes(was) ? was : bs[Math.min(at, bs.length - 1)]; if (b) b.focus({ preventScroll: true }); }
     return true;
   };
   /* ---------- 3D 画面 ----------
      src/world3d/room.js 只管画，这里告诉它谁在做什么、几点了；气泡、名字、任务卡和 2D 用同一套 */
   const VIEWS = ['top', 'third', 'first'], VIEW_ICON = { top: '🏠', third: '🚶', first: '👁️' };
-  const cfg = k => CY.ini.get(G.cfg, 'ui', k);
+  const cfg = k => CY.ini.get(G.cfg, 'ui', k), setCfg = (k, v) => { G.cfg.ui = G.cfg.ui || {}; G.cfg.ui[k] = v; G.saveCfg(); };
   const want3d = l => !!l.look.d3 && cfg('story_view') !== '2d' && typeof WebGL2RenderingContext !== 'undefined' && location.protocol !== 'file:';
   const load3d = () => import(new URL('src/world3d/room.js?v=' + CY.meta.version, document.baseURI).href);
   const DO3 = { meal: 'cook', wash: 'home' };   /* 其余的动作名和 3D 里一样 */
@@ -47,15 +51,16 @@
   const pick = (list, n) => list[n % list.length];
   const look3 = (k, c = L.look.cast[k]) => ({ age: c.age, she: c.pronoun === 'she', hair: c.hair, top: c.top || (k === 'me' ? L.look.me : L.look.people[k] || '#a9b7c4'), apron: c.apron, skin: c.skin, bottom: c.bottom, hairStyle: c.style, wear: c.wear, start: k === 'me' ? 'lead' : (plan().home[k] || ['door'])[0] });   /* const-ok 造型 */
   /* 白天上班上学的不在家；喊了你，或你去找他，就在家 */
-  const isOut = (k, c) => { const o = (plan().out || {})[k]; return !!o && (o === 'visit' || (c.day < 5 && c.hour >= o[0] && c.hour < o[1])); };   /* const-ok 周一到周五 */
+  const isOut = (k, c) => V.isOut(L, k, c);
   const sync3 = () => {
-    const P = plan(), c = V.clock(L, r.t), night = c.fast && !c.away, asleep = night && !r.cur && !r.open.some(o => !L.care || o.kind === 'care'), tasks = {}, now = performance.now(), here = [], cur = r.cur;
+    const P = plan(), c = V.clock(L, r.t), night = c.fast && !c.away, asleep = night && !r.cur && !r.open.some(o => !L.care || o.kind === 'care'), tasks = {}, now = performance.now(), here = [], cur = r.cur, lazy = V.idling(L, r);
     const on = cur ? careOf(cur.act) ? careOf(cur.act).on : cur.act : null, withWho = cur && !careOf(cur.act) && kin().includes(cur.act) ? cur.act : null, way = withWho ? pick((P.with || {})[withWho] || ['sit'], Math.round(cur.from)) : null;
-    const work = act => (act[0] === '!' ? 'door' : P.do && P.do[act] ? pick(P.do[act], Math.round(cur.from)) : DO3[act] || act);
+    const work = act => (act[0] === '!' ? 'door' : P.do && P.do[act] ? pick(P.do[act], cur ? Math.round(cur.from) : c.day) : DO3[act] || act);
     if (r.out) tasks.me = { id: 'out', act: 'rest' };
     else if (cur) { tasks.me = { id: 'c' + cur.from, act: withWho ? (way === 'walk' ? 'escort' : 'with') : work(cur.act), hurry: true, face: on === 'baby' || kin().includes(on) ? on : null }; idle = now; }
     else if (asleep) tasks.me = { id: 'night' + c.day, act: P.night.me };
-    else if (now - idle > 1300) tasks.me = { id: 'idle' + idle, act: 'lead', face: r.open.some(o => where(o.act) === 'baby') ? 'baby' : null };   /* const-ok 毫秒，刚做完先站一会儿 */
+    else if (lazy) { const who = kin().includes(lazy), gone = who && isOut(lazy, c); tasks.me = { id: 'lazy' + lazy + c.day + gone, act: gone ? 'sofa' : who ? 'with' : work(lazy), face: who && !gone ? lazy : null }; idle = 0; }
+    else if (now - idle > 1300) { const call = [...r.open].sort((a, b) => a.until - b.until).map(o => where(o.act)).find(k => k === 'baby' || kin().includes(k)); tasks.me = { id: 'idle' + idle, act: 'lead', face: call || null }; }   /* const-ok 毫秒，刚做完先站一会儿；有人喊就站起来看过去 */
     if (!c.away || cur) here.push('me');
     for (const k of kin()) {
       const s = spell[k], called = r.open.some(o => where(o.act) === k) || on === k, busy = s && s.until > now; if (called || busy) near[k] = now + 5000; if (!isOut(k, c) || near[k] > now) here.push(k); else continue;   /* const-ok 毫秒，说完话再出门 */
@@ -89,8 +94,8 @@
     const people = Object.fromEntries(['me', ...kin()].map(k => [k, look3(k)])); for (const k of ['help', 'guest']) if (plan()[k]) people[k] = { ...look3(k, plan()[k]), start: 'door', gone: true };
     $('.stage').innerHTML = [...cast(), 'home', 'cook', 'work', 'door'].map(k => (k in L.look.cast
       ? `<div class="cx${k === 'me' ? ' lead' : ''}" data-k="${k}"><div class="fx"></div><div class="pops"><div class="slot"></div></div><div class="nm"></div></div>` : `<div class="cx lvplace" data-k="${k}"><div class="pops"><div class="slot"></div></div></div>`)).join('');
-    pos = Object.fromEntries(cast().map(k => [k, [0, 0]])); const c = $('canvas'); c.dataset.foot = window.innerWidth <= 480 ? 0 : 74;   /* const-ok 像素，被任务卡盖住的一条 */
-    d3 = mod.open(c, { cast: people, plan: plan().room, baby: 'baby' in L.look.cast && (L.look.cast.baby.age > 0.4 ? 'big' : 'small'), view: VIEWS.includes(cfg('story_camera')) ? cfg('story_camera') : 'top', onTap: tap3, onFrame: frame3 }); d3.pause(paused); views();
+    pos = Object.fromEntries(cast().map(k => [k, [0, 0]])); const c = $('canvas'); c.dataset.foot = small() ? 0 : 134;   /* const-ok 像素，被任务卡和时间轴盖住的一条 */
+    d3 = mod.open(c, { cast: people, plan: plan().room, baby: 'baby' in L.look.cast && (L.look.cast.baby.age > 0.4 ? 'big' : 'small'), view: VIEWS.includes(cfg('story_camera')) ? cfg('story_camera') : 'top', onTap: tap3, onFrame: frame3 }); d3.pause(paused || held); views();
   };
   const at = (n, g) => { const W = CY.world, q = W.project('home', g[0], g[1]); n.style.left = q.x / W.vw('home') * 100 + '%'; n.style.top = q.y / W.vh('home') * 100 + '%'; n.style.setProperty('--z', Math.round(q.y)); };   /* const-ok 百分比 */
   const move = (k, g) => {
@@ -108,17 +113,22 @@
     const ims = [...n.querySelectorAll('.body image')].map(q => parseFloat(q.getAttribute('y'))).filter(v => !isNaN(v)), top = n.querySelector('.body svg[data-top]');
     n.style.setProperty('--hd', Math.max(0, (ims.length ? Math.min(...ims) : top ? +top.dataset.top : 0) / 130).toFixed(3));   /* const-ok 画框高度 */
   };
-  const face = k => draw(k, k.length % 2 ? 'se' : 'sw', r.cur && k === 'me' && ['rest', 'work', 'study'].includes(r.cur.act) ? 'sit' : 'stand');   /* const-ok 左右各一半 */
+  const face = k => draw(k, k.length % 2 ? 'se' : 'sw', k === 'me' && ['rest', 'work', 'study'].includes(r.cur ? r.cur.act : lazing) ? 'sit' : 'stand');   /* const-ok 左右各一半 */
   /* 站到他左边或右边，屏幕上错开一个身位，不出房间 */
   const beside = g => (g[0] + 0.75 <= 7.6 && g[1] - 0.65 >= 4.9 ? [g[0] + 0.75, g[1] - 0.65] : [Math.max(0.7, g[0] - 0.75), Math.min(7.7, g[1] + 0.65)]);   /* const-ok 房间坐标 */
   const fx = (k, act) => { const n = $(`.cx[data-k="${k}"] .fx`); if (n) { n.innerHTML = U.fxMarkup(act, 'human'); clearTimeout(n._t); n._t = setTimeout(() => { n.innerHTML = ''; }, U.fxDuration); } };
 
-  /* 全在一个画框里：上面是时间和红线，中间是房间，左下是急需的，右下是安排好的，和平常日子同一个位置、同一种图标 */
-  const html = l => { const deep = want3d(l); return `<div class="lvframe${deep ? ' d3' : ''}"><div class="lvhead"><b class="lvwhen"></b><div class="lvday"><i></i></div><button data-a="pause" class="lvpause"></button></div>
+  /* 全在一个画框里：上面是时间和红线，中间是房间，下面是能做的事，最底下是时间轴 */
+  const html = l => { const deep = want3d(l); return `<div class="lvframe${deep ? ' d3' : ''}"><div class="lvhead"><b class="lvwhen"></b><div class="lvday"><i></i></div><div class="lvspeed" role="group"></div><button data-a="pause" class="lvpause"></button></div>
     <div class="lvmeters"></div>
-    <div class="room iso hasscene lvroom${deep ? ' d3' : ''}">${deep ? `<canvas aria-hidden="true"></canvas><p class="lvload">${esc(t('loading'))}</p><div class="lvviews" role="group" aria-label="${esc(t('view'))}"></div>` : ''}<div class="scene"></div><div class="stage"></div><div class="lvstop" hidden><button class="primary" data-a="pause"></button></div></div>
-    <div class="lvdock"><div class="lvacts"></div><div class="lvq care-queue" role="group" aria-label="${esc(CY.t('care.queue'))}"></div></div><div class="lvcardbox" aria-live="assertive"></div></div>
+    <div class="room iso hasscene lvroom${deep ? ' d3' : ''}">${deep ? `<canvas aria-hidden="true"></canvas><p class="lvload">${esc(t('loading'))}</p><div class="lvviews" role="group"></div>` : ''}<div class="scene"></div><div class="stage"></div><div class="lvstop" hidden><button class="primary" data-a="pause"></button></div></div>
+    <div class="lvdock"><div class="lvacts"></div></div><div class="lvcardbox" aria-live="assertive"></div>${axis.html()}</div>
     <div class="lvfeed" role="log" aria-live="polite"></div>`; };
+
+  /* 不随时间变的几处字，换语言时重写 */
+  const labels = () => { for (const [s, k] of [['.lvviews', 'level.view'], ['.lvspeed', 'set.story_speed'], ['.lvtl', 'level.axis']]) if ($(s)) $(s).setAttribute('aria-label', CY.t(k)); };
+  /* 快慢：各档的倍数在 YAML 里，选了哪档写进设置 */
+  const speeds = () => put($('.lvspeed'), V.speeds().map(k => { const name = CY.t('story_speed.' + k); return `<button data-a="speed,${k}" aria-pressed="${k === V.speedKey()}" aria-label="${esc(name)}" title="${esc(name + ' · ' + V.pace(L, k))}"><b>${V.speed(k)}×</b> <span>${esc(name)}</span></button>`; }).join(''));
 
   const build = () => {
     const W = CY.world, room = $('.lvroom'), f = U.camFrame(ZONE);
@@ -137,7 +147,7 @@
     const taken = [r.cur, ...r.q].filter(Boolean).map(c => c.item), by = {};
     for (const o of r.open) { let k = where(o.act); if (!$(`.cx[data-k="${k}"]`)) k = ['cook', 'home'].includes(k) ? 'home' : 'me'; (by[k] = by[k] || []).push(o); }
     const all = [...host.querySelectorAll('.cx')].map(n => { const list = (by[n.dataset.k] || []).sort((a, b) => a.until - b.until), o = list.find(q => !taken.includes(q.id)) || list[0]; return { n, list, o, going: !!o && taken.includes(o.id) }; });
-    const wide = window.innerWidth <= 480 ? 136 : 172, open = [], W = CY.world, box = $('.lvroom').getBoundingClientRect(), zoom = U.camFrame(ZONE).s * box.width / W.vw('home');   /* const-ok 气泡的宽，像素 */
+    const wide = small() ? 136 : 172, open = [], W = CY.world, box = $('.lvroom').getBoundingClientRect(), zoom = U.camFrame(ZONE).s * box.width / W.vw('home');   /* const-ok 气泡的宽，像素 */
     for (const q of all.filter(a => a.o && !a.going).sort((a, b) => a.o.until - b.o.until)) {
       const g = pos[q.n.dataset.k] || PLACE[q.n.dataset.k], c = d3 ? d3.at(q.n.dataset.k) : W.project('home', g[0], g[1]), X = Math.max(wide / 2, Math.min(box.width - wide / 2, d3 ? c.x : c.x * zoom - U.camFrame(ZONE).x * W.vw('home') * zoom)), Y = d3 ? c.y : c.y * zoom;
       q.full = open.every(e => Math.abs(e[0] - X) > wide || Math.abs(e[1] - Y) > 120); if (q.full) open.push([X, Y]);   /* const-ok 气泡加人的高，像素 */
@@ -174,24 +184,29 @@
       put(n, `<b>${nameOf(k)}</b> <span class="lvto ${to > now ? 'up' : to < now ? 'down' : ''}" title="${k === 'me' ? '' : esc(t(word, { name: V.text(L, `people.${k}.name`) }))}">${to > now ? '↑' : to < now ? '↓' : '·'}</span><div class="bar mood"><i style="width:${mood(k) * 100}%"></i></div>`);
     }
   };
-  const meters = z => put($('.lvmeters'), Object.keys(L.meters).map(m => {
-    const M = L.meters[m], n = Math.min(M.limit, M.type === 'streak' ? r.s.meters[m] : r.meters[m]), risk = M.type === 'streak' ? z.state.meters[m] >= M.limit : n >= M.limit - 1;
-    return `<div class="lvmeter${risk ? ' hot' : ''}"><span>${x(`meters.${m}.name`)}</span><span class="lvpips" role="img" aria-label="${U.lvNum(n)} / ${M.limit}">${Array.from({ length: M.limit }, (_, i) => `<i style="--f:${Math.max(0, Math.min(1, n - i)) * 100}%"></i>`).join('')}</span></div>`;
-  }).join(''));
+  /* 红线：上限几份就几格，按份连着填。平时不写数字，只剩最后一格时才写还能漏几次；刚涨的那一截闪一下 */
+  const meters = z => {
+    const now = performance.now(); let rang = false;
+    put($('.lvmeters'), Object.keys(L.meters).map(m => {
+      const q = V.risk(L, r, m, z), n = Math.min(q.limit, q.n), old = last[m]; if (old && n > old.n) Object.assign(old, { from: old.n, up: now }); if (old && q.hot && !old.hot) rang = true;
+      const o = last[m] = Object.assign(old || {}, { n, hot: q.hot }), up = o.up && now - o.up < 600, name = x(`meters.${m}.name`), cut = (v, i) => Math.max(0, Math.min(1, v - i)) * 100;   /* const-ok 毫秒，百分比 */
+      const word = !q.hot ? '' : q.type === 'streak' ? t('left_streak') : q.pay ? t('left_pay', { n: q.pay }) : t(q.type === 'debt' ? 'left_debt' : 'left_count', { n: q.left });
+      return `<div class="lvmeter ${q.type}${q.hot ? ' hot' : ''}${up ? ' up' : ''}"><span class="mn">${q.hot ? '⚠ ' : ''}${name}</span><span class="mb" role="img" aria-label="${name}${esc(t('comma'))}${U.lvNum(n)} / ${q.limit}">${Array.from({ length: q.limit }, (_, i) => `<i><b style="width:${cut(n, i)}%"></b>${up && cut(n, i) > cut(o.from, i) ? `<u style="left:${cut(o.from, i)}%;width:${cut(n, i) - cut(o.from, i)}%"></u>` : ''}</i>`).join('')}${q.type === 'streak' ? `<em>${esc(t('week_unit'))}</em>` : ''}</span>${word ? `<span class="mt">${esc(word)}</span>` : ''}</div>`;
+    }).join(''));
+    if (rang) { const f = $('.lvframe'); f.classList.remove('ring'); void f.offsetWidth; f.classList.add('ring'); }
+  };
   /* 攒着没做的有几件 */
   const owed = a => Object.keys(L.meters).filter(m => L.meters[m].from === a && L.meters[m].type === 'debt').reduce((s, m) => s + Math.ceil(r.meters[m] / V.part(L, m)), 0);
-  const icon = a => (a[0] === '!' ? sur(a.slice(1)).icon : careOf(a) ? careOf(a).icon : ICON[a] || (a in L.look.cast ? CY.avatar(figure(a)) : '🤝'));
+  /* 头像每画一次里面的编号都不同，同一张脸只画一次，不然每次比较都像是换了内容 */
+  const faces = new Map(), portrait = k => { const id = [L.id, k, mood(k), CY.figure].join('/'); if (!faces.has(id)) faces.set(id, CY.avatar(figure(k))); return faces.get(id); };
+  const small = () => window.innerWidth <= 480;   /* const-ok 与样式里的窄屏一致 */
+  const icon = a => (a[0] === '!' ? sur(a.slice(1)).icon : careOf(a) ? careOf(a).icon : ICON[a] || (a in L.look.cast ? portrait(a) : '🤝'));
+  const axis = U.levelLine({ $, put, icon, label, small, run: () => ({ L, r }), ready: () => !!host && !loading && !held, act: (a, args) => U.levelRoom.act(a, args) });
   /* 急需的：有人在喊、有账要补的是彩色，带件数；其余灰色，也能点，点了就算自己安排的 */
   const actions = () => {
-    const full = r.out || V.clock(L, r.t).away || r.q.length >= V.queueMax(L), taken = [r.cur, ...r.q].filter(Boolean).map(c => c.item), night = L.care && V.clock(L, r.t).fast, idle = a => (careOf(a) ? !r.open.some(o => o.act === a && !taken.includes(o.id)) : night && L.me.gain[a]);   /* 没到点的照护不用做，卡片先灰着 */
-    put($('.lvacts'), Object.keys(L.acts).map(a => { const n = r.open.filter(o => o.act === a).length + owed(a), who = a in L.look.cast; return `<button class="rcard ${n ? 'calling' : 'calm'}" data-a="act,${a}" title="${label(a)}"${full || idle(a) ? ' disabled' : ''}><span class="av">${icon(a)}</span><span class="rn">${label(a)}</span>${who ? `<span class="bar mood"><i style="width:${mood(a) * 100}%"></i></span>` : ''}${n ? `<b class="lvn">${n}</b>` : ''}</button>`; }).join('')
+    put($('.lvacts'), Object.keys(L.acts).map(a => { const n = r.open.filter(o => o.act === a).length + owed(a), who = a in L.look.cast; return `<button class="rcard ${n ? 'calling' : 'calm'}" data-a="act,${a}" title="${label(a)}"${V.canOrder(L, r, a) ? '' : ' disabled'}><span class="av">${icon(a)}</span><span class="rn">${label(a)}</span>${who ? `<span class="bar mood"><i style="width:${mood(a) * 100}%"></i></span>` : ''}${n ? `<b class="lvn">${n}</b>` : ''}</button>`; }).join('')
       + (L.help && r.w >= (L.help.from || 0) ? `<button class="lvhelp" data-a="ask"${V.canHelp(L, r) ? '' : ' disabled'}>🙋 ${x('help.label')}</button>` : ''));
-  };
-  /* 安排好的：最右边是正在做的，底色是进度；彩色是急需的，灰色是自己安排的；点一下取消，答应了的不能取消 */
-  const queue = () => {
-    put($('.lvq'), r.out ? `<p class="lvwarn">${x(r.out.text)}</p>` : !r.cur ? `<p class="mute">${esc(t(r.open.length ? 'waiting' : 'calm'))}</p>`
-      : [r.cur, ...r.q].map((c, i) => { const name = c.act[0] === '!' ? label(c.act) : `${label(c.act)}${c.sure ? '' : ' · ' + esc(t('drop'))}`; return `<button data-a="drop,${i - 1}"${c.sure ? ' disabled' : ''} class="${i ? '' : 'running'}${c.item || c.sure || owed(c.act) ? '' : ' forecast'}" title="${name}" aria-label="${name}">${icon(c.act)}</button>`; }).join(''));
-    const now = $('.lvq .running'); if (now) now.style.setProperty('--progress', Math.min(1, (r.t - r.cur.from) / (r.cur.until - r.cur.from)) * 100 + '%');   /* const-ok 百分比 */
+    for (const b of $('.lvacts').querySelectorAll('.rcard')) b.style.setProperty('--warm', V.warmth(L, r, b.dataset.a.slice(4)) * 100 + '%');   /* const-ok 去掉 act, 四个字；百分比 */
   };
   const card = () => {
     const c = r.card, box = $('.lvcardbox'); let h = '';
@@ -215,6 +230,7 @@
   const note = (s, warn) => { notes.unshift(`<p${warn ? ' class="lvwarn"' : ''}>${s}</p>`); notes.length = Math.min(notes.length, 4); };   /* const-ok 只留几行 */
   const NEWS = {
     call: () => CY.sound.sfx('ask'), card: () => CY.sound.sfx('event'), more: e => { note(x(`meters.${e.m}.ask.${e.line}`)); CY.sound.sfx('ask'); },
+    bump: e => note(t('bumped', { name: label(e.act) })), warm: e => { if (V.data.said.warm) return; V.data.said.warm = true; note(t('warm', { name: label(e.act) })); },
     worse: e => { note(esc(t('more', { name: V.text(L, `meters.${e.m}.name`), amount: t('amount', { n: Math.floor(r.meters[e.m]), unit: V.text(L, `meters.${e.m}.unit`) }) })), true); CY.sound.sfx('event'); },
     late: e => { note('⏰ ' + label(e.act), true); CY.sound.sfx('event'); }, cover: e => { if (d3) spell[e.who] = { id: 'v' + e.n, act: DO3[e.act] || e.act, until: performance.now() + 2600 }; if (e.who in pos) fx(e.who, FX[e.act] || 'hand'); },
     slip: e => { const a = L.meters[e.m].from; if (a in L.look.cast) note(esc(t('missed', { name: V.text(L, `acts.${a}`) }))); },
@@ -233,44 +249,65 @@
     const used = Object.values(pos), empty = SPOTS.filter(s => used.every(q => Math.hypot(q[0] - s[0], q[1] - s[1]) > 0.8));   /* const-ok 不站到别人身上 */
     if (empty.length) move(free[Math.floor(Math.random() * free.length)], empty[Math.floor(Math.random() * empty.length)]);
   };
-  const paint = () => { const z = V.settle(L, r); clock(); news(); names(z); meters(z); bubbles(); card(); actions(); queue(); if (d3) sync3(); };
+  const paint = () => { const z = V.settle(L, r); clock(); news(); speeds(); names(z); meters(z); bubbles(); card(); actions(); axis.paint(); if (d3) sync3(); else laze(); };
+  /* 2D 里没事时自己走过去坐下或拿起活，一有人喊就站起来 */
+  const laze = () => {
+    const a = V.idling(L, r); if (a === lazing) return; lazing = a; if (r.cur) return; const who = a in L.people;
+    if (a) move('me', who && !isOut(a, V.clock(L, r.t)) ? beside(pos[a]) : who ? PLACE.rest : PLACE[a] || PLACE.lead); else face('me');
+  };
   const keep = () => { if (r && !r.over) V.keep(L, r); };
   const beat = () => {
-    const now = performance.now(); let dt = Math.min(1, (now - prev) / 1000); prev = now;   /* const-ok 毫秒 */
-    if (paused || loading) return;
+    const now = performance.now(); let dt = Math.min(1, (now - prev) / 1000) * V.speed(); prev = now;   /* const-ok 毫秒 */
+    if (paused || held || loading) return;
     for (; dt > 0 && !r.over; dt -= STEP) V.tick(L, r, Math.min(STEP, dt));
     if (r.over) { const f = doneCb, w = r; U.levelRoom.stop(true); return f(w); }
     wander(); paint();
     if (r.t - kept > T().save) { kept = r.t; keep(); }
   };
-  const pause = on => { paused = on; prev = performance.now(); if (loading) return; if (d3) d3.pause(on); paint(); if (on) keep(); };
+  const pause = on => { paused = on; prev = performance.now(); if (loading) return; if (d3) d3.pause(on || held); paint(); if (on) keep(); };
 
   U.levelRoom = {
     html,
     start(body, level, run, hold, done) {
-      host = body; L = level; r = run; doneCb = done; paused = hold; notes = []; seen = hold ? r.uid : 0; kept = moved = r.t; prev = performance.now();
-      home = {}; spell = {}; near = {}; idle = 0; timer = setInterval(beat, STEP * 1000);   /* const-ok 毫秒 */
-      const begin = () => { loading = false; prev = performance.now(); paint(); keep(); }, flat = () => { d3 = null; for (const s of ['.lvframe', '.lvroom']) $(s).classList.remove('d3'); for (const s of ['canvas', '.lvload', '.lvviews']) if ($(s)) $(s).remove(); build(); begin(); };
+      host = body; L = level; r = run; doneCb = done; paused = hold; notes = []; last = {}; axis.wire(); seen = r.uid; kept = moved = r.t; prev = performance.now();
+      home = {}; spell = {}; near = {}; idle = 0; lazing = null; timer = setInterval(beat, STEP * 1000);   /* const-ok 毫秒 */
+      const begin = () => { loading = false; prev = performance.now(); labels(); paint(); keep(); }, flat = () => { d3 = null; for (const s of ['.lvframe', '.lvroom']) $(s).classList.remove('d3'); for (const s of ['canvas', '.lvload', '.lvviews']) if ($(s)) $(s).remove(); build(); begin(); };
       if (!want3d(L)) return flat();
       loading = true; const mine = body.firstElementChild; load3d().then(mod => { if (host !== body || body.firstElementChild !== mine) return; build3(mod); $('.lvload').remove(); begin(); }).catch(e => { console.warn('3D', e); if (host === body && body.firstElementChild === mine) flat(); });   /* 画不了 3D 就用原来的画面 */
     },
     /* 开头页就先把 3D 取来，开始时不用等 */
     warm(level) { if (want3d(level)) load3d().catch(() => {}); },
     turn() { if (d3) U.levelRoom.act('view', [VIEWS[(VIEWS.indexOf(d3.view) + 1) % VIEWS.length]]); },   /* 下一个视角 */
-    stop(over) { if (!host) return; clearInterval(timer); if (d3) d3.close(); d3 = null; if (!over && !loading) keep(); loading = false; host = r = null; },
+    /* 对话框盖在上面时停住，和玩家自己按的停一下各管各的 */
+    hold(on) { held = on; if (!host) return; prev = performance.now(); if (d3) d3.pause(paused || on); if (on && !loading) keep(); },
+    /* 设置里改了一项：换画面要重新搭房间，其余只重画，这一周都接着原来的 */
+    refresh(k) {
+      if (!host) return; const deep = $('.lvframe').classList.contains('d3');
+      if (k === 'story_view' && want3d(L) !== deep) { const [body, level, run, stopped, done, said] = [host, L, r, paused, doneCb, notes]; U.levelRoom.stop(); body.innerHTML = html(level); U.levelRoom.start(body, level, run, stopped, done); notes = said; return; }
+      if (loading) return; if (k === 'language') { notes = []; labels(); if (d3) views(); }
+      if (k === 'figure') cast().forEach(face);
+      paint();
+    },
+    stop(over) { if (!host) return; clearInterval(timer); axis.stop(); if (d3) d3.close(); d3 = null; if (!over && !loading) keep(); loading = false; host = r = null; },
     act(a, args) {
       if (!host) return;
-      if (a === 'view') { if (d3) { d3.setView(args[0]); G.cfg.ui = G.cfg.ui || {}; G.cfg.ui.story_camera = args[0]; G.saveCfg(); views(); } return; }
-      if (loading) return;
+      if (a === 'view') { if (d3) { d3.setView(args[0]); setCfg('story_camera', args[0]); views(); } return; }
+      if (a === 'speed') { setCfg('story_speed', args[0]); return speeds(); }
+      if (loading || held) return;
+      if (a === 'defs') return axis.choose();
+      if (a === 'def') { V.setDef(L, args[0]); axis.shut(); return paint(); }
       if (a === 'pause') return pause(!paused);
       if (paused) pause(false);
       if (a === 'call') { const o = r.open.find(q => q.id === +args[0]); if (o) V.order(L, r, o.act, o.id); }
       else if (a === 'act') V.order(L, r, args[0]);
-      else if (a === 'drop') V.cancel(L, r, +args[0]);
+      else if (axis.act(a, args)) { /* 时间轴自己做了 */ }
       else if (a === 'pick') V.choose(L, r, args[0]);
       else if (a === 'ask') V.askHelp(L, r);
       paint();
     },
+    esc: () => !!host && axis.esc(),
+    /* 开头页也用同一种图标 */
+    icon: (l, a) => ICON[a] || (a in l.look.cast ? CY.avatar(figure(a, l, 0.6)) : '🤝'),   /* const-ok 表情 */
     /* 点家人的身子也算去找他 */
     tap(ev) { const n = ev.target.closest('.cx[data-k]'); if (host && n && n.dataset.k in L.acts && !ev.target.closest('button')) U.levelRoom.act('act', [n.dataset.k]); },
   };

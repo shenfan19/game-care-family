@@ -17,6 +17,7 @@
     ['economy', 'work_hours', '09:00-18:00', '每天的工作时段，按昼夜时钟算'],
     ['ui', 'story_view', '3d', '故事关的画面：3d 立体，2d 原来的平面画面'],
     ['ui', 'story_camera', 'top', '3D 故事关的视角：top 俯视，third 跟随，first 第一人称'],
+    ['ui', 'story_speed', 'standard', '故事关走得多快：slow 慢，standard 标准，fast 快。各档的倍数在 templates/levels.yaml 的 live.speeds'],
     ['ui', 'house_view', 'rooms', '家里怎么看：rooms 每个区域一页的小场景；house 整座房子一张大图'],
     ['ui', 'clock_12h', 'false', '为 true 时界面上的时刻用十二小时制，默认二十四小时制'],
     ['ui', 'theme', 'auto', 'auto 跟随系统；light 浅色；dark 深色'],

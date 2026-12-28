@@ -1,17 +1,35 @@
 # Story levels
 
-"A Few Weeks in Another Home" is a set of short levels beside the everyday household. The title screen opens them. A level takes three or four weeks, and a week runs by itself in about ten minutes.
+"A Few Weeks in Another Home" is a set of short levels beside the everyday household. The title screen opens them. A level takes three or four weeks, and a week runs by itself in about ten minutes at the standard speed.
 
 ## A running week
 
 - The clock runs from Monday 7:00 to Sunday 23:00. An hour takes 5 seconds while the home is awake and 1 second at night, 23:00 to 7:00. A level may set `away`, the weekday hours the lead spends at school: they pass at the night pace and nothing can be lined up. Nobody calls at night, except in a level with real rates, or during `away`. The frame shows the day and the hour, with ⏩ while time runs fast.
+- The player picks a speed in the frame or in the settings: slow, standard or fast (`ui.story_speed`). The factors are `live.speeds`, 0.5, 1 and 2. The page multiplies the real seconds by the factor before it calls `V.tick`; the rules, their seconds and the saves do not know the speed. Calls and decisions therefore wait twice as long in real time at the slow speed and half as long at the fast one. `V.pace` gives the rate at the chosen speed.
 - `need`, `up`, `hold` and `limit` count in shares. One everyday call, visit or job is `live.part` of a share, a quarter. A meter with `whole: true` counts a full share each time, as dialysis three times a week does. Choices, nights, help and the family's own care count in full shares.
 - At the start of a week the game draws up who will call, when, and with which line. The draw is new every time. Somebody always calls within the first seconds.
-- A call shows over the person's head and waits for a limited time. Tapping it, the person or the card at the bottom left of the frame sends the lead over. Tasks sit inside the frame as in the everyday home: cards at the bottom left are coloured and counted when someone needs them and grey otherwise; icons at the bottom right are the tasks lined up, the running one at the far right with its progress, and a tap removes one. The lead does one thing at a time and can keep three more in mind.
+- A call shows over the person's head and waits for a limited time. Tapping it, the person or the card at the bottom left of the frame sends the lead over. Tasks sit inside the frame as in the everyday home: cards at the bottom left are coloured and counted when someone needs them and grey otherwise. The timeline under them holds what is lined up. A task with × in its corner is put down with a tap, and the call it answered stays open. A task with 🔒 was promised in a decision and cannot be put down or moved. The lead does one thing at a time and can keep three more in mind.
 - A call answered counts as time with that person. Visits without a call count for at most one share a week per person. A `count` call left alone adds its part to the limit; a wish left alone just passes. Work of the `debt` kind does not go away: it piles up until it is done.
 - Each week has its story decisions, on some weeks a night, and four to seven small surprises. A decision has a time limit, about half a minute by day or night, and time runs slowly while it is open. Left open, everyone who could have been let down is.
 - Asking for help is one button, open whenever the level allows it.
 - The week can be paused, and pauses by itself when the page is hidden.
+- Every page of a level has the settings and the sound at the top right, the same ones as in the everyday home. Time stops while a dialog is open and afterwards goes on as before; a week that was paused stays paused. Language, theme, figures and the 2D or 3D picture change at once and the running week goes on. Esc closes the dialog or the sound panel first and leaves the level only when neither is open.
+
+## The timeline
+
+- `level_line.js` draws it at the bottom of the frame. The running task is on the left; to the right are the next `live.line.hours` hours (`hours_small` on a narrow screen), scaled by seconds of the rules, so a night takes little room. Bands mark night, school and the time nobody can get up. Marks show only what the household would know: dates in the calendar, care with a clock time, and the deadline of each open call. Surprises are never shown.
+- `V.order` puts an answer to a call before the lead's own tasks, after what was promised and after earlier answers. When the list is full, the last of the lead's own tasks goes back; only a list full of calls and promises refuses. The lead's own task takes the first gap it fits in, else the end.
+- A drag calls `V.move` with a place in the order (`index`), a clock time (`at`), or both. `at` snaps to `live.line.snap` hours and is dropped when the gap before it is smaller than that. A task with `at` does not start earlier. An answer to a call cannot be put after its deadline, and nothing can be put past the end of the week.
+- `V.forecast` walks the list forward and gives each task its start and end, `late` (the call will be gone by then) and `over` (the week will).
+- By touch: tap puts down, a sideways drag moves, a vertical one scrolls the page, a long press opens Earlier, Later and Put down. Dragging out of the timeline puts the task down. A card can be dragged onto the timeline. By keyboard: ← and → change the order, with Shift by an hour, Delete or Enter puts down.
+
+## When nothing is on
+
+With empty hands and nobody calling for `live.idle.after` seconds in the daytime, the lead makes a start on the default task, chosen on the page before a week or at the left end of the timeline and kept per level in `defs`. `live.idle.first` lists what is offered first. A start fills at most `live.idle.keep` of the task, a quarter. It counts for nothing: no share, no debt paid, no energy. When the player lines the task up, the part already made is taken off its time. A call stops it at once and what was made is kept until the week ends. A person who is out during the day cannot be started on, nor can care with a due time.
+
+## Limits on the page
+
+Each limit is a bar with as many cells as the limit has shares. `count` cells are solid, `debt` cells hatched, `streak` limits are separate boxes, one per week. Numbers show only in the last cell: how many more misses, how many jobs to do before Sunday ends, or that a week ending like this fails (`V.risk`).
 
 ## Real rates
 
@@ -34,6 +52,10 @@ A level with a `look.d3` section, which all nine have, is drawn in 3D unless the
 - `guest.wear` dresses the time traveller from the shared pieces in `src/world3d/wear.js`: `collar`, `hat`, `beard`, `carry`, and the cut of the robe (`top`, `len`, `flare`, `sleeve`, `belt`, `front`). The hem follows the legs when the person walks or sits. Sources are in [traveller_dress.md](traveller_dress.md).
 - Two people never take the same seat: every act lists the places it can be done at, and the first free one is used.
 - Views: `top`, `third`, `first`, kept in `ui.story_camera`. Walls between the camera and the room are not drawn but still cast their shadow.
+
+## Drawing the page
+
+`level_room.js` paints ten times a second. `put` changes a part only when its text differs, and keeps every button that is still there, matched by `data-a`, so a press that spans a repaint still counts. What goes into `put` must be the same text for the same state: `CY.avatar` numbers its clip paths anew on every call, so portraits are drawn once per person, mood and figure and reused. Each task lined up has a number, `k`, which is saved with the week; `V.cancel` and `V.move` take it.
 
 ## State
 
@@ -60,6 +82,7 @@ Levels read nothing from the household and write nothing to it: no money, visito
 | `frontend/locales/level_ui.js` | interface text in nine languages |
 | `frontend/src/core/level.js` | rules and saving |
 | `frontend/src/ui/level_room.js` | the room while the week runs |
+| `frontend/src/ui/level_line.js` | the timeline and the row of default tasks |
 | `frontend/src/world3d/` | the 3D room, people and cameras |
 | `frontend/src/ui/level.js` | the pages, with the album |
 | `frontend/src/ui/title.js`, `frontend/assets/home.svg` | the title screen and its picture |

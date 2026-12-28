@@ -9,7 +9,7 @@
   /* ---------- 设置（齿轮） ---------- */
   const OPT = { 'play.backend_provider': ['builtin', 'lm', 'pack', 'http'], 'play.needs_source': ['builtin', 'backend'], 'time.daynight': ['auto', 'system', 'game'], 'ai.provider': ['none', 'openai_compat', 'mock'], 'ai.autonomy': ['text_only', 'suggest', 'bounded'] };
   /* 声音，时间倍率，时间模式，工作时段，时间制式都在角落按钮和日历菜单里，设置里不再重复 */
-  const SKIP = new Set(['audio.music_volume', 'audio.sfx_volume', 'audio.mute', 'economy.work_hours', 'ui.clock_12h', 'time.speed', 'time.mode', 'time.fast_speed', 'time.daynight', 'ui.theme', 'ui.language', 'ui.story_view', 'ui.story_camera', 'ui.figure', 'ui.house_view', 'play.last_mode']);
+  const SKIP = new Set(['audio.music_volume', 'audio.sfx_volume', 'audio.mute', 'economy.work_hours', 'ui.clock_12h', 'time.speed', 'time.mode', 'time.fast_speed', 'time.daynight', 'ui.theme', 'ui.language', 'ui.story_view', 'ui.story_camera', 'ui.story_speed', 'ui.figure', 'ui.house_view', 'play.last_mode']);
   U.settingsDialog = function () {
     const leadAutoKey = 'play.lead_auto';
     /* AI、账号、后端、对外接口都在底部的高级设置里，默认折叠 */
@@ -37,6 +37,7 @@
       <div class="row">${esc(t('set.figure'))} ${sel('figure', CY.figuresAvailable(), CY.figuresAvailable().map(k => t('figure.' + k)), CY.figureOf(ini.get(G.cfg, 'ui', 'figure')))}</div>
       <div class="row">${esc(t('set.house_view'))} ${sel('house_view', ['rooms', 'house'], [t('house_view.rooms'), t('house_view.house')], ini.get(G.cfg, 'ui', 'house_view') === 'house' ? 'house' : 'rooms')}</div>
       <div class="row">${esc(t('set.story_view'))} ${sel('story_view', ['3d', '2d'], [t('story_view.3d'), t('story_view.2d')], ini.get(G.cfg, 'ui', 'story_view') === '2d' ? '2d' : '3d')}</div>
+      <div class="row">${esc(t('set.story_speed'))} ${sel('story_speed', CY.level.speeds(), CY.level.speeds().map(k => t('story_speed.' + k) + ' · ' + CY.level.pace(null, k)), CY.level.speedKey())}</div>
       <div class="sform">${form}</div>
       <h3>${esc(t('set.know'))} <span class="mute" style="font-weight:normal;font-size:12px">${esc(t('set.know_warn'))}</span></h3>
       <div class="row"><button id="dknow">${esc(t('set.know_open'))}</button><span class="mute">${esc(t('set.d_know_note'))}</span></div>
@@ -56,7 +57,8 @@
       <div class="row" style="justify-content:flex-end;margin-top:12px"><button id="scancel" class="primary">${esc(t('btn.close'))}</button></div>`, true);
     dlg.querySelectorAll('[data-ap]').forEach(el => el[el.tagName === 'SELECT' ? 'onchange' : 'onclick'] = async () => {
       const k = el.dataset.ap; G.cfg.ui = G.cfg.ui || {}; G.cfg.ui[k] = el.tagName === 'SELECT' ? el.value : el.dataset.v;
-      await G.saveCfg(); U.applyTheme(); if (k === 'language') U.applyLang(); if (k === 'figure') U.afterPeopleChange(); if (k === 'house_view') { U.viewPlace = 'home'; U.renderRoom(true); } U.settingsDialog();
+      await G.saveCfg(); U.applyTheme(); const spoken = k === 'language' && U.applyLang(); if (k === 'figure') U.afterPeopleChange(); if (k === 'house_view') { U.viewPlace = 'home'; U.renderRoom(true); } if (dlg.isConnected) { const top = dlg.scrollTop, box = U.settingsDialog(); box.scrollTop = top; box.querySelector(`[data-ap="${k}"]`).focus({ preventScroll: true }); }   /* 存的时候已经关掉的不再打开 */
+      await spoken; U.refreshLevels(k);   /* 从故事关里打开的，那一页跟着换 */
     });
     dlg.querySelector('#scancel').onclick = U.closeDialog;
     /* 改了就生效，不用另外保存 */
@@ -68,10 +70,11 @@
     const dsv = dlg.querySelector('#dsave'); if (dsv) dsv.onclick = () => U.saveDialog();
     const ac = dlg.querySelector('#dacct'); if (ac) ac.onclick = () => U.accountDialog();
     dlg.querySelector('#dfolder').onclick = async () => {
-      try { const had = await store.chooseFolder(); await G.load(); U.closeDialog(); U.afterPeopleChange(); alert(t(had ? 'set.folder_had' : 'set.folder_copied')); } catch (e) { alert(e.message); }
+      try { const had = await store.chooseFolder(); await G.load(); await U.reloadLevels(); U.closeDialog(); U.afterPeopleChange(); alert(t(had ? 'set.folder_had' : 'set.folder_copied')); } catch (e) { alert(e.message); }
     };
     dlg.querySelector('#dwipe').onclick = () => U.wipeDialog();
     dlg.querySelector('#dknow').onclick = () => U.knowledgeDialog();
+    return dlg;
   };
 
   /* 删除全部本地数据：先建议下载存档，再要求明确确认 */
@@ -83,7 +86,7 @@
     const wsv = dlg.querySelector('#wsave'); if (wsv) wsv.onclick = async () => { G.save(true); await new Promise(r => setTimeout(r, 200)); const s = await A.exportSave(); A.saveBlob(s.blob, s.name); };
     dlg.querySelector('#wsure').onchange = e => { dlg.querySelector('#wgo').disabled = !e.target.checked; };
     dlg.querySelector('#wno').onclick = U.closeDialog;
-    dlg.querySelector('#wgo').onclick = async () => { G.stop(); await store.wipe(); location.reload(); };
+    dlg.querySelector('#wgo').onclick = async () => { G.stop(); U.levelRoom.stop(true); await store.wipe(); location.reload(); };
   };
 
   /* ---------- 存档与下载 ---------- */

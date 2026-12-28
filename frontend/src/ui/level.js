@@ -78,8 +78,8 @@
         out.push(V.text(L, 'me.say.' + V.band(s.me)));
       }
       return `<p class="mute">${x('title')} · ${x('who')}</p>${r ? `<h2>${esc(t('week_done', { n: w }))}</h2><div class="card">${out.map(p => `<p>${esc(p)}</p>`).join('')}</div>${tally(r)}` : ''}
-        <h1>${esc(t('week_n', { n: w + 1 }))} · ${x(P + 'title')}</h1><p>${x(P + 'text')}</p>${w ? '' : `<p>${esc(t('how'))}</p>${L.care ? `<p>${esc(t('how_care'))}</p>` : ''}`}
-        <div class="card">${meters().map(k => `<div class="lvline"><span>${x(`meters.${k}.name`)}</span><b>${amount(k, U.lvNum(s.meters[k]) + ' / ' + L.meters[k].limit)}</b></div>`).join('')}<p class="mute">${esc(t('limits_note'))}</p></div>${big('go', t('go'), true)}`;
+        <h1>${esc(t('week_n', { n: w + 1 }))} · ${x(P + 'title')}</h1><p>${x(P + 'text')}</p>${w ? '' : `<p>${esc(t('how'))}</p><p>${esc(t('how_axis'))}</p>${L.care ? `<p>${esc(t('how_care'))}</p>` : ''}`}
+        <div class="card">${meters().map(k => `<div class="lvline"><span>${x(`meters.${k}.name`)}</span><b>${amount(k, U.lvNum(s.meters[k]) + ' / ' + L.meters[k].limit)}</b></div>`).join('')}<p class="mute">${esc(t('limits_note'))}</p></div><h2>${esc(t('idle_h'))}</h2><div class="lvidle" role="group" aria-label="${esc(t('idle_h'))}">${U.lvIdle(L, a => U.levelRoom.icon(L, a))}</div><p class="mute">${esc(t('idle_note'))}</p>${big('go', t('go'), true)}`;
     },
     live: () => U.levelRoom.html(L),
     end() {
@@ -92,12 +92,19 @@
     },
   };
 
-  const draw = () => {
+  /* 顶上一条每页都有：回首页，设置和声音，和平常日子是同一个对话框、同一个小下拉 */
+  const shell = () => {
+    const gear = CY.t('hdr.settings'); el.setAttribute('aria-label', t('title'));
+    el.querySelector('.lvtop').innerHTML = `<button data-a="exit">← ${esc(t('back'))}</button><span class="lvtools"><button class="icon" data-a="settings" title="${esc(gear)}" aria-label="${esc(gear)}">⚙</button><button class="icon" data-a="sound" id="lvSound"></button></span>`;
+    U.soundIcon(el.querySelector('#lvSound'));
+  };
+  const draw = still => {
     const body = el.querySelector('.lvbody');
     body.innerHTML = PAGES[view]();
+    if (still) return;
     el.scrollTop = 0; const h = body.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
   };
-  const go = v => { U.levelRoom.stop(); view = v; el.classList.toggle('lvlive', v === 'live'); if (v === 'brief' && L) U.levelRoom.warm(L); draw(false); };
+  const go = v => { U.levelRoom.stop(); view = v; el.classList.toggle('lvlive', v === 'live'); if (v === 'brief' && L) U.levelRoom.warm(L); draw(); };
   const live = (r, paused) => { go('live'); U.levelRoom.start(el.querySelector('.lvbody'), L, r, paused, done => { last = Object.assign(V.close(L, done), { level: L.id }); go(last.end ? 'end' : 'brief'); }); };
   const ACTS = {
     home: () => go('home'),
@@ -107,15 +114,28 @@
     /* 停在半周的接着过，时间先停着；停在周头的先看这一周是什么事 */
     resume: () => { const u = V.run(L); if (u.now) live(u.now, true); else go('brief'); },
     go: () => { const u = V.run(L); live(V.start(L, u.state, u.week), false); },
+    def: a => { if (view === 'live') return U.levelRoom.act('def', [a]); V.setDef(L, a); draw(true); const b = el.querySelector(`[data-a="def,${a}"]`); if (b) b.focus({ preventScroll: true }); },
+    settings: () => U.settingsDialog(),
+    sound: () => U.soundPopover(el.querySelector('#lvSound'), true),
   };
-  U.closeLevels = () => { if (!el) return; U.levelRoom.stop(); el.remove(); el = null; document.body.classList.remove('lvopen'); U.titleInert(false); const b = document.querySelector(`#title [data-ti="${from}"]`) || opener; if (b) b.focus(); };
+  /* 对话框开着时故事关在它下面：时间停住，键盘只在对话框里；关掉以后和打开之前一样，原来就停着的还停着 */
+  U.levelsBehind = on => {
+    U.levelRoom.hold(on); if (!el) return;
+    const was = el.inert; el.inert = on;
+    if (on) { const c = document.querySelector('#modal select, #modal button, #modal input'); if (c) c.focus({ preventScroll: true }); } else if (was) el.querySelector('[data-a=settings]').focus({ preventScroll: true });
+  };
+  /* 在设置里改了一项：语言换字，时间在走的那一页接着原来的进度 */
+  U.refreshLevels = k => { if (!el) return; if (k === 'language') shell(); if (view === 'live') U.levelRoom.refresh(k); else draw(true); };
+  /* 换了数据文件夹：手上这一周属于原来那份，不能写进新的，回到选人家的一页 */
+  U.reloadLevels = async () => { if (!el) return; U.levelRoom.stop(true); await V.load(); last = null; go('home'); };
+  U.closeLevels = () => { if (!el) return; U.closePopover(); U.levelRoom.stop(); el.remove(); el = null; document.body.classList.remove('lvopen'); U.titleInert(false); const b = document.querySelector(`#title [data-ti="${from}"]`) || opener; if (b) b.focus(); };
   U.openLevels = async page => {
     if (el) return;
     from = page === 'album' ? 'album' : 'stories';
     opener = document.activeElement; U.closePopover && U.closePopover();
     await V.load();
-    el = document.createElement('div'); el.id = 'levels'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', t('title'));
-    el.innerHTML = `<div class="lvwrap"><div class="lvtop"><button data-a="exit">← ${esc(t('back'))}</button></div><div class="lvbody"></div></div>`;
+    el = document.createElement('div'); el.id = 'levels'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = `<div class="lvwrap"><div class="lvtop"></div><div class="lvbody"></div></div>`; shell();
     document.body.appendChild(el); document.body.classList.add('lvopen'); U.titleInert(true);
     el.addEventListener('click', ev => {
       const b = ev.target.closest('button[data-a]'); if (!b) return U.levelRoom.tap(ev); if (b.disabled) return;
@@ -126,11 +146,10 @@
     last = null; go(page === 'album' ? 'album' : 'home');
   };
   document.addEventListener('keydown', e => {
-    if (!el) return;
-    const m = document.getElementById('modal'); if (m && m.style.display !== 'none' && m.innerHTML) return;
-    if (e.key === 'Escape') { e.preventDefault(); U.closeLevels(); }
+    if (!el || e.defaultPrevented || U.dialogOpen()) return;   /* 对话框和小下拉先接 Esc，见 header.js */
+    if (e.key === 'Escape') { e.preventDefault(); if (!(view === 'live' && U.levelRoom.esc())) U.closeLevels(); }
     else if (e.key === 'p' && view === 'live') U.levelRoom.act('pause', []);
     else if (e.key === 'v' && view === 'live') U.levelRoom.turn();
-    else if (e.key === 'Tab') { const f = [...el.querySelectorAll('button:not(:disabled), a[href]')], i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
+    else if (e.key === 'Tab') { const f = [...el.querySelectorAll('button:not(:disabled), a[href], input')].filter(q => q.getClientRects().length), i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
   });
 })(globalThis.CY = globalThis.CY || {});
