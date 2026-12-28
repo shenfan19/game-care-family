@@ -14,6 +14,8 @@ const think = (L, r, how) => {
   }
   if (!how.silent && V.canHelp(L, r) && rnd() < .04) V.askHelp(L, r);
   if (r.cur || r.q.length) return;
+  /* 没人喊的时候，慢下来了就歇；快见底了，只有照护和红线在喊才不歇 */
+  if (V.tired(r) ? !r.open.some(o => o.kind === 'care' || o.kind === 'task') : V.slow(r) > 1 && !r.open.length) { const a = Object.keys(L.me.gain).find(k => V.canOrder(L, r, k)); if (a) { V.order(L, r, a); return; } }
   const list = r.open.map(o => [(o.kind === 'care' ? ({ feed: 9, nappy: 8, meal: 8, wash: 6, pill: 6, wound: 5 }[o.act] || 4) : o.kind === 'task' ? 8 : o.kind === 'wish' ? (r.n[o.p] < L.people[o.p].up ? 4 : .5) : 1) - (o.until - r.t) * .05, o.act, o.id]);
   for (const m in L.meters) if (L.meters[m].type === 'debt' && r.meters[m] > 0) list.push([(how.lean === m ? 7 : 2) + 7 * r.meters[m] / L.meters[m].limit, L.meters[m].from]);
   const me = V.settle(L, r).state.me; for (const a in L.me.gain) if (r.n[a] < L.me.gain[a]) list.push([L.care ? (V.clock(L, r.t).fast ? 0 : me < 2 ? 8.2 : me < 3 ? 5.5 : 3) : me < 2 ? 6.5 : me < 3 ? 4.2 : 1, a]);
@@ -129,6 +131,19 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
   const cl = Object.fromEntries(['slow', 'fast'].map(k => [k, realCall(k)])); ok(cl.slow[0] > cl.fast[0] * 2.5 && !cl.slow[2], '喊声等的时间没有跟着快慢变：' + JSON.stringify(cl));
   for (const l in I.names) { I.set(l); setSpeed('slow'); const slow = V.pace(L); setSpeed('fast'); const fast = V.pace(L); ok(slow.includes('10') && slow.includes('20') && /2[.,]5/.test(fast) && fast.includes('5') && V.pace(L, 'slow') === slow, l + ' 速率没有跟着档位：' + slow + ' / ' + fast); } I.set('zh-CN');
   setSpeed('没有这一档'); ok(V.speed() === 1 && V.speedKey() === dflt, '写错的档位没有回到默认'); const back = CY.ini.parse(CY.ini.stringify({ ui: { story_speed: 'slow' } })); ok(back.ui.story_speed === 'slow', '选的快慢没有存进设置'); G.cfg.ui = keptUi;
+  /* 体力：干活掉、歇着和睡觉回；低了一件事更久，歇着不变；见底就睡过去，手上的放下，答应了的不断；年纪大的上限低、回得慢、掉得快；半周存档带着走，坏的补回来 */
+  {
+    await V.load(); const P = T.pep, bare = (X, pep) => { const r = V.start(X, V.init(X), 0); r.plan = []; r.pep = pep; return r; }, run = (X, r, sec) => { for (let i = 0; i < sec * 10; i++) V.tick(X, r, .1); return r.pep; }, long = (X, r, a) => { V.order(X, r, a); return r.cur.until - r.cur.from; };
+    ok(run(L, (r => { V.order(L, r, 'son'); return r; })(bare(L, .6)), 5) < .6 && run(L, (r => { V.order(L, r, 'rest'); return r; })(bare(L, .4)), 5) > .4 + P.rest * .9, '干活不掉体力，或者歇着不回');
+    ok(near1(long(L, bare(L, .9), 'son'), T.take) && near1(long(L, bare(L, 0.0001), 'son') / T.take, 1 + P.slow.most * (1 - .0001 / P.slow.from)) && near1(long(L, bare(L, .1), 'rest'), T.take), '累了做事没有变慢，或者歇着也变慢了');
+    const w = bare(L, .001); V.order(L, w, 'son'); V.order(L, w, 'wife'); run(L, w, .5); ok(w.out && !w.cur && !w.q.length && w.log.some(e => e.kind === 'worn') && !V.canOrder(L, w, 'son'), '见底了还撑着'); run(L, w, P.worn.out); ok(!w.out && w.pep > .1, '睡了一觉没有醒，或者没有回');
+    const s = bare(L, .001); s.plan = [{ at: 0, kind: 'event', i: 0 }]; V.tick(L, s, .1); V.choose(L, s, '0'); s.pep = .001; run(L, s, 1); ok(s.cur && s.cur.sure && !s.out, '答应了的事断在半路');
+    const young = V.get('solo'), old = V.get('cared'), sleep = X => { const r = bare(X, .1); r.t = V.at(X, 0, T.day[1]); r.nap = { day: 0, bad: false }; return run(X, r, 6) - .1; };
+    ok(V.pepTop(old, V.init(old)) < V.pepTop(young, V.init(young)) && sleep(old) < sleep(young) * .8 && sleep(old) > 0 && V.sleepsBadly(old) && !V.sleepsBadly(young), '上了年纪没有睡得浅、上限低');
+    const bad = bare(old, .1), good = bare(old, .1); for (const [r, b] of [[bad, true], [good, false]]) { r.t = V.at(old, 0, T.day[1]); r.nap = { day: 0, bad: b }; run(old, r, 6); } ok(bad.pep < good.pep, '没睡好和睡好了一样');
+    ok(P.ages.every((q, i, A) => !i || (q.age > A[i - 1].age && q.top <= A[i - 1].top && q.sleep <= A[i - 1].sleep && q.work >= A[i - 1].work && q.bad >= A[i - 1].bad)), '年纪表不是一路往下');
+    await V.begin(L); const h = V.start(L, V.init(L), 0); run(L, h, 30); await V.keep(L, h); const kept = h.pep; await V.load(); ok(near1(V.run(L).now.pep, kept), '体力没有存住'); V.data.live[L.id].now.pep = 'x'; ok(near1(V.run(L).now.pep, V.pepTop(L, V.init(L))), '坏的体力没有补回'); delete V.data.live[L.id].now.pep; ok(V.run(L).now && V.run(L).now.pep > 0, '没有体力的旧存档打不开'); delete V.data.live[L.id]; await V.save();
+  }
   /* 取消：手上的和排着的都能放下，后面的顶上来；放下的喊声还在，还能再应；答应了的放不下 */
   const dr = V.start(L, base, 1); dr.plan = []; dr.open = [{ kind: 'wish', p: 'son', line: 0, act: 'son', id: 900, life: 20, until: 20 }];
   V.order(L, dr, 'son', 900); V.order(L, dr, 'rest'); V.order(L, dr, 'wife'); const second = dr.q[1]; V.cancel(L, dr, dr.q[0].k); ok(dr.q.length === 1 && dr.q[0] === second && dr.cur.act === 'son', '排着的放不下'); V.cancel(L, dr, dr.cur.k);

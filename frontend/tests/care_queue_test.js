@@ -47,6 +47,7 @@ const { CY, G, ctx } = require('./harness');
   const before = grandpa.state.needs.thirst;
   const careCount = grandpa.story.care_total;
   assert.ok(before < 0.3);
+  G.setNeed(G.protagonist(), 'rest', 0);   // rested: a tired lead takes longer
   assert.ok(G.queueCare(grandpa.id, 'water'));
   assert.ok(G.queueCare(grandpa.id, 'water'));
   assert.ok(G.queueCare(grandpa.id, 'chat'));

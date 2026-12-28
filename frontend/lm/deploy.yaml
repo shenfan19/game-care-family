@@ -24,6 +24,7 @@ slots:
     - games/care/people/parkinson_mild
     - games/care/people/paternal_grandpa
     - games/care/people/stage_child
+    - games/care/people/stage_elder
     - games/care/people/stage_infant
     - games/care/people/stage_toddler
     - games/care/people/stroke_advanced

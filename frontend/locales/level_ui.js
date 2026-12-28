@@ -2,6 +2,14 @@
 (function (CY) {
   const r = CY.i18n.register;
   r('zh-CN', {
+    'level.pep': "体力",
+    'level.pep_slow': "做事慢了 {n}",
+    'level.pep_low': "慢了 {n}，歇一歇",
+    'level.worn': "你坐下来，没撑住，睡着了。",
+    'level.badnight': "你天没亮就醒了，再没睡着。",
+    'level.pep_note': "体力低了，做什么都慢；歇着和睡觉能补回来。",
+    'level.pep_old': "上了年纪，睡得浅，力气也回得慢。",
+    'corner.tired_tip': "你自己累了，现在上班只使得出 {n} 的力气。睡够了就回来。",
     'level.ill_h': "有人生病吗",
     'level.ill_none': "都好好的",
     'level.ill_note': "想让这一章难一点，可以选一个人病着过。几时要照顾，由身体模型按病情推出来。",
@@ -149,6 +157,14 @@
     'level.sur.cat': "窗台上来了一只猫。",
   });
   r('zh-TW', {
+    'level.pep': "體力",
+    'level.pep_slow': "做事慢了 {n}",
+    'level.pep_low': "慢了 {n}，歇一歇",
+    'level.worn': "你坐下來，沒撐住，睡著了。",
+    'level.badnight': "你天沒亮就醒了，再沒睡著。",
+    'level.pep_note': "體力低了，做什麼都慢；歇著和睡覺能補回來。",
+    'level.pep_old': "上了年紀，睡得淺，力氣也回得慢。",
+    'corner.tired_tip': "你自己累了，現在上班只使得出 {n} 的力氣。睡夠了就回來。",
     'level.ill_h': "有人生病嗎",
     'level.ill_none': "都好好的",
     'level.ill_note': "想讓這一章難一點，可以選一個人病著過。幾時要照顧，由身體模型按病情推出來。",
@@ -296,6 +312,14 @@
     'level.sur.cat': "窗台上來了一隻貓。",
   });
   r('en', {
+    'level.pep': "Strength",
+    'level.pep_slow': "{n} slower",
+    'level.pep_low': "{n} slower, take a rest",
+    'level.worn': "You sat down and dropped off to sleep.",
+    'level.badnight': "You woke before dawn and did not get back to sleep.",
+    'level.pep_note': "When your strength is low, everything takes longer. Rest and sleep bring it back.",
+    'level.pep_old': "At your age sleep is light, and strength comes back slowly.",
+    'corner.tired_tip': "You are tired, and work at {n} of your strength. Sleep brings it back.",
     'level.ill_h': "Is anybody ill?",
     'level.ill_none': "Everybody is well",
     'level.ill_note': "For a harder chapter, pick somebody to be ill. A body model works out when they need you.",
@@ -443,6 +467,14 @@
     'level.sur.cat': "A cat has come to the windowsill.",
   });
   r('fr', {
+    'level.pep': "Forces",
+    'level.pep_slow': "{n} plus lent",
+    'level.pep_low': "{n} plus lent, reposez-vous",
+    'level.worn': "Vous vous êtes assis un instant et le sommeil vous a pris.",
+    'level.badnight': "Vous vous êtes réveillé avant l’aube, sans retrouver le sommeil.",
+    'level.pep_note': "Quand les forces baissent, tout prend plus de temps. Le repos et le sommeil les rendent.",
+    'level.pep_old': "À votre âge, le sommeil est léger et les forces reviennent lentement.",
+    'corner.tired_tip': "La fatigue est là : vous travaillez à {n} de vos forces. Le sommeil les rend.",
     'level.ill_h': "Quelqu'un est malade ?",
     'level.ill_none': "Tout le monde va bien",
     'level.ill_note': "Pour un chapitre plus difficile, choisissez une personne malade. Un modèle du corps calcule quand elle a besoin de vous.",
@@ -590,6 +622,14 @@
     'level.sur.cat': "Un chat est venu sur le rebord de la fenêtre.",
   });
   r('es', {
+    'level.pep': "Fuerzas",
+    'level.pep_slow': "{n} más lento",
+    'level.pep_low': "{n} más lento, descansa",
+    'level.worn': "Te sentaste un momento y te venció el sueño.",
+    'level.badnight': "Te despertaste antes del alba y ya no volviste a dormir.",
+    'level.pep_note': "Con pocas fuerzas, todo lleva más tiempo. El descanso y el sueño las devuelven.",
+    'level.pep_old': "A tu edad el sueño es ligero y las fuerzas vuelven despacio.",
+    'corner.tired_tip': "Tienes cansancio y trabajas al {n} de tus fuerzas. El sueño las devuelve.",
     'level.ill_h': "¿Hay alguien enfermo?",
     'level.ill_none': "Todos están bien",
     'level.ill_note': "Para un capítulo más difícil, elige a una persona enferma. Un modelo del cuerpo calcula cuándo te necesita.",
@@ -737,6 +777,14 @@
     'level.sur.cat': "Un gato ha venido al alféizar.",
   });
   r('de', {
+    'level.pep': "Kraft",
+    'level.pep_slow': "{n} langsamer",
+    'level.pep_low': "{n} langsamer, ruh dich aus",
+    'level.worn': "Du hast dich hingesetzt und bist eingeschlafen.",
+    'level.badnight': "Du bist vor dem Morgengrauen aufgewacht und nicht wieder eingeschlafen.",
+    'level.pep_note': "Mit wenig Kraft dauert alles länger. Ruhe und Schlaf bringen sie zurück.",
+    'level.pep_old': "In deinem Alter ist der Schlaf leicht, und die Kraft kommt langsam zurück.",
+    'corner.tired_tip': "Du bist müde und arbeitest mit {n} deiner Kraft. Schlaf bringt sie zurück.",
     'level.ill_h': "Ist jemand krank?",
     'level.ill_none': "Allen geht es gut",
     'level.ill_note': "Für ein schwereres Kapitel wähle jemanden, der krank ist. Ein Körpermodell berechnet, wann du gebraucht wirst.",
@@ -884,6 +932,14 @@
     'level.sur.cat': "Eine Katze sitzt auf dem Fensterbrett.",
   });
   r('ja', {
+    'level.pep': "体力",
+    'level.pep_slow': "{n}遅くなっています",
+    'level.pep_low': "{n}遅い。ひと休みを",
+    'level.worn': "腰を下ろしたまま、眠ってしまいました。",
+    'level.badnight': "夜明け前に目が覚めて、もう眠れませんでした。",
+    'level.pep_note': "体力が減ると、何をするにも時間がかかります。休むか眠ると戻ります。",
+    'level.pep_old': "年を重ねて眠りが浅く、体力の戻りもゆっくりです。",
+    'corner.tired_tip': "疲れていて、仕事に出せる力は{n}です。眠れば戻ります。",
     'level.ill_h': "だれか病気？",
     'level.ill_none': "みんな元気",
     'level.ill_note': "少し難しくしたいときは、病気の人を一人選べます。いつ手が要るかは、体のモデルが病状から計算します。",
@@ -1031,6 +1087,14 @@
     'level.sur.cat': "窓辺に猫が来た。",
   });
   r('ko', {
+    'level.pep': "체력",
+    'level.pep_slow': "{n} 느려짐",
+    'level.pep_low': "{n} 느려짐, 좀 쉬세요",
+    'level.worn': "앉은 채로 그만 잠들었습니다.",
+    'level.badnight': "동트기 전에 깨어 다시 잠들지 못했습니다.",
+    'level.pep_note': "체력이 낮으면 무엇을 해도 오래 걸립니다. 쉬거나 자면 돌아옵니다.",
+    'level.pep_old': "나이가 들어 잠이 얕고 체력도 천천히 돌아옵니다.",
+    'corner.tired_tip': "피곤해서 지금은 힘의 {n}만 내어 일합니다. 자고 나면 돌아옵니다.",
     'level.ill_h': "아픈 사람이 있나요?",
     'level.ill_none': "모두 건강해요",
     'level.ill_note': "조금 어렵게 하려면 아픈 사람을 한 명 고르세요. 언제 돌봐야 하는지는 몸 모델이 병세에 따라 계산합니다.",
@@ -1178,6 +1242,14 @@
     'level.sur.cat': "창가에 고양이가 왔습니다.",
   });
   r('ru', {
+    'level.pep': "Силы",
+    'level.pep_slow': "медленнее на {n}",
+    'level.pep_low': "медленнее на {n}, пора отдохнуть",
+    'level.worn': "Вы присели на минуту и уснули.",
+    'level.badnight': "Сон прервался до рассвета и больше не вернулся.",
+    'level.pep_note': "Когда сил мало, всё занимает больше времени. Их возвращают отдых и сон.",
+    'level.pep_old': "С возрастом сон чуткий, и силы возвращаются медленно.",
+    'corner.tired_tip': "Сказывается усталость: на работе есть только {n} сил. Их вернёт сон.",
     'level.ill_h': "Кто-нибудь болеет?",
     'level.ill_none': "Все здоровы",
     'level.ill_note': "Чтобы глава была труднее, выберите, кто болеет. Модель тела рассчитывает, когда нужна ваша помощь.",

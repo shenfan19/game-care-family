@@ -805,6 +805,7 @@
   "parkinson_mild",
   "paternal_grandpa",
   "stage_child",
+  "stage_elder",
   "stage_infant",
   "stage_toddler",
   "stroke_advanced",
@@ -998,6 +999,10 @@
    "sha256": "851807837814619cc7ffd9e93f4d46def094364d0484ba0f6b85b6fd38ebbc11"
   },
   {
+   "path": "games/care/people/stage_elder",
+   "sha256": "44155543fc9198babae12f481da3ea9f780bff23dd84d9b89374f9e4e34c308b"
+  },
+  {
    "path": "games/care/people/stage_infant",
    "sha256": "2c7fea89308dca3e13361dd624dcceb065d4c0446cdd704bf3e9b654d68a794b"
   },
@@ -1014,7 +1019,7 @@
    "sha256": "aa03153bf75c8ed7cb79f1a15fb4fca38513693a323e8e6f600aeb32ce84d200"
   }
  ],
- "built_at": "2026-12-28T10:09:39+00:00",
+ "built_at": "2026-12-28T11:46:35+00:00",
  "checks": [
   {
    "name": "runs",
@@ -1137,6 +1142,11 @@
    "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
   },
   {
+   "name": "parity stage_elder",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
+  },
+  {
    "name": "parity stage_infant",
    "result": "pass",
    "detail": "lm-sim against the engine over a day, 390 variables, within 1e-06"
@@ -1158,5 +1168,5 @@
   }
  ],
  "status": "draft",
- "digest": "7de8daa0e0b9f388fa71504f0fcca4519ee4216e32d230e8de72e00d817d0255"
+ "digest": "ccf86f8851104aa5ce923cf660b835822ffd9d12d49f660c07e090389b956672"
 }

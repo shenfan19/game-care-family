@@ -151,6 +151,16 @@ Conditions are data. `quirks[].when` takes `from_week`, `person_max` and `helped
 
 After editing YAML run `node tools/build_config.js`.
 
+## Strength
+
+- `r.pep`, 0 to 1, is the lead's strength within a week; the 1 to 5 state is how the weeks add up. Rates are per hour of the level's clock in `live.pep`: a job, a care or a night up uses `work`, being with somebody `visit`; the acts in `me.gain` bring back `rest`, sleep `sleep`, and an hour with nothing on `sit`.
+- The most it can reach is `top.base` plus `top.step` for each point of the state at the start of the week, times `top` of the age. A week starts there.
+- Below `slow.from` everything except resting takes longer, up to `slow.most` more at 0. Below `warn` the page says so and the cards for resting light up.
+- At 0 the lead drops off for `worn.out` seconds, gets back `worn.back` an hour, and puts down what is in hand and lined up. Something promised is finished first.
+- `ages` gives, for the age in `look.cast.me`, the most strength, the return of sleep, the cost of work and the chance of a night that ends before dawn, which loses `bad_night` of the sleep. Lines between the ages are straight. In levels without real rates a night watch loses `watch` of the sleep for each point it costs.
+- The direction with age follows the National Institute on Aging, [Sleep and Older Adults](https://www.nia.nih.gov/health/sleep/sleep-and-older-adults), on sleep that is shorter, lighter and more often broken, and Fleg et al. 2005, [Circulation](https://pubmed.ncbi.nlm.nih.gov/16043637/), on aerobic capacity that falls faster with every decade. Every size is set for the game.
+- In the everyday home the tiredness of the LM body does this: above `game.vigor.from` care by the lead takes longer and work earns less, at most by `vigor.loss`. The preset `stage_elder` of the body tires sooner and gets less back from sleep.
+
 ## Illness
 
 On the opening page of a chapter the player can pick one person at home to be ill, which illness, and how severe. By default everybody is well. `config/templates/illness.yaml` lists the illnesses; `src/core/level_ill.js` holds the rules.

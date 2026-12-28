@@ -54,7 +54,7 @@
      谁挣：W.worker 认定的人（夫妻，家里没有夫妻时是主角自己），在工作时段，醒着，真的坐在办公桌前，不在医院，不在外出。不在岗就是零：睡觉，照顾别人，出门办事都不挣。
      专注：主角自己从 floor 爬到 1（坐下后从 20% 起，被叫走立刻回到 20% 重新爬，离开期间收入是零）；别的上班的人没人打断，按满额。
      老人另算退休金：每位老人是一个人坐满工作时段所挣的 30%，摊在 24 小时里，不用到书桌前，和谁是主角无关。
-     家庭效率和家人加成是全家共用的，对每个人的收入照乘。离线时按所有上班的人都在岗算。 */
+     家庭效率和家人加成是全家共用的，对每个人的收入照乘；自己累了只乘自己的，见 G.vigor。离线时按所有上班的人都在岗算。 */
   G.constGet('FOCUS', () => G.E('economy').focus);
   G.focus = () => (typeof G.world.focus === 'number' ? G.world.focus : G.FOCUS.floor);
   /* 走过 gmin 分钟，working 为真就爬升，否则掉回 floor；返回这段时间的平均专注，离线大步长也按线性积分，不会少算也不会多算 */
@@ -81,7 +81,7 @@
   G.incomeRate = () => {
     const lead = G.protagonist(), mul = G.efficiency() * G.householdBonus();
     let r = G.pensionPerHour() * G.pensioners().length;
-    for (const p of G.workers()) if (G.atPost(p)) r += G.WAGE * (p === lead ? G.focus() : 1) * mul;
+    for (const p of G.workers()) if (G.atPost(p)) r += G.WAGE * (p === lead ? G.focus() : 1) * mul * G.vigor(p);
     return r;
   };
   /* 每次时间推进：赚钱 */
@@ -91,7 +91,7 @@
     const mul = G.efficiency() * G.householdBonus();
     let k = G.focusStep(gmin, !!lead && G.workers().includes(lead) && G.atPost(lead, offline));   /* 主角的专注：在岗就爬，不在岗掉回 floor */
     G.world.money += G.pensionPerHour() * G.pensioners().length * hours;
-    for (const p of G.workers()) if (G.atPost(p, offline)) G.world.money += G.WAGE * hours * (p === lead ? k : 1) * mul;
+    for (const p of G.workers()) if (G.atPost(p, offline)) G.world.money += G.WAGE * hours * (p === lead ? k : 1) * mul * G.vigor(p);
     if (G.awayIncome) G.world.money += G.awayIncome(hours);
     if (G.tripTick) G.tripTick();
   };

@@ -35,6 +35,7 @@ Math.random = ctx.Math.random;
   check('爷爷用模型库人物主文件的值，糖尿病开关按他的病打开', v(gp.id).dm_sens === L.packs[body].people.paternal_grandpa.overrides.dm_sens && v(gp.id).has_diabetes === 1);
   check('妈妈没有病，三个病的开关都关着', v(mom.id).has_diabetes === 0 && v(mom.id).has_arthritis === 0 && v(mom.id).has_depress === 0);
   check('宝宝用婴儿的预设，饿得更快', v(baby.id).k_hunger === L.packs[body].people.stage_infant.overrides.k_hunger && v(baby.id).k_hunger > v(mom.id).k_hunger);
+  check('爷爷用老人的预设，睡一小时回得少', v(gp.id).rest_recover === L.packs[body].people.stage_elder.overrides.rest_recover && v(gp.id).rest_recover < v(mom.id).rest_recover);
   check('饥饿、口渴、困、测血糖都由小包驱动', ['hunger', 'thirst', 'rest'].every(n => CY.backend.isDriven(mom.id, n)) && CY.backend.isDriven(gp.id, 'sugar'));
   check('一天里需求有起落，始终在 0 到 1', sugar.concat(hunger).every(x => x >= 0 && x <= 1) && Math.max(...hunger) - Math.min(...hunger) > 0.01, `妈妈饥饿 ${Math.min(...hunger).toFixed(2)} 到 ${Math.max(...hunger).toFixed(2)}`);
   const sat0 = v(gp.id).satiety, glu0 = v(gp.id).dm_glucose;
@@ -47,6 +48,7 @@ Math.random = ctx.Math.random;
   delete gp.state.pack_measurements;
   const glucoseRows = () => CY.backend.readouts(gp.id);
   check('测量前小包血糖和平均值隐藏', glucoseRows().length === 2 && glucoseRows().every(r => r.value === null));
+  G.setNeed(mom, 'rest', 0);   /* 累了做事更久，这里看不累的时候 */
   check('能给爷爷排队测血糖', G.queueCare(gp.id, 'sugar'));
   for (let i = 0; i < 4; i++) { fake += 60000; G.advance(1, false); }
   check('测量完成前读数仍隐藏', glucoseRows().every(r => r.value === null));
@@ -69,7 +71,7 @@ Math.random = ctx.Math.random;
   G.canAutoAct = () => false;
   G.setClock(10 * 60);
   const hungry = [gp, mom].map(p => G.need(p, 'hunger'));
-  G.queueCare(gp.id, 'pet');
+  G.setNeed(mom, 'rest', 0); G.queueCare(gp.id, 'pet');
   G.advance(2, false);
   check('照护动作完成保留全家的小包需求驱动', !G.careQueue().length && [gp, mom].every(p => CY.backend.isDriven(p.id, 'hunger')));
   G.advance(1, false);
@@ -99,7 +101,7 @@ Math.random = ctx.Math.random;
     ['pork', 'fish', 'porridge'].map(k => k + ' ' + advice.scores[k][0].toFixed(1)).join('，'));
   check('试算之后爷爷的身体不变', JSON.stringify(core.variables(gp.id)) === before);
 
-  G.setProtagonist(gp.id);
+  G.setProtagonist(gp.id); G.setNeed(gp, 'rest', 0);
   check('主角能给自己排队测血糖', G.queueCare(gp.id, 'selfsugar'));
   G.advance(5, false);
   const selfMeasured = glucoseRows()[0].value;

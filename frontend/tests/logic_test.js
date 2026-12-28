@@ -1112,6 +1112,8 @@ const store_write_cfg = () => CY.store.write('settings.ini', CY.ini.stringify(G.
       G.setProtagonist(lead.id); const wk = W.worker(lead);
       check('上班的人白天去书房，中午去厨房，晚上去客厅，夜里去卧室', !wk || (W.routineRoom(lead, 10) === 'study' && W.routineRoom(lead, 12.5) === 'kitchen' && W.routineRoom(lead, 20) === 'living' && W.routineRoom(lead, 23) === (W.bedOf(lead) || { room: 'bedroom' }).room));
       G.setClock(10 * 60); check('白天主角默认在书桌前工作的房间', !wk || W.workRoom() === 'study');
+      const rest = G.need(lead, 'rest'), act = { min: 30 }; G.setNeed(lead, 'rest', 0.1); const fresh = [G.vigor(lead), G.leadMinutes(act)]; G.setNeed(lead, 'rest', 1); const spent = [G.vigor(lead), G.leadMinutes(act)]; G.setNeed(lead, 'rest', rest);
+      check('自己累了，上班和照顾人都使不出力气', fresh[0] === 1 && Math.abs(spent[0] - (1 - G.E('game').vigor.loss)) < 1e-9 && spent[1] > fresh[1], JSON.stringify([fresh, spent]));
       G.setClock(20 * 60); check('傍晚主角默认在客厅', W.workRoom() === 'living');
     }
     const pid0 = G.activePeople()[0].id; G.req[pid0] = { kind: 'ask', pid: pid0, text: 'q', answers: ['a'], since: Date.now(), deadline: Date.now() - 1 };

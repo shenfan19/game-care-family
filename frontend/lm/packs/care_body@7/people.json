@@ -226,6 +226,14 @@
   "seed": null,
   "source": "games/care/people/stage_child"
  },
+ "stage_elder": {
+  "overrides": {
+   "k_rest": 0.056,
+   "rest_recover": 0.085
+  },
+  "seed": null,
+  "source": "games/care/people/stage_elder"
+ },
  "stage_infant": {
   "overrides": {
    "k_hunger": 0.22,

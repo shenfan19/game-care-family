@@ -111,12 +111,12 @@
       /* 自己走到点的地方；手上有事时不走 */
       get idle() { const p = people.me; return !!p && !p.gone && !(S && S.busy); },
       stroll(to) { if (!life.idle) return; begin(people.me, { id: 'walk' + now, act: 'lead', to }); people.me.strolled = now + 20; },
-      /* 按着方向键走：dx dz 是方向，碰到墙和家具贴着滑过去 */
+      /* 按着方向键走：dx dz 是方向，碰到墙和家具贴着滑过去；大门外没有别的地方，走不出去 */
       walk(dx, dz, dt) {
         const p = people.me, l = Math.hypot(dx, dz); if (!l || !life.idle) return false;
         if (!p.free) { p.task = { id: 'free', act: 'lead' }; p.wait = null; p.key = 'free'; p.pose = 'stand'; p.hold = null; p.path = []; p.free = true; p.arrived = true; p.step = false; p.speed = 1.9; }
         p.strolled = now + 20; p.spot = { stand: [p.x, p.z], yaw: null }; if (p.settle > 0.001) return true;
-        p.seat = null; p.lie = false; const m = p.speed * dt, ux = dx / l, uz = dz / l, go = (x, z) => { if (!ways.free(x, z) && ways.free(p.x, p.z)) return false; const q = doors.find(o => o.open < 0.75 && ((n, a, b) => Math.abs(b) < o.w / 2 && n * a <= 0)(...(o.dir === 'x' ? [p.z - o.z, z - o.z, x - o.x] : [p.x - o.x, x - o.x, z - o.z]))); if (q) return false; const w = Math.hypot(x - p.x, z - p.z); p.x = x; p.z = z; p.gait += w; p.pushed = (p.pushed || 0) + w; return true; };
+        p.seat = null; p.lie = false; const m = p.speed * dt, ux = dx / l, uz = dz / l, go = (x, z) => { if (!ways.free(x, z) && ways.free(p.x, p.z)) return false; const q = doors.find(o => (o.kind === 'front' || o.open < 0.75) && ((n, a, b) => Math.abs(b) < o.w / 2 && n * a <= 0)(...(o.dir === 'x' ? [p.z - o.z, z - o.z, x - o.x] : [p.x - o.x, x - o.x, z - o.z]))); if (q) return false; const w = Math.hypot(x - p.x, z - p.z); p.x = x; p.z = z; p.gait += w; p.pushed = (p.pushed || 0) + w; return true; };
         p.yaw = turnTo(p.yaw, Math.atan2(ux, uz), Math.min(1, dt * 14));
         if (!go(p.x + ux * m, p.z + uz * m)) { const a = Math.abs(ux) >= Math.abs(uz); if (!(a ? go(p.x + ux * m, p.z) || go(p.x, p.z + uz * m) : go(p.x, p.z + uz * m) || go(p.x + ux * m, p.z))) { /* 正对着门框时往门中间让一点 */ const q = doors.find(o => Math.hypot(o.x - p.x, o.z - p.z) < 0.8); if (q) { const side = q.dir === 'x' ? Math.sign(q.x - p.x) * Math.min(m, Math.abs(q.x - p.x)) : Math.sign(q.z - p.z) * Math.min(m, Math.abs(q.z - p.z)); if (q.dir === 'x' && Math.abs(uz) > 0.6) go(p.x + side, p.z); else if (q.dir === 'z' && Math.abs(ux) > 0.6) go(p.x, p.z + side); } } }
         return true;

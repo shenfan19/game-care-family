@@ -1,4 +1,4 @@
-version: 14
+version: 15
 # 规则代码里的数都写在这里，改数不改代码。源头是这个 YAML，部署前 tools/build_config.js 把它打包成 templates_packed.js；
 # 读不到的键直接报错，代码里不给默认值，所以缺了哪一项一运行就知道。改了内容把 version 加一，旧存档才会更新。
 share:
@@ -127,6 +127,7 @@ game:
   class_defaults: { urgency: 1, self_care: 0.3, cry_at: 0.8, wake_at: 0.95, wake_except: [rest], self_care_cap: 0.98 }   # 类别里没写的字段用这些；wake_except 是过渡性的字段，以后要被觉醒驱动的睡眠机制取代，在那之前也可以留给临时的或特殊的机制，比如必须有人醒着看着婴儿
   need_rate_default: 0.05            # 需求没写速率时用
   action_min: { floor: 3, hold_default: 3, hold_factor: 3 }   # 动作没写 min 时：max(floor, (hold 或 hold_default) × hold_factor) 游戏分钟
+  vigor: { from: 0.72, loss: 0.5 }   # 疲倦过了 from，做事和上班的力气就往下掉，累到头剩一半；主角按住的时间也跟着变长
   actor_slow: { elder: 1.6 }         # 老人当主角，同一个动作要长按更久
   routine: { meal_jitter: 0.5, morning_bath_offset: 0.6, morning_bath_spread: 0.5 }
   rhythm_lead_hours: 0.3             # 饭点前多久开始饿
@@ -145,6 +146,7 @@ game:
   test_boost: 30                     # 测试档需求涨得快多少倍
   need_dynamics:
     rest_sleep_recovery: 0.12        # 睡着时疲倦每游戏小时恢复多少
+    rest_sleep_stage: { elder: 0.75 }   # 按年龄阶段再乘，没写的是 1：老人睡得浅，回得慢
     sleeping_growth: 0.4             # 睡着时其他需求涨的速度乘这个
     hospital_growth: 0.25            # 住院时需求涨的速度乘这个
     offline_cap: 0.7                 # 离线推进时需求最多涨到这里

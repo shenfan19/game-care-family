@@ -91,7 +91,7 @@
     },
     open() {
       const u = V.run(L), w = u.week, on = !u.fresh && (w || u.now);
-      return `<h1>${x('title')}</h1><p class="mute">${x('who')} · ${esc(t('hard.' + L.hard))} · ${esc(t(L.weeks.length === 1 ? 'one_week' : 'weeks', { n: L.weeks.length }))}<br>⏱ ${esc(V.pace(L))}</p><p>${x('intro')}</p>${V.recall(L).map(i => `<p>${x(`life.recall.${i}.text`)}</p>`).join('')}${L.gentle ? `<p>${esc(t('gentle'))}</p>` : ''}${fact()}${freq()}
+      return `<h1>${x('title')}</h1><p class="mute">${x('who')} · ${esc(t('hard.' + L.hard))} · ${esc(t(L.weeks.length === 1 ? 'one_week' : 'weeks', { n: L.weeks.length }))}<br>⏱ ${esc(V.pace(L))}</p><p>${x('intro')}</p>${V.recall(L).map(i => `<p>${x(`life.recall.${i}.text`)}</p>`).join('')}${L.gentle ? `<p>${esc(t('gentle'))}</p>` : ''}<p class="mute">🔋 ${esc(t('pep_note'))}${V.sleepsBadly(L) ? (/。$/.test(t('pep_note')) ? '' : ' ') + esc(t('pep_old')) : ''}</p>${fact()}${freq()}
         ${on ? (L.ill ? `<p>${esc(t('ill_now', { name: V.text(L, `people.${L.ill.who}.name`), ill: Q.text(L, `list.${L.ill.id}.name`) }))}</p>` : '') : illPick()}
         ${on ? big('resume', t('resume', { n: w + 1 }), true) + big('begin', t('restart')) : big('begin', t('start'), true)}${big('home', t('others'))}`;
     },

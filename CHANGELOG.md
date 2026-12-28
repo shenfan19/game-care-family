@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 1.14.0, 2026-12-28
+
+- 故事里你有了体力。干活、照顾人、夜里起来会用掉，歇着和睡觉能补回来。体力低了做什么都慢，见底就会坐下来睡过去，手上的事也放下了。最上面有一条体力，竖线是最多能回到哪；快撑不住时，能歇的卡片会亮起来。
+- 上了年纪以后体力的上限低，干活更费力，睡得浅，有时天没亮就醒，力气回得慢。
+- 「自己的家」也一样：熬夜、起夜太多，做事更久，上班挣得也少，睡够就回来。家里的老人累得快一点，睡一觉回得少一点。
+- 单身过到七十四岁那章，老同学不再一会儿是他一会儿是她；最轻的那一章不再催你；走到大门口不会再走出屋子。
+
+- In the stories you now have strength. Work, looking after others and getting up at night use it; rest and sleep bring it back. When it is low everything takes longer, and at nothing you drop off to sleep and let go of what you were doing. A bar at the top shows it, with a mark for the most it can reach, and the cards for resting light up when you need them.
+- With age the most you can have is lower, work takes more out of you, sleep is lighter and some nights end before dawn.
+- The same holds in Your Own Home: after too many broken nights things take longer and work earns less, until you have slept. Older people at home tire a little sooner and get less back from a night.
+- In the chapter at seventy-four, for somebody who lived single, the old classmate is always "he"; the lightest chapter no longer hurries you; and you can no longer walk out through the front door.
+
 ## 1.13.0, 2026-12-28
 
 - 故事关改成同一个人的一生：从十七岁到八十三岁，十七章。开局选男性或女性，路上回答喜欢上了谁、要不要孩子、再要一个吗，家里的人和走过的章节跟着变，随时能改。

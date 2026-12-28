@@ -177,11 +177,34 @@
   const upAtNight = (L, r) => !!(L.care || L.ill) && V.clock(L, r.t).fast && (!!r.cur && (L.care ? !L.me.gain[r.cur.act] : r.cur.act in illMinutes(L)) || r.open.some(o => o.kind === 'care' || o.kind === 'ill'));
   /* 写给玩家看的频率表 */
   V.freq = L => Object.keys(L.care || {}).map(k => { const K = L.care[k], [a, b] = K.per_day || [K.at.length, K.at.length]; return { k, n: a === b ? String(a) : a + '–' + b, min: K.minutes, guess: !!K.guess }; });
-  /* 一件事要多少秒：写了分钟数的按钟点换算，其余按统一的 take */
+  /* ---------- 体力 ----------
+     r.pep 从 0 到 1，只管这一周：干活、陪人、夜里起来用掉，歇着和睡觉补回。低了做什么都慢，见底就撑不住睡过去。
+     上限看开周时的状态和年纪；上了年纪上限低、睡得浅、干活更费力。r.nap 是今晚睡得怎样，每晚入睡时定一次 */
+  const byAge = L => {
+    const A = V.rules().live.pep.ages, n = L.look.cast.me.age, i = A.findIndex(q => q.age >= n); if (i === 0) return A[0]; if (i < 0) return A[A.length - 1];
+    const a = A[i - 1], b = A[i], k = (n - a.age) / (b.age - a.age), out = {}; for (const q in a) out[q] = a[q] + (b[q] - a[q]) * k; return out;
+  };
+  V.pepTop = (L, s) => { const P = V.rules().live.pep.top; return Math.min(1, P.base + P.step * s.me) * byAge(L).top; };
+  V.slow = r => { const P = V.rules().live.pep.slow; return 1 + P.most * Math.max(0, 1 - r.pep / P.from); };
+  V.sleepsBadly = L => byAge(L).bad > 0;
+  V.tired = r => r.pep < V.rules().live.pep.warn;
+  V.resting = (L, act) => act in L.me.gain;
+  const pepTick = (L, r, h0) => {
+    const P = V.rules().live.pep, h = abs(L, r.t) - h0, A = byAge(L), c = V.clock(L, r.t), night = c.fast && !c.away, top = V.pepTop(L, r.s), day = Math.floor((abs(L, r.t) - V.rules().live.day[1]) / 24); if (!(h > 0)) return;   /* const-ok 一天 24 小时 */
+    if (night && (!r.nap || r.nap.day !== day)) r.nap = { day, bad: V.rnd() < A.bad };
+    if (!night && r.nap && r.nap.bad && !r.nap.told) { r.nap.told = true; say(r, 'badnight', {}); }
+    const watch = L.care || !r.watch ? 0 : Math.max(0, L.nights[r.watch].me || 0) * P.watch, act = r.cur && r.cur.act;
+    const rate = r.out ? (r.out.text ? P.rest : P.worn.back) : act ? (V.resting(L, act) ? P.rest : -(act in L.people ? P.visit : P.work) * A.work)
+      : night ? (upAtNight(L, r) ? -P.work * A.work : P.sleep * A.sleep * Math.max(0, 1 - watch) * (r.nap.bad ? 1 - P.bad_night : 1)) : c.away ? -P.visit * A.work : P.sit;
+    r.pep = Math.max(0, Math.min(Math.max(top, r.pep), r.pep + rate * h));
+    if (r.pep > 0 || r.out || (r.cur && r.cur.sure)) return;
+    r.out = { until: r.t + P.worn.out, text: null }; r.cur = null; r.q = r.q.filter(o => o.sure); say(r, 'worn', {});
+  };
+  /* 一件事要多少秒：写了分钟数的按钟点换算，其余按统一的 take；体力低了要更久，歇着不会 */
   const takes = (L, r, act, o, t = r.t) => {
     const T = V.rules().live; if (act[0] === '!') return T.errand;
     const min = L.care && L.care[act] ? L.care[act].minutes : (L.minutes || {})[act];
-    return min ? tOf(L, abs(L, t) + min / 60) - t : (o && o.m && L.meters[o.m].take) || T.take;   /* const-ok 一小时 60 分钟 */
+    const slow = V.resting(L, act) ? 1 : V.slow(r); return min ? tOf(L, abs(L, t) + min * slow / 60) - t : ((o && o.m && L.meters[o.m].take) || T.take) * slow;   /* const-ok 一小时 60 分钟 */
   };
   V.queueMax = L => L.queue || V.rules().live.queue;
 
@@ -208,7 +231,7 @@
     if (calls) calls.at = Math.min(calls.at, between(T.first));
     if (L.care) careStart(L, r);
     if (L.ill) { r.ill = CY.levelIll.start(L, s); r.up = r.up || 0; CY.levelIll.step(L, r, r.ill.h); }
-    r.plan = plan.sort((a, b) => a.at - b.at);
+    r.plan = plan.sort((a, b) => a.at - b.at); r.pep = V.pepTop(L, s);
     return r;
   };
 
@@ -424,9 +447,10 @@
   /* 时间走 dt 秒。有事等你决定时走得慢；没决定完、答应的事没做完，这一周不结束 */
   V.tick = (L, r, dt) => {
     if (r.over) return;
-    const up = !r.card && upAtNight(L, r), was = up ? abs(L, r.t) : 0;
+    const h0 = abs(L, r.t), up = !r.card && upAtNight(L, r), was = up ? abs(L, r.t) : 0;
     r.t += dt * (r.card ? V.rules().live.slow * r.card.k : up ? drag(L, r) : 1);
     if (up) r.up += abs(L, r.t) - was;
+    pepTick(L, r, h0);
     if (r.card && r.card.until <= r.t) unanswered(L, r);
     if (r.out && r.out.until <= r.t) r.out = null;
     if (r.cur && r.cur.until <= r.t) finish(L, r);
@@ -472,6 +496,7 @@
     if (!r || !Array.isArray(r.q) || !Number.isFinite(r.uid) || !Number.isFinite(r.t)) return; const seen = new Set();
     for (const c of [r.cur, ...r.q]) if (c && typeof c === 'object') { if (!Number.isFinite(c.k) || seen.has(c.k)) c.k = ++r.uid; seen.add(c.k); if ('at' in c && !(c.at >= 0 && c.at < abs(L, V.length(L)))) delete c.at; }
     if (!(r.quiet >= 0)) delete r.quiet;
+    if (!(r.pep >= 0 && r.pep <= 1)) r.pep = goodState(L, r.s) ? V.pepTop(L, r.s) : 1; if (r.nap !== undefined && !Number.isFinite(obj(r.nap).day)) delete r.nap;
     if (r.warm !== undefined) { const w = obj(r.warm); r.warm = {}; for (const a of V.idleActs(L)) if (w[a] > 0) r.warm[a] = Math.min(w[a], warmMost(L, r, a)); }
   };
   /* 正在玩的一关走到哪了；规则改过、存档对不上时，这一周重来，局面也对不上就整关重来 */

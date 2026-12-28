@@ -77,7 +77,7 @@
       if (asks) { here.push('guest'); spell.guest = { until: now + 25000 }; tasks.guest = { id: 'g0', act: 'enter' }; }   /* const-ok 毫秒，来客坐一会儿再走 */
       else if (g && (g.until > now || (house.rooms.guest && r.host !== 'none'))) { here.push('guest'); const part = Math.floor(c.hour / 4) + c.day; tasks.guest = g.until > now || !night && part % 2 ? { id: 'g1', act: beside ? 'with' : 'table', face: r.host } : night ? { id: 'g2', act: 'guestbedlie' } : { id: 'g3' + part, act: pick(['guestbed', 'window', 'sofa', 'balcony'], part >> 1) }; }   /* const-ok 几个小时换一处 */
     }
-    const low = q => (q <= 2 ? -0.6 : 0), moods = { me: low(r.s.me) }; for (const k in L.people) moods[k] = low(r.s.people[k]);   /* const-ok 表情 */
+    const low = q => (q <= 2 ? -0.6 : 0), moods = { me: V.tired(r) ? low(0) : low(r.s.me) }; for (const k in L.people) moods[k] = low(r.s.people[k]);   /* const-ok 表情 */
     life.sync({ rate: V.speed(), hour: c.hour % 24, dark: asleep, crying: r.open.some(o => where(o.act) === 'baby'), busy: !!cur || asleep || !!r.out || c.away, meFace: tasks.me ? tasks.me.face : null, tasks, moods, here });   /* const-ok 一天 24 小时 */
   };
   const frame = () => {
@@ -240,10 +240,16 @@
       put(n, `<b>${nameOf(k)}</b> <span class="lvto ${to > now ? 'up' : to < now ? 'down' : ''}" title="${k === 'me' ? '' : esc(t(word, { name: V.text(L, `people.${k}.name`) }))}">${to > now ? '↑' : to < now ? '↓' : '·'}</span><div class="bar mood"><i style="width:${mood(k) * 100}%"></i></div>`); n.half = pic.deep ? n.offsetWidth / 2 : 0;
     }
   };
+  /* 体力：一条连着的，竖线是今天最多能回到哪；做事慢了写慢多少，快见底时提醒歇一歇 */
+  const pct = v => Math.round(v * 100) + '%';   /* const-ok 百分比 */
+  const strength = () => {
+    const slow = V.slow(r) - 1, tired = V.tired(r), word = r.out && !r.out.text ? t('worn') : tired ? t('pep_low', { n: pct(slow) }) : slow > 0 ? t('pep_slow', { n: pct(slow) }) : '';
+    return `<div class="lvmeter lvpep${tired ? ' hot' : ''}"><span class="mn">🔋 ${esc(t('pep'))}</span><span class="mb" role="img" aria-label="${esc(t('pep') + t('comma') + pct(r.pep))}"><i><b style="width:${pct(r.pep)}"></b><u style="left:${pct(V.pepTop(L, r.s))}"></u></i></span>${word ? `<span class="mt">${esc(word)}</span>` : ''}</div>`;
+  };
   /* 红线：上限几份就几格，按份连着填。平时不写数字，只剩最后一格时才写还能漏几次；刚涨的那一截闪一下 */
   const meters = z => {
     const now = performance.now(); let rang = false;
-    put($('.lvmeters'), Object.keys(L.meters).map(m => {
+    put($('.lvmeters'), strength() + Object.keys(L.meters).map(m => {
       const q = V.risk(L, r, m, z), n = Math.min(q.limit, q.n), old = last[m]; if (old && n > old.n) Object.assign(old, { from: old.n, up: now }); if (old && q.hot && !old.hot) rang = true;
       const o = last[m] = Object.assign(old || {}, { n, hot: q.hot }), up = o.up && now - o.up < 600, name = x(`meters.${m}.name`), cut = (v, i) => Math.max(0, Math.min(1, v - i)) * 100;   /* const-ok 毫秒，百分比 */
       const word = !q.hot ? '' : q.type === 'risk' ? Q.text(L, `list.${L.ill.id}.sign`) : q.type === 'streak' ? t('left_streak') : q.pay ? t('left_pay', { n: q.pay }) : t(q.type === 'debt' ? 'left_debt' : 'left_count', { n: q.left });
@@ -260,7 +266,7 @@
   const axis = U.levelLine({ $, put, icon, label, small, run: () => ({ L, r }), ready: () => !!host && !loading && !held, act: (a, args) => U.levelRoom.act(a, args) });
   /* 急需的：有人在喊、有账要补的是彩色，带件数；其余灰色，也能点，点了就算自己安排的 */
   const actions = () => {
-    put($('.lvacts'), Object.keys(L.acts).map(a => { const n = r.open.filter(o => o.act === a).length + owed(a), who = a in L.look.cast; return `<button class="rcard ${n ? 'calling' : 'calm'}" data-a="act,${a}" title="${label(a)}"${V.canOrder(L, r, a) ? '' : ' disabled'}><span class="av">${icon(a)}</span><span class="rn">${label(a)}</span>${who ? `<span class="bar mood"><i style="width:${mood(a) * 100}%"></i></span>` : ''}${n ? `<b class="lvn">${n}</b>` : ''}</button>`; }).join('')
+    put($('.lvacts'), Object.keys(L.acts).map(a => { const n = r.open.filter(o => o.act === a).length + owed(a), who = a in L.look.cast; return `<button class="rcard ${n || (V.tired(r) && V.resting(L, a)) ? 'calling' : 'calm'}" data-a="act,${a}" title="${label(a)}"${V.canOrder(L, r, a) ? '' : ' disabled'}><span class="av">${icon(a)}</span><span class="rn">${label(a)}</span>${who ? `<span class="bar mood"><i style="width:${mood(a) * 100}%"></i></span>` : ''}${n ? `<b class="lvn">${n}</b>` : ''}</button>`; }).join('')
       + (L.help && r.w >= (L.help.from || 0) ? `<button class="lvhelp" data-a="ask"${V.canHelp(L, r) ? '' : ' disabled'}>🙋 ${x('help.label')}</button>` : ''));
     for (const b of $('.lvacts').querySelectorAll('.rcard')) b.style.setProperty('--warm', V.warmth(L, r, b.dataset.a.slice(4)) * 100 + '%');   /* const-ok 去掉 act, 四个字；百分比 */
   };
@@ -290,6 +296,7 @@
     late: e => { note('⏰ ' + label(e.act), true); CY.sound.sfx('event'); }, cover: e => { spell[e.who] = { id: 'v' + e.n, act: DO3[e.act] || e.act, until: performance.now() + 2600 }; if (cast().includes(e.who)) fx(e.who, FX[e.act] || 'hand'); },
     slip: e => { if (L.gentle) return; const a = L.meters[e.m].from; if (a in L.look.cast) note(esc(t('missed', { name: V.text(L, `acts.${a}`) }))); },
     missed: e => { if (!L.gentle) note(esc(t('missed', { name: V.text(L, `people.${e.p}.name`) }))); }, passed: e => { if (sur(e.s).miss && !L.gentle) note(esc(t('passed'))); }, silent: () => note(esc(t('silent')), true),
+    worn: () => { note(esc(t('worn')), true); CY.sound.sfx('event'); }, badnight: () => note('🌙 ' + esc(t('badnight'))),
     lost: e => { note(x(e.text), true); }, help: e => { note(x('help.label')); const P = plan(); if (P.help_act) spell[L.help.who || 'help'] = { id: 'h' + e.n, act: P.help_act, until: performance.now() + 9000 }; },   /* const-ok 毫秒 */
     done: e => { const k = where(e.act), who = cast().includes(k) ? k : 'me'; fx(who, FX[e.act] || 'hand'); CY.sound.sfx('done'); },
     net: e => { note(x(`net.${e.i}.say`)); spell[e.from] = { id: 'n' + e.n, act: e.to ? 'with' : (plan().net || {})[e.i] || 'home', face: e.to, until: performance.now() + 5000 }; if (e.to) near[e.to] = performance.now() + 5000;   /* const-ok 毫秒 */

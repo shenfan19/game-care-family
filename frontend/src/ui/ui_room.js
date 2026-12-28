@@ -503,7 +503,7 @@
     layer.appendChild(label);
     const grid = doc().createElement('div'); grid.className = 'opgrid';
     acts.map(a => ({ a, urgent: U.actUrgent(p, a) })).sort((x, y) => (y.urgent ? 1 : 0) - (x.urgent ? 1 : 0)).forEach(({ a, urgent }) => {
-      const cost = U.fmtMinutes(G.actionDuration(a));
+      const cost = U.fmtMinutes(Math.round(G.leadMinutes(a)));
       const text = a.label + ' · ' + cost;
       const b = doc().createElement('button');
       b.className = 'ico ' + (urgent ? 'urgent' : 'calm');

@@ -79,7 +79,7 @@
     tm.onclick = e => { e.stopPropagation(); U.calendarDialog(); };
     const lead0 = G.protagonist(), rate = Math.round(G.incomeRate() * 10) / 10; mn.textContent = '💰 ' + Math.floor(G.world.money || 0); mn.title = t('corner.money_tip') + '\n' + t('corner.rate_tip', { n: rate });   /* 格子里只有钱数，每小时进账和怎么才赚得多放在悬停的说明里 */
     const fm = root.querySelector('#cornerFamily'), lead = G.protagonist();
-    if (fm) { const show = lead && CY.world && CY.world.worker(lead); fm.style.display = show ? '' : 'none'; if (show) { const e = Math.round(G.efficiency() * 100); fm.textContent = '🏠 ' + e + '%'; fm.title = t('corner.eff_tip', { n: e }); } }
+    if (fm) { const show = lead && CY.world && CY.world.worker(lead); fm.style.display = show ? '' : 'none'; if (show) { const e = Math.round(G.efficiency() * 100), v = Math.round(G.vigor(lead) * 100); fm.textContent = '🏠 ' + e + '%' + (v < 100 ? ' 🔋 ' + v + '%' : ''); fm.title = t('corner.eff_tip', { n: e }) + (v < 100 ? '\n' + t('corner.tired_tip', { n: v + '%' }) : '');   /* const-ok 百分比 */ } }
     mn.onclick = () => { if (G.module('shop')) U.shopDialog(); };
     for (const [id, k, fn] of [['cornerPeople', 'hdr.people_tip', () => U.peopleDialog()]]) {
       const b = root.querySelector('#' + id); if (b) { b.title = t(k); b.setAttribute('aria-label', t(k)); b.onclick = fn; }

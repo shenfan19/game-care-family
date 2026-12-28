@@ -64,6 +64,27 @@ live:
     gap: 0.5                 # least time between two calls for the same thing
     ask_night: 21            # hour on Monday when the family settles who gets up at night
     awake: 0.05              # what one hour awake at night costs the lead
+  # Strength within the week, 0 to 1. Jobs and visits use it up, rest and sleep bring it back; when it is low everything takes longer.
+  # Rates are per hour of the level's clock. Set for the game; only the direction with age has a source, see docs/levels.md.
+  pep:
+    top: { base: 0.7, step: 0.06 }   # the most there can be: base and a step for each point of the lead's state at the start of the week, times top of the age
+    work: 0.036       # a job, a care or a night up
+    visit: 0.018      # being with somebody
+    sit: 0.02         # what comes back with nothing on
+    rest: 0.12        # what comes back during one of the acts in me.gain
+    sleep: 0.085      # what comes back in an hour of sleep, times sleep of the age
+    slow: { from: 0.35, most: 0.5 }   # below from things take longer, at 0 by most
+    warn: 0.25        # the page tells the player to rest
+    worn: { out: 18, back: 0.06 }   # at 0 the lead drops off: seconds without doing anything, and what comes back in an hour of it, less than from resting in time
+    watch: 0.2        # part of the sleep lost for each point the night watch costs, in levels without real rates
+    # A line per age, straight in between. work multiplies what is used up; bad is the chance of a night that ends before dawn.
+    ages:
+      - { age: 40, top: 1, sleep: 1, work: 1, bad: 0 }
+      - { age: 55, top: 0.94, sleep: 0.9, work: 1.25, bad: 0.12 }
+      - { age: 65, top: 0.85, sleep: 0.8, work: 1.65, bad: 0.3 }
+      - { age: 75, top: 0.74, sleep: 0.72, work: 2, bad: 0.4 }
+      - { age: 85, top: 0.62, sleep: 0.65, work: 2.3, bad: 0.5 }
+    bad_night: 0.35   # part of the sleep lost in such a night
   # How long a call waits before it is gone, and how long a decision waits.
   wait: { task: [17, 25], wish: [15, 23], surprise: [9, 13], card: 11 }
   # When things may start, as a part of the waking week; night is a day of the week, Monday is 0.

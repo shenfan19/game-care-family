@@ -73,6 +73,9 @@ checks:
 - name: parity stage_child
   result: pass
   detail: lm-sim against the engine over a day, 390 variables, within 1e-06
+- name: parity stage_elder
+  result: pass
+  detail: lm-sim against the engine over a day, 390 variables, within 1e-06
 - name: parity stage_infant
   result: pass
   detail: lm-sim against the engine over a day, 390 variables, within 1e-06
@@ -174,6 +177,8 @@ sources:
   sha256: 2535ed03c9da8db25c01e28153f97f079117fce5dfad3e029f73d7bd0c0685d3
 - path: games/care/people/stage_child
   sha256: 851807837814619cc7ffd9e93f4d46def094364d0484ba0f6b85b6fd38ebbc11
+- path: games/care/people/stage_elder
+  sha256: 44155543fc9198babae12f481da3ea9f780bff23dd84d9b89374f9e4e34c308b
 - path: games/care/people/stage_infant
   sha256: 2c7fea89308dca3e13361dd624dcceb065d4c0446cdd704bf3e9b654d68a794b
 - path: games/care/people/stage_toddler

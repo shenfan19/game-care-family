@@ -417,8 +417,10 @@
   G.topNeed = p => { const d = G.needsOf(p); return Object.keys(d).sort((a, b) => G.need(p, b) - G.need(p, a))[0]; };
   /* 紧迫程度：最急的需求乘以类别的紧迫系数。不让玩家手动排优先级，由类别和当下的需求自然决定谁最急 */
   G.urgency = p => G.maxNeed(p) * G.classOf(p).urgency;
-  /* 长按多久：动作本身的时长，乘以主角的年纪。老人手慢，圈转得慢些 */
-  G.holdSeconds = a => { if (G.DEV) return 0; const pr = G.protagonist(), k = pr ? G.opt(G.E('game').actor_slow, G.stage(pr)) || 1 : 1; return +((typeof a.min === 'number' && a.min > 0 ? G.holdFor(a.min) : a.hold) * k).toFixed(1); };
+  /* 一个人还使得出几成力气：疲倦过了 from 就往下掉。做事的快慢和上班的收入都乘它 */
+  G.vigor = p => { const q = G.E('game').vigor; return p && p.state.needs.rest !== undefined ? 1 - q.loss * Math.max(0, G.need(p, 'rest') - q.from) / (1 - q.from) : 1; };
+  /* 长按多久：动作本身的时长，乘以主角的年纪，累了再长些。老人手慢，圈转得慢些 */
+  G.holdSeconds = a => { if (G.DEV) return 0; const pr = G.protagonist(), k = pr ? (G.opt(G.E('game').actor_slow, G.stage(pr)) || 1) / G.vigor(pr) : 1; return +((typeof a.min === 'number' && a.min > 0 ? G.holdFor(a.min) : a.hold) * k).toFixed(1); };
   /* 对主角的称呼：家里的孩子按主角的名字叫，那是孩子的视角。外甥女，侄子，逃难来的孩子不是主角的孩子，主角是爸爸就叫叔叔，是妈妈就叫阿姨，是姑姑舅舅这类就照名字叫 */
   const NOT_MINE = ['maternal_niece', 'nephew', 'refugee_child'];
   G.titleFor = p => {
@@ -759,7 +761,8 @@
         if (driven(p, k)) continue;
         const modeled = nc && nc.has(k);
         if (k === 'rest' && sleeping) {
-          if (modeled) { rates[k] = -ND.rest_sleep_recovery * G.pace() * shop.rest_sleep; caps[k] = 1; } else G.setNeed(p, 'rest', G.need(p, 'rest') - ND.rest_sleep_recovery * hp * shop.rest_sleep);
+          const soundly = G.opt(ND.rest_sleep_stage, G.stage(p)) || 1;
+          if (modeled) { rates[k] = -ND.rest_sleep_recovery * soundly * G.pace() * shop.rest_sleep; caps[k] = 1; } else G.setNeed(p, 'rest', G.need(p, 'rest') - ND.rest_sleep_recovery * soundly * hp * shop.rest_sleep);
           continue;
         }
         if (modeled) { rates[k] = defs[k].rateNow * (basic(k) ? 1 : G.pace()) * chain(k); caps[k] = cap; continue; }   /* 有模型的需求交给共享核心，没有的仍在这里涨 */
@@ -1164,6 +1167,8 @@
     const minutes = a.min ?? Math.max(fallback.floor, (a.hold || fallback.hold_default) * fallback.hold_factor);
     return Math.max(queue.min_minutes, minutes);
   };
+  /* 主角亲手做要多少游戏分钟：累了更久 */
+  G.leadMinutes = a => G.actionDuration(a) / G.vigor(G.protagonist());
   G.activeCare = (pid, need) => {
     const task = G.careQueue()[0];
     if (!task || !task.started || task.place) return false;
@@ -1178,7 +1183,7 @@
   }
   G.queueCare = (pid, action) => {
     const p = G.get(pid), a = p && G.actionsOf(p)[action];
-    return !!a && enqueueCare({ pid, action, duration: G.actionDuration(a) });
+    return !!a && enqueueCare({ pid, action, duration: G.leadMinutes(a) });
   };
   G.queueTravel = place => {
     const W = CY.world;
