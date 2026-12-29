@@ -23,6 +23,8 @@ road:
   couple: { age: 76, ask: [me], to: [] }
 # Time travellers in the story levels. false leaves them out; what the levels say about them stays in their files.
 travellers: false
+# Free Mode, the everyday household. false closes it: no button leads there and its clock stands still. Its files and saves stay.
+free: false
 # What the player can answer. An answer is kept and is the one already chosen the next time; default is what holds until then.
 # love, child, more and kin are asked nowhere. Only the levels in `side` tell them apart.
 life:

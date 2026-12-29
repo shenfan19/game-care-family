@@ -1,0 +1,146 @@
+{
+ "pack_version": 2,
+ "pack_id": "care_body_opt@8",
+ "kind": "opt",
+ "source": "games/care/care_body",
+ "for_sim": "care_body@8",
+ "for_signature": "ae82fa9c15f71fd2",
+ "opt_kind": "rollout",
+ "versions": {
+  "package": "lm-opt",
+  "runtime": "0.2.0",
+  "contract": 2
+ },
+ "sources": [
+  {
+   "path": "games/care/care_body",
+   "sha256": "1ea1d642a734fcec04eec9b37303b27498964f1192eb857e53926fa9719d4c4f"
+  },
+  {
+   "path": "games/care/components/day",
+   "sha256": "764af453cfe493b0e2df179535c62cc88fa959cc7e3999ccf6b012041452e6d6"
+  },
+  {
+   "path": "games/care/components/daily_needs",
+   "sha256": "4b11e19919125a083dd4fdbd7aeb32e51253fb15d648c0ab0d66b8c56b3b6f02"
+  },
+  {
+   "path": "games/care/components/shared_pill",
+   "sha256": "9f5f19125ce63a3e91c2629fdda3a409657428080fbfd959929fa632bc3a3243"
+  },
+  {
+   "path": "games/care/components/shared_able",
+   "sha256": "0be63abba31e63adf5d332baad9b5a67a151ad76f140f79f8f14bd144315f7a6"
+  },
+  {
+   "path": "games/care/components/cond_diabetes",
+   "sha256": "230b179d3772298b01b9983b5d727a304351a08fffec84ca4d6508bc636d263f"
+  },
+  {
+   "path": "games/care/components/cond_arthritis",
+   "sha256": "66f4235f06234c7f03805f3311f2f18b27a47c65a8dbf8e5f374f6a09bb677ed"
+  },
+  {
+   "path": "games/care/components/cond_depress",
+   "sha256": "223820892a3892961a8c4acfeae52117b79ec39e71e51aaa89e9aef5175701bd"
+  },
+  {
+   "path": "games/care/components/cond_toileting",
+   "sha256": "bd5fb8c84c25d66789c590d6da61d24759cd29f2f88303f6a46fc63a5a4f5886"
+  },
+  {
+   "path": "games/care/components/shared_temperature",
+   "sha256": "9dc99083fdeb7c52877f716fbce4a7da358e28a241111e1fdd81c43ed17f1430"
+  },
+  {
+   "path": "games/care/components/cond_fever",
+   "sha256": "d094e043daf871e31be81dfbf7918c89f67c19eab1f677f0c2d2ae701ba544a4"
+  },
+  {
+   "path": "games/care/components/cond_asthma",
+   "sha256": "bb44fd6ea1095a25f824b9cac5d457ba61363d9095c827b80da34111ca2e148d"
+  },
+  {
+   "path": "games/care/components/cond_hypertension",
+   "sha256": "00b192957303e8859807f0b1657dc028c98aa1173e7079641320bb2c5814bef6"
+  },
+  {
+   "path": "games/care/components/cond_heart",
+   "sha256": "ce228d13b7be5c40da0c8016a9fb54701b1864ab8ad12a4f2d9a14662e85865b"
+  },
+  {
+   "path": "games/care/components/cond_forgetful",
+   "sha256": "7a2dcb1972eff91dc3341865d4c0d865bf37933ba02b0f17797d7c44f0bd5f86"
+  },
+  {
+   "path": "games/care/components/cond_parkinson",
+   "sha256": "f176c23abc7d4de93cc8809a92e73b6deff5477e17d23d49fce1f0fbb9e712c7"
+  },
+  {
+   "path": "games/care/components/cond_stroke",
+   "sha256": "da0a190689470657ad45a81e8301687e8d93cd0c8cdf784c5ae55bf2bbfc2c8b"
+  },
+  {
+   "path": "games/care/components/cond_covid",
+   "sha256": "1177a68f843a9a9efca8377b68ef32ee1ba96774531df726d0be668e1c82470d"
+  },
+  {
+   "path": "games/care/components/cond_flu",
+   "sha256": "1ac50d34c3d4bb114d232456408a0c38e7ba45fd23a4d10fd5af0203981e6ffc"
+  },
+  {
+   "path": "games/care/components/cond_fracture",
+   "sha256": "0648f80a32a0750d81bae119c89664d4fa03c03284198f6611ca5c9beff17266"
+  },
+  {
+   "path": "games/care/components/cond_lowsugar",
+   "sha256": "f90390972bdedb0ebd24838725cb53cbad2d0f92306e5820d03317bcb900fced"
+  },
+  {
+   "path": "games/care/components/cond_insomnia",
+   "sha256": "bbf3424c7dafff760d781fa8df2b3c4a434f082adffe2c6f830f2eb3081b5bd8"
+  },
+  {
+   "path": "games/care/components/cond_nerves",
+   "sha256": "7d2895715642a6e92247bc0d2991c6f0f891e8d07706ddea037480156c2669d8"
+  },
+  {
+   "path": "games/care/components/cond_migraine",
+   "sha256": "93515bc4feb9cf5566594dfe912d03705fde69a8f60fab67755c7f7ed106b611"
+  },
+  {
+   "path": "games/care/components/cond_back",
+   "sha256": "b765b28708c3bf5d1f33859d9e6c69ffa0f6f192bcd1913b26d6a25c25d31e48"
+  },
+  {
+   "path": "games/care/components/week_activity",
+   "sha256": "e9654a4915d3bc0c7c9f81ead704b1dc1e61403b862e39964eb75649acb0b70b"
+  },
+  {
+   "path": "games/care/components/week_fluid",
+   "sha256": "209030f2bfd7745b91708f70f7caa71bbd4478ee8571888288286211b2c546e7"
+  },
+  {
+   "path": "games/care/components/week_bowel",
+   "sha256": "73bed0330834df7cfd581c3268b8aadc70c3983c041155f266d06c04b075c57b"
+  },
+  {
+   "path": "games/care/components/week_bladder",
+   "sha256": "3b139cacc24f4473d73e9858ee60a0ffe6625cb7877f55c84a450d0eccd7df49"
+  },
+  {
+   "path": "games/care/components/week_sleep",
+   "sha256": "c63c97f362aadebc7eb6c974f4e8861b8081b4730959807437836b0718ad9c21"
+  }
+ ],
+ "built_at": "2026-12-29T08:05:17+00:00",
+ "checks": [
+  {
+   "name": "decides",
+   "result": "pass",
+   "detail": "at 18:30 on lm-opt, chose extra_carbs=-20 among 3 candidates; body unchanged: True"
+  }
+ ],
+ "status": "draft",
+ "digest": "b0428363e6a81704c8e4d7ab0887b1232e3e4334e936bf9af8e2ab5332d23ee4"
+}

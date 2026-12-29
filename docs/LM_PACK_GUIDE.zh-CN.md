@@ -1,6 +1,6 @@
 # Care 的 LM 模型导出与安装
 
-这份指南记录从 Life Matters Reference Engine 的 **LM Pack** 插件生成 Care 可运行文件的重复操作。当前 Care 版本为 **1.1.0**，身体模拟包为 `care_body@7`。通过 HTTP 打开游戏时，它会在启动阶段读取 `frontend/lm/`，不需要玩家运行构建命令或等待浏览器解压。
+这份指南记录从 Life Matters Reference Engine 的 **LM Pack** 插件生成 Care 可运行文件的重复操作。当前 Care 版本为 **1.1.0**，身体模拟包为 `care_body@8`。通过 HTTP 打开游戏时，它会在启动阶段读取 `frontend/lm/`，不需要玩家运行构建命令或等待浏览器解压。
 
 ## 哪些包需要生成
 
@@ -41,7 +41,7 @@ node tools/build_packs.js
 node tools/predeploy.js
 ```
 
-目前仓库里的 `frontend/lm/slots.json` 指向 `care_body@7` 和 `care_body_opt@7`。它们是仓库现存的已部署包；模型库更新后要按上面的步骤重新导出、解压安装，才能让 Care 使用新的模型版本。导出插件应为每次下载显示成功或具体错误；若 API 返回错误，页面会显示后端的 `detail`，不再留空。
+目前仓库里的 `frontend/lm/slots.json` 指向 `care_body@8` 和 `care_body_opt@8`。它们是仓库现存的已部署包；模型库更新后要按上面的步骤重新导出、解压安装，才能让 Care 使用新的模型版本。导出插件应为每次下载显示成功或具体错误；若 API 返回错误，页面会显示后端的 `detail`，不再留空。
 
 ## 快速确认
 

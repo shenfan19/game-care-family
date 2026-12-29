@@ -381,8 +381,8 @@ acts:
   elderbedlie: { at: [elderbedlie, bed2lie, kidbedlie, rest], pose: lie }
   elderbed2: { at: [elderbed2, elderbed, kidbed], pose: bed }       # the second bed of a room with the set elder_two
   elderbed2lie: { at: [elderbed2lie, elderbedlie, kidbedlie, rest], pose: lie }
-  guestbed: { at: [guestbed, sofa, sofa2], pose: bed }
-  guestbedlie: { at: [guestbedlie, kidbedlie, elderbedlie, rest], pose: lie }
+  guestbed: { at: [guestbed, guestbed2, sofa, sofa2], pose: bed }
+  guestbedlie: { at: [guestbedlie, guestbed2lie, guestbed3lie, kidbedlie, elderbedlie, rest], pose: lie }
   couch: { at: [kidbedlie, elderbedlie, rest], pose: lie }          # a bed that is free, else the sofa
   mat: { at: [mat, kidbedlie, elderbedlie, rest], pose: lie }       # the mattress on the floor where the level has one
   doze: { at: [chair, table3], pose: sit }

@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+## 1.21.0, 2026-12-29
+
+- 「怎么玩」只讲一次：第一次打开「一生」有三页简短的介绍，第一次过日子时有四个气泡指着界面说。路边的「怎么玩」可以再看。
+- 每一章的那张纸不再重复玩法。什么到头就失败、这一章的来历和出处，直接写在上面。
+- 可以选的病多了七种：流感、骨折、低血糖、失眠、神经衰弱、偏头痛、腰痛。每人最多选三样，你自己也可以选。
+- 选病时有一个气泡，说这是什么病、日子会怎样变。过日子时点开一个人，也能看到。
+- 流感和新冠要隔离：病人住进客房，见面戴着口罩。骨折、发烧、头疼的人做事慢，也帮不上手；你自己病了也一样。
+- 家里病的人多了，家人会多分担一些，大一点的病人也会自己照顾一部分。
+- 自由模式暂时关闭，原来的存档还留着。
+
+- "How to play" is told once: three short pages the first time you open "A Whole Life", and four bubbles that point at the screen in your first week. The button beside the road opens the pages again.
+- The sheet of a chapter no longer repeats the rules. What ends it, the facts behind it and their sources are written right on it.
+- Seven more illnesses to pick from: flu, a broken leg, low blood sugar, insomnia, nervous exhaustion, migraine and back pain. Up to three for each person, and you can be ill yourself.
+- A bubble tells what an illness is and how it changes daily life while you pick. Opening a person during the week shows it too.
+- Flu and COVID-19 mean staying apart: the ill live in the guest room and company comes with a mask. Somebody with a broken leg, a fever or a bad head is slow and cannot help out, and so are you when you are ill.
+- When several people are ill the family takes on more, and older patients see to some of it themselves.
+- Free Mode is closed for now. Its saves are kept.
+
 ## 1.20.0, 2026-12-29
 
 - 路牌和相册上的年纪写成「7 岁」「17 岁」。名字太长的路牌分两行写，不再被截断。

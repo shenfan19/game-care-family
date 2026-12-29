@@ -7,6 +7,8 @@
   const parsed = {};
   const read = p => { const x = G.T()[p]; if (x === undefined) throw new Error('缺少配置 ' + p); const hit = parsed[p]; return (hit && hit.src === x ? hit : (parsed[p] = { src: x, doc: jsyaml.load(x) })).doc; };
   V.rules = () => read('templates/levels.yaml');
+  /* 自由模式开没开：关着时只有「一生」，家里的时钟不走 */
+  V.free = () => V.rules().free;
   V.path = () => V.rules().path.flatMap(c => c.levels);
   V.ids = () => [...V.path(), ...V.rules().side];
   /* ---------- 一生 ----------
@@ -180,11 +182,11 @@
   };
   /* 病里的事：身体到了门槛就喊；家里别的大人够亲近，有时替你去；没人应，过一阵再喊，拖着的后果由身体自己算 */
   const illTick = (L, r) => {
-    const Q = CY.levelIll, D = Q.doc(), h = abs(L, r.t); Q.step(L, r, h);
+    const Q = CY.levelIll, h = abs(L, r.t); Q.step(L, r, h);
     for (const q of Q.calls(L, r, h, isNight(L, h))) {
       const act = q.act; if (r.open.some(o => o.act === act) || (r.cur && r.cur.act === act)) continue; r.ills[q.j].next[q.n] = h + q.def.gap;
-      const who = r.help ? 'help' : !isNight(L, h) && Object.keys(L.people).find(k => !L.ills.some(x => x.who === k) && (L.look.cast[k] || {}).age >= D.share.age && r.s.people[k] >= V.rules().ask_min && !V.isOut(L, k, V.clock(L, r.t)));
-      if (who && V.rnd() < (who === 'help' ? D.share.help : D.share.chance)) { Q.done(L, r, act, h); say(r, 'cover', { act, who }); continue; }
+      const near = Object.keys(L.people).filter(k => L.look.cast[k] && r.s.people[k] >= V.rules().ask_min && !V.isOut(L, k, V.clock(L, r.t))), who = Q.cover(L, r, q, isNight(L, h), near);
+      if (who) { Q.done(L, r, act, h); if (who !== 'me') say(r, 'cover', { act, who }); continue; }
       const until = tOf(L, h + q.def.wait); r.open.push({ kind: 'ill', act, line: Q.ask(r, q), id: ++r.uid, life: until - r.t, until, night: isNight(L, h) }); say(r, 'call', { item: r.uid, act });
     }
   };
@@ -202,10 +204,12 @@
     const a = A[i - 1], b = A[i], k = (n - a.age) / (b.age - a.age), out = {}; for (const q in a) out[q] = a[q] + (b[q] - a[q]) * k; return out;
   };
   V.pepTop = (L, s) => { const P = V.rules().live.pep.top; return Math.min(1, P.base + P.step * s.me) * byAge(L).top; };
-  V.slow = r => { const P = V.rules().live.pep.slow; return 1 + P.most * Math.max(0, 1 - r.pep / P.from) + (CY.levelWell.hungry(r) ? CY.levelWell.doc().hungry.slow : 0); };
+  V.slow = r => { const P = V.rules().live.pep.slow; return 1 + P.most * Math.max(0, 1 - r.pep / P.from) + (CY.levelWell.hungry(r) ? CY.levelWell.doc().hungry.slow : 0) + 1 / CY.levelIll.able(r, 'me') - 1; };   /* 你自己病着，做事也慢 */
   V.sleepsBadly = L => byAge(L).bad > 0;
   V.tired = r => r.pep < V.rules().live.pep.warn;
   V.resting = (L, act) => act in L.me.gain;
+  /* 不受快慢影响的：歇着，和病里照顾你自己的那几样 */
+  const easy = (L, act) => V.resting(L, act) || ((CY.levelIll.needOf(L, act) || { x: {} }).x.who === 'me');
   const pepTick = (L, r, h0) => {
     const P = V.rules().live.pep, h = abs(L, r.t) - h0, A = byAge(L), c = V.clock(L, r.t), night = c.fast && !c.away, top = V.pepTop(L, r.s), day = Math.floor((abs(L, r.t) - V.rules().live.day[1]) / 24); if (!(h > 0)) return;   /* const-ok 一天 24 小时 */
     if (night && (!r.nap || r.nap.day !== day)) r.nap = { day, bad: V.rnd() < A.bad };
@@ -226,10 +230,10 @@
   /* 换成多少秒，按钟点算；没有分钟数的按统一的 take。体力低了要更久，歇着不会 */
   const takes = (L, r, act, o, t = r.t, c = null) => {
     const T = V.rules().live, min = minsOf(L, act, o, c);
-    const slow = V.resting(L, act) ? 1 : V.slow(r); return min ? tOf(L, abs(L, t) + min * slow / 60) - t : ((o && o.m && L.meters[o.m].take) || T.take) * slow;   /* const-ok 一小时 60 分钟 */
+    const slow = easy(L, act) ? 1 : V.slow(r); return min ? tOf(L, abs(L, t) + min * slow / 60) - t : ((o && o.m && L.meters[o.m].take) || T.take) * slow;   /* const-ok 一小时 60 分钟 */
   };
   /* 现在去做这件事要几个小时，照表上走的算 */
-  V.hours = (L, r, act, o) => { const s = takes(L, r, act, o), min = minsOf(L, act, o); return min ? min * (V.resting(L, act) ? 1 : V.slow(r)) / 60 : s / V.rules().live.hour; };   /* const-ok 一小时 60 分钟 */
+  V.hours = (L, r, act, o) => { const s = takes(L, r, act, o), min = minsOf(L, act, o); return min ? min * (easy(L, act) ? 1 : V.slow(r)) / 60 : s / V.rules().live.hour; };   /* const-ok 一小时 60 分钟 */
   /* 一声喊还剩几个小时，画成条有多长，到了哪一档 */
   V.leftOf = (L, r, o) => { const C = V.rules().live.countdown, h = Math.max(0, abs(L, o.until) - abs(L, r.t)); return { h, part: Math.min(1, h / C.full), tone: h <= C.late ? 'late' : h <= C.warn ? 'warn' : '' }; };
   V.queueMax = L => L.queue || V.rules().live.queue;

@@ -11,6 +11,7 @@
   /* 声音，时间倍率，时间模式，工作时段，时间制式都在角落按钮和日历菜单里，设置里不再重复 */
   const SKIP = new Set(['audio.music_volume', 'audio.sfx_volume', 'audio.mute', 'economy.work_hours', 'ui.clock_12h', 'time.speed', 'time.mode', 'time.fast_speed', 'time.daynight', 'ui.theme', 'ui.language', 'ui.story_view', 'ui.story_camera', 'ui.story_speed', 'ui.story_auto', 'ui.figure', 'ui.house_view', 'play.last_mode']);
   U.settingsDialog = function () {
+    const free = CY.level.free();   /* 自由模式关着时，只管它的几项不列 */
     const leadAutoKey = 'play.lead_auto';
     /* AI、账号、后端、对外接口都在底部的高级设置里，默认折叠 */
     const ADV = k => k === leadAutoKey || /^(ai|account|interaction)\./.test(k) || /^play\.(backend_|needs_source|api_bridge|condition_models)/.test(k);
@@ -36,12 +37,12 @@
       <div class="row">${esc(t('set.lang'))} ${sel('language', ['auto', ...Object.keys(I.packs)], [t('lang.auto'), ...Object.keys(I.packs).map(l => I.names[l] || l)], lg)}</div>
       <h3>${esc(t('set.look'))}</h3>
       <div class="row">${esc(t('set.theme'))} ${sel('theme', ['auto', 'light', 'dark'], [t('theme.auto'), t('theme.light'), t('theme.dark')], th)}</div>
-      <div class="row">${esc(t('set.picture'))} ${sel('picture', ['3d', ...figs], ['3D', ...figs.map(k => '2D · ' + t('figure.' + k))], ini.get(G.cfg, 'ui', 'story_view') === '2d' ? fig : '3d')}<span class="mute">${esc(t('set.picture_note', { figure: t('figure.' + fig) }))}</span></div>
-      <div class="row">${esc(t('set.house_view'))} ${sel('house_view', ['rooms', 'house'], [t('house_view.rooms'), t('house_view.house')], ini.get(G.cfg, 'ui', 'house_view') === 'house' ? 'house' : 'rooms')}</div>
+      <div class="row">${esc(t('set.picture'))} ${sel('picture', ['3d', ...figs], ['3D', ...figs.map(k => '2D · ' + t('figure.' + k))], ini.get(G.cfg, 'ui', 'story_view') === '2d' ? fig : '3d')}${free ? `<span class="mute">${esc(t('set.picture_note', { figure: t('figure.' + fig) }))}</span>` : ''}</div>
+      ${!free ? '' : `<div class="row">${esc(t('set.house_view'))} ${sel('house_view', ['rooms', 'house'], [t('house_view.rooms'), t('house_view.house')], ini.get(G.cfg, 'ui', 'house_view') === 'house' ? 'house' : 'rooms')}</div>`}
       <div class="row">${esc(t('set.story_speed'))} ${sel('story_speed', CY.level.speeds(), CY.level.speeds().map(k => t('story_speed.' + k) + ' · ' + CY.level.pace(null, k)), CY.level.speedKey())}</div>
-      <div class="sform">${form}</div>
+      ${!free ? '' : `<div class="sform">${form}</div>
       <h3>${esc(t('set.know'))} <span class="mute" style="font-weight:normal;font-size:12px">${esc(t('set.know_warn'))}</span></h3>
-      <div class="row"><button id="dknow">${esc(t('set.know_open'))}</button><span class="mute">${esc(t('set.d_know_note'))}</span></div>
+      <div class="row"><button id="dknow">${esc(t('set.know_open'))}</button><span class="mute">${esc(t('set.d_know_note'))}</span></div>`}
       <h3>${esc(t('set.danger'))}</h3><div class="mute" style="margin-bottom:6px">${esc(t('set.wipe_note'))}</div>
       <div class="row"><button id="dwipe" class="danger">${esc(t('set.wipe'))}</button></div>
       <details class="adv"><summary>${esc(t('set.advanced'))}</summary>
@@ -54,7 +55,7 @@
           ${G.DEVTOOLS ? `<div class="drow"><button id="dsave">${esc(t('hdr.save'))}</button><span class="mute">${esc(t('set.d_save_note'))}</span></div>` : ''}
           <div class="drow"><button id="dfolder">${esc(t('set.folder'))}</button><span class="mute">${esc(t('set.d_folder_note'))}</span></div>
         </div>
-        <div class="sform">${advForm}</div></details>
+        ${free ? `<div class="sform">${advForm}</div>` : ''}</details>
       <div class="row" style="justify-content:flex-end;margin-top:12px"><button id="scancel" class="primary">${esc(t('btn.close'))}</button></div>`, true);
     dlg.querySelectorAll('[data-ap]').forEach(el => el[el.tagName === 'SELECT' ? 'onchange' : 'onclick'] = async () => {
       const k = el.dataset.ap, v = el.tagName === 'SELECT' ? el.value : el.dataset.v, pic = k === 'picture'; G.cfg.ui = G.cfg.ui || {}; Object.assign(G.cfg.ui, !pic ? { [k]: v } : v === '3d' ? { story_view: '3d' } : { story_view: '2d', figure: v });
@@ -74,7 +75,7 @@
       try { const had = await store.chooseFolder(); await G.load(); await U.reloadLevels(); U.closeDialog(); U.afterPeopleChange(); alert(t(had ? 'set.folder_had' : 'set.folder_copied')); } catch (e) { alert(e.message); }
     };
     dlg.querySelector('#dwipe').onclick = () => U.wipeDialog();
-    dlg.querySelector('#dknow').onclick = () => U.knowledgeDialog();
+    if (free) dlg.querySelector('#dknow').onclick = () => U.knowledgeDialog();
     return dlg;
   };
 
@@ -131,7 +132,7 @@
         out.querySelector('#igo').onclick = async () => {
           const n = await A.apply(info, 'merge');
           if (CY.lm) { CY.lm.ready = false; CY.lm.error = null; }
-          G.stop(); await G.load(); G.start(); if (CY.lm) await CY.lm.load(); U.afterPeopleChange();
+          G.stop(); await G.load(); if (CY.level.free()) G.start(); if (CY.lm) await CY.lm.load(); U.afterPeopleChange();
           out.innerHTML = `<div class="ok">${esc(t('import.done', { n }))}</div>`;
         };
         return;
@@ -149,7 +150,7 @@
         if (mode === 'replace' && !confirm(t('import.confirm_replace'))) return;
         if (out.querySelector('#ibak').checked) { G.save(true); await new Promise(r => setTimeout(r, 200)); const s = await A.exportSave(); A.saveBlob(s.blob, 'before-import-' + s.name); }
         const n = await A.apply(info, mode);
-        G.stop(); await G.load(); G.start(); U.applyTheme(); U.applyLang(); U.afterPeopleChange();
+        G.stop(); await G.load(); if (CY.level.free()) G.start(); U.applyTheme(); U.applyLang(); U.afterPeopleChange();
         out.innerHTML = `<div class="ok">${esc(t('import.done', { n }))}</div>`;
       };
     };
@@ -171,7 +172,7 @@
       ? title.replace(M.app, name => name + '（' + M.chineseTitle + '）') : title;
     const body = {
       /* 关于：简介，免责声明（第二项） */
-      about: `<h3>${esc(t('about.h_intro'))}</h3>${para(['about.p1', 'about.how', 'about.p3'])}<h3>${esc(t('priv.h4'))}</h3>${para(['priv.p9', 'priv.p10'])}<h4>${esc(t('about.preview_title'))}</h4>${para(['about.preview_changes'])}`,
+      about: `<h3>${esc(t('about.h_intro'))}</h3>${para(CY.level.free() ? ['about.p1', 'about.how', 'about.p3'] : ['level.about_p1', 'level.how', 'level.how_well'])}<h3>${esc(t('priv.h4'))}</h3>${para(['priv.p9', 'priv.p10'])}<h4>${esc(t('about.preview_title'))}</h4>${para(['about.preview_changes'])}`,
       data: `<h3>${esc(t('priv.h1'))}</h3>${para(['priv.p1', 'priv.p2', 'priv.count', 'priv.p3'])}<h3>${esc(t('priv.h3'))}</h3>${para(['priv.p6', 'priv.p7', 'priv.p8'])}`,
       author: `<h3>${esc(t('author.h_author'))}</h3><p>${esc(t('author.intro')).replace('Fan Shen', link(PAGE, 'Fan Shen'))}</p><p>${[link(SITE, t('author.main_site')), link(ITCH, t('author.itch')), link(GH, t('author.code')), link('https://doi.org/' + DOI, 'DOI'), link(ISSUES, t('about.feedback')), link('mailto:contact@careforyou.dev', t('au.mail'))].join(' · ')}</p><p>${esc(t('author.cfy_p1'))}</p><p>${esc(t('author.systems'))}</p><p>${esc(t('author.lm_project')).replace('Life Matters', link(LMSITE, 'Life Matters'))}</p>
         <h3>${esc(t('au.contrib'))}</h3>${para(['au.contrib_p1', 'au.contrib_p2', 'au.contrib_p3'])}<h3>${esc(t('au.credits'))}</h3><p>${esc(t('author.thanks_ai'))}${sep}${esc(t('cred.p3'))}</p>`,

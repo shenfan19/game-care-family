@@ -64,10 +64,10 @@
   const kitchen = (L, r, h, tools) => {
     const D = W.doc(), day = Math.floor(h / 24), x = h % 24, i = D.meals.at.findIndex(a => a > x && a - x <= D.kitchen.before), id = day * D.meals.at.length + i; if (i < 0 || r.well.pot >= 1 || r.well.ask === id || x < V.rules().live.day[0]) return;   /* const-ok 一天 24 小时 */
     r.well.ask = id; const by = home(L).by || {}, c = { day, hour: D.meals.at[i] };
-    const who = Object.keys(by).find(k => k in L.look.cast && !V.isOut(L, k, c) && !(L.ills || []).some(q => q.who === k) && V.rnd() < by[k] * (by[k] < 1 && V.band(r.s.people[k]) === 0 ? D.kitchen.far : 1));
+    const who = Object.keys(by).find(k => k in L.look.cast && !V.isOut(L, k, c) && CY.levelIll.fit(L, r, k) && V.rnd() < by[k] * (by[k] < 1 && V.band(r.s.people[k]) === 0 ? D.kitchen.far : 1));
     if (who) { cook(L, r, 1); return tools.say(r, 'cover', { act: 'cook', who }); }
     /* 做饭的人病了，而这一章里做饭不归你：家里别的大人顶上，一个也没有就是邻居送来 */
-    if (!home(L).act) { cook(L, r, 1); const other = W.kin(L).find(k => k !== 'me' && k in L.people && L.look.cast[k].age >= D.kitchen.age && !V.isOut(L, k, c) && !(L.ills || []).some(q => q.who === k)); if (other) tools.say(r, 'cover', { act: 'cook', who: other }); return; }
+    if (!home(L).act) { cook(L, r, 1); const other = W.kin(L).find(k => k !== 'me' && k in L.people && L.look.cast[k].age >= D.kitchen.age && !V.isOut(L, k, c) && CY.levelIll.fit(L, r, k)); if (other) tools.say(r, 'cover', { act: 'cook', who: other }); return; }
     if (home(L).act === 'pot' && !(r.cur && r.cur.act === 'pot') && !r.open.some(o => o.act === 'pot')) tools.ring(L, r, 'pot', day, D.meals.at[i]);
   };
   /* 走到第 h 小时。返回撑不住的那个人 */
@@ -82,7 +82,7 @@
     return null;
   };
   /* 陪了 k 这个人 n 份：有人陪的那一格涨上去，心当场就亮一点 */
-  W.visit = (L, r, k, n) => { const C = W.doc().company, p = r.well.p[k]; if (!p) return; const up = (L.people[k] || {}).up || C.up; p.company = unit(p.company + n / up * C.visit); p.mind = unit(p.mind + n * C.lift); };
+  W.visit = (L, r, k, n) => { const C = W.doc().company, p = r.well.p[k]; if (!p) return; n *= CY.levelIll.mask(L, k); const up = (L.people[k] || {}).up || C.up; p.company = unit(p.company + n / up * C.visit); p.mind = unit(p.mind + n * C.lift); };
   W.shift = (r, k, n) => { const p = r.well.p[k]; if (p) p.company = unit(p.company + n * W.doc().company.shift); };
   W.cooked = (L, r, act, n = 1) => { if (act && act === W.cook(L)) cook(L, r, n); };
   W.did = (L, r, act) => {

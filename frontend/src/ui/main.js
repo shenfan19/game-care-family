@@ -14,7 +14,7 @@
     const q = new URLSearchParams(location.search);
     if (q.get('freq')) G.cfg.interrupt.frequency = q.get('freq');
     if (q.get('lang')) { G.cfg.ui.language = q.get('lang'); await G.saveCfg(); CY.i18n.set(CY.i18n.detect(q.get('lang'))); await G.reloadContent(); }
-    G.start();
+    if (CY.level.free()) G.start();   /* 自由模式关着，家里的时钟不走 */
     CY.i18n.set(CY.i18n.detect(ini.get(G.cfg, 'ui', 'language')));
     CY.i18n.applyDom(document);
     document.title = U.pageTitle();
@@ -51,7 +51,7 @@
     $('aboutBtn').onclick = () => U.aboutDialog();
     document.addEventListener('visibilitychange', () => { if (document.hidden) G.save(true); });
     window.addEventListener('pagehide', () => G.save(true));
-    if (q.get('onboard') !== '0') await U.openTitle();   /* 先到启动界面，开局在进自由模式时走 */
+    if (q.get('onboard') !== '0' || !CY.level.free()) await U.openTitle();   /* 先到启动界面，开局在进自由模式时走 */
     else if (U.afterStart) U.afterStart();
   }
 

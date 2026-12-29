@@ -6,42 +6,36 @@ Pause for a moment and look after the people at home.
 
 ![Title screen](media/screenshot_title.png)
 
-![Care for You](media/screenshot_home.png)
+![A chapter](media/screenshot_home.png)
 
-In work-life balance, the life is the people at home. Care for You is a quiet game in a browser tab, played beside real work, where the cost of looking after them shows up as small interruptions. There are no scores, no failing, no download and no account, and no choice is judged.
+In work-life balance, the life is the people at home. Care for You is a quiet game in a browser tab, with no score, no download and no account.
 
 ## What it is
 
-Care for You is a small game that runs in your browser. A household of people, pets and plants lives in an isometric house. While you work, they call out to you at random: a glass of water, a word, some company, a pill to remember. You stop, look after them, and go back to what you were doing.
-
-It is meant to sit in a tab beside your work. In the everyday home nothing is urgent, nothing is punished, and nobody keeps score.
+One person's life in eleven chapters, from a boy or a girl of seven in a home of three generations to an old couple at seventy-six. Each chapter is one week at home and takes about ten minutes. Time runs, people call out, and you can only be with one of them at a time.
 
 ## Features
 
-- A household you build: more than 40 kinds of people (babies to grandparents, relatives, friends), 16 kinds of animals and 6 kinds of plants, with 14 health conditions and 20 personality traits that change how they behave and talk.
-- Every character is a small agent. They move between rooms on a daily routine, eat at mealtimes, sleep at night, and help each other. Needs push them off their routine.
-- Care is done by pressing and holding an action. In the everyday household there are no countdown penalties and no failure states.
-- Story levels: "A Whole Life", one person's life in eleven chapters, from a week at the age of seven in a home of three generations to an old couple at seventy-six, all open from the start. Each chapter asks whether you are a man or a woman and one or two things about its story. One or two weeks each. Time runs, people call out, and you can only be with one of them at a time; family members look after each other, and a visible limit reached ends the level. Space stops time while you plan. No score; every chapter leaves a photo in the album. See [docs/levels.md](docs/levels.md).
-- A calm, quiet loop: questions you can answer in your own words, small events, festivals and anniversaries on an in-game calendar, and a shop where the money you earn at the desk buys beds, daily goods, decorations and gifts for visitors.
-- A front door in the house: historical and literary visitors stay for a few days, you try to work out what they need, and they leave a keepsake for the cabinet. A short summary of every day goes into a calendar you can browse. See [docs/visitors.md](docs/visitors.md).
-- Nine interface languages: English, 简体中文, 繁體中文, Français, 日本語, 한국어, Español, Deutsch and Русский. Dialogue and visitors are written in the first eight; Russian reads them in English for now.
-- Characters, rules and lines are plain files you can open and edit, and so are the saves.
+- Eleven chapters, all open from the start. Each asks whether you are a man or a woman and one or two things about its story.
+- The home is a small 3D house with three views, or a 2D picture. Everybody in it has a day of their own, and family members look after each other.
+- Everybody has a body and a mind that follow food, sleep, company and illness. A visible limit reached ends the chapter; Space stops time while you plan, and an Auto switch does the most urgent thing for you.
+- Seventeen illnesses can be added to a chapter, up to three for each person, you included. Health models from Life Matters drive them.
+- Every chapter ends with a short moment of its own and leaves a photo in the album.
+- Nine interface languages: English, 简体中文, 繁體中文, Français, 日本語, 한국어, Español, Deutsch and Русский. The chapters themselves are written in Simplified and Traditional Chinese and English; the other languages read them in English.
+- Chapters, rules and lines are plain files you can open and edit, and so are the saves.
+
+How the chapters work: [docs/levels.md](docs/levels.md). Free Mode, the everyday household with visitors, a shop and a calendar, is closed in this version; `free` in `frontend/config/templates/levels.yaml` opens it.
 
 ## How to play
 
-The two modes run at different speeds. The story list shows both.
+- Pick a stop on the road, answer what its sheet asks, and start.
+- Tap somebody who calls and you go to them. Tap a portrait to see what that person is missing.
+- The list under the clock is what you will do, from the top. Drag to change the order.
+- On a keyboard, W A S D walks, E does what is at hand, Space stops time.
 
-| Mode | One game hour | One game week |
+| Speed | One game hour | One week |
 |---|---|---|
-| Free Mode, standard | 60 s | 168 min |
-| Free Mode, fast ×2 / ×4 / ×6 | 30 / 15 / 10 s | 84 / 42 / 28 min |
-| Stories | 5 s, nights 1 s | about 10 min |
-
-- The title screen leads to the stories: one person's life in eleven chapters, all open from the start. Free Mode, where you decide who is in the family, is on the same page. The house button at the top right of the room returns to it.
-- Click a person to see their needs, then click an action to queue it. Click a queued action to remove it.
-- At midnight you get a short summary, and the calendar button keeps every day. Settings and sharing are at the top right of the page.
-- The people button opens the household: add, edit, archive or remove characters.
-- You play one adult in the household, and you can switch to anyone grown-up from the people menu. Couples earn money at the desk during work hours, or you do if there is no couple.
+| Standard | 5 s, nights 1 s | about 10 min |
 
 ## Run it
 
@@ -51,8 +45,6 @@ On other systems, run `node tools/serve_local.js` from the project root and open
 
 URL options for trying it out:
 
-- `?onboard=0` skips the title screen and the first-run screens.
-- `?freq=test` makes interruptions very frequent. It is not saved.
 - `?lang=en` forces a language.
 
 Python 3 is only needed if you want to run one of the optional backends below.
@@ -63,7 +55,7 @@ Everything is stored on your own device as plain files. No account is needed, an
 
 ## Status
 
-Version 1.2.0. See the [changelog](CHANGELOG.md). Expect rough edges, especially on phone-sized screens. Feedback and bug reports are welcome as [issues](https://github.com/shenfan19/game-care-family/issues).
+See the [changelog](CHANGELOG.md). Expect rough edges, especially on phone-sized screens. Feedback and bug reports are welcome as [issues](https://github.com/shenfan19/game-care-family/issues).
 
 ## Not a health product
 

@@ -6,6 +6,7 @@
     list: {
       fever: {
         name: 'Fever', about: "The kind that starts after a cold, most often a virus, and goes by itself in three or four days. It runs higher in the evening and at night. What you can do is keep {he:him|her} comfortable, offer drinks and keep watch.",
+        life: "{name} has to stay in, dozing and waking all day, with one more reading in the night. A grown-up stays close, and the towel and the cup have moved to the bedside.",
         sign: '{name} is limp and answers only after you have called for a long time.',
         read: [{ label: 'Temperature', bands: [{ word: 'no fever' }, { word: 'a little warm' }, { word: 'high' }] }],
         needs: {
@@ -16,21 +17,45 @@
         end: { title: 'To the Hospital at Midnight', text: "{name} was hard to wake, so you picked {he:him|her} up and went. The doctor said you were right to come. A drip, and two days on the ward. The first thing {he:he|she} asked was whether there was school tomorrow." },
         signs: ["Hard to wake, or far more limp than usual", "Working hard to breathe, with the skin pulling in under the ribs", "No urine for eight hours or more and a very dry mouth", "A rash that does not fade when pressed"],
         sources: [{"name": "NHS: High temperature (fever) in children"}, {"name": "CDC: Signs and symptoms of flu"}],
-      },
-      diabetes: {
-        name: 'Diabetes', about: 'Common in later life. Meals, movement and medicine on time all push the blood sugar up or down. It cannot be hurried; a look every day is enough.',
-        sign: '{name} is always thirsty, gets up several times a night and has no energy.',
-        read: [{ label: 'Blood sugar', bands: [{ word: 'fine' }, { word: 'on the high side' }, { word: 'too high' }] }],
-        needs: {
-          sugar: { name: 'Check the sugar', ask: ['{name} says the finger prick hurts. Can it wait today?', "Yesterday's box in {name}'s notebook is empty.", '{name} gets drowsy right after the meal.'] },
-          pill: { name: 'Medicine together', ask: ['"I took it, didn\'t I? I did." It is still on the table.', '{name} picks up the pill box and puts it down again.', "{name} has not touched today's compartment."] },
+        me: {
+          about: "The kind that starts after a cold, most often a virus, and goes by itself in three or four days. It runs higher in the evening and at night. Drink plenty, sleep plenty, and call out when you feel bad.",
+          life: "You have to stay in, dozing and waking all day. The cup and the thermometer live by the bed, and there is one more reading in the night.",
+          sign: "You have no strength at all, and voices reach you as if through cotton wool.",
+          needs: {
+            temp: { name: "Take your temperature", ask: ["Your forehead is hot to the touch.", "You kick the blanket off, and a moment later you are cold.", "You could fry an egg on your cheeks."] },
+            drink: { name: "Drink some water", ask: ["Your lips are dry and cracked.", "The water tastes of nothing, and you put it down again.", "The cup is still full, just out of reach."] },
+            comfort: { name: "Lie down for a while", ask: ["Your eyelids are heavy, and still you will not sleep.", "You doze and wake, and the pillow is damp.", "You lie looking at the ceiling. It seems to be turning, slowly."] },
+          },
+          end: { text: "You were hot and hazy, so your family helped you up and went. The doctor said you were right to come. A drip, and two days on the ward. When you opened your eyes, the pillow beside you was the one from home." },
         },
-        end: { title: 'The Sugar Shot Up', text: '{name} could not stop drinking, and then the words came out wrong. The doctors kept {he:him|her} for a few days to bring the sugar down slowly. "From now on," {he:he|she} said, "I write in that notebook myself."' },
-        signs: ["Very thirsty, passing a lot of urine, and more and more drained", "Confused, or drowsy all the time", "Low blood sugar, and still hard to wake after something sweet"],
-        sources: [{"name": "NHS: Type 2 diabetes complications"}, {"name": "NHS: Low blood sugar"}],
+      },
+      flu: {
+        name: "Flu", about: "It comes on fast: fine in the morning, and by the afternoon a fever, aches all over and no strength. Most people are better after about a week. While the fever lasts, drink plenty and sleep plenty.",
+        life: "{name} is flat in bed and everything else has stopped. It means the guest room, alone, with meals left at the door. Anyone who goes in wears a mask and washes their hands on the way out.",
+        sign: "{name} is out of breath after two sentences and sways on standing up.",
+        read: [{ label: "Temperature", bands: [{ word: "no fever" }, { word: "a little warm" }, { word: "high" }] }],
+        needs: {
+          temp: { name: "Take the temperature", ask: ["{name} is shivering under the blanket, red in the face.", "{name} fell asleep with the thermometer still in place.", "\"Even my bones ache.\""] },
+          drink: { name: "Offer water", ask: ["The cup by the bed has been there since morning.", "\"My throat hurts. It won't go down.\"", "{name} has sweated right through the pyjamas."] },
+          comfort: { name: "Keep company, masked", ask: ["\"What are you all eating out there? It smells good.\"", "{name} coughs for a while, then asks what time it is.", "\"Talk from over there. I can hear you.\""] },
+        },
+        end: { title: "The Fever Came Back", text: "{name} had been a little better the day before. In the night the fever came back, and with it a struggle for breath. The doctor kept {he:him|her} for a few days. From behind a mask, {he:he|she} waved you further away." },
+        signs: ["Short of breath, or chest pain that does not go away", "Confused all the time, or cannot be woken", "Not passing urine, with a very dry mouth", "Fever and cough that got better and then worse again", "No better after a week"],
+        sources: [{ name: "NHS: Flu" }, { name: "CDC: Signs and symptoms of flu" }],
+        me: {
+          life: "You are flat in bed and everything else has stopped. You have the guest room to yourself, with meals left at the door. Anyone who comes in wears a mask, and most of the talking is done through the door.",
+          sign: "You are out of breath after two sentences and sway when you stand up.",
+          needs: {
+            temp: { name: "Take your temperature", ask: ["You are shivering under the blanket, and your face is burning.", "Even your bones ache. Turning over takes some thought.", "The thermometer is right by the pillow. You have been looking at it for a while."] },
+            drink: { name: "Drink some water", ask: ["The water poured this morning is still by the bed.", "Your throat hurts, and you rest after every sip.", "You have sweated right through your pyjamas."] },
+            comfort: { name: "Chat through the door", ask: ["Something smells good out there, and you cannot guess what.", "The guest room is so quiet you can hear the clock.", "You cough for a while, then wonder what time it is."] },
+          },
+          end: { text: "You had been a little better the day before. In the night the fever came back, and with it a struggle for breath. The doctor kept you for a few days. Your family came in masks, stood well back, and waved." },
+        },
       },
       asthma: {
         name: 'Asthma', about: 'Runs about like any other child. It gets tight at night, after hard running and when the season turns. The inhaler every day, and the one for emergencies always at hand.',
+        life: "{name} goes to school and runs about, but hard running and cold nights bring the wheeze. The emergency inhaler goes everywhere, no incense burns at home, and one cough at night wakes every grown-up.",
         sign: '{name} has to stop for breath twice in one sentence.',
         read: [{ label: 'Breathing', bands: [{ word: 'very hard' }, { word: 'a little tight' }, { word: 'easy' }] }],
         needs: {
@@ -40,9 +65,151 @@
         end: { title: 'Out of Breath', text: 'The emergency inhaler had been used and {name} was still wheezing. You called an ambulance. In the hospital, behind the mask, {he:he|she} gave you a thumbs up.' },
         signs: ['Too breathless to finish a sentence', 'Lips turning blue', 'No better after the emergency inhaler', 'Breathing getting weaker, and drowsy'],
         sources: [{"name": "MedlinePlus: Signs of an asthma attack"}, {"name": "NHS: Asthma"}],
+        me: {
+          life: "You go to school and run about, but hard running and cold nights bring the wheeze. The emergency inhaler goes where you go. After two laps you rest, and while the others run, you are the referee.",
+          sign: "You have to stop for breath twice in one sentence.",
+          needs: {
+            control: { name: "Use your inhaler", ask: ["No wheeze today, and you nearly forgot the inhaler.", "Today's puff has not been taken yet.", "Where did you put the inhaler? It is not in your pocket."] },
+            breath: { name: "Sit up and slow down", ask: ["You are coughing, one after another.", "Your chest is tight, like a jumper two sizes too small.", "Lying down, you cannot get enough air. Your shoulders rise with every breath."] },
+          },
+          end: { text: "The emergency inhaler had been used and you were still wheezing. Your family called an ambulance. In the hospital, behind the mask, you gave them a thumbs up." },
+        },
+      },
+      fracture: {
+        name: "Broken leg", about: "One leg is in plaster. The bone usually takes six to twelve weeks to heal, and there is no hurrying it. Raising the leg eases it. Keep the plaster dry, and poke nothing inside, however much it itches.",
+        life: "{name} has a leg in plaster and cannot put it to the ground for weeks. The toilet, the stairs and the bath all take a helper. Housework is out, and with both hands on the crutches, somebody else has to carry the water.",
+        sign: "{name}'s toes are swollen and cold, and feel numb when touched.",
+        read: [{ label: "Pain", bands: [{ word: "not much" }, { word: "sore" }, { word: "very sore" }] }],
+        needs: {
+          prop: { name: "Prop up the leg", ask: ["{name}'s leg hangs over the edge of the chair, and the toes are a little puffy.", "The pillow under the leg has slid to the floor.", "\"It itches in there, and I can't reach.\""] },
+          lift: { name: "Help to stand up", ask: ["The crutches have fallen over, out of {name}'s reach.", "{name} has needed the toilet for quite a while and not said so.", "\"I can manage.\" {name} stands on one leg and wobbles."] },
+        },
+        end: { title: "Pain Under the Plaster", text: "{name} said it hurt more and more inside the plaster, and the toes had gone cold. The doctor took it off, had a look, put on a new one and kept {he:him|her} for a few days. {he:He|She} wanted you to be the first to sign it." },
+        signs: ["Pain inside the cast that keeps getting worse", "Toes swollen, numb, or turning blue or white", "A bad smell, or wetness under the cast", "A high temperature, or feeling cold and shivery", "Pain in the calf or chest, or sudden breathlessness: call an ambulance at once"],
+        sources: [{ name: "NHS: Broken leg" }, { name: "Buckinghamshire Healthcare NHS Trust: Plaster cast advice" }],
+        me: {
+          life: "Your leg is in plaster and you cannot put it to the ground for weeks. The toilet and the stairs take a helper. Housework is out, and with both hands on the crutches you cannot carry so much as a cup of water.",
+          sign: "Your toes are swollen and cold, and feel numb when touched.",
+          needs: {
+            prop: { name: "Prop up your leg", ask: ["Your leg hangs over the edge of the chair, and your toes feel tight.", "You turned over, and the pillow under your leg got away.", "It itches inside the plaster, and you cannot reach."] },
+            lift: { name: "Get up on the crutches", ask: ["The crutches have fallen over, just beyond your fingertips.", "You need the toilet, and count in your head how many steps it is.", "You stand on one leg and wobble."] },
+          },
+          end: { text: "It hurt more and more inside the plaster, and your toes had gone cold. The doctor took it off, had a look, put on a new one and kept you for a few days. Everyone in the family signed it." },
+        },
+      },
+      lowsugar: {
+        name: "Low blood sugar", about: "When blood sugar drops too low, the hands shake, a cold sweat comes and the heart races. It is most common with medicine for diabetes; late meals and extra exercise need care. Something sweet first, another look in ten minutes or so, and then a proper meal.",
+        life: "{name} cannot put off a single meal and never goes out without a few sweets. When it strikes, {he:his|her} hands shake and {he:his|her} legs give way. No hot pans then, and no bicycle: somebody has to see {he:him|her} safely into a chair.",
+        sign: "{name} is pale, in a cold sweat, and gives answers that do not fit the question.",
+        read: [{ label: "Blood sugar", bands: [{ word: "too low" }, { word: "on the low side" }, { word: "fine" }] }],
+        needs: {
+          snack: { name: "Hand over a snack", ask: ["{name}'s hand shakes too much for the chopsticks.", "{name} had two sips of soup for breakfast and nothing else.", "\"It's nothing. I'm just hungry.\" {name}'s forehead is covered in sweat."] },
+          dizzy: { name: "Help to a chair", ask: ["{name} has stopped, holding on to the table.", "\"Wait. Everything went black for a second.\"", "{name} got halfway up the stairs and stopped."] },
+        },
+        end: { title: "No Answer", text: "{name} was white as paper and did not answer when you called. You put nothing in {he:his|her} mouth and called an ambulance first. {he:He|She} woke in the hospital, still holding a sweet." },
+        signs: ["Cannot be woken, or not responding normally: give nothing by mouth and call an ambulance at once", "No better after something sweet", "Low blood sugar again and again, or at night", "Often shaky, sweating, with a racing heart, and no diabetes"],
+        sources: [{ name: "NHS: Low blood sugar" }, { name: "MedlinePlus: Low blood sugar" }],
+        me: {
+          life: "You cannot put off a single meal, and never go out without a few sweets. When your hands start to shake, you put everything down. Sit first, eat something first. The rest can wait.",
+          sign: "You are in a cold sweat, and your answers do not fit the questions.",
+          needs: {
+            snack: { name: "Eat something", ask: ["Your hand shakes too much for the chopsticks.", "You had two sips of soup for breakfast, and your stomach has long been empty.", "Your forehead is covered in sweat, and the room is not even warm."] },
+            dizzy: { name: "Sit down for a moment", ask: ["You hold on to the table and wait for the floor to stop.", "Everything went black for a second, then slowly light again.", "Halfway up the stairs, your legs turn to jelly."] },
+          },
+          end: { text: "You went to fetch a sweet, and remember nothing after that. Your family called an ambulance. You woke in the hospital with a bowl of porridge by the bed and somebody sitting next to it." },
+        },
+      },
+      insomnia: {
+        name: "Insomnia", about: "Sleep will not come, or it breaks in the night and does not return, and the day is spent worn out. Trying harder makes it worse. Get up at the same time, see some daylight, put the phone away an hour before bed, and it slowly comes right.",
+        life: "{name} walks up and down the living room at night, and by day is red-eyed and quiet. The stove gets left on and dates get mixed up. After dark the whole family goes on tiptoe.",
+        sign: "{name} fell asleep sitting up. The cup tipped over, and there is water all over the floor.",
+        read: [{ label: "Slept last night", bands: [{ word: "far too little" }, { word: "not quite enough" }, { word: "fine" }] }],
+        needs: {
+          wind: { name: "Settle down for bed", ask: ["{name} is on the phone, more awake by the minute.", "The light in {name}'s room goes off, and on again.", "\"You all go to bed. I'll sit up a bit.\""] },
+          light: { name: "Go out in the sun together", ask: ["{name} has not been out all day. The curtains are still closed.", "{name} yawns for the seventh time.", "{name} is on the sofa, head nodding."] },
+        },
+        end: { title: "One Step Missed", text: "After several nights without sleep, {name} missed a step on the stairs and fell. The doctor kept {he:him|her} for two days and asked about the sleeping, too. On the ward {he:he|she} began to snore, and the nurses did not have the heart to wake {he:him|her}." },
+        signs: ["Trouble sleeping for months", "New sleeping habits have not helped", "Too worn out by day to cope with everyday things", "Gasping or choking noises while asleep, heard by somebody else"],
+        sources: [{ name: "NHS: Insomnia" }, { name: "NHS: Tiredness and fatigue" }],
+        me: {
+          life: "You count the hours at night. By day your eyes sting and you need everything said twice. You mix up dates. You nod off the moment you sit down, and the moment you lie down you are wide awake.",
+          sign: "You fell asleep sitting up. The cup tipped over, and there is water all over the floor.",
+          needs: {
+            wind: { name: "Wind down for bed", ask: ["You are on your phone, more awake by the minute.", "You turned off the light, and then turned it on again.", "You turn over. Both sides of the pillow are hot."] },
+            light: { name: "Go out in the sun", ask: ["You have not been out all day. The curtains are still closed.", "You yawn for the seventh time.", "You are on the sofa, head nodding."] },
+          },
+          end: { text: "After several nights without sleep, you missed a step on the stairs and fell. The doctor kept you for two days. When your family came you were fast asleep. They sat there all afternoon and did not have the heart to wake you." },
+        },
+      },
+      nerves: {
+        name: "Nervous exhaustion", about: "An old name, neurasthenia, for being always tired, on edge, sleeping badly and forgetting things. It is not laziness, and cheering up does not cure it. Some quiet, and somebody who listens, eases it a little.",
+        life: "{name} is tired after the smallest job, on edge when the television is loud, and loses the thread halfway through a sentence. The family talks more softly now, and often has to take over what {he:he|she} promised to do.",
+        sign: "{name} has hardly eaten for two days and only shakes {he:his|her} head when called.",
+        read: [{ label: "Energy", bands: [{ word: "drained" }, { word: "a little tired" }, { word: "fine" }] }],
+        needs: {
+          quiet: { name: "Make some quiet", ask: ["{name} turned off the television and sits without moving.", "Somebody upstairs is hammering. {name}'s hands are over both ears.", "\"I'm not angry. I'm just tired.\""] },
+          talk: { name: "Sit down and listen", ask: ["{name} stands at the window and sighs.", "\"What was I going to say?\"", "{name} has folded the same shirt three times."] },
+        },
+        end: { title: "Nothing Left", text: "{name} sank down in the kitchen and did not get up for a long time. The doctor listened to {he:him|her} for a long while, and kept {he:him|her} for a few days of proper sleep and proper meals. The pillows here, {he:he|she} said, are not as good as the one at home." },
+        signs: ["Tired for weeks without knowing why", "Struggling to cope with everyday things, and nothing tried so far has helped", "Low, with no interest in anything, and no better after two weeks", "Feeling that life is not worth living, or thinking of self-harm: do not stay alone, go to emergency care or call an ambulance at once"],
+        sources: [{ name: "NHS: Tiredness and fatigue" }, { name: "NHS: Stress" }, { name: "NIMH: Depression" }],
+        me: {
+          life: "You are tired after the smallest job, on edge at every loud noise, and lose the thread halfway through a sentence. The things you promised keep moving to tomorrow, and you cannot stop thinking about them.",
+          sign: "You have hardly eaten for two days, and when somebody calls you, you only shake your head.",
+          needs: {
+            quiet: { name: "Rest somewhere quiet", ask: ["Every word on the television drills into your head.", "Somebody upstairs is hammering, and every blow seems to land on you.", "You want to snap at somebody, and do not know who."] },
+            talk: { name: "Talk to somebody", ask: ["You sighed, and did not hear it yourself.", "You opened the cupboard and forgot what for.", "You have folded the same shirt three times."] },
+          },
+          end: { text: "You sank down in the kitchen and did not get up for a long time. The doctor listened for a long while, and kept you for a few days of proper sleep and proper meals. Your family brought your own pillow, the one you sleep well on." },
+        },
+      },
+      migraine: {
+        name: "Migraine", about: "A throbbing headache, often on one side only, that cannot bear light or noise and sometimes brings sickness. A short one lasts a few hours, a long one two or three days. Dark and quiet help. Take painkillers as soon as it starts, but not every day.",
+        life: "When it strikes, {name} can do nothing but lie in a room with the curtains drawn, and even the smell of cooking is too much. Plans move to another day, and the family walks and talks softly.",
+        sign: "{name} has been in pain all day and was sick twice, and the medicine is not helping.",
+        read: [{ label: "Pain", bands: [{ word: "not much" }, { word: "sore" }, { word: "very sore" }] }],
+        needs: {
+          dark: { name: "Draw the curtains and rest", ask: ["{name} shades both eyes and says the light is too bright.", "{name} frowns and turns off the radio.", "\"Who is frying chillies? I feel sick.\""] },
+          attack: { name: "Bring medicine and water", ask: ["{name} presses one temple and says nothing.", "\"There's a bright line in front of me, all zigzag.\"", "{name} has turned out the drawer, looking for the painkillers."] },
+        },
+        end: { title: "The Fourth Day", text: "On the fourth day {name} could not keep down even water. The hospital put up a drip and dimmed the lights. {he:He|She} woke and asked for a bowl of plain porridge, hold the chillies." },
+        signs: ["A headache that comes on very suddenly and is extremely painful", "Trouble speaking or seeing, or weakness on one side: call an ambulance at once", "A headache with a very high temperature and confusion", "A recent blow to the head", "One attack that has lasted more than three days"],
+        sources: [{ name: "NHS: Migraine" }],
+        me: {
+          life: "When it strikes, you can do nothing. Light stabs, and one clink of a bowl lands inside your head. Plans move to another day, and you lie in a dark room waiting for it to pass.",
+          sign: "You have been in pain all day and were sick twice, and the medicine is not helping.",
+          needs: {
+            dark: { name: "Draw the curtains and rest", ask: ["The light is too bright. You shade your eyes with a hand.", "A car hoots outside, and your head jumps with it.", "Chillies are frying in the kitchen, and the smell makes you feel sick."] },
+            attack: { name: "Take medicine with water", ask: ["Your temple throbs, as if somebody were knocking from inside.", "There is a bright line in front of you, all zigzag.", "You have turned out the drawer, looking for the painkillers."] },
+          },
+          end: { text: "On the fourth day you could not keep down even water. The hospital put up a drip and dimmed the lights. Your family sat by the bed with their phones on silent. You woke and asked for a bowl of plain porridge." },
+        },
+      },
+      back: {
+        name: "Back pain", about: "A heavy lift, or sitting too long, and the lower back locks. Most often it gets better within a few weeks. Staying in bed only slows it down. Some warmth, some walking.",
+        life: "{name} cannot bend. Socks, things on the floor, the sack of rice: somebody else has to see to them. Sitting hurts after a while and so does standing, and every turn in bed at night means waking up.",
+        sign: "{name} says both legs are numb and too weak to stand on.",
+        read: [{ label: "Pain", bands: [{ word: "not much" }, { word: "sore" }, { word: "very sore" }] }],
+        needs: {
+          heat: { name: "Warm compress", ask: ["{name} gets up from the chair inch by inch, a hand on the small of the back.", "A sock is on the floor. {name} has been looking at it for a while.", "\"Don't make me laugh. It hurts when I laugh.\""] },
+          stretch: { name: "Take a slow walk together", ask: ["{name} lay down all morning and only got stiffer.", "{name} sits, then stands, then sits. Nothing is right.", "\"It's better when I walk. Come with me.\""] },
+        },
+        end: { title: "Could Not Stand Up", text: "{name} woke with both legs numb and could not stand. You got a car, and the doctor wanted a few days to find out why. From the trolley {he:he|she} was still giving orders: nobody is to lift that sack of rice." },
+        signs: ["Pain, numbness or weakness in both legs: go to emergency care at once", "Numbness between the legs, or trouble passing or holding urine: go to emergency care at once", "Pain that began after a serious accident, such as a car crash", "Back pain with a fever or shivering", "No better after a few weeks"],
+        sources: [{ name: "NHS: Back pain" }],
+        me: {
+          life: "You cannot bend. Anything on the floor gets a long look first, and socks take planning. Heavy things are out, and every turn in bed at night means waking up.",
+          sign: "Both your legs are numb and too weak to stand on.",
+          needs: {
+            heat: { name: "Warm compress", ask: ["You get up from the chair inch by inch, a hand on the small of your back.", "A sock is on the floor. You have been looking at it for a while.", "You sneezed, and your back felt it first."] },
+            stretch: { name: "Take a slow walk", ask: ["You lay down all morning and only got stiffer.", "You sit, then stand, then sit. Nothing is right.", "You stand up straight against the wall. The wall is straighter."] },
+          },
+          end: { text: "You woke with both legs numb and could not stand. Your family got a car, and the doctor wanted a few days to find out why. When they came to visit, they said the sack of rice had been moved, in three trips, and nobody was hurt." },
+        },
       },
       hypertension: {
         name: 'High blood pressure', about: 'You cannot feel it, so it is easy to forget. Less salt, some walking, medicine on time and a reading every day.',
+        life: "{name} seems the same as ever, with one reading and one pill more each day. Meals at home have less salt. The salted fish and cured pork left the table, and for the first few days nobody was used to it.",
         sign: '{name} has had a headache all day and things look blurred.',
         read: [{ label: 'Upper pressure', bands: [{ word: 'fine' }, { word: 'on the high side' }, { word: 'too high' }] }],
         needs: {
@@ -53,9 +220,42 @@
         end: { title: 'The Pressure Shot Up', text: '{name} said the headache was terrible and the chest felt tight. The doctor measured twice and kept {he:him|her} in. The card over the bed said: medicine on time.' },
         signs: ["Chest pain or shortness of breath", "Weakness on one side or slurred speech", "Sight suddenly blurred", "A reading above 180/120 and feeling unwell"],
         sources: [{"name": "American Heart Association: When to call 911 about high blood pressure"}],
+        me: {
+          life: "You feel the same as ever, with one reading and one pill more each day. Meals have less salt. The salted fish and cured pork went into a cupboard, and you know which shelf.",
+          sign: "You have had a headache all day and things look blurred.",
+          needs: {
+            check: { name: "Take your blood pressure", ask: ["You feel perfectly well. The monitor is gathering dust on the shelf.", "The cuff hangs on the chair, untouched today.", "You put a hand on the wall when you got up."] },
+            pill: { name: "Take your medicine", ask: ["Nothing hurts, and you nearly forgot there were pills.", "Today's compartment has not been touched.", "The print on the bottle is tiny. You hold it at arm's length."] },
+            calm: { name: "Go out for a walk", ask: ["You have sat all morning without moving.", "You got angry with somebody on television.", "There is a breeze outside, and your shoes are by the door."] },
+          },
+          end: { text: "Your headache was terrible and your chest felt tight. The doctor measured twice and kept you in. Your family brought soup, without a grain of salt in it." },
+        },
+      },
+      diabetes: {
+        name: 'Diabetes', about: "Common from middle age on. Meals, movement and medicine on time all push the blood sugar up or down. It cannot be hurried; a look every day is enough.",
+        life: "{name} has to think before every meal: what, and how much. There is a finger prick every so often. The whole family eats less sugar and oil, and the bag by the door holds medicine and two sweets.",
+        sign: '{name} is always thirsty, gets up several times a night and has no energy.',
+        read: [{ label: 'Blood sugar', bands: [{ word: 'fine' }, { word: 'on the high side' }, { word: 'too high' }] }],
+        needs: {
+          sugar: { name: 'Check the sugar', ask: ['{name} says the finger prick hurts. Can it wait today?', "Yesterday's box in {name}'s notebook is empty.", '{name} gets drowsy right after the meal.'] },
+          pill: { name: 'Medicine together', ask: ['"I took it, didn\'t I? I did." It is still on the table.', '{name} picks up the pill box and puts it down again.', "{name} has not touched today's compartment."] },
+        },
+        end: { title: 'The Sugar Shot Up', text: '{name} could not stop drinking, and then the words came out wrong. The doctors kept {he:him|her} for a few days to bring the sugar down slowly. "From now on," {he:he|she} said, "I write in that notebook myself."' },
+        signs: ["Very thirsty, passing a lot of urine, and more and more drained", "Confused, or drowsy all the time", "Low blood sugar, and still hard to wake after something sweet"],
+        sources: [{"name": "NHS: Type 2 diabetes complications"}, {"name": "NHS: Low blood sugar"}],
+        me: {
+          life: "You think before every meal: what, and how much. There is a finger prick every so often. Two spoonfuls of the sweet soup you love, no more, and in your bag are medicine and two sweets.",
+          sign: "You are always thirsty, up several times a night, and worn out by day.",
+          needs: {
+            sugar: { name: "Check your sugar", ask: ["Time for the finger prick again. You pick a different finger.", "Yesterday's box in the notebook is empty.", "The meal is hardly over and your eyelids are dropping."] },
+            pill: { name: "Take your medicine", ask: ["You remember taking the pill. It is still on the table.", "You pick up the pill box and put it down again.", "Today's pills are still in their compartment."] },
+          },
+          end: { text: "You could not stop drinking, and then the words came out wrong. The doctors kept you for a few days to bring the sugar down slowly. Your family came to visit with the notebook, and a pen." },
+        },
       },
       arthritis: {
         name: 'Arthritis', about: 'Hands and knees are stiff in the morning and hurt more in the cold. Moving loosens them; resting too long stiffens them again.',
+        life: "{name} has to rub both knees for a long while before getting out of bed. Jar lids, buttons, picking things up off the floor: all of it takes time. Anything heavy is for somebody else to carry.",
         sign: "{name}'s knee is red and hot and must not be touched.",
         read: [{ label: 'Pain', bands: [{ word: 'not much' }, { word: 'sore' }, { word: 'very sore' }] }],
         needs: {
@@ -65,9 +265,19 @@
         end: { title: 'The Knee Swelled Up', text: "{name}'s knee was so swollen the trouser leg would not go over it, and then came a fever. The doctors wanted a few days to find out why. {he:He|She} told you to bring the stick: {he:he|she} meant to walk out." },
         signs: ["One joint suddenly red, hot and swollen", "Joint pain together with a fever", "Unable to stand after a fall"],
         sources: [{"name": "NHS: Joint pain"}],
+        me: {
+          life: "You rub your knees for a long while before getting out of bed. Jar lids, buttons, picking things up off the floor: all of it takes time. When the weather turns, your knees know before the forecast.",
+          sign: "Your knee is red and hot, and even the blanket hurts it.",
+          needs: {
+            joint: { name: "Warm compress", ask: ["You cannot open the jar.", "You sat rubbing both knees before getting out of bed.", "The weather is turning. Your knees spoke first."] },
+            move: { name: "Move about a little", ask: ["You sat for hours and winced on standing up.", "It does not hurt if you keep still, so you sat a little longer.", "You reached for the tea on the shelf and stopped halfway."] },
+          },
+          end: { text: "Your knee was so swollen the trouser leg would not go over it, and then came a fever. The doctors wanted a few days to find out why. You asked your family to bring the stick: you meant to walk out." },
+        },
       },
       heart: {
         name: 'Heart failure', about: 'The heart is not strong enough and water gathers in the body. A weight every morning, little salt, feet up.',
+        life: "{name} has to rest after going downstairs, cannot carry the shopping, and stops on every landing on the way up. Nights are spent on high pillows, and nobody dares to salt the soup.",
         sign: '{name} is breathless lying flat and needs three pillows.',
         read: [{ label: 'Weight', bands: [{ word: 'compare every day' }] }],
         needs: {
@@ -78,9 +288,20 @@
         end: { title: 'Water in the Legs', text: '{name} could not lie down for want of breath, and a finger left a dent in the leg. A few days in hospital to draw the water off. {he:He|She} asked for pickles, and you and the doctor shook your heads together.' },
         signs: ["Breathless when lying down, or waking up gasping", "More than one kilogram gained in a day, or two in a week", "Feet and legs swelling more and more", "Chest pain or fainting"],
         sources: [{"name": "NHS: Heart failure"}, {"name": "MedlinePlus: Heart failure: home monitoring"}, {"name": "MedlinePlus: Heart failure"}],
+        me: {
+          life: "You rest after going downstairs, cannot carry the shopping, and stop on every landing on the way up. You sleep on high pillows, the soup is plain, and the pickle jar has been moved.",
+          sign: "You are breathless lying flat and need three pillows.",
+          needs: {
+            weigh: { name: "Step on the scale", ask: ["You did it yesterday, and think that will do for today.", "Your socks have left a deep mark.", "The notebook is open, and today's line is still to be written."] },
+            pill: { name: "Take your medicine", ask: ["The pills keep you running to the toilet. You look at them and do not move.", "Today's compartment has not been touched.", "You counted the pills twice and got two answers."] },
+            breath: { name: "Raise the pillows", ask: ["You walked to the kitchen and leaned on the door frame, panting.", "At night you sit on the edge of the bed, afraid to lie down.", "Your feet feel tight, and you look for something to put under them."] },
+          },
+          end: { text: "You could not lie down for want of breath, and a finger left a dent in your leg. A few days in hospital to draw the water off. When your family came you asked for pickles, and they and the doctor shook their heads together." },
+        },
       },
       forgetful: {
         name: 'Failing memory', about: 'What was just said is gone. It is worse towards evening, and sometimes {he:he|she} wants to go home to a house that is no longer there. Do not argue. Stay close.',
+        life: "{name} asks the same thing over and over, cannot find the way back from a walk, and forgets to turn off the gas. The family takes turns to keep watch. There are notes on the door and a phone number in {he:his|her} pocket.",
         sign: '{name} suddenly knows nobody, a different person from this morning.',
         read: [{ label: 'Clear', bands: [{ word: 'confused' }, { word: 'a little muddled' }, { word: 'clear' }] }],
         needs: {
@@ -90,9 +311,20 @@
         end: { title: 'Gone for Half a Day', text: '{name} went out alone and was found after dark, cold and thirsty. The hospital kept {he:him|her} for observation. In {he:his|her} pocket was a sweet, saved for you.' },
         signs: ["Much more confused within hours or a day or two", "Hard to wake after a blow to the head", "Being sick after a blow to the head"],
         sources: [{"name": "NHS: Sudden confusion"}, {"name": "NHS: Head injury and concussion"}],
+        me: {
+          about: "What was just said is gone. It is worse towards evening, and sometimes you want to go home to a house that is no longer there. No need to hurry the remembering. Write it down, and take your time.",
+          life: "Keys, glasses, what was just said: you turn round and they are gone. The important things go on notes behind the door. Somebody comes along when you go out, and that is a comfort.",
+          sign: "You look at the people in the room and cannot find a single name. This morning you could.",
+          needs: {
+            settle: { name: "Look at old photos", ask: ["You want to go home, and cannot say which home.", "You are at the front door with your shoes on. Where were you going?", "The face in front of you is so familiar. The name is on the tip of your tongue."] },
+            remind: { name: "Eat and drink by the note", ask: ["The meal is on the table. You remember eating it.", "The kettle has boiled, and you stand there wondering why.", "The keys are in the fridge, next to the eggs."] },
+          },
+          end: { text: "You went out alone, and after dark you still had not found the way back, cold and thirsty. Your family found you, and the hospital kept you for observation. In your pocket was a sweet. You remembered who it was for." },
+        },
       },
       parkinson: {
         name: "Parkinson's", about: 'The hands shake and the first step is the hard one. It is hardest when the medicine wears off. Medicine on the dot, and no hurrying on the way.',
+        life: "{name} is slow to start walking, slow with buttons, slow with a bowl, and hardly able to take a step once the medicine wears off. Somebody has to call out the pill times and walk alongside, and every outing starts half an hour early.",
         sign: '{name} fell twice today and keeps choking on water.',
         read: [{ label: 'Moving', bands: [{ word: 'cannot start' }, { word: 'slow' }, { word: 'gets about' }] }],
         needs: {
@@ -102,9 +334,19 @@
         end: { title: 'A Fall on the Threshold', text: '{name} fell while turning round and the arm needed plaster. In the hospital {he:he|she} worried about one thing: the four o\'clock dose, and that the nurse should not be late.' },
         signs: ['A fall, above all with a blow to the head', 'Choking on food and drink, with a fever', 'Medicine suddenly stopped, and too stiff to move', 'Sudden confusion, or seeing things that are not there'],
         sources: [{"name": "NHS: Falls"}, {"name": "MedlinePlus: Levodopa and carbidopa"}, {"name": "MedlinePlus: Parkinson disease"}],
+        me: {
+          life: "You are slow to start walking, slow with buttons, slow with a bowl, and can hardly take a step once the medicine wears off. The alarm remembers the pill times, a hand is there when you walk, and every outing starts half an hour early.",
+          sign: "You fell twice today and keep choking on water.",
+          needs: {
+            ontime: { name: "Medicine on the dot", ask: ["The alarm rang. Your hand shakes too much to hold the pill.", "Your steps are getting smaller and smaller.", "You look at the clock again. The pills are within reach."] },
+            steady: { name: "Count, and walk a stretch", ask: ["You stand at the threshold as if glued to it.", "You tried three times to get up from the sofa.", "You count one, two, one in your head. Your feet have not heard."] },
+          },
+          end: { text: "You fell while turning round, and your arm needed plaster. When your family came, the first thing you asked was the time: the four o'clock dose must not be late." },
+        },
       },
       stroke: {
         name: 'After a stroke', about: 'The most dangerous days are over. Now it is slow practice: hands, walking, turning after a long lie, sitting upright to eat.',
+        life: "{name} has no strength on one side and needs help to eat, to turn over and to get to the toilet. A whole day of practice brings back only a little, and somebody always has to stay at home.",
         sign: '{name} chokes on every meal and has been listless for two days.',
         read: [{ label: 'Can do alone', bands: [{ word: 'needs help' }, { word: 'about half' }, { word: 'nearly all' }] }],
         needs: {
@@ -115,9 +357,20 @@
         end: { title: 'Back in Hospital', text: 'Something went down the wrong way into the lungs, then came a fever, and {name} was back on the same ward. The nurse knew {he:him|her}: "We kept your bed."' },
         signs: ['A drooping face, an arm that will not lift, slurred speech: call an ambulance at once', 'A fever or breathlessness after choking', 'One leg suddenly swollen and painful', 'A red patch of skin that does not fade when pressed'],
         sources: [{"name": "NHS: Symptoms of a stroke"}, {"name": "NHS: Swallowing problems"}, {"name": "NHS: Deep vein thrombosis"}, {"name": "NHS: Pressure ulcers"}],
+        me: {
+          life: "You have no strength on one side and need help to eat, to turn over and to get to the toilet. A whole day of practice brings back only a little. If you can hold the spoon today, that is a win.",
+          sign: "You choke on every meal and have been listless for two days.",
+          needs: {
+            rehab: { name: "Do your practice", ask: ["You do not feel like practising. It never seems to show.", "You bend the fingers of one hand with the other, good one.", "You have done three of today's twenty."] },
+            turn: { name: "Change position", ask: ["You have slid to one side and cannot sit straight.", "You have sat the same way for hours, and your back aches.", "You have gone numb, and want to shift a little."] },
+            swallow: { name: "Sit up and eat slowly", ask: ["You took a sip of soup and coughed for a long time.", "The rice stays in your mouth and does not go down.", "Sitting up to eat is tiring. You want to lie back."] },
+          },
+          end: { text: "Something went down the wrong way into your lungs, then came a fever, and you were back on the same ward. The nurse knew you: \"We kept your bed.\" Your family brought the ball you practise with." },
+        },
       },
       covid: {
         name: 'COVID-19', about: 'Fever, cough and no strength in the first days. Most people recover at home. Around the second week keep a closer watch, all the more with somebody old.',
+        life: "{name} has to move into the guest room alone. Meals are left at the door, and anyone who goes in wears a mask. For the first days even the window is a long walk, and the whole house hears the cough.",
         sign: '{name} is breathless sitting still, and the number on the finger clip keeps falling.',
         read: [{ label: 'Oxygen', bands: [{ word: 'too low' }, { word: 'on the low side' }, { word: 'normal' }] }, { label: 'Temperature', bands: [{ word: 'no fever' }, { word: 'a little warm' }, { word: 'high' }] }],
         needs: {
@@ -128,6 +381,16 @@
         end: { title: 'On the Isolation Ward', text: '{name} could hardly breathe, and the ambulance took {he:him|her} to be given oxygen for a few days. Outside the window you held up a sheet of paper: soup when you are home. Inside, {he:he|she} nodded.' },
         signs: ['Breathless even at rest', 'Chest pain or pressure that does not go away', 'Sudden confusion, or hard to wake', 'Lips or nails turning grey or blue', 'Oxygen that stays low'],
         sources: [{"name": "WHO: COVID-19"}, {"name": "CDC: Symptoms of COVID-19"}, {"name": "FDA: Pulse oximeter basics"}],
+        me: {
+          life: "You move into the guest room alone. Meals are left at the door, and you wait for the footsteps to fade before you fetch them. Anyone who comes in wears a mask, and all you see is their eyes.",
+          sign: "You are breathless sitting still, and the number on the finger clip keeps falling.",
+          needs: {
+            oxygen: { name: "Finger clip", ask: ["You coughed for a long time, and your chest aches.", "You try to speak, and your voice is hoarse.", "The clip is by the bed, not used today."] },
+            drink: { name: "Eat and drink something", ask: ["Nothing you eat tastes of anything.", "The porridge by the door is getting cold.", "Your lips are dry and cracked."] },
+            comfort: { name: "Talk through the door", ask: ["You hear laughing outside and wonder what the joke was.", "You ache all over and cannot lie still.", "You knock on the wall twice, to find out if anyone is there."] },
+          },
+          end: { text: "You could hardly breathe, and the ambulance took you to be given oxygen for a few days. Outside the window your family held up a sheet of paper: soup when you are home. Inside, you nodded." },
+        },
       },
     },
   }, 'illness');

@@ -4,15 +4,20 @@
 version: 1
 slot: body
 step_minutes: 5      # the step of the model
-most: 2              # illnesses that can be picked for one chapter, on one person or on two
+each: 3              # illnesses one person can have in a chapter; everybody at home can be ill, the lead too
 limit: 4             # boxes of the bar that ends in hospital; the model's risk of 1 fills it
 warn: 0.6            # risk from which the signs are written out
 levels: [mild, advanced]   # names of the presets in the pack
-# Chapters whose own story is already a birth, a small child or an operation, and the first one, where nothing can go wrong.
-closed: [seven, expecting, helpers, newborn, toddler, second, ward]
+# Chapters without illnesses: a pregnancy, the first weeks after a birth, and the first chapter, where nothing can go wrong.
+closed: [seven, expecting, helpers, newborn]
+spared: { ward: [sick] }   # who is not asked about in a chapter: the one who has just had the operation
 sleep: [21, 7]       # hours the ill person sleeps
 # Another adult at home who is close enough sometimes goes instead of the player; so does whoever was asked to help.
-share: { age: 18, chance: 0.25, help: 0.7 }
+# able: what somebody must still be able to do, 0 to 1, to cook or to go. With more than `busy` illnesses in the home the family does more by itself:
+# out of n illnesses the calls of about `busy` are left to the player; self: the part of that with which the lead sees to their own needs in passing. From `own` years on the ill see to some of it themselves.
+share: { age: 18, chance: 0.25, help: 0.7, able: 0.7, busy: 2, own: 13, self: 0.5 }
+# Somebody with an illness marked `isolate` lives and sleeps in the guest room. Company goes through a mask: a visit lifts the mind by this share.
+mask: 0.6
 # Everyday needs the family sees to without calling the player. A need an illness lists below is not in this group.
 self:
   hunger: { out: hunger_level, relief: relief_hunger, below: 0.5 }
@@ -29,6 +34,7 @@ list:
     bed: true
     name: 发烧
     about: 着凉以后烧起来的那种，多半是病毒，三四天自己会退。傍晚和夜里烧得高一点。你能做的是让{he:他|她}舒服，多喝水，看着{he:他|她}。
+    life: '{name}出不了门，一天里睡睡醒醒，夜里也要量上一回。家里得有个大人守着，毛巾和水杯都挪到了床头。'
     risk: fever_risk
     sign: '{name}蔫蔫的，叫{he:他|她}半天才应一声。'
     read:
@@ -42,25 +48,46 @@ list:
     sources:
       - { name: 英国国民保健署，孩子发烧, url: 'https://www.nhs.uk/symptoms/fever-in-children/' }
       - { name: 美国疾控中心，流感的征兆, url: 'https://www.cdc.gov/flu/signs-symptoms/index.html' }
-  diabetes:
-    icon: "\U0001FA78"
-    flag: has_diabetes
-    preset: diabetes
-    age: [[55, 120]]
-    name: 糖尿病
-    about: 老了常见的一种。吃饭、走动、按时吃药，都会让血糖往上或往下。急不来，每天看一眼就好。
-    risk: diabetes_risk
-    sign: '{name}老说口渴，一夜起来好几趟，人也没精神。'
+    me:
+      about: 着凉以后烧起来的那种，多半是病毒，三四天自己会退。傍晚和夜里烧得高一点。多喝水，多睡，难受了就喊人。
+      life: 你出不了门，一天里睡睡醒醒。水杯和体温计就放在床头，夜里还要量一回。
+      sign: 你浑身没力气，别人说的话像隔着一层棉花。
+      needs:
+        temp: { name: 量体温, ask: [你额头烫手。, 你把被子踢开，过一会儿又冷。, 你的脸热得能煎蛋。] }
+        drink: { name: 喝水, ask: [你的嘴唇起皮了。, 水喝着没有味道，你又放下了。, 杯子还是满的，在够不着的地方。] }
+        comfort: { name: 躺下歇会儿, ask: [你的眼皮很沉，还撑着不肯睡。, 你睡一会儿醒一会儿，枕头是湿的。, 你躺着看天花板，它好像在慢慢转。] }
+      end: { text: 你烧得迷迷糊糊，家里人扶起你就走。医生说来得对，挂了水，要住两天。你睁开眼，枕边是从家里带来的那个枕头。 }
+  flu:
+    icon: "\U0001F927"
+    flag: has_flu
+    preset: flu
+    age: [[3, 120]]
+    bed: true
+    isolate: true
+    name: 流感
+    about: 来得很急，早上还好好的，下午就发烧、浑身疼、没力气。多数人歇上一周左右能好，烧着的几天要多喝水，多睡。
+    life: '{name}一下子倒在床上，手上的事全停了。要一个人住进客房，饭端到门口，家里人进去都戴口罩，出来先洗手。'
+    risk: flu_risk
+    sign: '{name}说两句话就喘，站起来晃了一下。'
     read:
-      - { out: dm_glucose, label: 血糖, unit: mg/dL, bands: [{ upto: 180, word: 还行, tone: ok }, { upto: 250, word: 偏高, tone: warn }, { word: 太高了, tone: bad }] }
+      - { out: body_temp, label: 体温, unit: °C, decimals: 1, bands: [{ upto: 37.5, word: 不烧, tone: ok }, { upto: 38.5, word: 有点烧, tone: warn }, { word: 烧得高, tone: bad }] }
     needs:
-      sugar: { out: sugar_level, relief: relief_sugar, name: 测血糖, icon: "\U0001FA78", minutes: 5, wait: 4, gap: 8, at: 0.4, night: 0, shows: true, ask: ['{name}说手指头扎了疼，今天能不能不测。', '本子上，{name}昨天那一格是空的。', '{name}吃完饭就犯困。'] }
-      pill: { out: pill_level, relief: relief_pill, name: 陪着吃药, icon: "\U0001F48A", minutes: 5, wait: 3, gap: 10, at: 0.45, night: 0, ask: [「我吃过了吧？吃过了。」药还在桌上。, '{name}把药盒拿起来，又放下了。', '今天那一格药，{name}还没动。'] }
-    end: { title: 血糖冲得太高, text: '{name}渴得一直喝水，后来话也说不清了。医生留{he:他|她}住几天，把血糖慢慢降下来。{he:他|她}说，以后那个本子，我自己记。' }
-    signs: [特别渴，尿特别多，还越来越没精神, 人发蒙，或者一直昏睡, 低血糖，吃了甜的还是叫不太醒]
+      temp: { out: temp_level, relief: relief_temp, name: 量体温, icon: "\U0001F321️", minutes: 5, wait: 2.5, gap: 5, at: 0.5, night: 0.2, shows: true, ask: ['{name}缩在被子里打哆嗦，脸却是红的。', '体温计夹着夹着，{name}睡着了。', 「骨头缝里都疼。」] }
+      drink: { out: thirst_level, relief: relief_thirst, name: 喂水, icon: "\U0001F964", minutes: 5, wait: 2.5, gap: 4, at: 0.5, night: 0, ask: [床头那杯水，还是早上的。, 「嗓子疼，咽不下去。」, '{name}出了一身汗，睡衣都湿了。'] }
+      comfort: { out: comfort_level, relief: relief_comfort, name: 隔着口罩陪一会儿, icon: "\U0001F637", minutes: 20, wait: 3, gap: 7, at: 0.45, night: 0.15, ask: [「外面在吃什么？好香。」, '{name}咳完一阵，问了一句几点了。', 「你站远点说话，我听得见。」] }
+    end: { title: 退了烧又烧起来, text: '{name}前一天刚好一点，夜里又烧起来，喘得厉害。医生留{he:他|她}住几天。{he:他|她}戴着口罩冲你摆手，让你站远一点。' }
+    signs: [喘不上气，或者胸口一直疼, 一直糊涂，或者叫不醒, 没有尿，嘴很干, 烧和咳好了一些，又重起来, 一周了还不见好]
     sources:
-      - { name: 英国国民保健署，二型糖尿病并发症, url: 'https://www.nhs.uk/conditions/type-2-diabetes/complications/' }
-      - { name: 英国国民保健署，低血糖, url: 'https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/' }
+      - { name: 英国国民保健署，流感, url: 'https://www.nhs.uk/conditions/flu/' }
+      - { name: 美国疾控中心，流感的征兆, url: 'https://www.cdc.gov/flu/signs-symptoms/index.html' }
+    me:
+      life: 你一下子倒在床上，手上的事全停了。你一个人住进客房，饭端到门口，家里人进来都戴口罩，说话隔着门。
+      sign: 你说两句话就喘，站起来晃了一下。
+      needs:
+        temp: { name: 量体温, ask: [你在被子里打哆嗦，脸却是烫的。, 你骨头缝里都疼，翻个身要想一想。, 体温计就在枕头边，你看了它好一会儿。] }
+        drink: { name: 喝水, ask: [早上倒的那杯水，还在床头。, 嗓子疼，你咽一口要歇一下。, 你出了一身汗，睡衣都湿了。] }
+        comfort: { name: 隔着门聊几句, ask: [外面飘来饭菜香，你猜不出是什么。, 客房很安静，你听得见钟在走。, 你咳完一阵，想知道现在几点了。] }
+      end: { text: 你前一天刚好一点，夜里又烧起来，喘得厉害。医生留你住几天。家里人戴着口罩来看你，站得远远的，冲你挥手。 }
   asthma:
     icon: "\U0001FAC1"
     flag: has_asthma
@@ -68,6 +95,7 @@ list:
     age: [[3, 12]]
     name: 哮喘
     about: 平时跟别的孩子一样跑。夜里、跑急了、换季的时候会喘。每天按时吸药，要紧的时候手边有急用的那支。
+    life: '{name}能上学能跑，就是跑急了、夜里凉了会喘。急用的那支药要跟着出门，家里不点香，扫地先洒水。夜里一咳，大人都醒了。'
     risk: asthma_risk
     sign: '{name}说一句话要停下来喘两回。'
     read:
@@ -80,13 +108,182 @@ list:
     sources:
       - { name: 美国国家医学图书馆 MedlinePlus，哮喘发作的征兆, url: 'https://medlineplus.gov/ency/patientinstructions/000062.htm' }
       - { name: 英国国民保健署，哮喘, url: 'https://www.nhs.uk/conditions/asthma/' }
+    me:
+      life: 你能上学能跑，就是跑急了、夜里凉了会喘。急用的那支药跟着你出门，跑两圈就要歇一歇，别人先跑，你当裁判。
+      sign: 你说一句话，要停下来喘两回。
+      needs:
+        control: { name: 吸药, ask: [今天不喘，你差点忘了吸药。, 今天那一次，还没吸。, 你把吸药的小罐子放哪儿了？口袋里没有。] }
+        breath: { name: 坐起来缓一缓, ask: [你在咳，一声接一声。, 你胸口紧，像穿了件小两号的毛衣。, 你躺着吸不够气，肩膀一耸一耸。] }
+      end: { text: 急用的那支药吸过了，你还是喘。家里人叫了急救。你在医院戴着面罩，冲他们比了个大拇指。 }
+  fracture:
+    icon: "\U0001FA79"
+    flag: has_fracture
+    preset: fracture
+    age: [[6, 120]]
+    name: 骨折
+    about: 一条腿打了石膏。骨头多半要六到十二周才长好，急不来。腿垫高一点会松快些。石膏不能湿，里面痒也别拿东西去挠。
+    life: '{name}腿上打着石膏，几周不能踩地。上厕所、下楼、洗澡都要人扶，家务做不了，两只手都给了拐杖，水也得别人端。'
+    risk: fracture_risk
+    sign: '{name}的脚趾肿了，凉凉的，碰一下说麻。'
+    read:
+      - { out: fx_pain, label: 疼, unit: /10, bands: [{ upto: 3, word: 不太疼, tone: ok }, { upto: 6, word: 疼, tone: warn }, { word: 疼得厉害, tone: bad }] }
+    needs:
+      prop: { out: prop_level, relief: relief_prop, name: 把腿垫高, icon: "\U0001F6CF️", minutes: 5, wait: 3, gap: 5, at: 0.45, night: 0.2, shows: true, ask: ['{name}的腿垂在椅子边，脚趾有点胀。', 垫腿的枕头滑到地上去了。, 「里面痒，挠不到。」] }
+      lift: { out: lift_level, relief: relief_lift, name: 扶着起身, icon: "\U0001F9AF", minutes: 10, wait: 2, gap: 4, at: 0.45, night: 0.2, ask: ['拐杖倒在地上，{name}够不着。', '{name}想上厕所，忍了好一会儿了。', '「我自己能行。」{name}单脚站着，晃了一下。'] }
+    end: { title: 石膏里越来越疼, text: '{name}说石膏里越来越疼，脚趾也凉了。医生拆开看了看，重新打了一个，留{he:他|她}住几天。新石膏上，{he:他|她}让你第一个签名。' }
+    signs: [石膏里越来越疼, 脚趾肿了、发麻，或者发青发白, 石膏有怪味，里面发湿, 发高烧，或者一阵阵发冷, 小腿或胸口疼，突然喘不上气，马上叫急救]
+    sources:
+      - { name: 英国国民保健署，腿骨折, url: 'https://www.nhs.uk/conditions/broken-leg/' }
+      - { name: 英国白金汉郡国民保健信托，石膏怎么照看, url: 'https://www.buckshealthcare.nhs.uk/pifs/plaster-cast-advice-for-patients/' }
+    me:
+      life: 你腿上打着石膏，几周不能踩地。上厕所、下楼都要人扶，家务做不了，两只手都给了拐杖，连一杯水也端不走。
+      sign: 你的脚趾肿了，凉凉的，碰一下发麻。
+      needs:
+        prop: { name: 把腿垫高, ask: [你的腿垂在椅子边，脚趾有点胀。, 你一翻身，垫腿的枕头跑了。, 石膏里面痒，你挠不到。] }
+        lift: { name: 拄着拐杖起身, ask: [拐杖倒在地上，你伸手差一点点。, 你想上厕所，在心里量了量有几步路。, 你单脚站着，晃了一下。] }
+      end: { text: 你觉得石膏里越来越疼，脚趾也凉了。医生拆开看了看，重新打了一个，留你住几天。新石膏上，家里人一人签了一个名字。 }
+  lowsugar:
+    icon: "\U0001F36C"
+    flag: has_lowsugar
+    preset: lowsugar
+    age: [[13, 70]]
+    name: 低血糖
+    about: 血糖掉得太低，人会手抖、冒冷汗、心慌。用着降糖药的人最容易碰上，饭晚了、动多了要留心。先吃点甜的，过十来分钟再看，好了再补一顿饭。
+    life: '{name}一顿饭也不能拖，出门口袋里总有几颗糖。发作的时候手抖、站不稳，端不了热锅，也骑不了车，得有人看着{he:他|她}坐下。'
+    risk: lowsugar_risk
+    sign: '{name}脸发白，一头冷汗，问话答得对不上。'
+    read:
+      - { out: ls_glucose, label: 血糖, unit: mg/dL, bands: [{ upto: 54, word: 太低了, tone: bad }, { upto: 70, word: 偏低, tone: warn }, { word: 还行, tone: ok }] }
+    needs:
+      snack: { out: snack_level, relief: relief_snack, name: 递点吃的, icon: "\U0001F34C", minutes: 5, wait: 2, gap: 4, at: 0.45, night: 0.2, shows: true, ask: ['{name}的手在抖，筷子夹不住菜。', '早饭{name}只喝了两口汤。', '「没事，就是有点饿。」{name}额头上全是汗。'] }
+      dizzy: { out: dizzy_level, relief: relief_dizzy, name: 扶着坐下歇歇, icon: "\U0001FA91", minutes: 10, wait: 2, gap: 6, at: 0.45, night: 0, ask: ['{name}扶着桌子站住了。', 「等一下，眼前黑了一下。」, '{name}上楼上到一半，停下来不动了。'] }
+    end: { title: 叫不应的那一会儿, text: '{name}脸白得像纸，叫了几声都没有应。你没往{he:他|她}嘴里喂东西，先叫了急救。{he:他|她}在医院醒过来，手里还攥着一颗糖。' }
+    signs: [叫不醒，或者答非所问，别喂东西，马上叫急救, 吃了甜的还不见好, 低血糖三天两头地来，或者夜里也来, 没有糖尿病，也老是手抖、冒冷汗、心慌]
+    sources:
+      - { name: 英国国民保健署，低血糖, url: 'https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/' }
+      - { name: 美国国家医学图书馆 MedlinePlus，低血糖, url: 'https://medlineplus.gov/ency/article/000386.htm' }
+    me:
+      life: 你一顿饭也不能拖，出门口袋里总放着几颗糖。手一抖，就得放下手里的事，先坐下，先吃一口，别的等一等。
+      sign: 你一头冷汗，别人问你话，你答得对不上。
+      needs:
+        snack: { name: 吃点东西, ask: [你的手在抖，筷子夹不住菜。, 早饭你只喝了两口汤，肚子早就空了。, 你额头上全是汗，屋里明明不热。] }
+        dizzy: { name: 坐下歇歇, ask: [你扶着桌子，等地板停下来。, 你眼前黑了一下，又慢慢亮了。, 楼梯上到一半，你的腿发软。] }
+      end: { text: 你想去拿一颗糖，后面的事就不记得了。家里人叫了急救。你在医院醒过来，床头放着一碗粥，旁边坐着人。 }
+  insomnia:
+    icon: "\U0001F319"
+    flag: has_insomnia
+    preset: insomnia
+    age: [[13, 120]]
+    name: 失眠
+    about: 躺下睡不着，半夜醒了又睡不回去，白天没精神。越急越睡不着。早上按时起，白天晒晒太阳，睡前一小时放下手机，慢慢能调回来。
+    life: '{name}夜里在客厅走来走去，白天眼睛发红，话也少了。灶上的火会忘了关，约好的事会记错，夜里全家走路都踮着脚。'
+    risk: insomnia_risk
+    sign: '{name}坐着就睡着了，杯子歪在手里，水洒了一地。'
+    read:
+      - { out: in_hours, label: 昨晚睡了, unit: h, decimals: 1, bands: [{ upto: 4, word: 睡得太少, tone: bad }, { upto: 6, word: 不太够, tone: warn }, { word: 还行, tone: ok }] }
+    needs:
+      wind: { out: wind_level, relief: relief_wind, name: 睡前安顿, icon: "\U0001F6CF️", minutes: 20, wait: 3, gap: 8, at: 0.45, night: 0.2, shows: true, ask: ['{name}捧着手机，越看越精神。', '{name}房里的灯关了又开。', 「你们先睡，我再坐一会儿。」] }
+      light: { out: light_level, relief: relief_light, name: 陪着出去晒太阳, icon: "\U00002600️", minutes: 30, wait: 4, gap: 9, at: 0.45, night: 0, ask: ['{name}一天没出门，窗帘也没拉开。', '{name}打了第七个哈欠。', '{name}靠在沙发上，头一点一点。'] }
+    end: { title: 下楼踩空了一级, text: '{name}几夜没合眼，下楼时一脚踩空，摔了一下。医生留{he:他|她}住两天，也问了问睡觉的事。{he:他|她}在病房里打起了呼噜，护士没舍得叫。' }
+    signs: [好几个月都睡不好, 作息改了，还是睡不着, 白天撑不住，平常的事做不下去, 睡着时憋气、大口喘，旁边的人听见了]
+    sources:
+      - { name: 英国国民保健署，失眠, url: 'https://www.nhs.uk/conditions/insomnia/' }
+      - { name: 英国国民保健署，老是累, url: 'https://www.nhs.uk/symptoms/tiredness-and-fatigue/' }
+    me:
+      life: 你夜里数着钟点，白天眼睛发涩，一句话要听两遍。约好的事会记错，坐下就犯困，真躺下又清醒了。
+      sign: 你坐着就睡着了，杯子歪在手里，水洒了一地。
+      needs:
+        wind: { name: 睡前静一静, ask: [你捧着手机，越看越精神。, 你关了灯，又把灯打开了。, 你翻了个身，枕头哪一面都是热的。] }
+        light: { name: 出去晒太阳, ask: [你一天没出门，窗帘也没拉开。, 你打了第七个哈欠。, 你靠在沙发上，头一点一点。] }
+      end: { text: 你几夜没合眼，下楼时一脚踩空，摔了一下。医生留你住两天。家里人来看你，你正睡得香，他们坐了一下午，没舍得叫。 }
+  nerves:
+    icon: "\U0001F342"
+    flag: has_nerves
+    preset: nerves
+    age: [[18, 70]]
+    name: 神经衰弱
+    about: 这是个老说法，讲的是总是累、烦、睡不好、记不住事。不是懒，也不是想开点就能好。静一静，有人听着，会松一点。
+    life: '{name}做一点事就累，电视声大一点就烦，话说到一半忘了要说什么。家里人说话放轻了，{he:他|她}答应过的事，常要别人接过去。'
+    risk: nerves_risk
+    sign: '{name}两天没怎么吃饭，叫{he:他|她}也只摇摇头。'
+    read:
+      - { out: nv_energy, label: 精神, unit: '%', bands: [{ upto: 40, word: 耗空了, tone: bad }, { upto: 70, word: 有点累, tone: warn }, { word: 还行, tone: ok }] }
+    needs:
+      quiet: { out: quiet_level, relief: relief_quiet, name: 让出一会儿清静, icon: "\U0001F375", minutes: 20, wait: 3, gap: 7, at: 0.45, night: 0, shows: true, ask: ['{name}把电视关了，坐着不动。', '楼上在钉钉子，{name}捂住了耳朵。', 「我没生气，就是累。」] }
+      talk: { out: talk_level, relief: relief_talk, name: 坐下听着, icon: "\U0001F4AC", minutes: 15, wait: 4, gap: 8, at: 0.45, night: 0.2, ask: ['{name}站在窗边，叹了一口气。', 「我刚才要说什么来着？」, '{name}把同一件衣服叠了三遍。'] }
+    end: { title: 撑到了头, text: '{name}在厨房蹲下去，半天没站起来。医生听{he:他|她}说了很久，留{he:他|她}住几天，好好睡，好好吃。{he:他|她}说，医院的枕头，还是没有家里的好。' }
+    signs: [累了几周，说不出原因, 平常的事应付不来，自己想的办法也没用, 低落，对什么都提不起兴趣，两周了还不见好, 觉得活着没意思，或者想伤害自己，马上找人陪着，去急诊或叫急救]
+    sources:
+      - { name: 英国国民保健署，老是累, url: 'https://www.nhs.uk/symptoms/tiredness-and-fatigue/' }
+      - { name: 英国国民保健署，压力, url: 'https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/stress/' }
+      - { name: 美国国家精神卫生研究所，抑郁, url: 'https://www.nimh.nih.gov/health/publications/depression' }
+    me:
+      life: 你做一点事就累，声音大一点就烦，话说到一半忘了要说什么。答应过的事一件件往后推，心里又放不下。
+      sign: 你两天没怎么吃饭，有人叫你，你也只是摇摇头。
+      needs:
+        quiet: { name: 安静歇会儿, ask: [电视里每一句话，都往你脑子里钻。, 楼上在钉钉子，一下一下像敲在你头上。, 你想发火，又不知道该对谁发。] }
+        talk: { name: 找人说说, ask: [你叹了一口气，自己也没听见。, 你打开柜子，忘了要拿什么。, 同一件衣服，你叠了三遍。] }
+      end: { text: 你在厨房蹲下去，半天没站起来。医生听你说了很久，留你住几天，好好睡，好好吃。家里人把你的枕头送来了，说这个你睡得惯。 }
+  migraine:
+    icon: "\U0001F915"
+    flag: has_migraine
+    preset: migraine
+    age: [[13, 60]]
+    name: 偏头痛
+    about: 头一跳一跳地疼，常常只疼一边，怕光，怕吵，有时还想吐。短的几个钟头，长的两三天。黑一点，静一点，止疼药一开始疼就吃，别天天吃。
+    life: '{name}一发作就什么也做不了，躺在拉上窗帘的屋里，饭菜味都闻不得。说好的出门只能改天，家里人走路说话都放轻。'
+    risk: migraine_risk
+    sign: '{name}疼了一整天，吐了两回，药也不管用。'
+    read:
+      - { out: mg_pain, label: 疼, unit: /10, bands: [{ upto: 3, word: 不太疼, tone: ok }, { upto: 6, word: 疼, tone: warn }, { word: 疼得厉害, tone: bad }] }
+    needs:
+      dark: { out: dark_level, relief: relief_dark, name: 拉上窗帘躺会儿, icon: "\U0001F6CF️", minutes: 20, wait: 2, gap: 6, at: 0.45, night: 0, ask: ['{name}用手挡着眼睛，说灯太亮。', '{name}皱着眉，把收音机关了。', 「谁在炒辣椒？我想吐。」] }
+      attack: { out: attack_level, relief: relief_attack, name: 递药和水, icon: "\U0001F48A", minutes: 5, wait: 2, gap: 6, at: 0.45, night: 0.2, shows: true, ask: ['{name}按着一边太阳穴，不说话。', 「眼前有一道亮的，弯弯曲曲。」, '{name}把抽屉翻了一遍，找那盒止疼药。'] }
+    end: { title: 疼到了第四天, text: '{name}疼到第四天，喝口水都吐。医院给挂了水，把灯调暗了。{he:他|她}睡醒了，说想吃碗白粥，不要配辣椒。' }
+    signs: [头疼来得特别突然，疼得特别厉害, 说话不清，看不清东西，或者一边手脚没力气，马上叫急救, 头疼还发高烧，人发蒙, 刚碰过头, 一次疼过了三天还不停]
+    sources:
+      - { name: 英国国民保健署，偏头痛, url: 'https://www.nhs.uk/conditions/migraine/' }
+    me:
+      life: 一发作，你什么也做不了，灯光刺眼，碗筷响一声都像敲在头上。说好的出门只能改天，躺在黑屋子里等它过去。
+      sign: 你疼了一整天，吐了两回，药也不管用。
+      needs:
+        dark: { name: 拉上窗帘躺会儿, ask: [灯太亮了，你用手挡着眼睛。, 楼下有人按喇叭，你的头跟着跳了一下。, 厨房在炒辣椒，你闻着想吐。] }
+        attack: { name: 吃药喝水, ask: [你的太阳穴一跳一跳，像有人在里面敲门。, 你眼前有一道亮的，弯弯曲曲。, 你把抽屉翻了一遍，找那盒止疼药。] }
+      end: { text: 你疼到第四天，喝口水都吐。医院给挂了水，把灯调暗了。家里人坐在床边，手机关了声音。你睡醒了，说想吃碗白粥。 }
+  back:
+    icon: "\U0001F9CD"
+    flag: has_back
+    preset: back
+    age: [[25, 120]]
+    name: 腰痛
+    about: 弯腰搬东西，或者坐得太久，腰就僵住了。多数几周里会慢慢好。一直躺着反而好得慢，热一热，走一走。
+    life: '{name}弯不下腰，穿袜子、捡东西、搬米都要人来。坐久了疼，站久了也疼，夜里翻个身要醒一回。'
+    risk: back_risk
+    sign: '{name}说两条腿发麻，站着都没力气。'
+    read:
+      - { out: bk_pain, label: 疼, unit: /10, bands: [{ upto: 3, word: 不太疼, tone: ok }, { upto: 6, word: 疼, tone: warn }, { word: 疼得厉害, tone: bad }] }
+    needs:
+      heat: { out: back_level, relief: relief_back, name: 热敷, icon: "\U00002668️", minutes: 20, wait: 3, gap: 7, at: 0.45, night: 0, shows: true, ask: ['{name}扶着腰，从椅子上一点一点挪起来。', '袜子掉在地上，{name}看了它好一会儿。', 「别逗我笑，一笑就疼。」] }
+      stretch: { out: stretch_level, relief: relief_stretch, name: 陪着慢慢走, icon: "\U0001F6B6", minutes: 20, wait: 4, gap: 9, at: 0.45, night: 0, ask: ['{name}躺了一上午，越躺越僵。', '{name}坐一会儿站一会儿，怎么都不对。', 「走两步倒好些，你陪我。」] }
+    end: { title: 腰直不起来了, text: '{name}早上起来两条腿都是麻的，站不住。你叫了车，医生让住几天查一查。{he:他|她}躺在推床上还在交代，那袋米谁也别搬。' }
+    signs: [两条腿都疼、发麻或者没力气，马上去急诊, 下身发麻，解不出小便，或者憋不住，马上去急诊, 出了车祸这样的大事故以后开始疼, 腰疼还发烧发冷, 几周了还不见好]
+    sources:
+      - { name: 英国国民保健署，腰背痛, url: 'https://www.nhs.uk/conditions/back-pain/' }
+    me:
+      life: 你弯不下腰，掉在地上的东西先看它两眼。穿袜子要坐着想办法，重的搬不了，夜里翻个身都要醒一回。
+      sign: 你两条腿发麻，站着都没力气。
+      needs:
+        heat: { name: 热敷, ask: [你扶着腰，从椅子上一点一点挪起来。, 袜子掉在地上，你看了它好一会儿。, 你打了个喷嚏，腰先疼了一下。] }
+        stretch: { name: 慢慢走一走, ask: [你躺了一上午，越躺越僵。, 你坐一会儿站一会儿，怎么都不对。, 你靠着墙站直，墙比你直。] }
+      end: { text: 你早上起来两条腿都是麻的，站不住。家里人叫了车，医生让住几天查一查。他们来看你，说那袋米分成三趟搬好了，没闪着谁。 }
   hypertension:
     icon: "\U0001FA7A"
     flag: has_hypertension
     preset: hypertension
-    age: [[55, 120]]
+    age: [[40, 120]]
     name: 高血压
     about: 平时没有感觉，所以容易忘。少吃咸，走一走，按时吃药，每天量一量。
+    life: '{name}看着跟平时一样，就是每天多了量一量、吃一片。家里的菜淡了，咸鱼和腊肉从桌上搬走，头几天谁都不习惯。'
     risk: hypertension_risk
     sign: '{name}头疼了一天，看东西有点花。'
     read:
@@ -99,6 +296,41 @@ list:
     signs: [胸口疼，喘不上气, 一边手脚没力气，说话不清, 看东西突然模糊, 血压高过 180/120，而且人不舒服]
     sources:
       - { name: 美国心脏协会，血压多高要叫急救, url: 'https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/when-to-call-911-for-high-blood-pressure' }
+    me:
+      life: 你觉得跟平时一样，就是每天多了量一量、吃一片。桌上的菜淡了，咸鱼和腊肉收进了柜子，你知道是哪一格。
+      sign: 你头疼了一天，看东西有点花。
+      needs:
+        check: { name: 量血压, ask: [你觉得自己好得很，血压计在柜子上落了灰。, 袖带缠在椅背上，今天还没碰。, 你站起来的时候，扶了一下墙。] }
+        pill: { name: 吃药, ask: [不疼不痒的，你差点忘了还有药。, 今天那一格药，还没动。, 药瓶上的字太小，你举远了看。] }
+        calm: { name: 出去走走, ask: [你坐了一上午，没挪地方。, 你跟电视里的人生了一场气。, 外面有风，鞋就在门口。] }
+      end: { text: 你头疼得厉害，胸口也闷。医生量了两遍，把你留下了。家里人送来一碗汤，一点盐也没放。 }
+  diabetes:
+    icon: "\U0001FA78"
+    flag: has_diabetes
+    preset: diabetes
+    age: [[40, 120]]
+    name: 糖尿病
+    about: 中年以后常见的一种。吃饭、走动、按时吃药，都会让血糖往上或往下。急不来，每天看一眼就好。
+    life: '{name}每顿吃什么、吃多少，都要先想一想，手指头隔三差五扎一下。全家的菜跟着少了糖和油，出门的包里带着药和两颗糖。'
+    risk: diabetes_risk
+    sign: '{name}老说口渴，一夜起来好几趟，人也没精神。'
+    read:
+      - { out: dm_glucose, label: 血糖, unit: mg/dL, bands: [{ upto: 180, word: 还行, tone: ok }, { upto: 250, word: 偏高, tone: warn }, { word: 太高了, tone: bad }] }
+    needs:
+      sugar: { out: sugar_level, relief: relief_sugar, name: 测血糖, icon: "\U0001FA78", minutes: 5, wait: 4, gap: 8, at: 0.4, night: 0, shows: true, ask: ['{name}说手指头扎了疼，今天能不能不测。', '本子上，{name}昨天那一格是空的。', '{name}吃完饭就犯困。'] }
+      pill: { out: pill_level, relief: relief_pill, name: 陪着吃药, icon: "\U0001F48A", minutes: 5, wait: 3, gap: 10, at: 0.45, night: 0, ask: [「我吃过了吧？吃过了。」药还在桌上。, '{name}把药盒拿起来，又放下了。', '今天那一格药，{name}还没动。'] }
+    end: { title: 血糖冲得太高, text: '{name}渴得一直喝水，后来话也说不清了。医生留{he:他|她}住几天，把血糖慢慢降下来。{he:他|她}说，以后那个本子，我自己记。' }
+    signs: [特别渴，尿特别多，还越来越没精神, 人发蒙，或者一直昏睡, 低血糖，吃了甜的还是叫不太醒]
+    sources:
+      - { name: 英国国民保健署，二型糖尿病并发症, url: 'https://www.nhs.uk/conditions/type-2-diabetes/complications/' }
+      - { name: 英国国民保健署，低血糖, url: 'https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/' }
+    me:
+      life: 你每顿吃什么、吃多少，都要先想一想，手指头隔三差五扎一下。喜欢的甜汤只喝两口，出门的包里带着药和两颗糖。
+      sign: 你老是口渴，一夜起来好几趟，白天提不起精神。
+      needs:
+        sugar: { name: 测血糖, ask: [手指头又要扎一下，你换了一根。, 本子上，昨天那一格是空的。, 刚吃完饭，你的眼皮就往下掉。] }
+        pill: { name: 吃药, ask: [你记得自己吃过药了，药还在桌上。, 你把药盒拿起来，又放下了。, 今天那一格药，还在盒子里。] }
+      end: { text: 你渴得一直喝水，后来话也说不清了。医生留你住几天，把血糖慢慢降下来。家里人来看你，带了那个本子，还带了一支笔。 }
   arthritis:
     icon: "\U0001F9B4"
     flag: has_arthritis
@@ -106,6 +338,7 @@ list:
     age: [[55, 120]]
     name: 关节炎
     about: 早上起来手和膝盖是僵的，天冷更疼。动一动会松一点，歇太久又僵了。
+    life: '{name}早上要先揉半天才下得了床。拧瓶盖、扣扣子、蹲下去捡东西，都要慢慢来，重的东西归家里别人提。'
     risk: arthritis_risk
     sign: '{name}的膝盖又红又热，碰都不让碰。'
     read:
@@ -117,6 +350,13 @@ list:
     signs: [一个关节突然又红又热又肿, 关节疼，人还发烧, 摔了以后站不起来]
     sources:
       - { name: 英国国民保健署，关节疼, url: 'https://www.nhs.uk/symptoms/joint-pain/' }
+    me:
+      life: 你早上要先揉半天才下得了床。拧瓶盖、扣扣子、蹲下去捡东西，都要慢慢来，天一变，膝盖比天气预报还早知道。
+      sign: 你的膝盖又红又热，被子碰一下都疼。
+      needs:
+        joint: { name: 热敷, ask: [你拧不开罐头盖。, 下床前，你先坐着揉了半天膝盖。, 要变天了，你的膝盖先开了口。] }
+        move: { name: 活动活动, ask: [你在椅子里坐了半天，站起来直咧嘴。, 不动就不疼，你又多坐了一会儿。, 你想去够柜子上的茶叶，胳膊抬到一半。] }
+      end: { text: 你的膝盖肿得裤腿都卷不下来，还发起烧。医生说要住几天查一查。你让家里人把拐杖带来，出院要自己走。 }
   heart:
     icon: "\U0001FAC0"
     flag: has_heart
@@ -124,6 +364,7 @@ list:
     age: [[55, 120]]
     name: 心衰
     about: 心脏力气不够，水容易积在身上。每天早上称一称，少吃咸，脚垫高一点。
+    life: '{name}走到楼下就要歇一歇，提不了菜，上楼一层一停。夜里垫着高枕头睡，家里的汤也不敢放咸。'
     risk: heart_risk
     sign: '{name}平躺着就喘，要垫三个枕头。'
     read:
@@ -138,6 +379,14 @@ list:
       - { name: 英国国民保健署，心衰, url: 'https://www.nhs.uk/conditions/heart-failure/' }
       - { name: 美国国家医学图书馆 MedlinePlus，心衰在家怎么看, url: 'https://medlineplus.gov/ency/patientinstructions/000114.htm' }
       - { name: 美国国家医学图书馆 MedlinePlus，心衰, url: 'https://medlineplus.gov/ency/article/000158.htm' }
+    me:
+      life: 你走到楼下就要歇一歇，提不了菜，上楼一层一停。夜里垫着高枕头睡，汤是淡的，咸菜坛子换了地方。
+      sign: 你平躺着就喘，要垫三个枕头。
+      needs:
+        weigh: { name: 称体重, ask: [昨天称过了，你想今天就算了。, 你的袜子勒出一道深印。, 本子翻开了，今天那一行还没写。] }
+        pill: { name: 吃药, ask: [吃了药老跑厕所，你看着药片不想动。, 今天那一格药，还没动。, 你数了两遍药片，数得不一样。] }
+        breath: { name: 垫高枕头, ask: [你走到厨房，扶着门框喘。, 夜里你坐在床边，不敢躺下。, 你的脚发胀，想找个东西垫一垫。] }
+      end: { text: 你夜里喘得躺不下，腿按下去一个坑。医院要住几天，把水排掉。家里人来看你，你想吃咸菜，他们和医生一起摇头。 }
   forgetful:
     icon: "\U0001F9E0"
     flag: has_forgetful
@@ -145,6 +394,7 @@ list:
     age: [[60, 120]]
     name: 记性变差
     about: 刚说过的事会忘，傍晚更容易乱，有时想出门回一个早就不在的家。别跟{he:他|她}争，陪着就好。
+    life: '{name}会把一句话问上好几遍，出门找不到回来的路，煤气也会忘了关。家里人轮着看，门上贴了字条，口袋里放着电话号码。'
     risk: forgetful_risk
     sign: '{name}突然谁都不认得，跟早上像两个人。'
     read:
@@ -157,6 +407,14 @@ list:
     sources:
       - { name: 英国国民保健署，突然糊涂, url: 'https://www.nhs.uk/symptoms/confusion/' }
       - { name: 英国国民保健署，碰了头, url: 'https://www.nhs.uk/conditions/head-injury-and-concussion/' }
+    me:
+      about: 刚说过的事会忘，傍晚更容易乱，有时想回一个早就不在的家。不用急着想起来，写下来，慢慢来。
+      life: 钥匙、眼镜、刚说过的话，转个身就不见了。要紧的事你写在纸条上，贴在门后。出门有人陪着，心里踏实一点。
+      sign: 你看着屋里的人，一个名字也想不起来，早上还好好的。
+      needs:
+        settle: { name: 翻翻老照片, ask: [你想回家，又说不清是哪一个家。, 你站在大门口，鞋换好了，忘了要去哪里。, 眼前的人很面熟，名字在你嘴边转。] }
+        remind: { name: 照纸条吃喝, ask: [饭还在桌上，你记得自己吃过了。, 水烧开了，你站在旁边，想自己要干什么。, 钥匙在冰箱里，挨着鸡蛋。] }
+      end: { text: 你自己出了门，天黑了还没找到回去的路，又冷又渴。家里人找到了你，医院留你观察。你口袋里有一颗糖，你记得是给谁带的。 }
   parkinson:
     icon: "\U0001F91D"
     flag: has_parkinson
@@ -164,6 +422,7 @@ list:
     age: [[60, 120]]
     name: 帕金森
     about: 手抖，起步难，药劲过去的时候最难走。药要准点，走路别催。
+    life: '{name}起步、扣扣子、端碗都慢，药劲过了几乎迈不开腿。得有人准点提醒吃药，走路时在旁边扶着，出门要早半个钟头。'
     risk: parkinson_risk
     sign: '{name}今天摔了两回，喝水老呛。'
     read:
@@ -177,6 +436,13 @@ list:
       - { name: 英国国民保健署，跌倒, url: 'https://www.nhs.uk/conditions/falls/' }
       - { name: 美国国家医学图书馆 MedlinePlus，左旋多巴和卡比多巴, url: 'https://medlineplus.gov/druginfo/meds/a601068.html' }
       - { name: 美国国家医学图书馆 MedlinePlus，帕金森病, url: 'https://medlineplus.gov/ency/article/000755.htm' }
+    me:
+      life: 你起步、扣扣子、端碗都慢，药劲过了几乎迈不开腿。闹钟替你记着吃药的点，走路时旁边有只手，出门要早半个钟头。
+      sign: 你今天摔了两回，喝水老呛。
+      needs:
+        ontime: { name: 准点吃药, ask: [闹钟响了，你的手抖得捏不住药片。, 你的步子越来越小了。, 你又看了一眼钟，药就在手边。] }
+        steady: { name: 数着数走一段, ask: [你站在门槛前，脚像粘住了。, 你想从沙发上起来，试了三次。, 你在心里喊一二一，脚还没听见。] }
+      end: { text: 你转身的时候摔了，胳膊要打石膏。家里人来看你，你先问几点了：四点那一次药，别晚了。 }
   stroke:
     icon: "\U0001F9BD"
     flag: has_stroke
@@ -184,6 +450,7 @@ list:
     age: [[55, 120]]
     name: 中风以后
     about: 最要紧的那几天已经过去，现在是慢慢练回来的时候。练手，练走路，躺久了要翻身，吃饭要坐直。
+    life: '{name}一边手脚使不上力，吃饭、翻身、上厕所都要人帮。练一天才回来一点点，家里总要留一个人。'
     risk: stroke_risk
     sign: '{name}吃饭老呛，这两天没精神。'
     read:
@@ -199,14 +466,24 @@ list:
       - { name: 英国国民保健署，吞咽困难, url: 'https://www.nhs.uk/symptoms/swallowing-problems-dysphagia/' }
       - { name: 英国国民保健署，深静脉血栓, url: 'https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/' }
       - { name: 英国国民保健署，压疮, url: 'https://www.nhs.uk/conditions/pressure-sores/' }
+    me:
+      life: 你一边手脚使不上力，吃饭、翻身、上厕所都要人帮。练一天才回来一点点，今天能捏住勺子，就算赢了。
+      sign: 你吃饭老呛，这两天没精神。
+      needs:
+        rehab: { name: 练一练, ask: [你不想练了，练了也看不出什么。, 你用那只好手，去掰另一只的手指。, 今天的二十下，你才做了三下。] }
+        turn: { name: 翻身换个坐法, ask: [你歪在一边，自己坐不正。, 你一个姿势坐了半天，后背发酸。, 你的屁股麻了，想挪一挪。] }
+        swallow: { name: 坐直了慢慢吃, ask: [你喝了一口汤，咳了好一阵。, 米饭在你嘴里，半天没咽下去。, 坐着吃太累，你想躺下去。] }
+      end: { text: 你呛进了肺里，发起烧，又住回那间病房。护士认得你，说床还给你留着呢。家里人把你练手的那个球也带来了。 }
   covid:
     icon: "\U0001F637"
     flag: has_covid
     preset: covid
-    age: [[18, 120]]
+    age: [[13, 120]]
     bed: true
+    isolate: true
     name: 新冠
     about: 头几天发烧、咳、没力气。多数人在家能好，第二周前后要多看着点，年纪大的更要看。
+    life: '{name}要一个人住进客房，饭端到门口，家里人进去都戴口罩。头几天没力气，走到窗边都要歇一歇，咳嗽声全家都听得见。'
     risk: covid_risk
     sign: '{name}坐着不动也喘，指头夹的数一直往下掉。'
     read:
@@ -222,3 +499,11 @@ list:
       - { name: 世界卫生组织，新冠, url: 'https://www.who.int/zh/news-room/fact-sheets/detail/coronavirus-disease-(covid-19)' }
       - { name: 美国疾控中心，新冠的征兆, url: 'https://www.cdc.gov/covid/signs-symptoms/index.html' }
       - { name: 美国食品药品监督管理局，指夹血氧仪, url: 'https://www.fda.gov/consumers/consumer-updates/pulse-oximeter-basics' }
+    me:
+      life: 你一个人住进客房，饭放在门口，等脚步声走远了再去端。家里人进来都戴口罩，你只看得见他们的眼睛。
+      sign: 你坐着不动也喘，指头夹的数一直往下掉。
+      needs:
+        oxygen: { name: 夹一下血氧, ask: [你咳了好一阵，胸口发酸。, 你开口说话，声音是哑的。, 小夹子放在床头，今天还没夹。] }
+        drink: { name: 喝水吃点东西, ask: [什么吃到你嘴里都没有味道。, 门口那碗粥，快要凉了。, 你的嘴唇起皮了。] }
+        comfort: { name: 隔着门说说话, ask: [你听见外面在笑，不知道笑什么。, 你浑身疼，翻来翻去。, 你敲了两下墙，想知道外面有没有人。] }
+      end: { text: 你喘得厉害，救护车把你接走了，要吸几天氧。家里人在窗外举着一张纸，写着：回家喝汤。你在里面点了点头。 }

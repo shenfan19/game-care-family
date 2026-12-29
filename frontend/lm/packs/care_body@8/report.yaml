@@ -1,0 +1,277 @@
+pack_id: care_body@8
+status: draft
+checks:
+- name: runs
+  result: pass
+  detail: 1440 minutes on lm-sim
+- name: parity
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity arthritis_advanced
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity arthritis_mild
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity asthma_advanced
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity asthma_mild
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity back_advanced
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity back_mild
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity covid_advanced
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity covid_mild
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity depress_advanced
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity depress_mild
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity diabetes_advanced
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity diabetes_mild
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity fever_advanced
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity fever_mild
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity flu_advanced
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity flu_mild
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity forgetful_advanced
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity forgetful_mild
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity fracture_advanced
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity fracture_mild
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity heart_advanced
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity heart_mild
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity hypertension_advanced
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity hypertension_mild
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity insomnia_advanced
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity insomnia_mild
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity lowsugar_advanced
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity lowsugar_mild
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity migraine_advanced
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity migraine_mild
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity nerves_advanced
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity nerves_mild
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity parkinson_advanced
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity parkinson_mild
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity paternal_grandpa
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity stage_child
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity stage_elder
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity stage_infant
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity stage_toddler
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity stroke_advanced
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+- name: parity stroke_mild
+  result: pass
+  detail: lm-sim against the engine over a day, 588 variables, within 1e-06
+sources:
+- path: games/care/care_body
+  sha256: 1ea1d642a734fcec04eec9b37303b27498964f1192eb857e53926fa9719d4c4f
+- path: games/care/components/day
+  sha256: 764af453cfe493b0e2df179535c62cc88fa959cc7e3999ccf6b012041452e6d6
+- path: games/care/components/daily_needs
+  sha256: 4b11e19919125a083dd4fdbd7aeb32e51253fb15d648c0ab0d66b8c56b3b6f02
+- path: games/care/components/shared_pill
+  sha256: 9f5f19125ce63a3e91c2629fdda3a409657428080fbfd959929fa632bc3a3243
+- path: games/care/components/shared_able
+  sha256: 0be63abba31e63adf5d332baad9b5a67a151ad76f140f79f8f14bd144315f7a6
+- path: games/care/components/cond_diabetes
+  sha256: 230b179d3772298b01b9983b5d727a304351a08fffec84ca4d6508bc636d263f
+- path: games/care/components/cond_arthritis
+  sha256: 66f4235f06234c7f03805f3311f2f18b27a47c65a8dbf8e5f374f6a09bb677ed
+- path: games/care/components/cond_depress
+  sha256: 223820892a3892961a8c4acfeae52117b79ec39e71e51aaa89e9aef5175701bd
+- path: games/care/components/cond_toileting
+  sha256: bd5fb8c84c25d66789c590d6da61d24759cd29f2f88303f6a46fc63a5a4f5886
+- path: games/care/components/shared_temperature
+  sha256: 9dc99083fdeb7c52877f716fbce4a7da358e28a241111e1fdd81c43ed17f1430
+- path: games/care/components/cond_fever
+  sha256: d094e043daf871e31be81dfbf7918c89f67c19eab1f677f0c2d2ae701ba544a4
+- path: games/care/components/cond_asthma
+  sha256: bb44fd6ea1095a25f824b9cac5d457ba61363d9095c827b80da34111ca2e148d
+- path: games/care/components/cond_hypertension
+  sha256: 00b192957303e8859807f0b1657dc028c98aa1173e7079641320bb2c5814bef6
+- path: games/care/components/cond_heart
+  sha256: ce228d13b7be5c40da0c8016a9fb54701b1864ab8ad12a4f2d9a14662e85865b
+- path: games/care/components/cond_forgetful
+  sha256: 7a2dcb1972eff91dc3341865d4c0d865bf37933ba02b0f17797d7c44f0bd5f86
+- path: games/care/components/cond_parkinson
+  sha256: f176c23abc7d4de93cc8809a92e73b6deff5477e17d23d49fce1f0fbb9e712c7
+- path: games/care/components/cond_stroke
+  sha256: da0a190689470657ad45a81e8301687e8d93cd0c8cdf784c5ae55bf2bbfc2c8b
+- path: games/care/components/cond_covid
+  sha256: 1177a68f843a9a9efca8377b68ef32ee1ba96774531df726d0be668e1c82470d
+- path: games/care/components/cond_flu
+  sha256: 1ac50d34c3d4bb114d232456408a0c38e7ba45fd23a4d10fd5af0203981e6ffc
+- path: games/care/components/cond_fracture
+  sha256: 0648f80a32a0750d81bae119c89664d4fa03c03284198f6611ca5c9beff17266
+- path: games/care/components/cond_lowsugar
+  sha256: f90390972bdedb0ebd24838725cb53cbad2d0f92306e5820d03317bcb900fced
+- path: games/care/components/cond_insomnia
+  sha256: bbf3424c7dafff760d781fa8df2b3c4a434f082adffe2c6f830f2eb3081b5bd8
+- path: games/care/components/cond_nerves
+  sha256: 7d2895715642a6e92247bc0d2991c6f0f891e8d07706ddea037480156c2669d8
+- path: games/care/components/cond_migraine
+  sha256: 93515bc4feb9cf5566594dfe912d03705fde69a8f60fab67755c7f7ed106b611
+- path: games/care/components/cond_back
+  sha256: b765b28708c3bf5d1f33859d9e6c69ffa0f6f192bcd1913b26d6a25c25d31e48
+- path: games/care/components/week_activity
+  sha256: e9654a4915d3bc0c7c9f81ead704b1dc1e61403b862e39964eb75649acb0b70b
+- path: games/care/components/week_fluid
+  sha256: 209030f2bfd7745b91708f70f7caa71bbd4478ee8571888288286211b2c546e7
+- path: games/care/components/week_bowel
+  sha256: 73bed0330834df7cfd581c3268b8aadc70c3983c041155f266d06c04b075c57b
+- path: games/care/components/week_bladder
+  sha256: 3b139cacc24f4473d73e9858ee60a0ffe6625cb7877f55c84a450d0eccd7df49
+- path: games/care/components/week_sleep
+  sha256: c63c97f362aadebc7eb6c974f4e8861b8081b4730959807437836b0718ad9c21
+- path: games/care/people/arthritis_advanced
+  sha256: 48335f6528d843e9856c8e80e190da80d0168491e9feff1d64db14eb586c15c4
+- path: games/care/people/arthritis_mild
+  sha256: 866deb78d43af7e0f1788dba7b36ba7942111e744cb455cd97a70a7fb9e43112
+- path: games/care/people/asthma_advanced
+  sha256: 7ad680cb1504d89ee08a4505a92adb15f2ca0cb105e6629f7a940b8ebdcdf955
+- path: games/care/people/asthma_mild
+  sha256: fc2aa787b7af53fdc69cfebf321be8309e057b440d397186a3fa0b0c17f50ff2
+- path: games/care/people/back_advanced
+  sha256: fb74462dd765928fd29666772e751dd78667692414548f2da7da3e6e862f71d2
+- path: games/care/people/back_mild
+  sha256: fa5c75c251aa1a6ae38f9e7a707e9207bd2e27a99183859f2b5b3fdbb22803da
+- path: games/care/people/covid_advanced
+  sha256: f6d96aa81ea54270f85b4e2faf9703f0d2c9f2cc53ebcaeff7fa9797c1c6cceb
+- path: games/care/people/covid_mild
+  sha256: dde20d11fb3b9c12b3b4b69d5121b4f38445b3aef0d23164d6de9be6cf01a702
+- path: games/care/people/depress_advanced
+  sha256: df3ce7d7c44d90dd6fbda264fc5dfa664136d83a05ca7fa4a9a52a9a23e47e5a
+- path: games/care/people/depress_mild
+  sha256: 6372e9c39ff6e1ac7f140d786c78b605441765f891010faed0b4af5a3a00a7d7
+- path: games/care/people/diabetes_advanced
+  sha256: bd4d5c206984e48ba0b3d60bf7b09d9a355c2516c99557296fa444287d5df1e9
+- path: games/care/people/diabetes_mild
+  sha256: 997731bf6abe8a7d428ba74afc9d39da7aa39f944e30304691706aaedc466055
+- path: games/care/people/fever_advanced
+  sha256: 74c999f92ecd6746dc3786462410c0f699612b8d5531c3b8da5cf3a554a933af
+- path: games/care/people/fever_mild
+  sha256: 37a0987d540d16555e66e890549af531c655450e13a25dd78466987e6f58eeff
+- path: games/care/people/flu_advanced
+  sha256: 5c9f09bcee8320dc92d7c9fef9628c016b10d1001fa3fb4ea7b7314e0b0fa873
+- path: games/care/people/flu_mild
+  sha256: 3903fa13a99df8f948f7b8e8561e893ed31845b5813fdf4932818f0b7dea943e
+- path: games/care/people/forgetful_advanced
+  sha256: 97f8bd99ff3cdfd0849402b00f5e3dd16c2489086b550bcb11fd0a1a6956c1b6
+- path: games/care/people/forgetful_mild
+  sha256: 68c29654e2635efed6e272110355414d5f0668d1e97c0a26868794141056a1b3
+- path: games/care/people/fracture_advanced
+  sha256: 1c52bf112961e0cbde674b49bc3111306626954c2bae79df90989698d6ef8d56
+- path: games/care/people/fracture_mild
+  sha256: 0146a3814f161534d982563385af62d43e89df40507e761713484b7543ac0bc7
+- path: games/care/people/heart_advanced
+  sha256: c806353cb2fdfa394656d7a6df75d403409935083f1cbae351f33b7fc306cd43
+- path: games/care/people/heart_mild
+  sha256: 226e4091f21d750766742133ec5d1fe90dde12bbe4364ebd8c5340b57e18bc27
+- path: games/care/people/hypertension_advanced
+  sha256: 86efe8addef7a8cf09f39ae2b8ca190d60b4f54537f1ef4ad07b608a1aaab5b8
+- path: games/care/people/hypertension_mild
+  sha256: a331d0d1562cc38127525434c316807b67cc6a5e57e67fc506ecc66d40f6ec6d
+- path: games/care/people/insomnia_advanced
+  sha256: 48bed5bdab5c465b57662e70d584ba05066804fe42724491ff4ce50d59ec64d4
+- path: games/care/people/insomnia_mild
+  sha256: 7440560b31dee28ef3e6f48f4695c0ec1c4151bb20f7b351f994c084477ff468
+- path: games/care/people/lowsugar_advanced
+  sha256: 2215f7b356753e9ee09fb3def3fabcb06c5d61504c43fbd882ca8131ebca4b0f
+- path: games/care/people/lowsugar_mild
+  sha256: dbf55283c9922d3528a29ce1a7a2456b3a260702ebcf7aa0735d9d071e607e43
+- path: games/care/people/migraine_advanced
+  sha256: 2e91917d85a53eec8e672b6496c8bb0a12b2ef65df96e9feb09dce9a77f3e8eb
+- path: games/care/people/migraine_mild
+  sha256: 9ea40e0e7a97d9d6f7308364a1a287c11aa7a1387554c749c570170a5bf45ef2
+- path: games/care/people/nerves_advanced
+  sha256: 07de730de002f083e2ca1a8d82e9c6c6ca414bd717717377640a17bfb1935214
+- path: games/care/people/nerves_mild
+  sha256: f39d6a596d1f4f352b20c40ca2989f2639bb5ad89fcbc09556dd5e1f365334cb
+- path: games/care/people/parkinson_advanced
+  sha256: 045f1dffa660d67e8e8d526f4c039930362d22f4415ccead9f8164244415dff7
+- path: games/care/people/parkinson_mild
+  sha256: a7f8c1dd03a2574491b503cd97c9e351e3039a788f7920998181eeba0a3b44a9
+- path: games/care/people/paternal_grandpa
+  sha256: 2535ed03c9da8db25c01e28153f97f079117fce5dfad3e029f73d7bd0c0685d3
+- path: games/care/people/stage_child
+  sha256: 851807837814619cc7ffd9e93f4d46def094364d0484ba0f6b85b6fd38ebbc11
+- path: games/care/people/stage_elder
+  sha256: 44155543fc9198babae12f481da3ea9f780bff23dd84d9b89374f9e4e34c308b
+- path: games/care/people/stage_infant
+  sha256: 2c7fea89308dca3e13361dd624dcceb065d4c0446cdd704bf3e9b654d68a794b
+- path: games/care/people/stage_toddler
+  sha256: 5fd201f535d8116975ff9d9f9f76d17eab1de825e365ade29df5d6bdcb2635dc
+- path: games/care/people/stroke_advanced
+  sha256: 595ecaf7123c9a82a644a411cc8493ecacdc3cdd968e05d02b5b88341db757b4
+- path: games/care/people/stroke_mild
+  sha256: a3329dd58766c1e80aab9e6676a926e20b43893de46e026bf6bb8289d619bab5
+note: 'draft: made from library files that have not been reviewed; the checks say
+  only that the pack runs as the engine does.'

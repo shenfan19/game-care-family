@@ -57,8 +57,8 @@
   const isOut = (k, c) => V.isOut(L, k, c);
   const sync = () => {
     const P = plan(), c = V.clock(L, r.t), night = c.fast && !c.away, asleep = night && !r.cur && !r.open.some(o => !L.care || o.kind === 'care'), tasks = {}, now = performance.now(), here = [], cur = r.cur, lazy = V.idling(L, r);
-    const on = cur ? careOf(cur.act) ? careOf(cur.act).on : W.bringTo(cur.act) || cur.act : null, withWho = cur && illOf(cur.act) ? on : cur && W.bringTo(cur.act) ? on : cur && !careOf(cur.act) && kin().includes(cur.act) ? cur.act : null, way = withWho && cur.act !== withWho ? 'sit' : withWho ? pick((P.with || {})[withWho] || ['sit'], Math.round(cur.from)) : null;
-    const work = act => (act[0] === '!' ? 'door' : P.do && P.do[act] ? pick(P.do[act], cur ? Math.round(cur.from) : c.day) : DO3[act] || act);
+    const on = cur ? careOf(cur.act) ? careOf(cur.act).on : W.bringTo(cur.act) || cur.act : null, withWho = cur && illOf(cur.act) ? (on === 'me' ? null : on) : cur && W.bringTo(cur.act) ? on : cur && !careOf(cur.act) && kin().includes(cur.act) ? cur.act : null, way = withWho && (cur.act !== withWho || Q.iso(L, withWho) || !Q.fit(L, r, withWho)) ? 'sit' : withWho ? pick((P.with || {})[withWho] || ['sit'], Math.round(cur.from)) : null;
+    const treat = on === 'me' && !!illOf(cur.act), work = act => (treat ? 'rest' : act[0] === '!' ? 'door' : P.do && P.do[act] ? pick(P.do[act], cur ? Math.round(cur.from) : c.day) : DO3[act] || act);
     if (r.out) tasks.me = { id: 'out', act: 'rest' };
     else if (cur) { tasks.me = { id: 'c' + cur.from, act: withWho ? (way === 'walk' ? 'escort' : 'with') : work(cur.act), hurry: true, face: on === 'baby' || kin().includes(on) ? on : null }; idle = now; }
     else if (asleep) tasks.me = { id: 'night' + c.day, act: P.night.me };
@@ -264,15 +264,20 @@
   /* 锅里还够几顿；谁的身子虚了 */
   const pot = () => { if (!W.cook(L)) return ''; const most = W.doc().meals.most, n = Math.min(most, Math.floor(r.well.pot)); return `<div class="lvmeter lvpot${n ? '' : ' hot'}"><span class="mn">🍲 ${esc(t('pot'))}</span><span class="mb" role="img" aria-label="${esc(t('pot_left', { n }))}">${Array.from({ length: most }, (_, i) => `<i><b style="width:${i < n ? 100 : 0}%"></b></i>`).join('')}</span>${n ? '' : `<span class="mt">${esc(t('pot_none'))}</span>`}</div>`; };   /* const-ok 百分比 */
   const frail = () => { const a = W.weak(L, r); return a.length ? `<div class="lvmeter hot"><span class="mn">⚠ ${a.map(nameOf).join(' · ')}</span><span class="mt">${esc(t('lack_weak'))}</span></div>` : ''; };
+  /* 一个人几样病只占一条，按离医院最近的那样算。读数在他的小卡里，全家只有一样病时上面也写 */
+  const whoOf = m => L.ills.find(o => o.key === m).who, worst = m => L.ills.filter(o => o.who === whoOf(m)).map(o => o.key).sort((a, b) => r.meters[b] - r.meters[a])[0];
+  const reads = k => Q.readouts(L, r).filter(q => !k || q.x.who === k).map(q => `<div class="lvmeter lvread rd-${q.tone}${q.v === null ? ' none' : ''}"><span class="mn">${Q.doc().list[q.x.id].icon} ${esc(Q.text(L, q.at + 'label', q.x))}</span><b>${q.v === null ? esc(t('ill_unread')) : `${q.v.toFixed(q.decimals)} ${esc(q.unit)}`}</b>${q.v === null ? '' : `<em>${esc(Q.text(L, `${q.at}bands.${q.band}.word`, q.x))}</em>`}</div>`).join('');
+  /* 小卡里写着他得了什么，日子怎么变 */
+  const ails = k => (L.ills || []).filter(o => o.who === k).map(o => { const life = Q.text(L, `list.${o.id}.life`, o); return `<p class="lvail"><b>${o.def.icon} ${esc(Q.text(L, `list.${o.id}.name`, o))}</b> ${typeof life === 'string' ? esc(life) : ''}</p>`; }).join('');
   /* 红线：上限几份就几格，按份连着填。平时不写数字，只剩最后一格时才写还能漏几次；刚涨的那一截闪一下 */
   const meters = z => {
     const now = performance.now(); let rang = false;
-    put($('.lvmeters'), strength() + Object.keys(L.meters).map(m => {
+    put($('.lvmeters'), strength() + Object.keys(L.meters).filter(m => L.meters[m].type !== 'risk' || worst(m) === m).map(m => {
       const q = V.risk(L, r, m, z), n = Math.min(q.limit, q.n), old = last[m]; if (old && n > old.n) Object.assign(old, { from: old.n, up: now }); if (old && q.hot && !old.hot) rang = true;
-      const o = last[m] = Object.assign(old || {}, { n, hot: q.hot }), up = o.up && now - o.up < 600, name = x(`meters.${m}.name`), cut = (v, i) => Math.max(0, Math.min(1, v - i)) * 100;   /* const-ok 毫秒，百分比 */
+      const o = last[m] = Object.assign(old || {}, { n, hot: q.hot }), up = o.up && now - o.up < 600, who = q.type === 'risk' && whoOf(m), name = who ? `${nameOf(who)} ${L.ills.filter(o => o.who === who).map(o => o.def.icon).join('')}` : x(`meters.${m}.name`), cut = (v, i) => Math.max(0, Math.min(1, v - i)) * 100;   /* const-ok 毫秒，百分比 */
       const word = !q.hot ? '' : q.type === 'risk' ? (o => Q.text(L, `list.${o.id}.sign`, o))(L.ills.find(o => o.key === m)) : q.type === 'streak' ? t('left_streak') : q.pay ? t('left_pay', { n: q.pay }) : t(q.type === 'debt' ? 'left_debt' : 'left_count', { n: q.left });
-      return `<div class="lvmeter ${q.type}${q.hot ? ' hot' : ''}${up ? ' up' : ''}"><span class="mn">${q.hot ? '⚠ ' : ''}${q.type === 'risk' && L.ills.length > 1 ? (o => `${nameOf(o.who)} ${Q.doc().list[o.id].icon} `)(L.ills.find(o => o.key === m)) : ''}${name}</span><span class="mb" role="img" aria-label="${name}${esc(t('comma'))}${U.lvNum(n)} / ${q.limit}">${Array.from({ length: q.limit }, (_, i) => `<i><b style="width:${cut(n, i)}%"></b>${up && cut(n, i) > cut(o.from, i) ? `<u style="left:${cut(o.from, i)}%;width:${cut(n, i) - cut(o.from, i)}%"></u>` : ''}</i>`).join('')}${q.type === 'streak' ? `<em>${esc(t('week_unit'))}</em>` : ''}</span>${word ? `<span class="mt">${esc(word)}</span>` : ''}</div>`;
-    }).join('') + pot() + frail() + (r.ills ? Q.readouts(L, r).map(q => `<div class="lvmeter lvread rd-${q.tone}${q.v === null ? ' none' : ''}"><span class="mn">${Q.doc().list[q.x.id].icon} ${esc(Q.text(L, q.at + 'label', q.x))}</span><b>${q.v === null ? esc(t('ill_unread')) : `${q.v.toFixed(q.decimals)} ${esc(q.unit)}`}</b>${q.v === null ? '' : `<em>${esc(Q.text(L, `${q.at}bands.${q.band}.word`, q.x))}</em>`}</div>`).join('') : ''));
+      return `<div class="lvmeter ${q.type}${q.hot ? ' hot' : ''}${up ? ' up' : ''}"><span class="mn">${q.hot ? '⚠ ' : ''}${name}</span><span class="mb" role="img" aria-label="${name}${esc(t('comma'))}${U.lvNum(n)} / ${q.limit}">${Array.from({ length: q.limit }, (_, i) => `<i><b style="width:${cut(n, i)}%"></b>${up && cut(n, i) > cut(o.from, i) ? `<u style="left:${cut(o.from, i)}%;width:${cut(n, i) - cut(o.from, i)}%"></u>` : ''}</i>`).join('')}${q.type === 'streak' ? `<em>${esc(t('week_unit'))}</em>` : ''}</span>${word ? `<span class="mt">${esc(word)}</span>` : ''}</div>`;
+    }).join('') + pot() + frail() + (L.ills && L.ills.length === 1 ? reads() : ''));
     if (rang) { const f = $('.lvframe'); f.classList.remove('ring'); void f.offsetWidth; f.classList.add('ring'); }
   };
   /* 攒着没做的有几件 */
@@ -308,7 +313,7 @@
     if (k === 'me' && L.help && r.w >= (L.help.from || 0)) rows.push(`<button class="lvdo help" data-a="ask"${V.canHelp(L, r) ? '' : ' disabled'}><span class="qi">🙋</span><span>${x('help.label')}<small>${esc(helps())}</small></span></button>`);
     if (k === 'me') rows.push(`<div class="lvdef"><small>${esc(t('idle_h'))}</small><div class="lvidle" role="group" aria-label="${esc(t('idle_h'))}">${U.lvIdle(L, icon)}</div></div>`);
     n.setAttribute('aria-label', nameOf(k)); const was = n.hidden; n.hidden = false;
-    put(n, `<div class="lvwh"><b>${nameOf(k)}</b><button class="lvx" data-a="who," aria-label="${esc(t('shut'))}">×</button></div>${!p ? '' : `<p>${esc(t('lack_' + W.lack(L, r, k)))}</p>`}${(p ? ['body', 'mind'] : []).map(q => `<div class="lvwb"><span>${esc(t(q))}</span><div class="bar wb-${q}${W.band(p[q]) ? '' : ' low'}"><i style="width:${Math.round(p[q] * 100)}%"></i></div><em>${esc(t(`${q}_${W.band(p[q])}`))}</em></div>`).join('')}<div class="lvdos">${rows.join('')}</div>`);   /* const-ok 百分比 */
+    put(n, `<div class="lvwh"><b>${nameOf(k)}</b><button class="lvx" data-a="who," aria-label="${esc(t('shut'))}">×</button></div>${!p || (ails(k) && W.lack(L, r, k) === 'fine') ? '' : `<p>${esc(t('lack_' + W.lack(L, r, k)))}</p>`}${ails(k)}${L.ills ? reads(k) : ''}${(p ? ['body', 'mind'] : []).map(q => `<div class="lvwb"><span>${esc(t(q))}</span><div class="bar wb-${q}${W.band(p[q]) ? '' : ' low'}"><i style="width:${Math.round(p[q] * 100)}%"></i></div><em>${esc(t(`${q}_${W.band(p[q])}`))}</em></div>`).join('')}<div class="lvdos">${rows.join('')}</div>`);   /* const-ok 百分比 */
     n.querySelectorAll('.lvdo.calling').forEach((b, i) => { const q = V.leftOf(L, r, calls[i]), cd = b.querySelector('.cd'); cd.style.width = q.part * 100 + '%'; cd.dataset.tone = q.tone; });   /* const-ok 百分比 */
     if (was) { const b = n.querySelector('.lvdo:not(:disabled)'); if (b) b.focus({ preventScroll: true }); if (pic) place($('.lvroom').getBoundingClientRect()); }
   };

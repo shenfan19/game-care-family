@@ -12,34 +12,57 @@
   const lives = (L, k) => { const o = ((L.look.d3 || {}).out || {})[k]; return o !== 'visit' && !(o && o[0] > o[1]); };   /* 来串门的、夜里回自己家的不算 */
   /* 这一章里能病的人，和每人能得的病 */
   I.who = L => {
-    const D = I.doc(); if (D.closed.includes(L.id)) return [];
-    return Object.keys(L.people).filter(k => L.look.cast[k] && lives(L, k)).map(k => { const age = L.look.cast[k].age; return { k, ids: Object.keys(D.list).filter(id => D.list[id].age.some(a => age >= a[0] && age <= a[1]) && I.can(id)) }; }).filter(x => x.ids.length);
+    const D = I.doc(), spared = (D.spared || {})[L.id] || []; if (D.closed.includes(L.id)) return [];
+    return Object.keys(L.look.cast).filter(k => (k === 'me' || k in L.people) && !spared.includes(k) && lives(L, k)).map(k => { const age = L.look.cast[k].age; return { k, ids: Object.keys(D.list).filter(id => D.list[id].age.some(a => age >= a[0] && age <= a[1]) && I.can(id)) }; }).filter(x => x.ids.length);
   };
-  /* 选了哪几样病：最多 most 样，可以在同一个人身上，也可以分在两个人身上。旧存档里只有一样，是个对象 */
+  /* 选了哪几样病：每人最多 each 样，你自己也算。旧存档里只有一样，是个对象 */
   I.list = x => (Array.isArray(x) ? x : x ? [x] : []);
-  I.most = () => I.doc().most;
+  I.each = () => I.doc().each;
   const one = (L, x) => !!x && typeof x === 'object' && I.who(L).some(w => w.k === x.who && w.ids.includes(x.id)) && I.doc().levels.includes(x.level);
-  I.fits = (L, x) => { const a = I.list(x); return a.length > 0 && a.length <= I.most() && a.every((q, i) => one(L, q) && !a.slice(0, i).some(p => p.who === q.who && p.id === q.id)); };
+  I.fits = (L, x) => { const a = I.list(x); return a.length > 0 && a.every((q, i) => one(L, q) && a.filter(p => p.who === q.who).length <= I.each() && !a.slice(0, i).some(p => p.who === q.who && p.id === q.id)); };
 
   /* 把病套上去：多几件事，每样病一条红线，病着的人待在床上或原处。文字的路径记在 paths 里，V.text 照它去找。
-     第一样的事叫 ill_…，第二样叫 ill2_…；同一个人两样病里相同的事只做一回 */
-  const KEYS = ['ill', 'ill2', 'ill3'];
+     第一样的事叫 ill_…，第二样叫 ill2_…，往下接着数；同一个人几样病里相同的事只做一回。
+     要隔离的住进客房：屋里添出客房，几个人就几张床；你自己是夜里睡过去 */
+  const keyAt = j => 'ill' + (j ? j + 1 : '');   /* const-ok 第一样不写数 */
+  const GUEST = { 2: ['guest_two'], 3: ['guest_three'] };   /* const-ok 客房里几张床 */
   I.lay = (L, x) => {
     if (!I.fits(L, x)) return L;
-    const D = I.doc(), acts = { ...L.acts }, minutes = { ...L.minutes }, meters = { ...L.meters }, d3 = L.look.d3 || {}, out = { ...d3.out }, home = { ...d3.home }, ills = [];
+    const D = I.doc(), acts = { ...L.acts }, minutes = { ...L.minutes }, meters = { ...L.meters }, d3 = L.look.d3 || {}, out = { ...d3.out }, home = { ...d3.home }, night = { ...d3.night }, called = { ...d3.called }, ills = [], away = [];
     for (const [j, q] of I.list(x).entries()) {
-      const d = D.list[q.id], key = KEYS[j], at = `list.${q.id}.`, paths = {}, had = ills.filter(p => p.who === q.who).flatMap(p => Object.values(p.needs).map(n => n.relief)), needs = Object.fromEntries(Object.entries(d.needs).filter(([, n]) => !had.includes(n.relief)));
+      const d = D.list[q.id], key = keyAt(j), at = `list.${q.id}.`, paths = {}, had = ills.filter(p => p.who === q.who).flatMap(p => Object.values(p.needs).map(n => n.relief)), needs = Object.fromEntries(Object.entries(d.needs).filter(([, n]) => !had.includes(n.relief)));
       for (const n in needs) { const act = key + '_' + n; acts[act] = d.needs[n].name; minutes[act] = d.needs[n].minutes; paths[`acts.${act}`] = `${at}needs.${n}.name`; d.needs[n].ask.forEach((_, i) => { paths[`${key}.needs.${n}.ask.${i}`] = `${at}needs.${n}.ask.${i}`; }); }
       Object.assign(paths, { [`meters.${key}.name`]: 'meter', [`meters.${key}.unit`]: 'unit', [`meters.${key}.end.title`]: at + 'end.title', [`meters.${key}.end.text`]: at + 'end.text' });
       meters[key] = { type: 'risk', limit: D.limit }; ills.push({ ...q, def: d, key, needs, paths, she: L.look.cast[q.who].pronoun === 'she' });
-      if (d.bed) { delete out[q.who]; const bed = Object.keys(d3.beds || {}).find(b => d3.beds[b] === q.who); if (bed) home[q.who] = [bed]; }
+      if (d.isolate && !away.includes(q.who)) away.push(q.who);
+      if (d.bed && q.who !== 'me') { delete out[q.who]; const bed = Object.keys(d3.beds || {}).find(b => d3.beds[b] === q.who); if (bed) home[q.who] = [bed]; }
     }
-    return { ...L, acts, minutes, meters, ills, look: { ...L.look, d3: { ...d3, out, home } } };
+    for (const k of away) { night[k] = 'guestbedlie'; if (k !== 'me') { delete out[k]; home[k] = ['guestbed']; called[k] = 'guestbed'; } }
+    const room = away.length ? { ...d3.room, guest: true, sets: { ...(d3.room || {}).sets, ...(away.length > 1 ? { guest: GUEST[Math.min(away.length, 3)] } : {}) } } : d3.room;   /* const-ok 客房最多三张床 */
+    return { ...L, acts, minutes, meters, ills, iso: away, look: { ...L.look, d3: { ...d3, out, home, night, called, ...(room ? { room } : {}) } } };
   };
-  /* 病的文字：{name} 是病着的人的称呼，{he:他|她} 按性别。x 是 L.ills 里的一样 */
+  /* 病的文字：{name} 是病着的人的称呼，{he:他|她} 按性别。x 是 L.ills 里的一样。
+     病的是你自己时，list.<病>.me 下面写着对你说的那一份，有就用它 */
+  I.name = (L, who) => (who === 'me' ? CY.t('level.you') : V.text(L, `people.${who}.name`));
+  const read = p => p.split('.').reduce((o, k) => (o === undefined || o === null ? undefined : o[k]), I.doc());
   I.text = (L, path, x) => {
-    const q = x || (L.ills || []).find(o => own(o.paths, path)) || (L.ills || [])[0], p = path.startsWith('list.') || !q ? path : q.paths[path] || path, zh = p.split('.').reduce((o, k) => (o === undefined || o === null ? undefined : o[k]), I.doc()), s = CY.tOr('illness.' + p, zh);
-    return typeof s !== 'string' || !q ? s : s.replace(/\{he:([^|{}]*)\|([^{}]*)\}/g, (m, a, b) => (q.she ? b : a)).replace(/\{name\}/g, V.text(L, `people.${q.who}.name`));
+    const q = x || (L.ills || []).find(o => own(o.paths, path)) || (L.ills || [])[0], own_ = path.startsWith('list.') || !q ? path : q.paths[path] || path, mine = q && q.who === 'me' ? own_.replace(/^(list\.[^.]+\.)/, '$1me.') : own_, p = read(mine) === undefined ? own_ : mine, zh = read(p), s = CY.tOr('illness.' + p, zh);
+    return typeof s !== 'string' || !q ? s : s.replace(/\{he:([^|{}]*)\|([^{}]*)\}/g, (m, a, b) => (q.she ? b : a)).replace(/\{name\}/g, I.name(L, q.who));
+  };
+  /* 隔离着的人 */
+  I.iso = (L, k) => !!L.iso && L.iso.includes(k);
+  /* 此刻还能做平时的多少，0 到 1，身体模型给的；没病是 1 */
+  I.able = (r, k) => { const b = r.bodies && r.bodies[k]; return b && b.able > 0 ? Math.min(1, b.able) : 1; };
+  /* 能不能替人做饭、搭把手：没隔离，身子也还行 */
+  I.fit = (L, r, k) => !I.iso(L, k) && I.able(r, k) >= I.doc().share.able;
+  /* 陪人时隔着口罩，心里亮得少一点 */
+  I.mask = (L, k) => (I.iso(L, k) || I.iso(L, 'me') ? I.doc().mask : 1);
+  /* 这一件谁去做了：叫来帮忙的、够亲近的大人、病着的人自己；都没有就喊你 */
+  I.cover = (L, r, q, night, near) => {
+    const S = I.doc().share, n = L.ills.length, more = n > S.busy ? 1 - S.busy / n : 0, who = r.help ? 'help' : !night && near.find(k => k !== q.x.who && L.look.cast[k].age >= S.age && I.fit(L, r, k));
+    if (who && V.rnd() < (who === 'help' ? S.help : 1 - (1 - S.chance) * (1 - more))) return who;
+    if (q.x.who === 'me') return more && V.rnd() < more * S.self ? 'me' : null;   /* 病的事一多，自己喝水吃药这些顺手就做了，不单喊一声 */
+    return !who && more && L.look.cast[q.x.who].age >= S.own && V.rnd() < more ? q.x.who : null;
   };
   I.owns = (L, path) => (L.ills || []).some(q => own(q.paths, path));
   /* 这件事是哪样病里的哪一件 */
@@ -59,10 +82,10 @@
     if (b.snap) try { c.restore(b.snap); ok = true; } catch (e) { b.snap = null; }
     if (!ok) fresh(L, c, S, who); return (mine[who] = c);
   };
-  const take = (L, r, who, out) => L.ills.forEach((x, j) => {
+  const take = (L, r, who, out) => { if (out.able > 0) r.bodies[who].able = out.able; L.ills.forEach((x, j) => {
     if (x.who !== who) return; const q = r.ills[j], d = x.def; for (const n in x.needs) q.level[n] = out[d.needs[n].out];
     q.risk = out[d.risk]; r.meters[x.key] = Math.min(1, out[d.risk]) * L.meters[x.key].limit; q.now = Object.fromEntries(d.read.map(o => [o.out, out[o.out]]));
-  });
+  }); };
   const copy = x => JSON.parse(JSON.stringify(x));
   I.start = (L, s) => {
     const was = s.bodies || (s.ill ? { [L.ills[0].who]: s.ill } : {}), seen = I.list(s.seen);

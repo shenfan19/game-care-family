@@ -1,6 +1,6 @@
 # Story levels
 
-The story levels are short levels beside the everyday household. The title screen opens them, and the everyday household from the same page. A chapter on the road takes one week, a level in `side` up to three, and a week runs by itself in about ten minutes at the standard speed.
+The story levels are what the title screen opens. The everyday household, Free Mode, is closed while `free` in `levels.yaml` is `false`: no button leads there, its clock stands still and the settings that belong to it are not listed. A chapter on the road takes one week, a level in `side` up to three, and a week runs by itself in about ten minutes at the standard speed.
 
 ## One life
 
@@ -14,7 +14,8 @@ The story levels are short levels beside the everyday household. The title scree
 - `hard` is `light`, `mid` or `heavy`.
 - The levels under `side` are not on the page. Their files stay, so that pictures already in an album can still be drawn.
 - `level_tree.js` draws the road as it runs from the feet of the player into the distance: near stops are large, far ones small, and it ends at a house with its lights on. A finished stop lights its lamp.
-- "Free Mode", the everyday household, is a card beside the road.
+- The first visit opens with three short pages on what the game is, how time runs, and body and mind. The first week starts with four bubbles that point at the portraits, the list, the limits and the Auto switch while time stands still. `src/ui/level_guide.js` holds both; `said.intro` and `said.tour` in the save remember them. "How to play" beside the road opens the pages again.
+- "Free Mode", the everyday household, is a card beside the road while `free` is `true`.
 
 ## Answers in a chapter file
 
@@ -188,7 +189,7 @@ After editing YAML run `node tools/build_config.js`.
 
 ## Starting a chapter
 
-A stop opens one dialog: the text of the chapter and of its week, who is there (`V.castOf(id)`), the illnesses, and a fold with the rules, limits and sources. Its button starts the week at once. A page between two weeks sums up the week that is over.
+A stop opens one dialog: the text of the chapter and of its week, who is there (`V.castOf(id)`), the illnesses, and what is particular to the chapter: its limits, the facts it rests on with their sources, and in a chapter with real rates how often things happen. Its button starts the week at once. A page between two weeks sums up the week that is over.
 
 ## Body and mind
 
@@ -208,15 +209,18 @@ A stop opens one dialog: the text of the chapter and of its week, who is there (
 
 ## Illness
 
-In the dialog of a chapter the player can pick up to `most` illnesses (2), on one person or on two, each with its severity. By default everybody is well. `config/templates/illness.yaml` lists the illnesses; `src/core/level_ill.js` holds the rules.
+In the dialog of a chapter the player opens a person and picks illnesses, up to `each` (3) for one person, each with its severity. The lead is one of the people. By default everybody is well. `config/templates/illness.yaml` lists the illnesses; `src/core/level_ill.js` holds the rules.
 
-- **Who**: people who live in the home and fit the `age` of the illness. Chapters in `closed` offer none. An illness is offered only when the installed body pack has its switch, inputs and outputs.
-- **Two at once**: `L.ills` and `r.ills` hold the illnesses in the order picked, with the keys `ill` and `ill2` for acts and limits. Two illnesses of one person share one body in `r.bodies`, and a need they have in common is one task.
+- **Who**: people who live in the home, the lead included, and fit the `age` of the illness. Chapters in `closed` offer none, and `spared` names people who are not asked about in a chapter. An illness is offered only when the installed body pack has its switch, inputs and outputs.
+- **Bubble**: hovering over an illness, moving the focus to it or picking it shows what it is (`about`) and how it changes daily life (`life`). The signs that call for a doctor fold out under an illness that is picked.
+- **Several at once**: `L.ills` and `r.ills` hold the illnesses in the order picked, with the keys `ill`, `ill2`, `ill3` and so on for acts and limits. The illnesses of one person share one body in `r.bodies`, a need they have in common is one task, and the top of the page shows one bar a person, the one nearest to its end. With more than `share.busy` illnesses in the home the family sees to more calls by itself.
 - **Body**: the ill person is one subject of the body pack in `lm/packs`, advanced in steps of `step_minutes` with the clock of the chapter, over all its weeks. The snapshot is saved with the week. Meals, drinks and the toilet are written by the rules in `self`, except those the illness lists under `needs`.
+- **What the ill can do**: the model gives `able`, the share of the usual somebody can do now. A lead who is ill takes `1 / able` as long over everything except rest and the care of the illness itself. Somebody below `share.able` neither cooks nor helps out, and does not go for walks.
+- **Isolation**: somebody with an illness marked `isolate` lives and sleeps in the guest room, which is added to the home with a bed for each, up to three. The lead moves there for the night. Company goes through a mask and lifts the mind by the share `mask`.
 - **Calls**: each entry of `needs` names an output of the model and the input that relieves it. Below `at` (`night` while the home sleeps) somebody calls, at most once per `gap` hours. Answering writes the input; a call nobody answers changes nothing by itself, the model carries the consequence.
-- **Readings**: `read` lists outputs with a unit and bands. They appear after a need marked `shows` has been seen to.
+- **Readings**: `read` lists outputs with a unit and bands. They appear in the card of the person after a need marked `shows` has been seen to, and at the top of the page when there is only one illness in the home.
 - **Hospital**: the output named by `risk` fills a bar of `limit` boxes. From `warn` on, the signs are written out; at 1 the chapter ends in hospital.
-- **Text**: Chinese in the YAML file, other languages by path in `locales/illness_<lang>.js`. `{name}` is the person, `{he:他|她}` follows the sex of the person.
+- **Text**: Chinese in the YAML file, other languages by path in `locales/illness_<lang>.js`. `{name}` is the person, `{he:他|她}` follows the sex of the person. What stands under `me` is said to the lead and replaces the text of the same path when the lead is the one who is ill.
 
 ## Save
 

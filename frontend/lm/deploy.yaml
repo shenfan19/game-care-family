@@ -6,6 +6,8 @@ slots:
     - games/care/people/arthritis_mild
     - games/care/people/asthma_advanced
     - games/care/people/asthma_mild
+    - games/care/people/back_advanced
+    - games/care/people/back_mild
     - games/care/people/covid_advanced
     - games/care/people/covid_mild
     - games/care/people/depress_advanced
@@ -14,12 +16,24 @@ slots:
     - games/care/people/diabetes_mild
     - games/care/people/fever_advanced
     - games/care/people/fever_mild
+    - games/care/people/flu_advanced
+    - games/care/people/flu_mild
     - games/care/people/forgetful_advanced
     - games/care/people/forgetful_mild
+    - games/care/people/fracture_advanced
+    - games/care/people/fracture_mild
     - games/care/people/heart_advanced
     - games/care/people/heart_mild
     - games/care/people/hypertension_advanced
     - games/care/people/hypertension_mild
+    - games/care/people/insomnia_advanced
+    - games/care/people/insomnia_mild
+    - games/care/people/lowsugar_advanced
+    - games/care/people/lowsugar_mild
+    - games/care/people/migraine_advanced
+    - games/care/people/migraine_mild
+    - games/care/people/nerves_advanced
+    - games/care/people/nerves_mild
     - games/care/people/parkinson_advanced
     - games/care/people/parkinson_mild
     - games/care/people/paternal_grandpa
