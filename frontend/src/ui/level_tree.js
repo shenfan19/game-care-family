@@ -11,7 +11,7 @@
     const seen = V.life().seen, at = V.life().at;
     const list = stops().map(([n, o]) => {
       V.visit(n); const how = seen[n], w = half[n], title = V.text(V.get(n), 'title'), state = w !== undefined ? t('at_week', { n: w + 1 }) : how === 'done' ? t('seen_through') : how === 'fail' ? t('carried') : '';
-      return `<button class="stop${how === 'done' ? ' lit' : how ? ' dim' : ''}${n === now ? ' now' : ''}" data-a="open,${n}" title="${esc(state || title)}" aria-haspopup="dialog" aria-label="${esc([t('age', { n: o.age }), title, state].filter(Boolean).join(' · '))}"><i></i><span class="tag"><u>${o.age}</u>${esc(title)}</span></button>`;
+      return `<button class="stop${how === 'done' ? ' lit' : how ? ' dim' : ''}${n === now ? ' now' : ''}" data-a="open,${n}" title="${esc(state || title)}" aria-haspopup="dialog" aria-label="${esc([t('age', { n: o.age }), title, state].filter(Boolean).join(' · '))}"><i></i><span class="tag"><u>${esc(t('age', { n: o.age }))}</u>${esc(title)}</span></button>`;
     }).join(''); V.life().at = at;
     return `<div class="lvroad"><div class="land" aria-hidden="true"></div>${list}</div>`;
   };

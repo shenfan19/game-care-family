@@ -17,8 +17,11 @@ fact:
   sources:
     - { name: 欧盟统计局，2025, url: 'https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20250923-1' }
 weekday: 15
+week_min: 11
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
 acts: { work: 工作, cook: 做饭, home: 家务, call: 接电话, self: 运动, rest: 睡觉, pal: 室友, ta: '{mate:男朋友|女朋友|}', mom: 妈妈 }
+minutes: { work: 120, cook: 40, home: 30, call: 10, self: 45, rest: 90, pal: 30, ta: 45, mom: 30 }
+phone: { act: call, by: [mom, ta, mom, mom] }   # who is calling in each line of the meter
 people:
   pal:
     name: 室友
@@ -27,6 +30,7 @@ people:
     up: 1
     far: '室友戴着耳机进门，直接回了{flat:他|她|}自己屋。'
     ask: [「楼下新开了一家肠粉店。」, 「谁把我的螺丝刀拿去开罐头了？」, 室友抱着一盆养不活的薄荷。, 「洗碗，石头剪刀布。」, 「这集你看过没有？坐下，从头看。」]
+    mins: [45, 5, 10, 15, 50]
     say: ['{flat:他|她|}在冰箱上贴了张纸条，落款是「室友」。', '{flat:他|她|}煮面多下了一把，端给你半碗。', '{flat:他|她|}敲你的门，从来不等你应。']
   ta:
     name: '{mate:男朋友|女朋友|}'
@@ -35,6 +39,7 @@ people:
     up: 1
     far: '{mate:男朋友|女朋友|}说这周加班，改天吧。'
     ask: ['「路过你楼下，给你带了杯热的。」', '{mate:他|她|}站在门口，头发上有雨。', '「你这屋子，就一个枕头？」', '{mate:他|她|}把你的冰箱打开，笑了半天。']
+    mins: [10, 15, 10, 15]
     say: ['{mate:他|她|}发来一句「睡了吗」。', '{mate:他|她|}在电话里陪你吃完了一碗面。', '{mate:他|她|}落了一把伞在你家，说先放着。']
   mom:
     name: 妈妈
@@ -43,6 +48,7 @@ people:
     up: 1
     far: 妈妈拿起手机，看看钟，又放下了。
     ask: [妈妈来了，拎着一盒刚包的馄饨。, 「你这被子多久没晒了？」, 妈妈打开你的冰箱，没说话。, 「瘦了。」]
+    mins: [20, 20, 10, 10]
     say: [她说「没事，就问问」。, 她给你寄了一箱砂糖橘。, 她说家里都好，你忙你的。]
 me:
   start: 4
@@ -62,6 +68,7 @@ meters:
   meal:
     name: 将就的饭
     ask: [肚子叫了一声。, 泡面还剩最后一包。, 青菜在袋子里黄了。, 你又打开了外卖。]
+    mins: [40, 10, 40, 20]
     unit: 顿
     limit: 3
     type: count
@@ -78,6 +85,7 @@ meters:
   missed:
     name: 没接的电话
     ask: [妈妈打来电话，问你被子够不够厚。, '手机响了，是{mate:他|她|}。', 电话响到第六声。, 「没事，就想听听你说话。」]
+    mins: [10, 10, 5, 20]
     unit: 个
     limit: 2
     type: count
@@ -114,8 +122,8 @@ weeks:
       - slot: 6
         note: '周六下午：{mate:男朋友|女朋友|}要来，带了菜。水池里还泡着三天的碗。'
         opts:
-          - { label: 开门，一起做, act: ta, bond: { ta: 1 }, add: { home: 0.5 } }
-          - { label: 说改天，先收拾, act: home, miss: { ta: 1 } }
+          - { label: 开门，一起做, act: ta, mins: 120, bond: { ta: 1 }, add: { home: 0.5 } }
+          - { label: 说改天，先收拾, act: home, mins: 90, miss: { ta: 1 } }
 done: { title: 一菜一汤, text: 你做了一菜一汤，拍了张照片发回家。妈妈回了三个大拇指。 }
 moment:
   - { text: 青菜下锅，油响了一声。, dark: 0.7 }
@@ -183,8 +191,8 @@ variants:
             2:
               note: 周六下午：退了烧，天也晴了。门口还堆着没拆的纸箱。
               opts:
-                - { label: 下楼晒太阳, act: self }
-                - { label: 把纸箱拆完, act: home }
+                - { label: 下楼晒太阳, act: self, mins: 45 }
+                - { label: 把纸箱拆完, act: home, mins: 90 }
       look:
         d3: { home: { ta: null }, with: { ta: null }, out: { ta: null }, night: { ta: null } }
         people: { ta: null }

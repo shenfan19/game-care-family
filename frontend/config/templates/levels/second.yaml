@@ -17,12 +17,12 @@ fact:
   sources:
     - { name: 美国人口普查局，2020, url: 'https://www.census.gov/library/stories/2020/01/more-children-live-with-half-siblings-than-previously-thought.html' }
 weekday: 17
-week_min: 11
+week_min: 12
 queue: 5
 slots: [周一傍晚, 周二傍晚, 周三傍晚, 周四傍晚, 周五傍晚, 周六上午, 周六下午, 周日上午, 周日下午]
 acts: { feed: 喂奶, nappy: 换尿布, soothe: 抱着哄, meal: 做饭, wash: 洗涮, kid: 老大, ta: '{mate:丈夫|妻子|}', rest: 补一觉 }
+minutes: { kid: 20, ta: 15, rest: 60 }
 # Times in 24 hours, fewer than in "The First Month": the baby is older and sleeps longer. guess: true marks our estimates.
-minutes: { kid: 30, ta: 30, rest: 60 }
 care:
   feed:
     on: baby
@@ -89,6 +89,7 @@ people:
     up: 3
     far: 老大把自己的小椅子，搬到了离婴儿床最远的角落。
     ask: [「我也要抱。」, 老大钻进了婴儿床，说自己也是宝宝。, '「{two:他|她}什么时候能陪我玩？」', 老大把画贴在你背上，等你发现。, 「你先听我说，我先叫的。」]
+    mins: [5, 10, 10, 5, 10]
     say: ['{baby:他|她}问，土豆能不能退。', '{baby:他|她}把旧玩具挑了三个，说这些可以借给土豆。', '{baby:他|她}跟邻居介绍，这是我的土豆。']
   ta:
     name: '{mate:丈夫|妻子|}'
@@ -97,6 +98,7 @@ people:
     up: 2
     far: '{mate:丈夫|妻子|}抱着小的站在窗边，半天没说话。'
     ask: ['「我们上一次坐着吃饭，是哪天？」', '{mate:他|她|}左手奶瓶，右手一只小鞋，在找第三只手。', '「老大今天问我，{baby:他|她}是不是旧的。」', 「你坐下，喝口热的。」]
+    mins: [10, 5, 10, 15]
     say: ['{mate:他|她|}靠着洗衣机睡着了。', '{mate:他|她|}一手抱一个，头发乱得像鸟窝。', '{mate:他|她|}说，再累两年，就有人陪老大玩了。']
 me:
   start: 2
@@ -120,6 +122,7 @@ meters:
   jealous:
     name: 老大喊了没人应
     ask: [「我刚才叫你三遍了。」, '老大不肯自己穿鞋，{baby:他|她}昨天还会。', 老大把积木推倒了，又推倒一次。]
+    mins: [10, 10, 15]
     unit: 次
     limit: 3
     type: count
@@ -156,16 +159,16 @@ weeks:
       - slot: 2
         note: 周三傍晚：老大在幼儿园演一棵树，只演这一次。小的正好到了闹的时候，不去的话，家里能清静些。
         opts:
-          - { label: 去，坐第一排看树, act: kid, bond: { kid: 1 }, add: { mess: 0.5 } }
-          - { label: 留在家里，请人录下来, act: soothe, cover: { items: [wash], hours: 12 }, miss: { kid: 1 } }
+          - { label: 去，坐第一排看树, act: kid, mins: 90, bond: { kid: 1 }, add: { mess: 0.5 } }
+          - { label: 留在家里，请人录下来, act: soothe, mins: 60, cover: { items: [wash], hours: 12 }, miss: { kid: 1 } }
       - name: 退货
         note: '老大说：「{two:他|她}住够了，把{two:他|她}送回去吧。」'
         opts:
           - { label: '说今天先不退，请{baby:他|她}给土豆挑双袜子', bond: { kid: 1 } }
           - { label: '说你是{baby:哥哥|姐姐}，要懂事', miss: { kid: 1 } }
-done: { title: 四十分钟, text: 小的抓着老大的手指，抓得很紧。老大不敢动，小声说，别吵，土豆在睡觉。 }
+done: { title: 四十分钟, text: '小的抓着老大的手指，抓得很紧。老大不敢动，小声说，别吵，{mate:爸爸|妈妈|}在睡觉。' }
 moment:
-  - { text: '下午两点，小的睡着了。老大守在床边，借给{two:他|她}一根手指头。', dark: 0.6, stay: 5 }
+  - { text: '下午两点，{mate:丈夫|妻子|}在里屋补觉。小的醒了，没有哭。老大守在床边，借给{two:他|她}一根手指头。', dark: 0.6, stay: 5 }
   - { text: 没有人喊你。, dark: 0.45, stay: 4 }
   - { text: 真的没有人喊你。, dark: 0.3, label: 就这么坐着, yes: 你坐着，听冰箱响。, late: 你刚想站起来，老大冲你摇了摇头。 }
   - { text: 整整四十分钟。, dark: 0.1, stay: 5 }

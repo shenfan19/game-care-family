@@ -18,8 +18,11 @@ fact:
   sources:
     - { name: 世界卫生组织，2025, url: 'https://www.who.int/news/item/30-06-2025-social-connection-linked-to-improved-heath-and-reduced-risk-of-early-death' }
 weekday: 15
+week_min: 11
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
 acts: { home: 家务, ask: 接孩子电话, man: '{mate:丈夫|妻子|}', friend: 老同学, self: 出去动一动, rest: 歇着 }
+minutes: { home: 40, ask: 10, man: 20, friend: 45, self: 45, rest: 60 }
+phone: { act: ask, by: [big, small, small, big], far: { big: { name: 老大 }, small: { name: 老二 } } }   # who is calling in each line of the meter; far: people who live elsewhere
 people:
   man:
     name: '{mate:丈夫|妻子|}'
@@ -28,6 +31,7 @@ people:
     up: 2
     far: '{mate:丈夫|妻子|}还在接电话。'
     ask: [「今天公司出了点事。」, '{mate:他|她|}坐在沙发上，手机扣着。', 「出去走走？」, 「我那件蓝衬衫在哪？」, '{mate:他|她|}在阳台上站着，没开灯。', 「就我们两个人，煮碗云吞面分着吃？」]
+    mins: [20, 15, 40, 5, 10, 30]
     say: ['{mate:他|她|}回来得很晚，倒头就睡。', '{mate:他|她|}问你今天怎么样，没等你答完。', '{mate:他|她|}洗了碗，坐下来听你说。']
   friend:
     name: 老同学
@@ -36,6 +40,7 @@ people:
     up: 2
     far: 老同学没有来。
     ask: [老同学发来语音，有五十八秒，前五十秒都在笑。, '「我路过你家楼下。」{me:他|她}家在城那头。', 「你还记得那首歌吗？」, 老同学发来一张菜市场的照片，问你这是什么菜。, 「有空吗？就想跟你说说话。」]
+    mins: [5, 40, 10, 5, 30]
     say: [上一条消息，还是过年时候的。, '{me:他|她}发来一张旧照片，你们俩都瘦。', 「周三老地方，别迟到。」]
 me:
   start: 2
@@ -55,6 +60,7 @@ meters:
   missed:
     name: 没接到的电话
     ask: [「鸡蛋要煮几分钟？」老大问。, 「这边下雪了，你看！」, 老二打来视频，镜头对着天花板。, 「没事，就是下班路上无聊。」]
+    mins: [5, 10, 15, 15]
     unit: 个
     limit: 3
     type: count
@@ -63,6 +69,7 @@ meters:
   body:
     name: 没顾的身体
     ask: [体检单还在抽屉里，三个箭头。, 眼镜推上去，药瓶上的字才看得清。, 楼下的步道，你办了卡，去过一次。]
+    mins: [10, 5, 40]
     unit: 次
     limit: 3
     type: count
@@ -94,13 +101,13 @@ weeks:
       - slot: 1
         note: '周二下午：当年班上最爱笑的那个人住院了，老同学约你去看看。{mate:他|她|}晚上要带同事回来吃饭，指望你做两个菜。'
         opts:
-          - { act: friend, bond: { friend: 1 }, add: { pile: 0.5 } }
-          - { act: home, bond: { man: 1 }, miss: { friend: 1 } }
+          - { act: friend, mins: 150, bond: { friend: 1 }, add: { pile: 0.5 } }
+          - { act: home, mins: 90, bond: { man: 1 }, miss: { friend: 1 } }
       - slot: 3
         note: '周四下午：社区合唱团第一次排练，给你留了一个位置。{mate:他|她|}难得早下班，想和你去河边走走。'
         opts:
-          - { act: self, bond: { friend: 1 } }
-          - { act: man, bond: { man: 1 } }
+          - { act: self, mins: 90, bond: { friend: 1 } }
+          - { act: man, mins: 60, bond: { man: 1 } }
       - name: 爸爸又走丢了一次
         note: 妈妈打来电话，说爸爸出门买盐，两个小时才回来。她八十二了，声音压得很低。
         opts:
@@ -135,4 +142,5 @@ look:
   prop: tree
   me: '#4a6a85'
   people: { man: '#d98a6a', friend: '#5f86a8' }
+  far: { big: { age: 23, pronoun: baby, hair: black, top: '#e0b04a' }, small: { age: 18, pronoun: two, hair: black, top: '#7fb0a8' } }
   cast: { me: { age: 56, pronoun: me, hair: gray }, man: { age: 57, pronoun: mate, hair: brown }, friend: { age: 56, pronoun: me, hair: gray } }

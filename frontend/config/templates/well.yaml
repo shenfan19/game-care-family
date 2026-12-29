@@ -8,7 +8,7 @@ top: [{ age: 45, top: 0.95 }, { age: 65, top: 0.88 }, { age: 85, top: 0.76 }]
 # hot, cold and out are what a meal adds: from the pot, scraped together when it is empty, and eaten away from home. empties: what an hour uses up.
 meals: { at: [8, 12.5, 18.5], serves: 3, most: 4, hot: 0.42, cold: 0.1, out: 0.34, bring: 0.5, empties: 0.0375, enough: 0.5 }   # at `enough` and above hunger harms nobody
 # When the pot is empty this many hours before a meal, somebody else at home may cook; if nobody does, the kitchen calls the player.
-kitchen: { before: 3.5, minutes: 60, bring_minutes: 20, age: 18, far: 0.5 }   # far: the chance of somebody who has grown distant is multiplied by this
+kitchen: { before: 3.5, minutes: 45, bring_minutes: 10, age: 18, far: 0.5 }   # far: the chance of somebody who has grown distant is multiplied by this
 body: { hours: 52, sleep: 0.25, tidy: 0.12, ill: 0.55, meter: 0.25 }   # hours to close most of the gap; how much each cause can take away
 mind: { hours: 26, alone: 0.7, hunger: 0.35, body: 0.3, meter: 0.25 }
 # One visit fills company by 1 / up of the person times visit and lifts the mind at once by lift; an hour alone empties it. shift is one step of a decision.

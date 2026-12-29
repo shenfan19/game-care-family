@@ -1557,10 +1557,10 @@
       ],
       done: {
         title: "Forty Minutes",
-        text: "The little one has hold of a finger and will not let go. Your eldest does not dare to move. “Shh,” {baby:he|she} whispers. “Potato’s asleep.”",
+        text: "The little one has hold of a finger and will not let go. Your eldest does not dare to move. “Shh,” {baby:he|she} whispers. “{mate:Dad|Mum|}’s asleep.”",
       },
       moment: [
-        { text: "Two in the afternoon, and the little one is asleep. Your eldest keeps watch by the bed, with one finger on loan to {two:him|her}." },
+        { text: "Two in the afternoon. Your {mate:husband|wife|} is catching up on sleep in the next room. The little one is awake and not crying. Your eldest keeps watch by the bed, with one finger on loan to {two:him|her}." },
         { text: "Nobody is calling you." },
         {
           text: "Really nobody.",
@@ -1820,6 +1820,7 @@
       },
     },
     afternoon: {
+      phone: { far: { big: { name: "Your eldest" }, small: { name: "Your younger one" } } },
       life: {
         recall: [
           { text: "The child who once played a tree goes to work now. The photo of you in the front row is still under the glass on the desk." },
@@ -2082,6 +2083,7 @@
       ],
     },
     couple: {
+      phone: { far: { big: { name: "Your eldest" } } },
       life: {
         recall: [
           { text: "Your little blood pressure notebook is now in its ninth volume." },

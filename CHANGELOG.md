@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+## 1.20.0, 2026-12-29
+
+- 路牌和相册上的年纪写成「7 岁」「17 岁」。名字太长的路牌分两行写，不再被截断。
+- 「一生」里多了一个「自动」开关。打开以后，手上没事就自己去做最急的那一件；要拿主意的时候先等你选。随时可以关，也可以自己排几件，排好的不会被动。
+- 每件事用多久，都重新想过：应一声、递个东西五分钟，下盘棋四十分钟，做顿饭四十五分钟，工作两小时。
+- 工作、作业和歇着都在你自己的头像里，跑医院在病人的头像里，家务和做饭各有一张卡。
+- 电话响了，提示在打来的那个人的头像上，点开可以接，也可以打过去。不在家的人也点得开。五十六岁那章，老大和老二有了自己的头像。
+- 标题页换了一张新图。
+- 三十八岁那章的结尾，小的醒着抓住老大的手指，在睡觉的是爸爸或妈妈。
+
+- Stops on the road and photos in the album now say "Age 7", "Age 17". A long name on a stop takes two lines and is no longer cut off.
+- "A Whole Life" has an Auto switch. While it is on and nothing is in hand, you go to whatever is most urgent. Decisions still wait for you first. Switch it off any time, or line things up yourself: it leaves your list alone.
+- How long each thing takes has been thought through again: five minutes to answer somebody or hand something over, forty for a game of chess, forty-five to cook, two hours of work.
+- Work, homework and rest are under your own portrait, and hospital errands under the patient's. Housework and cooking have a card each.
+- When the phone rings, the portrait of the caller shows it. Open it to answer, or to call them yourself. People who are out can be opened too. At 56, both grown children have a portrait of their own.
+- The title screen has a new picture.
+- At the end of the chapter at 38 the little one is awake, holding on to a finger, and it is Mum or Dad who is asleep.
+
 ## 1.19.0, 2026-12-29
 
 - 「一生」每章都是一周，十分钟上下，十一章加起来不到两小时。搬出来住、爸妈手术、月子、一周岁、搭把手、老两口原来是两周，前后两段故事并进了同一周。

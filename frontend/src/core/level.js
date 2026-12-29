@@ -51,7 +51,8 @@
     let L = on.reduce((o, i) => lay(o, src.variants[i].set), src); const cast = {}, sex = p => (p === 'mate' ? (facts.mate ? facts.love : 'he') : facts[p] || p);
     for (const k in L.look.cast) cast[k] = { ...L.look.cast[k], pronoun: sex(L.look.cast[k].pronoun) };
     const help = L.look.d3.help, d3 = help ? { ...L.look.d3, help: { ...help, pronoun: sex(help.pronoun) } } : L.look.d3;
-    L = { ...L, look: { ...L.look, d3, cast }, facts, over: on }; made[key] = { src, L }; return L;
+    const far = {}; for (const k in L.look.far) far[k] = { ...L.look.far[k], pronoun: sex(L.look.far[k].pronoun) };
+    L = { ...L, look: { ...L.look, d3, cast, far }, facts, over: on }; made[key] = { src, L }; return L;
   };
   /* 停在半路的那一章按开始时的回答走；相册里的画按画下来时的 */
   const liveOf = id => { const d = V.data && V.data.live[id]; return d && (d.node || id) === V.nodeOf(id) ? d : null; };   /* 同一章在别的枝上停着的不算 */
@@ -216,14 +217,19 @@
     if (r.pep > 0 || r.out || (r.cur && r.cur.sure)) return;
     r.out = { until: r.t + P.worn.out, text: null }; r.cur = null; r.q = r.q.filter(o => o.sure); say(r, 'worn', {});
   };
-  /* 一件事要多少秒：写了分钟数的按钟点换算，其余按统一的 take；体力低了要更久，歇着不会 */
-  const takes = (L, r, act, o, t = r.t) => {
-    const T = V.rules().live; if (act[0] === '!') return T.errand;
-    const min = L.care && L.care[act] ? L.care[act].minutes : (L.minutes || {})[act];
+  /* 一件事几分钟：约定自己写了的，喊的那句话写了的，照护的，最后是平常做一回的。没写的是不在路上的旧章 */
+  const minsOf = (L, act, o, c) => {
+    if (act[0] === '!') return surprise(act.slice(1)).mins; if (c && c.mins) return c.mins;
+    const by = !o ? null : o.kind === 'task' ? L.meters[o.m] : o.kind === 'wish' ? L.people[o.p] : null; if (by && by.mins) return by.mins[o.line];
+    return L.care && L.care[act] ? L.care[act].minutes : (L.minutes || {})[act];
+  };
+  /* 换成多少秒，按钟点算；没有分钟数的按统一的 take。体力低了要更久，歇着不会 */
+  const takes = (L, r, act, o, t = r.t, c = null) => {
+    const T = V.rules().live, min = minsOf(L, act, o, c);
     const slow = V.resting(L, act) ? 1 : V.slow(r); return min ? tOf(L, abs(L, t) + min * slow / 60) - t : ((o && o.m && L.meters[o.m].take) || T.take) * slow;   /* const-ok 一小时 60 分钟 */
   };
   /* 现在去做这件事要几个小时，照表上走的算 */
-  V.hours = (L, r, act, o) => { const s = takes(L, r, act, o, r.t), min = act[0] !== '!' && (L.care && L.care[act] ? L.care[act].minutes : (L.minutes || {})[act]); return min ? min * (V.resting(L, act) ? 1 : V.slow(r)) / 60 : s / V.rules().live.hour; };   /* const-ok 一小时 60 分钟 */
+  V.hours = (L, r, act, o) => { const s = takes(L, r, act, o), min = minsOf(L, act, o); return min ? min * (V.resting(L, act) ? 1 : V.slow(r)) / 60 : s / V.rules().live.hour; };   /* const-ok 一小时 60 分钟 */
   /* 一声喊还剩几个小时，画成条有多长，到了哪一档 */
   V.leftOf = (L, r, o) => { const C = V.rules().live.countdown, h = Math.max(0, abs(L, o.until) - abs(L, r.t)); return { h, part: Math.min(1, h / C.full), tone: h <= C.late ? 'late' : h <= C.warn ? 'warn' : '' }; };
   V.queueMax = L => L.queue || V.rules().live.queue;
@@ -277,7 +283,7 @@
       const M = L.meters[x.m], k = part(L, x.m);
       if (r.bank[x.m] >= k) { r.bank[x.m] -= k; return; }
       if (M.type === 'debt') { r.meters[x.m] += k; say(r, 'more', { m: x.m, line: x.line }); return; }
-      call(r, { kind: 'task', m: x.m, line: x.line, act: M.from }, V.rules().live.wait.task);
+      call(r, { kind: 'task', m: x.m, line: x.line, act: M.from, ...(V.isPhone(L, M.from) ? { who: L.phone.by[x.line] in L.look.cast || L.phone.by[x.line] in L.look.far ? L.phone.by[x.line] : V.contacts(L)[0] } : {}) }, V.rules().live.wait.task);
     },
     wish(L, r, x) { call(r, { kind: 'wish', p: x.p, line: x.line, act: x.p }, V.rules().live.wait.wish); },
     surprise(L, r, x) { call(r, { kind: 'surprise', s: x.id, act: '!' + x.id }, V.rules().live.wait.surprise); },
@@ -331,26 +337,36 @@
     const warm = Object.assign({}, r.warm); let t = free(r);
     return r.q.map(c => {
       const start = ready(L, c, t), o = c.item && r.open.find(x => x.id === c.item), done = own(c) ? warm[c.act] || 0 : 0; if (done) warm[c.act] = 0;
-      t = start + takes(L, r, c.act, o, start) - done; return { k: c.k, act: c.act, start, end: t, late: !!o && o.until <= start, over: start >= V.length(L) && !c.sure };
+      t = start + takes(L, r, c.act, o, start, c) - done; return { k: c.k, act: c.act, start, end: t, late: !!o && o.until <= start, over: start >= V.length(L) && !c.sure };
     });
   };
+  /* ---------- 电话 ----------
+     L.phone 写着哪件事是接电话、每句话是谁打来的；far 是住在别处、只在电话里的人。喊声和排着的事用 who 记住是谁 */
+  V.isPhone = (L, act) => !!L.phone && L.phone.act === act;
+  V.contacts = L => (L.phone ? [...new Set(L.phone.by)].filter(k => k in L.look.cast || k in L.look.far) : []);
+  /* 一件事在谁的头像里：家务各有各的卡，其余跟着人；说不出是谁的都是你自己的，工作也是 */
+  V.cardOf = (L, act, who) => {
+    if (who) return who; const on = CY.levelWell.bringTo(act) || (L.care && L.care[act] ? L.care[act].on : (CY.levelIll.needOf(L, act) || { x: {} }).x.who) || (L.of || {})[act]; if (on in L.look.cast) return on;
+    return act in L.look.cast || on || V.rules().live.chores.includes(act) ? act : 'me';
+  };
   /* 能不能点。满了还能点喊声，条件是有一件自己安排的可以让出来 */
-  const claim = (L, r, act, item) => {
+  const claim = (L, r, act, item, who) => {
     if (r.over || r.out || V.clock(L, r.t).away || !(act in L.acts || (act[0] === '!' && surprise(act.slice(1))))) return null;
     const taken = [r.cur, ...r.q].filter(Boolean).map(o => o.item);
     if (item !== undefined && item !== null && (taken.includes(item) || !r.open.some(o => o.id === item && o.act === act))) return null;
-    const hit = r.open.filter(o => o.act === act && !taken.includes(o.id)).sort((a, b) => (b.kind === 'task') - (a.kind === 'task') || a.until - b.until)[0], id = item || (hit ? hit.id : null);
+    const hit = r.open.filter(o => o.act === act && !taken.includes(o.id) && (!who || o.who === who)).sort((a, b) => (b.kind === 'task') - (a.kind === 'task') || a.until - b.until)[0], id = item || (hit ? hit.id : null);
     if (!id && (act[0] === '!' || (L.care && L.care[act]) || CY.levelIll.needOf(L, act))) return null;
+    if (who && !V.contacts(L).includes(who)) return null;
     if (CY.levelWell.bringTo(act) && !CY.levelWell.canBring(L, r, act)) return null;
     if (L.care && L.me.gain[act] && V.clock(L, r.t).fast) return null;   /* 夜里没人喊本来就在睡，不用再点歇着 */
     return r.q.length < V.queueMax(L) || (id && r.q.some(own)) ? { id } : null;
   };
-  V.canOrder = (L, r, act, item) => !!claim(L, r, act, item);
+  V.canOrder = (L, r, act, item, who) => !!claim(L, r, act, item, who);
   /* 点了一件事：去陪某人、做一件活、歇着，或去应某一声喊。item 是喊声的编号，不给就应同一类里最急的。
-     喊声排在自己安排的前面，满了就让最后一件自己安排的退回去；自己安排的放进最早够长的空处，没有就接在最后；给了 to 就放到那里，写法和 V.move 一样 */
-  V.order = (L, r, act, item, to) => {
-    const got = claim(L, r, act, item); if (!got) return false;
-    const c = { k: ++r.uid, act, item: got.id }, i = r.q.findIndex(own);
+     喊声排在自己安排的前面，满了就让最后一件自己安排的退回去；自己安排的放进最早够长的空处，没有就接在最后；给了 to 就放到那里，写法和 V.move 一样；who 是打给谁 */
+  V.order = (L, r, act, item, to, who) => {
+    const got = claim(L, r, act, item, who); if (!got) return false;
+    const call = got.id && r.open.find(o => o.id === got.id), whom = V.isPhone(L, act) ? (call ? call.who : who || V.contacts(L)[0]) : null, c = { k: ++r.uid, act, item: got.id, ...(whom ? { who: whom } : {}) }, i = r.q.findIndex(own);
     if (c.item) { r.q.splice(i < 0 ? r.q.length : i, 0, c); if (r.q.length > V.queueMax(L)) { const j = r.q.findLastIndex(own); say(r, 'bump', { act: r.q.splice(j, 1)[0].act }); } }
     else {
       const F = V.forecast(L, r); let t = free(r), j = F.findIndex(f => { const s = ready(L, c, t); if (s + takes(L, r, act, null, s) <= f.start) return true; t = f.end; return false; });
@@ -381,7 +397,7 @@
     if (r.out || r.cur) return;
     const c = r.t >= V.length(L) ? r.q.find(o => o.sure) : r.q[0]; if (!c || ready(L, c, r.t) > r.t) return;
     r.q.splice(r.q.indexOf(c), 1);
-    const take = takes(L, r, c.act, r.open.find(x => x.id === c.item)), done = own(c) && r.warm && r.warm[c.act] || 0; if (done) { r.warm[c.act] = 0; say(r, 'warm', { act: c.act }); }
+    const take = takes(L, r, c.act, r.open.find(x => x.id === c.item), r.t, c), done = own(c) && r.warm && r.warm[c.act] || 0; if (done) { r.warm[c.act] = 0; say(r, 'warm', { act: c.act }); }
     delete c.at; r.cur = Object.assign(c, { from: r.t - done, until: r.t - done + take }); say(r, 'go', { act: c.act });
   };
   /* ---------- 没事的时候 ----------
@@ -428,7 +444,7 @@
     if (c.act[0] === '!') { r.me += surprise(c.act.slice(1)).ok || 0; say(r, 'done', { act: c.act }); return; }
     if (r.tally && c.act in r.tally) r.tally[c.act].you++;
     if (CY.levelIll.needOf(L, c.act)) CY.levelIll.done(L, r, c.act, abs(L, r.t)); 
-    const person = c.act in L.people, k = c.sure ? 1 : part(L, o && o.m); const whom = CY.levelWell.bringTo(c.act) || c.act, was = r.well.p[whom] && { ...r.well.p[whom] }; if (c.act in L.look.cast) CY.levelWell.visit(L, r, c.act, k);
+    const person = c.act in L.people, k = c.sure ? 1 : part(L, o && o.m); const whom = CY.levelWell.bringTo(c.act) || c.act, was = r.well.p[whom] && { ...r.well.p[whom] }; if (c.act in L.look.cast) CY.levelWell.visit(L, r, c.act, k); if (c.who) CY.levelWell.visit(L, r, c.who, k);
     if (person && !o && !c.sure) { r.idle[c.act] = (r.idle[c.act] || 0) + k; if (r.idle[c.act] <= V.rules().live.idle_cap) r.n[c.act] += k; }
     else r.n[c.act] += k;
     for (const m in L.meters) if (L.meters[m].from === c.act && !(o && o.m === m) && !(L.meters[m].whole && k < 1)) give(L, r, m, k);
@@ -436,6 +452,29 @@
     say(r, 'done', { act: c.act, ...(was ? { who: whom, mind: now.mind - was.mind, food: now.food - was.food } : {}) });
   };
   V.askHelp = (L, r) => { if (!V.canHelp(L, r)) return false; r.help = true; apply(L, r, L.help); r.me -= L.help.me || 0; say(r, 'help', {}); return true; };
+  /* ---------- 自动 ----------
+     开着的时候替玩家走：先应最急的那一声，没人喊就看谁缺得厉害、欠得多，都没有就歇着。玩家自己排的先做，排着东西就不插手。
+     抉择先留给玩家，过了 pick 还没选才替着选，选这一周结束时大家都好一点的那个 */
+  const worth = (L, r) => { const { state } = V.settle(L, r); return Object.values(state.people).reduce((a, b) => a + b, state.me) - Object.keys(state.meters).reduce((a, m) => a + state.meters[m] / L.meters[m].limit, 0) + Object.values(r.bond).reduce((a, b) => a + b, 0) * V.rules().live.part; };
+  const best = (L, r) => V.options(L, r).filter(o => !o.off).map(o => { const q = JSON.parse(JSON.stringify(r)); V.choose(L, q, o.k); return { k: o.k, n: worth(L, q) }; }).sort((a, b) => b.n - a.n)[0];
+  /* 没人喊的时候该做什么，按先后 */
+  const wants = (L, r) => {
+    const A = V.rules().live.auto, W = CY.levelWell, c = V.clock(L, r.t), z = V.settle(L, r).state, out = [], here = k => k in L.acts && !V.isOut(L, k, c), rest = Object.keys(L.me.gain).filter(a => r.n[a] < L.me.gain[a]).sort((a, b) => r.n[a] / L.me.gain[a] - r.n[b] / L.me.gain[b]);
+    if (V.tired(r)) out.push(...Object.keys(L.me.gain).filter(a => a === 'rest'));
+    if (z.me <= A.me) out.push(...rest);
+    const owe = Object.keys(L.meters).filter(m => L.meters[m].type === 'debt' && r.meters[m] > 0).sort((a, b) => r.meters[b] / L.meters[b].limit - r.meters[a] / L.meters[a].limit).map(m => L.meters[m].from);
+    const folk = Object.keys(L.people).filter(k => here(k)).sort((a, b) => r.well.p[a].company - r.well.p[b].company);
+    out.push(...Object.keys(r.well.p).filter(k => r.well.p[k].food < A.hungry).map(k => 'bring_' + k), ...folk.filter(k => r.well.p[k].company < A.lonely), ...owe);
+    if (r.well.pot < 1 && W.cook(L)) out.push(W.cook(L));
+    out.push(...rest, ...folk.filter(k => r.n[k] < L.people[k].up && (r.idle[k] || 0) < V.rules().live.idle_cap)); return out;
+  };
+  V.auto = (L, r) => {
+    if (r.over) return; const c = r.card;
+    if (c && (c.until - r.t) / c.life <= 1 - V.rules().live.auto.pick) { const o = best(L, r); if (o) V.choose(L, r, o.k); }
+    if (r.cur || r.q.length || r.out) return; if (V.canHelp(L, r) && Object.keys(L.meters).some(m => V.risk(L, r, m).hot)) V.askHelp(L, r);
+    const call = [...r.open].sort((a, b) => a.until - b.until).find(o => V.canOrder(L, r, o.act, o.id)); if (call) { V.order(L, r, call.act, call.id); return; }
+    if (V.clock(L, r.t).fast) return; const a = wants(L, r).find(q => q in L.acts && V.canOrder(L, r, q)); if (a) V.order(L, r, a);
+  };
   /* 眼前这件事能选什么 */
   V.options = (L, r) => {
     const c = r.card; if (!c) return [];
@@ -450,7 +489,7 @@
     else if (c.kind === 'guest') { if (k !== 'none') { r.host = k; r.near[k] = (r.near[k] || 0) + V.rules().host_gain; } }
     else {
       const o = L.weeks[r.w].events[c.i].opts[+k]; r.choice[c.i] = +k; apply(L, r, o); r.me += o.me || 0;
-      if (o.act) { r.q.unshift({ k: ++r.uid, act: o.act, item: null, sure: true }); next(L, r); }   /* 答应了去，就一定去 */
+      if (o.act) { r.q.unshift({ k: ++r.uid, act: o.act, item: null, sure: true, ...(o.mins ? { mins: o.mins } : {}) }); next(L, r); }   /* 答应了去，就一定去 */
     }
     say(r, 'chose', { of: c.kind, k });
     return true;
@@ -473,7 +512,8 @@
   V.tick = (L, r, dt) => {
     if (r.over) return;
     const h0 = abs(L, r.t), up = !r.card && upAtNight(L, r), was = up ? abs(L, r.t) : 0;
-    r.t += dt * (r.card ? V.rules().live.slow * r.card.k : up ? drag(L, r) : 1);
+    /* 手上的事太短，几分钟的，钟就走慢一点，让人看得见；钟点和分钟数还是真的 */
+    r.t += dt * Math.min(r.card ? V.rules().live.slow * r.card.k : up ? drag(L, r) : 1, r.cur ? (r.cur.until - r.cur.from) / V.rules().live.least : 1);
     if (up) r.up += abs(L, r.t) - was;
     pepTick(L, r, h0);
     if (r.card && r.card.until <= r.t) unanswered(L, r);
@@ -540,6 +580,7 @@
     for (const c of [r.cur, ...r.q]) if (c && typeof c === 'object') { if (!Number.isFinite(c.k) || seen.has(c.k)) c.k = ++r.uid; seen.add(c.k); if ('at' in c && !(c.at >= 0 && c.at < abs(L, V.length(L)))) delete c.at; }
     if (!(r.quiet >= 0)) delete r.quiet;
     if (!(r.pep >= 0 && r.pep <= 1)) r.pep = goodState(L, r.s) ? V.pepTop(L, r.s) : 1; if (r.nap !== undefined && !Number.isFinite(obj(r.nap).day)) delete r.nap;
+    if (L.phone) for (const o of [...(Array.isArray(r.open) ? r.open : []), r.cur, ...r.q]) if (o && V.isPhone(L, o.act) && !V.contacts(L).includes(o.who)) o.who = V.contacts(L)[0];
     CY.levelIll.mend(L, r); if (r.n && typeof r.n === 'object') for (const a in L.acts) if (!Number.isFinite(r.n[a])) r.n[a] = 0;
     if (goodState(L, r.s) && !CY.levelWell.good(L, r.well)) { r.well = CY.levelWell.start(L, r.s); r.well.h = Math.max(r.well.h, Math.floor(abs(L, r.t))); }   /* 没有身心的旧半周，从此刻算起 */
     if (r.warm !== undefined) { const w = obj(r.warm); r.warm = {}; for (const a of V.idleActs(L)) if (w[a] > 0) r.warm[a] = Math.min(w[a], warmMost(L, r, a)); }

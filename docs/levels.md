@@ -32,6 +32,8 @@ The story levels are short levels beside the everyday household. The title scree
 - `need`, `up`, `hold` and `limit` count in shares. One everyday call, visit or job is `live.part` of a share, a quarter. A meter with `whole: true` counts a full share each time, as dialysis three times a week does. Choices, nights, help and the family's own care count in full shares.
 - At the start of a week the game draws up who will call, when, and with which line. The draw is new every time. Somebody always calls within the first seconds.
 - A call shows over the person's head and waits for a limited time. Tapping it, the person or the card at the bottom left of the frame sends the lead over. Tasks sit inside the frame as in the everyday home: cards at the bottom left are coloured and counted when someone needs them and grey otherwise. The list under the clock holds what is lined up. A tap on × puts a task down, and the call it answered stays open. A task with 🔒 was promised in a decision and cannot be put down or moved. The lead does one thing at a time and can keep five more in mind (`live.queue`).
+- Every chapter on the road writes how long things take, in minutes of its own clock: `minutes.<act>` for each act, `mins` beside every `ask` with one number for each line, `mins` on a choice that has an `act`, and `mins` for each entry of `surprises`. A line without a number takes the time of its act. Care, illness and the kitchen have their own `minutes`. The levels in `side` use `live.take`. Low strength makes everything but resting longer.
+- While something short is in hand the clock runs slower, so that it lasts at least `live.least` real seconds.
 - A call answered counts as time with that person. Visits without a call count for at most one share a week per person. A `count` call left alone adds its part to the limit; a wish left alone just passes. Work of the `debt` kind does not go away: it piles up until it is done.
 - An event with `slot` is a date in the calendar. One with a `name` comes some time in the middle of the week, or within `when`, a part of the waking week such as `[0.1, 0.3]`.
 - Each week has its story decisions, on some weeks a night, and four to seven small surprises. A decision has a time limit, about half a minute by day or night, and time runs slowly while it is open. Left open, everyone who could have been let down is.
@@ -47,6 +49,7 @@ The story levels are short levels beside the everyday household. The title scree
 
 - `level_queue.js` writes the day of the chapter under the clock, seven marks for the week, and the tasks from the first to the last with the time each one starts. They are done from the top, one after another.
 - `V.order` puts an answer to a call before the lead's own tasks, after what was promised and after earlier answers. When the list is full, the last of the lead's own tasks goes back; only a list full of calls and promises refuses.
+- The switch Auto (`ui.story_auto`, off at first) lets the lead act alone when nothing is in hand or lined up. `V.auto` answers the open call with the least time left; with no call it rests when tired, then sees to work that is owed, to whoever is lonely or hungry and to itself. It never changes what the player lined up, and waits while a panel is open. A decision is left to the player for `live.auto.pick` of its time. At night it only answers calls.
 - Dragging a row, or ↑ and ↓ with the keyboard, changes the order through `V.move`. × or Delete puts a task down. A row with 🔒 was promised and stays first.
 - `V.forecast` walks the list and gives each task its start and end, `late` (the call will be gone by then) and `over` (the week will). The next date in the calendar is written below the list. Surprises are never shown.
 
@@ -130,6 +133,7 @@ A running week fills the window. The time and the limits take the height they ne
 
 - Every chapter on the road has one photo, for its ending. A chapter that is not finished is an empty sheet with its age and name. The small things done are written on the last page of the chapter.
 - `config/templates/album.yaml` lists in `ready` the chapters whose photo exists as `assets/album/<chapter>.webp`. For the others `level_album.js` draws a simple picture. Photos are 3:2.
+- With `?devtools` in the address the album shows every photo. Nothing is saved.
 - Pictures of a chapter that did not work out, and those from levels no longer on the page, are at the end under "Other pictures".
 
 ## Looking after each other
@@ -198,7 +202,8 @@ A stop opens one dialog: the text of the chapter and of its week, who is there (
 
 ## Calls and people
 
-- A tap on a person, in the room or on a card, opens a panel. The panel of the lead holds what the lead does alone (`live.own`), asking for help and the choice for when nothing is on; cards of the household hold housework and care only. It shows body and mind, what is missing now (`W.lack`), the calls of that person and what can be done for them. Time runs at `live.slow` while it is open. A tap on a call answers it straight away. Housework has its own cards and starts with one tap.
+- A tap on a person, in the room or on a card, opens a panel. The panel of the lead holds what the lead does alone , work and school included, asking for help and the choice for when nothing is on. Housework and cooking (`live.chores`) have cards of their own; everything else is in the panel of the person it belongs to (`V.cardOf`), and `of: { <act>: <person> }` puts an errand with somebody. It shows body and mind, what is missing now (`W.lack`), the calls of that person and what can be done for them. Time runs at `live.slow` while it is open. A tap on a call answers it straight away. Housework has its own cards and starts with one tap.
+- `phone: { act, by, far }` says which act is the telephone, who is calling in each line of its meter, and who lives elsewhere (`look.far` is how they look). A call by phone is counted on the portrait of the caller, and its panel offers to answer; a call to a person who is out can be made from the same place. It lifts that person's mind like a visit. The task keeps the person in `who`.
 - A call that will be gone carries a bar. Its length is hours, full at `live.countdown.full`, amber from `warn` and red and pulsing from `late`. Work that is owed carries a number and no bar.
 
 ## Illness

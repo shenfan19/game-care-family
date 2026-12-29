@@ -15,9 +15,11 @@ fact:
   sources:
     - { name: 皮尤研究中心，2022, url: 'https://www.pewresearch.org/social-trends/2022/03/24/financial-issues-top-the-list-of-reasons-u-s-adults-live-in-multigenerational-homes/' }
 weekday: 17
+week_min: 8
 away: [8, 16]
 slots: [周一傍晚, 周二傍晚, 周三傍晚, 周四傍晚, 周五傍晚, 周六上午, 周六下午, 周日上午, 周日下午]
 acts: { gran: 奶奶, gpa: 爷爷, mom: 妈妈, dad: 爸爸, study: 写生字, play: 玩 }
+minutes: { gran: 15, gpa: 20, mom: 15, dad: 20, study: 20, play: 40 }
 people:
   gran:
     name: 奶奶
@@ -26,6 +28,7 @@ people:
     up: 1
     far: 奶奶把剥好的橘子放在桌上，等你来拿。
     ask: [「过来，让奶奶抱抱。」, 奶奶剥了一个橘子，最大的那瓣给你。, 「今天谁给你扎的红领巾？歪了。」, 奶奶拍拍床沿，要给你讲故事。]
+    mins: [5, 5, 5, 20]
     say: [她说，等你有空，奶奶再讲。, 她往你书包里塞了两颗糖。, 她逢人就说，这是我家的宝贝。]
   gpa:
     name: 爷爷
@@ -34,6 +37,7 @@ people:
     up: 1
     far: 爷爷把风筝线绕好，挂回了墙上。
     ask: [「上来，爷爷驮你。」, 爷爷用报纸折了一顶帽子。, 「猜猜，哪只手里有糖？」两只手里都有。, 爷爷学猫叫，学得不像。]
+    mins: [10, 10, 5, 5]
     say: [他说，长大了，不要爷爷驮了。, 他给你削了一把木头剑。, 他驮着你，绕着楼走了三圈。]
   mom:
     name: 妈妈
@@ -42,6 +46,7 @@ people:
     up: 1
     far: 妈妈在你门口看了一会儿，把灯调暗了。
     ask: [「让妈妈看看，长高了没有？」, 妈妈张开胳膊，等你跑过来。, 「牙刷了吗？笑一个我看看。」, 妈妈的包里露出一个角，像是新的图画书。]
+    mins: [5, 5, 5, 15]
     say: [她亲了亲你的额头，你睡着了。, 她让你在她的本子上画了一朵花。, 她说，抱一下，今天就不累了。]
   dad:
     name: 爸爸
@@ -50,6 +55,7 @@ people:
     up: 1
     far: 爸爸回来的时候，你已经睡了。
     ask: [「谁在门后面？我怎么看不见。」, 爸爸趴在地上，说自己是一匹马。, 「作业我看看。这个鸭字，写得真像鸭子。」, 爸爸的胡子扎人，他还非要亲你。]
+    mins: [10, 15, 10, 5]
     say: [他说，周末一定陪你。, 他把你举过了头顶。, 他说，这匹马跑不动了，要吃草。]
 me:
   start: 4
@@ -78,8 +84,8 @@ weeks:
       - slot: 2
         note: 周三傍晚：起风了。爷爷举着风筝在门口等，奶奶说故事正讲到狐狸。
         opts:
-          - { label: 跟爷爷下楼放风筝, act: gpa, bond: { gpa: 1 } }
-          - { label: 趴在奶奶腿上听完, act: gran, bond: { gran: 1 } }
+          - { label: 跟爷爷下楼放风筝, act: gpa, mins: 60, bond: { gpa: 1 } }
+          - { label: 趴在奶奶腿上听完, act: gran, mins: 30, bond: { gran: 1 } }
       - name: 大人的脸
         note: 晚上，爸爸妈妈坐在厨房里，谁也没说话，像是累了。
         opts:

@@ -34,8 +34,8 @@ list:
     read:
       - { out: body_temp, label: 体温, unit: °C, decimals: 1, bands: [{ upto: 37.5, word: 不烧, tone: ok }, { upto: 38.5, word: 有点烧, tone: warn }, { word: 烧得高, tone: bad }] }
     needs:
-      temp: { out: temp_level, relief: relief_temp, name: 量体温, icon: "\U0001F321️", minutes: 15, wait: 2.5, gap: 5, at: 0.5, night: 0.25, shows: true, ask: ['{name}额头烫手。', '{name}把被子踢开，又喊冷。', '{name}脸红红的，不想说话。'] }
-      drink: { out: thirst_level, relief: relief_thirst, name: 喂水, icon: "\U0001F964", minutes: 10, wait: 2.5, gap: 3, at: 0.55, night: 0, ask: ['{name}嘴唇起皮了。', 「我不想喝水，水没有味道。」, '杯子还是满的，{name}一口没动。'] }
+      temp: { out: temp_level, relief: relief_temp, name: 量体温, icon: "\U0001F321️", minutes: 5, wait: 2.5, gap: 5, at: 0.5, night: 0.25, shows: true, ask: ['{name}额头烫手。', '{name}把被子踢开，又喊冷。', '{name}脸红红的，不想说话。'] }
+      drink: { out: thirst_level, relief: relief_thirst, name: 喂水, icon: "\U0001F964", minutes: 5, wait: 2.5, gap: 3, at: 0.55, night: 0, ask: ['{name}嘴唇起皮了。', 「我不想喝水，水没有味道。」, '杯子还是满的，{name}一口没动。'] }
       comfort: { out: comfort_level, relief: relief_comfort, name: 陪着躺会儿, icon: "\U0001F9F8", minutes: 30, wait: 3, gap: 6, at: 0.45, night: 0.2, ask: [「你别走。」, '{name}睡一会儿醒一会儿，要你在旁边。', 「讲个故事，讲短的。」] }
     end: { title: 半夜去了医院, text: '{name}叫不太醒，你抱起{he:他|她}就走。医生说来得对，挂了水，要住两天。{he:他|她}醒来第一句话是问，明天还用不用上学。' }
     signs: [叫不太醒，或者蔫得不像平时, 喘得费力，肋骨下面一吸一凹, 八小时以上没有尿，嘴很干, 出了按下去不褪色的疹子]
@@ -54,8 +54,8 @@ list:
     read:
       - { out: dm_glucose, label: 血糖, unit: mg/dL, bands: [{ upto: 180, word: 还行, tone: ok }, { upto: 250, word: 偏高, tone: warn }, { word: 太高了, tone: bad }] }
     needs:
-      sugar: { out: sugar_level, relief: relief_sugar, name: 测血糖, icon: "\U0001FA78", minutes: 10, wait: 4, gap: 8, at: 0.4, night: 0, shows: true, ask: ['{name}说手指头扎了疼，今天能不能不测。', '本子上，{name}昨天那一格是空的。', '{name}吃完饭就犯困。'] }
-      pill: { out: pill_level, relief: relief_pill, name: 陪着吃药, icon: "\U0001F48A", minutes: 10, wait: 3, gap: 10, at: 0.45, night: 0, ask: [「我吃过了吧？吃过了。」药还在桌上。, '{name}把药盒拿起来，又放下了。', '今天那一格药，{name}还没动。'] }
+      sugar: { out: sugar_level, relief: relief_sugar, name: 测血糖, icon: "\U0001FA78", minutes: 5, wait: 4, gap: 8, at: 0.4, night: 0, shows: true, ask: ['{name}说手指头扎了疼，今天能不能不测。', '本子上，{name}昨天那一格是空的。', '{name}吃完饭就犯困。'] }
+      pill: { out: pill_level, relief: relief_pill, name: 陪着吃药, icon: "\U0001F48A", minutes: 5, wait: 3, gap: 10, at: 0.45, night: 0, ask: [「我吃过了吧？吃过了。」药还在桌上。, '{name}把药盒拿起来，又放下了。', '今天那一格药，{name}还没动。'] }
     end: { title: 血糖冲得太高, text: '{name}渴得一直喝水，后来话也说不清了。医生留{he:他|她}住几天，把血糖慢慢降下来。{he:他|她}说，以后那个本子，我自己记。' }
     signs: [特别渴，尿特别多，还越来越没精神, 人发蒙，或者一直昏睡, 低血糖，吃了甜的还是叫不太醒]
     sources:
@@ -73,8 +73,8 @@ list:
     read:
       - { out: breath_ease, label: 喘气, unit: '%', bands: [{ upto: 60, word: 很费力, tone: bad }, { upto: 80, word: 有点紧, tone: warn }, { word: 顺, tone: ok }] }
     needs:
-      control: { out: control_level, relief: relief_control, name: 陪着吸药, icon: "\U0001FAC1", minutes: 10, wait: 3, gap: 8, at: 0.45, night: 0, shows: true, ask: ['{name}说今天不喘，不用吸。', '今天那一次，{name}还没吸。', '吸药的小罐子滚到沙发底下去了。'] }
-      breath: { out: breath_level, relief: relief_breath, name: 扶着坐起来, icon: "\U0001F32C️", minutes: 15, wait: 1.5, gap: 4, at: 0.45, night: 0.35, shows: true, ask: ['{name}在咳，一声接一声。', '「我胸口紧。」', '{name}坐在床上，肩膀一耸一耸。'] }
+      control: { out: control_level, relief: relief_control, name: 陪着吸药, icon: "\U0001FAC1", minutes: 5, wait: 3, gap: 8, at: 0.45, night: 0, shows: true, ask: ['{name}说今天不喘，不用吸。', '今天那一次，{name}还没吸。', '吸药的小罐子滚到沙发底下去了。'] }
+      breath: { out: breath_level, relief: relief_breath, name: 扶着坐起来, icon: "\U0001F32C️", minutes: 5, wait: 1.5, gap: 4, at: 0.45, night: 0.35, shows: true, ask: ['{name}在咳，一声接一声。', '「我胸口紧。」', '{name}坐在床上，肩膀一耸一耸。'] }
     end: { title: 喘不上来, text: '急用的那支药吸过了，{name}还是喘。你叫了急救。{he:他|她}在医院戴着面罩，冲你比了个大拇指。' }
     signs: [喘得说不完一句话, 嘴唇发紫, 急用的药吸了也不见好, 喘得越来越没力气，人发困]
     sources:
@@ -93,7 +93,7 @@ list:
       - { out: bp_systolic, label: 高压, unit: mmHg, bands: [{ upto: 140, word: 还行, tone: ok }, { upto: 180, word: 偏高, tone: warn }, { word: 太高了, tone: bad }] }
     needs:
       check: { out: check_level, relief: relief_check, name: 量血压, icon: "\U0001FA7A", minutes: 10, wait: 4, gap: 9, at: 0.4, night: 0, shows: true, ask: ['{name}说自己好得很，量它干什么。', '袖带缠在椅背上，{name}今天还没碰。', '{name}站起来的时候扶了一下墙。'] }
-      pill: { out: pill_level, relief: relief_pill, name: 陪着吃药, icon: "\U0001F48A", minutes: 10, wait: 3, gap: 10, at: 0.45, night: 0, ask: [「不疼不痒的，吃什么药。」, '今天那一格药，{name}还没动。', '{name}在找眼镜，要看清是哪一瓶。'] }
+      pill: { out: pill_level, relief: relief_pill, name: 陪着吃药, icon: "\U0001F48A", minutes: 5, wait: 3, gap: 10, at: 0.45, night: 0, ask: [「不疼不痒的，吃什么药。」, '今天那一格药，{name}还没动。', '{name}在找眼镜，要看清是哪一瓶。'] }
       calm: { out: calm_level, relief: relief_calm, name: 陪着走走, icon: "\U0001F6B6", minutes: 30, wait: 4, gap: 12, at: 0.4, night: 0, ask: ['{name}坐了一上午，没挪地方。', '{name}跟电视里的人生气。', 「下楼走走？你陪我我就去。」] }
     end: { title: 血压冲上去了, text: '{name}说头疼得厉害，胸口也闷。医生量了两遍，把{he:他|她}留下了。床头卡上写着，按时吃药。' }
     signs: [胸口疼，喘不上气, 一边手脚没力气，说话不清, 看东西突然模糊, 血压高过 180/120，而且人不舒服]
@@ -129,9 +129,9 @@ list:
     read:
       - { out: hf_weight, label: 体重, unit: kg, decimals: 1, bands: [{ word: 每天比一比, tone: ok }] }
     needs:
-      weigh: { out: weigh_level, relief: relief_weigh, name: 称体重, icon: "\U00002696️", minutes: 10, wait: 4, gap: 14, at: 0.45, night: 0, shows: true, ask: ['{name}说昨天称过了，今天不用。', '{name}的袜子勒出一道深印。', '本子上今天那一行还空着。'] }
-      pill: { out: pill_level, relief: relief_pill, name: 陪着吃药, icon: "\U0001F48A", minutes: 10, wait: 3, gap: 10, at: 0.45, night: 0, ask: ['「吃了老跑厕所，不吃了。」', '今天那一格药，{name}还没动。', '{name}数了两遍药片，数得不一样。'] }
-      breath: { out: breath_level, relief: relief_breath, name: 垫高枕头, icon: "\U0001F6CF️", minutes: 15, wait: 2, gap: 6, at: 0.4, night: 0.3, ask: ['{name}走到厨房，扶着门框喘。', '{name}夜里坐在床边，不肯躺下。', 「帮我把脚垫高点。」] }
+      weigh: { out: weigh_level, relief: relief_weigh, name: 称体重, icon: "\U00002696️", minutes: 5, wait: 4, gap: 14, at: 0.45, night: 0, shows: true, ask: ['{name}说昨天称过了，今天不用。', '{name}的袜子勒出一道深印。', '本子上今天那一行还空着。'] }
+      pill: { out: pill_level, relief: relief_pill, name: 陪着吃药, icon: "\U0001F48A", minutes: 5, wait: 3, gap: 10, at: 0.45, night: 0, ask: ['「吃了老跑厕所，不吃了。」', '今天那一格药，{name}还没动。', '{name}数了两遍药片，数得不一样。'] }
+      breath: { out: breath_level, relief: relief_breath, name: 垫高枕头, icon: "\U0001F6CF️", minutes: 5, wait: 2, gap: 6, at: 0.4, night: 0.3, ask: ['{name}走到厨房，扶着门框喘。', '{name}夜里坐在床边，不肯躺下。', 「帮我把脚垫高点。」] }
     end: { title: 水肿到了腿上, text: '{name}夜里喘得躺不下，腿按下去一个坑。医院要住几天，把水排掉。{he:他|她}说想吃咸菜，医生和你一起摇头。' }
     signs: [躺下就喘，或者夜里憋醒, 一天重了一公斤以上，或者一周重了两公斤以上, 脚和腿越来越肿, 胸口疼，或者昏过去]
     sources:
@@ -150,8 +150,8 @@ list:
     read:
       - { out: clarity, label: 清楚, unit: '%', bands: [{ upto: 40, word: 糊涂, tone: bad }, { upto: 70, word: 有点乱, tone: warn }, { word: 清楚, tone: ok }] }
     needs:
-      settle: { out: settle_level, relief: relief_settle, name: 陪着说说话, icon: "\U0001F5BC️", minutes: 20, wait: 2, gap: 6, at: 0.45, night: 0.2, shows: true, ask: [「我要回家，我妈等我吃饭。」, '{name}站在大门口，换好了鞋。', '「你是谁家的孩子？」'] }
-      remind: { out: remind_level, relief: relief_remind, name: 提醒吃喝, icon: "\U0001F35A", minutes: 15, wait: 3, gap: 6, at: 0.45, night: 0, ask: ['饭还在桌上，{name}说吃过了。', '水烧开了，{name}在旁边想自己要干什么。', '{name}把钥匙放进了冰箱。'] }
+      settle: { out: settle_level, relief: relief_settle, name: 陪着说说话, icon: "\U0001F5BC️", minutes: 15, wait: 2, gap: 6, at: 0.45, night: 0.2, shows: true, ask: [「我要回家，我妈等我吃饭。」, '{name}站在大门口，换好了鞋。', '「你是谁家的孩子？」'] }
+      remind: { out: remind_level, relief: relief_remind, name: 提醒吃喝, icon: "\U0001F35A", minutes: 5, wait: 3, gap: 6, at: 0.45, night: 0, ask: ['饭还在桌上，{name}说吃过了。', '水烧开了，{name}在旁边想自己要干什么。', '{name}把钥匙放进了冰箱。'] }
     end: { title: 走丢了半天, text: '{name}自己出了门，天黑才找到，人又冷又渴，医院留{he:他|她}观察。{he:他|她}口袋里有一颗糖，说是给你带的。' }
     signs: [几个小时或一两天里突然糊涂很多, 碰了头以后叫不太醒, 碰了头以后吐了]
     sources:
@@ -169,8 +169,8 @@ list:
     read:
       - { out: pk_mobility, label: 活动, unit: '%', bands: [{ upto: 40, word: 迈不开步, tone: bad }, { upto: 70, word: 慢, tone: warn }, { word: 走得动, tone: ok }] }
     needs:
-      ontime: { out: ontime_level, relief: relief_ontime, name: 准点陪着吃药, icon: "\U000023F0", minutes: 10, wait: 2.5, gap: 4, at: 0.5, night: 0, shows: true, ask: ['闹钟响了，{name}的手抖得捏不住药片。', '{name}的步子越来越小了。', '「是不是到点了？」'] }
-      steady: { out: steady_level, relief: relief_steady, name: 扶着走一段, icon: "\U0001F9AF", minutes: 15, wait: 3, gap: 5, at: 0.5, night: 0.25, ask: ['{name}站在门槛前，脚像粘住了。', '{name}想从沙发上起来，试了三次。', 「你喊个一二一，我就迈得动。」] }
+      ontime: { out: ontime_level, relief: relief_ontime, name: 准点陪着吃药, icon: "\U000023F0", minutes: 5, wait: 2.5, gap: 4, at: 0.5, night: 0, shows: true, ask: ['闹钟响了，{name}的手抖得捏不住药片。', '{name}的步子越来越小了。', '「是不是到点了？」'] }
+      steady: { out: steady_level, relief: relief_steady, name: 扶着走一段, icon: "\U0001F9AF", minutes: 10, wait: 3, gap: 5, at: 0.5, night: 0.25, ask: ['{name}站在门槛前，脚像粘住了。', '{name}想从沙发上起来，试了三次。', 「你喊个一二一，我就迈得动。」] }
     end: { title: 摔在门槛上, text: '{name}转身的时候摔了，胳膊要打石膏。在医院里{he:他|她}还惦记着，药是四点那一次，护士别给晚了。' }
     signs: [摔了，尤其是碰到头, 喝水吃饭总呛，还发烧, 药突然断了，人僵得动不了, 突然糊涂，或者看见不存在的东西]
     sources:
@@ -190,8 +190,8 @@ list:
       - { out: st_function, label: 能自己做的, unit: '%', bands: [{ upto: 40, word: 要人帮, tone: warn }, { upto: 70, word: 能做一半, tone: ok }, { word: 差不多了, tone: ok }] }
     needs:
       rehab: { out: rehab_level, relief: relief_rehab, name: 陪着练, icon: "\U0001F4AA", minutes: 30, wait: 4, gap: 7, at: 0.45, night: 0, shows: true, ask: ['「不练了，练也那样。」', '{name}用那只好手，去掰另一只的手指。', '今天的二十下，{name}才做了三下。'] }
-      turn: { out: turn_level, relief: relief_turn, name: 翻身换个坐法, icon: "\U0001F6CF️", minutes: 10, wait: 2, gap: 4, at: 0.4, night: 0.25, ask: ['{name}歪在一边，自己坐不正。', '{name}一个姿势坐了半天了。', 「给我挪挪，屁股麻了。」] }
-      swallow: { out: swallow_level, relief: relief_swallow, name: 看着吃饭, icon: "\U0001F963", minutes: 20, wait: 2, gap: 5, at: 0.4, night: 0, ask: ['{name}喝了一口汤，咳了好一阵。', '米饭在{name}嘴里，半天没咽下去。', '{name}要躺着吃，说坐着累。'] }
+      turn: { out: turn_level, relief: relief_turn, name: 翻身换个坐法, icon: "\U0001F6CF️", minutes: 5, wait: 2, gap: 4, at: 0.4, night: 0.25, ask: ['{name}歪在一边，自己坐不正。', '{name}一个姿势坐了半天了。', 「给我挪挪，屁股麻了。」] }
+      swallow: { out: swallow_level, relief: relief_swallow, name: 看着吃饭, icon: "\U0001F963", minutes: 25, wait: 2, gap: 5, at: 0.4, night: 0, ask: ['{name}喝了一口汤，咳了好一阵。', '米饭在{name}嘴里，半天没咽下去。', '{name}要躺着吃，说坐着累。'] }
     end: { title: 又回了医院, text: '{name}呛进了肺里，发起烧，又住回那间病房。护士认得{he:他|她}，说床还给你留着呢。' }
     signs: [脸歪了，胳膊抬不起，说话不清，马上叫急救, 吃东西呛了以后发烧、喘, 一条腿突然肿了、疼, 皮肤有一块红，按了不褪]
     sources:
@@ -213,8 +213,8 @@ list:
       - { out: spo2, label: 血氧, unit: '%', bands: [{ upto: 92, word: 太低了, tone: bad }, { upto: 94, word: 偏低, tone: warn }, { word: 正常, tone: ok }] }
       - { out: body_temp, label: 体温, unit: °C, decimals: 1, bands: [{ upto: 37.5, word: 不烧, tone: ok }, { upto: 38.5, word: 有点烧, tone: warn }, { word: 烧得高, tone: bad }] }
     needs:
-      oxygen: { out: oxygen_level, relief: relief_oxygen, name: 夹一下血氧, icon: "\U0001F4DF", minutes: 10, wait: 3, gap: 6, at: 0.45, night: 0.2, shows: true, ask: ['{name}隔着门咳了好一阵。', '{name}说没事，声音是哑的。', '小夹子放在床头，{name}今天还没夹。'] }
-      drink: { out: thirst_level, relief: relief_thirst, name: 送水送饭, icon: "\U0001F964", minutes: 15, wait: 3, gap: 4, at: 0.55, night: 0, ask: ['「吃什么都没有味道。」', '门口那碗粥，{name}没动。', '{name}嘴唇起皮了。'] }
+      oxygen: { out: oxygen_level, relief: relief_oxygen, name: 夹一下血氧, icon: "\U0001F4DF", minutes: 5, wait: 3, gap: 6, at: 0.45, night: 0.2, shows: true, ask: ['{name}隔着门咳了好一阵。', '{name}说没事，声音是哑的。', '小夹子放在床头，{name}今天还没夹。'] }
+      drink: { out: thirst_level, relief: relief_thirst, name: 送水送饭, icon: "\U0001F964", minutes: 10, wait: 3, gap: 4, at: 0.55, night: 0, ask: ['「吃什么都没有味道。」', '门口那碗粥，{name}没动。', '{name}嘴唇起皮了。'] }
       comfort: { out: comfort_level, relief: relief_comfort, name: 隔着口罩陪一会儿, icon: "\U0001F637", minutes: 20, wait: 3, gap: 7, at: 0.45, night: 0.15, ask: [「别进来，别传给你。」, '{name}浑身疼，翻来翻去。', '{name}敲了两下墙，问你在不在。'] }
     end: { title: 住进了隔离病房, text: '{name}喘得厉害，救护车把{he:他|她}接走了，要吸几天氧。你在窗外举着一张纸，写着：回家喝汤。{he:他|她}在里面点了点头。' }
     signs: [歇着也喘不上气, 胸口一直疼或者闷, 突然糊涂，或者叫不醒, 嘴唇、指甲发灰发紫, 血氧一直偏低]

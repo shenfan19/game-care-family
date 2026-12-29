@@ -30,13 +30,13 @@ fact:
     - name: 英国 NHS，剖宫产恢复
       url: https://www.nhs.uk/tests-and-treatments/caesarean-section/recovery/
 weekday: 19
-week_min: 12
+week_min: 13
 queue: 5
 slots: [周一晚, 周二晚, 周三晚, 周四晚, 周五晚, 周六上午, 周六下午, 周日上午, 周日下午]
 acts: { feed: 喂奶, nappy: 换尿布, soothe: 抱着哄, pill: 吃药, wound: 护理伤口, meal: 吃口热的, wash: 洗涮, ta: '{mate:丈夫|妻子|}', work: 办手续, rest: 补一觉 }
+minutes: { ta: 15, work: 60, rest: 60 }
 # How often things really happen. per_day or at: times in 24 hours; minutes: how long one takes; wait: hours before it is late.
 # guess: true marks numbers that are our estimate; the others follow the sources above. share: how often the other grown-up does it.
-minutes: { ta: 30, work: 120, rest: 60 }
 care:
   feed:   # NHS: at least 8 to 12 feeds in 24 hours in the first weeks
     on: baby
@@ -77,7 +77,7 @@ care:
     on: me
     icon: "\U0001F48A"
     at: [8, 14, 20]
-    minutes: 10
+    minutes: 5
     wait: 4
     guess: true
     late: { me: 0.05 }
@@ -94,7 +94,7 @@ care:
     on: cook
     icon: "\U0001F372"
     at: [7.7, 12, 18]
-    minutes: 45
+    minutes: 30
     wait: 3
     guess: true
     late: { add: { wound: 0.25 } }
@@ -116,6 +116,7 @@ people:
     up: 2
     far: '{mate:丈夫|妻子|}睡在沙发上，手里还攥着一块口水巾。'
     ask: [「你躺着，我来抱。」, '「你觉得{baby:他|她}像谁？」', '{mate:他|她|}举着尿布，分不清前后。', 「我给你洗个头吧。」, '{mate:他|她|}抱着宝宝，站得笔直，一动不敢动。', '「{baby:他|她}刚才是不是笑了？」', 「你也吃一口。」]
+    mins: [5, 5, 5, 20, 5, 5, 10]
     say: ['{mate:他|她|}问你怎么了，你说没事。', '{mate:他|她|}说有点累，问你几点了。', '{mate:他|她|}抱着宝宝晃，哼了半首歌。']
 me:
   start: 3
@@ -185,13 +186,13 @@ weeks:
       - slot: 1
         note: '周二晚：宝宝总算睡着了。碗还泡着，{mate:他|她|}坐在黑着的客厅里，没开灯。'
         opts:
-          - { label: 过去挨着坐一会儿, act: ta, bond: { ta: 1 } }
-          - { label: 你也撑不住了，先去睡, act: rest, miss: { ta: 1 } }
+          - { label: 过去挨着坐一会儿, act: ta, mins: 30, bond: { ta: 1 } }
+          - { label: 你也撑不住了，先去睡, act: rest, mins: 120, miss: { ta: 1 } }
       - slot: 2
         note: '周三晚：报销的单子今晚截止。{mate:他|她|}问你能不能坐一会儿，坐下就多欠 1 份。'
         opts:
-          - { act: ta, bond: { ta: 1 }, add: { owed: 1 } }
-          - { act: work, miss: { ta: 1 } }
+          - { act: ta, mins: 30, bond: { ta: 1 }, add: { owed: 1 } }
+          - { act: work, mins: 90, miss: { ta: 1 } }
       - name: 看医生
         when: [0.55, 0.7]
         note: 「我陪你去看看，好不好？」去了要半天，多欠 1 份手续。
@@ -248,6 +249,7 @@ variants:
         ta:
           far: 她还坐在屋里，窗帘开了一半。
           ask: [「我伤口疼，扶我一下。」, 她抱着膝盖，看着窗外。, 「你觉得宝宝像谁？」, 「帮我倒杯温水。」, 她抱着宝宝，手臂在抖。, 「我想洗个头。」, 「你也坐会儿。」]
+          mins: [5, 15, 5, 5, 5, 20, 10]
           say: [她看着宝宝，说：「我是不是做不好。」, 她说有点累，问你几点了。, 她抱着宝宝晃，哼了半首歌。]
       me: { say: { 0: 奶粉放了几勺，你数到一半忘了。 } }
       meters:

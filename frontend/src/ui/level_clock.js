@@ -35,7 +35,7 @@
       const F = V.forecast(L, r).map((f, i) => { const d = clip(V.abs(L, f.start), V.abs(L, f.end)); return d && `<path class="ckarc${r.q[i].item || r.q[i].sure ? ' urgent' : ''}${f.late ? ' late' : ''}${i % 2 ? ' odd' : ''}" d="${d}"/>`; });   /* const-ok 相邻两件深浅不同 */
       put($('.ckarcs'), `<svg viewBox="0 0 200 200"><circle class="cktrack" cx="100" cy="100" r="${R}"/>${c ? `<path class="ckcur" d="${clip(now, V.abs(L, c.until))}"/>` : ''}${F.join('')}${due.join('')}</svg>`);
       $('.ckhand').style.transform = `rotate(${deg(now).toFixed(1)}deg)`;
-      const hour = now % DAY; put($('.ckmid'), `<b>${esc(U.oclock(hour))}</b><span>${U.partIcon(hour)} ${esc(t('part_' + U.partOf(hour)))}</span>${c ? `<em>${label(c.act)}</em>` : ''}`); $('.lvclock').setAttribute('aria-label', U.oclock(hour));
+      const hour = now % DAY; put($('.ckmid'), `<b>${esc(U.oclock(hour))}</b><span>${U.partIcon(hour)} ${esc(t('part_' + U.partOf(hour)))}</span>${c ? `<em>${label(c.act, c)}</em>` : ''}`); $('.lvclock').setAttribute('aria-label', U.oclock(hour));
     };
     return { html, paint };
   };

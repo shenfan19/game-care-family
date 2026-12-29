@@ -19,8 +19,10 @@ fact:
   sources:
     - { name: 欧洲祖辈照料研究，2023, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10519902/' }
 weekday: 15
+week_min: 11
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
 acts: { pa: 老伴, girl: 老大, kid: 小家伙, self: 顾自己, cook: 做饭, rest: 歇着 }
+minutes: { pa: 20, girl: 15, kid: 20, self: 30, cook: 50, rest: 60 }
 people:
   pa:
     name: 老伴
@@ -29,6 +31,7 @@ people:
     up: 3
     far: 老伴一个人在楼下看人下棋。
     ask: ['「我的老花镜呢？」在{mate:他|她|}头上。', 「出去走走？」, 老伴的药，数来数去少一颗。, 老伴在跟电视里的人吵架。]
+    mins: [5, 40, 10, 10]
     say: ['{mate:他|她|}说，你眼里只有那个小家伙。', '{mate:他|她|}把你的水杯也倒满了。', '{mate:他|她|}买了两张去海边的票。']
   girl:
     name: 老大
@@ -37,6 +40,7 @@ people:
     up: 2
     far: '老大说，{me:爸|妈}，我自己能行。'
     ask: ['「{me:爸|妈}，{gkid:他|她}发烧三十八度，要不要紧？」', '「{me:爸|妈}，你那个红烧肉怎么做的？」', 老大靠在门框上，眼睛闭着。, 「我是不是不会带孩子？」]
+    mins: [10, 10, 15, 20]
     say: ['{baby:他|她}说，现在不这样带孩子了。', '{baby:他|她}在你家沙发上，睡着了。', '{baby:他|她}说，{me:爸|妈}，你当年是怎么过来的？']
   kid:
     name: 小家伙
@@ -45,6 +49,7 @@ people:
     up: 2
     far: '小家伙躲在{baby:爸爸|妈妈}的腿后面。'
     ask: ['「{baby+me:爷爷|奶奶|外公|外婆}，抱。」', 「这个虫子叫什么？它妈妈呢？」, '{gkid:他|她}把米撒了一地，在上面走。', '「{baby+me:爷爷|奶奶|外公|外婆}你有几颗牙？」']
+    mins: [10, 10, 15, 5]
     say: ['{gkid:他|她}要{baby:爸爸|妈妈}，不要你。', '{gkid:他|她}把饼干掰了一半给你。', '{gkid:他|她}睡着了，手还抓着你的手指。']
 me:
   start: 3
@@ -56,6 +61,7 @@ meters:
   body:
     name: 没顾自己身体
     ask: [血压还没量。, 膝盖在提醒你，今天要下雨。, 该去走一圈了。, 体检的单子，还压在杯子下面。]
+    mins: [10, 15, 30, 10]
     unit: 次
     limit: 2
     type: count
@@ -64,6 +70,7 @@ meters:
   meal:
     name: 没做的饭
     ask: [米还没有下锅。, 老伴拿着碗，在厨房门口站着。, 老大说，晚上带孩子来吃饭。]
+    mins: [45, 45, 75]
     unit: 顿
     limit: 2
     type: debt
@@ -95,8 +102,8 @@ weeks:
       - slot: 3
         note: '周四下午：小家伙的幼儿园放学早，{gkid:他|她}{baby:爸爸|妈妈}走不开。老伴约了你去跳舞。'
         opts:
-          - { act: kid, bond: { kid: 1, girl: 1 } }
-          - { act: pa, bond: { pa: 1 }, miss: { girl: 1 } }
+          - { act: kid, mins: 90, bond: { kid: 1, girl: 1 } }
+          - { act: pa, mins: 120, bond: { pa: 1 }, miss: { girl: 1 } }
       - name: 怎么退烧
         when: [0.6, 0.72]
         note: '小家伙发烧了，老大两个晚上没睡。{baby:他|她}退烧的办法，跟你当年的不一样。'
@@ -106,8 +113,8 @@ weeks:
       - slot: 6
         note: '周六下午：老大在补觉。小家伙退了烧，要你陪{gkid:他|她}折一盏莲花灯，中秋夜里放到河上去。你自己也走不动了。'
         opts:
-          - { label: '陪{gkid:他|她}折灯', act: kid, bond: { kid: 1, girl: 1 }, me: -1 }
-          - { label: 你先歇一会儿, act: rest, miss: { kid: 1 } }
+          - { label: '陪{gkid:他|她}折灯', act: kid, mins: 60, bond: { kid: 1, girl: 1 }, me: -1 }
+          - { label: 你先歇一会儿, act: rest, mins: 60, miss: { kid: 1 } }
 done: { title: 两张票, text: 海边风大，老伴给你系紧了围巾。手机响了一下，是小家伙的照片，门牙上沾着米饭。 }
 moment:
   - { text: 小家伙睡着了，抓着你的一根手指。, dark: 0.94 }

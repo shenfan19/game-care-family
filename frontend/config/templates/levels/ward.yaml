@@ -18,8 +18,11 @@ fact:
   sources:
     - { name: 美国退休人员协会，2025, url: 'https://www.aarp.org/press/releases/2025-07-24-new-report-reveals-crisis-point-for-americas-63-million-family-caregivers' }
 weekday: 15
+week_min: 11
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
 acts: { sick: '{op:爸爸|妈妈}', kin: '{op:妈妈|爸爸}', ta: '{mate:丈夫|妻子|}', run: 跑医院, work: 工作, rest: 歇着 }
+minutes: { sick: 15, kin: 15, ta: 20, gran: 15, gpa: 15, run: 90, work: 120, rest: 60 }
+of: { run: sick }   # jobs that belong to somebody: found on their card
 people:
   sick:
     name: '{op:爸爸|妈妈}'
@@ -28,6 +31,7 @@ people:
     up: 3
     far: '{op:爸爸|妈妈}脸朝着墙，说自己睡着了。'
     ask: ['「我自己能起来。」{op:他|她}没起来。', 「你去上班，别管我。」, '{op:爸爸想刮胡子。|妈妈想梳梳头。}', 「医生到底怎么说的？」, '{op:爸爸|妈妈}盯着你，像有话要说。']
+    mins: [5, 10, 15, 10, 15]
     say: ['{op:他|她}说，花了多少钱，你别瞒我。', '{op:他|她}喝完了一整碗粥。', '{op:他|她}自己走到了窗边，回头看你。']
   kin:
     name: '{op:妈妈|爸爸}'
@@ -36,6 +40,7 @@ people:
     up: 2
     far: '{op:妈妈|爸爸}在厨房里，水龙头一直开着。'
     ask: ['{op:妈妈|爸爸}把药盒看了三遍。', '「{op:他|她}夜里又没睡。」', '{op:妈妈|爸爸}站着吃完了一碗饭。', 「单子我看不懂，你看看。」]
+    mins: [5, 10, 10, 15]
     say: ['{op:她|他}说，我没事，你管你{op:爸|妈}。', '{op:她|他}在沙发上打了个盹。', '{op:她|他}终于坐下来，吃了顿热饭。']
   ta:
     name: '{mate:丈夫|妻子|}'
@@ -44,6 +49,7 @@ people:
     up: 2
     far: '{mate:丈夫|妻子|}在单位加班到很晚，说家里人多，自己先不回来添乱。'
     ask: [「我请了半天假，换你睡。」, 「你今天吃了吗？」, '{mate:他|她|}把一杯热咖啡，放在你手边。', '「{op:爸|妈}爱吃什么？」']
+    mins: [10, 10, 5, 10]
     say: ['{mate:他|她|}发来一句「忙完说一声」。', '{mate:他|她|}把你的手机充上了电。', '{mate:他|她|}和{op:妈妈|爸爸}一起，把单子理成了三摞。']
 me:
   start: 3
@@ -55,6 +61,7 @@ meters:
   walk:
     name: '{op:他|她}没下床走'
     ask: [医生说，今天要下床走两趟。, '{op:爸爸|妈妈}扶着床沿，等你的手。', 「走就走，扶着我。」]
+    mins: [20, 20, 20]
     unit: 趟
     limit: 3
     type: count
@@ -64,6 +71,7 @@ meters:
   form:
     name: 没跑的手续
     ask: [医院打来电话，要补一张表。, 药只剩明天的了。, 报销的单子要补一个章。]
+    mins: [60, 45, 60]
     unit: 趟
     limit: 2
     type: count
@@ -108,8 +116,8 @@ weeks:
       - slot: 3
         note: '周四下午：{op:爸爸|妈妈}要拆线。公司也在这个时候开会。'
         opts:
-          - { act: sick, bond: { sick: 1 }, add: { job: 1 } }
-          - { act: work, miss: { sick: 1 } }
+          - { act: sick, mins: 90, bond: { sick: 1 }, add: { job: 1 } }
+          - { act: work, mins: 120, miss: { sick: 1 } }
       - name: '{op:他|她}问你'
         when: [0.6, 0.72]
         note: 「结果是不是不好？你跟我说实话。」
@@ -119,8 +127,8 @@ weeks:
       - slot: 6
         note: '周六下午：{mate:丈夫|妻子|}的生日。家里又走不开。'
         opts:
-          - { act: ta, bond: { ta: 1 } }
-          - { act: sick, miss: { ta: 1 } }
+          - { act: ta, mins: 120, bond: { ta: 1 } }
+          - { act: sick, mins: 60, miss: { ta: 1 } }
 done: { title: 没有星号, text: '化验单上，一个星号也没有。{op:爸爸|妈妈}把它折好，放进上衣口袋。' }
 moment:
   - { text: '{op:爸爸|妈妈}说，想去窗边看看。从床到窗，七步。', dark: 0.75 }
@@ -173,6 +181,7 @@ variants:
           up: 1
           far: 奶奶坐在床边，怕碍着你们，一上午没出屋。
           ask: [「我去做饭。」奶奶找不到盐在哪儿。, '奶奶问，{op:你爸|你妈}今天好点没有。她问了第四遍。', 「奶奶不渴，你忙。」她的杯子是空的。]
+          mins: [10, 10, 5]
           say: [她说，奶奶尽给你添乱。, 她给你剥了一个橘子，最大的那瓣。, '她握着{op:你爸|你妈}的手，坐了一下午。']
         gpa:
           name: 爷爷
@@ -181,11 +190,13 @@ variants:
           up: 1
           far: 爷爷想下楼，在门口站了一会儿，又回去了。
           ask: [「这电梯，按哪个？」, 爷爷把助听器放在哪儿，忘了。, 「来，下一盘棋。」他摆错了一个马。]
+          mins: [5, 10, 30]
           say: [他不大说话，怕问多了烦你。, 他把你的鞋擦亮了，一共擦了四双。, 他说，小时候我驮你，如今劳你扶我。]
       meters:
         old:
           name: 两位老人没人管
           ask: [奶奶的药，今天还没有分。, 爷爷要去厕所，半天没站起来。, 两位老人坐在桌边，等着开饭。]
+          mins: [5, 10, 20]
           unit: 回
           limit: 2
           type: count

@@ -32,12 +32,12 @@
   /* 这一章最好的一次结局：近处的人最多的那张 */
   const best = id => Object.values(V.data.pics).filter(e => e && e.level === id && good(e) && !e.fail).sort((a, b) => near(b) - near(a))[0], near = e => Object.values(e.people).filter(V.isClose).length + V.isClose(e.me);
   const good = e => V.ids().includes(e.level) && (e.fail ? e.fail === 'well' || of(e).meters[e.fail] : Object.keys(of(e).people).every(k => k in e.people));
-  const got = id => best(id) || (V.life().seen[id] === 'done' ? {} : null);
+  const got = id => best(id) || (V.life().seen[id] === 'done' || G.DEVTOOLS ? {} : null);   /* 开发者模式里十一张都翻开，不写进存档 */
   X.photo = (id, e) => { const D = X.doc(); if (D.ready.includes(id)) return `<img src="${file(id)}?v=${CY.meta.version}" alt="" loading="lazy">`; const q = e || best(id); return q && q.level ? X.picture(q) : ''; };
   X.count = () => { const all = Object.keys(V.nodes()); return { n: all.filter(got).length, all: all.length }; };
   X.html = () => {
     const T = V.nodes(), C = X.count(), at = V.life().at;
-    const shot = id => { V.visit(id); const L = V.get(id), has = got(id), name = `<b><u>${T[id].age}</u>${esc(V.text(L, has ? 'done.title' : 'title'))}</b>`; return has ? `<button class="photo" data-a="photo,${id}">${X.photo(id)}${name}</button>` : `<div class="photo none"><span>?</span>${name}</div>`; };
+    const shot = id => { V.visit(id); const L = V.get(id), has = got(id), name = `<b><u>${esc(t('age', { n: T[id].age }))}</u>${esc(V.text(L, has ? 'done.title' : 'title'))}</b>`; return has ? `<button class="photo" data-a="photo,${id}">${X.photo(id)}${name}</button>` : `<div class="photo none"><span>?</span>${name}</div>`; };
     const wall = Object.keys(T).map(shot).join(''); V.life().at = at;
     const rest = Object.values(V.data.pics).filter(e => e && good(e) && (e.fail || !T[e.level]));
     const gifts = V.ids().filter(id => V.data.gifts[id]).map(id => { const L = V.get(id); return `<p>${esc(V.guestText(L, 'souvenir'))} · ${esc(V.guestText(L, 'name'))}</p>`; }).join('');

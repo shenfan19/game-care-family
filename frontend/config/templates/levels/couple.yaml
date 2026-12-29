@@ -18,8 +18,11 @@ fact:
   sources:
     - { name: 英国政府，跌倒的预防, url: 'https://www.gov.uk/government/publications/falls-applying-all-our-health/falls-applying-all-our-health' }
 weekday: 16
+week_min: 11
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
 acts: { wife: 老伴, kid: '{baby+gkid:孙子|孙女|外孙|外孙女}', cook: 做饭, self: 吃药练手, call: 接孩子电话, rest: 歇着 }
+minutes: { wife: 20, kid: 20, cook: 50, self: 15, call: 10, rest: 60 }
+phone: { act: call, by: [big, big, big], far: { big: { name: 老大 } } }   # who is calling in each line of the meter; far: people who live elsewhere
 people:
   wife:
     name: 老伴
@@ -28,6 +31,7 @@ people:
     up: 2
     far: '老伴坐在窗边，没有喊你。{mate:他|她|}说，喊了你也起不来。'
     ask: ['「手抬起来，给你扣扣子。」', '{mate:他|她|}把菜切好了，叫你去掌勺，说左手也行。', 「你的药吃了没有？别哄我。」, '{mate:他|她|}扶着你，你扶着{mate:他|她|}，走到了窗边。', '「收音机里唱的，是那年那段越剧吧？」']
+    mins: [5, 30, 5, 10, 20]
     say: ['{mate:他|她|}说：「我要是先倒了，你怎么办。」', '{mate:他|她|}给你系鞋带，系了个死结。', '{mate:他|她|}嫌你左手夹菜太慢，夹了一筷子放进你碗里，笑了。']
   kid:
     name: '{baby+gkid:孙子|孙女|外孙|外孙女}'
@@ -36,6 +40,7 @@ people:
     up: 1
     far: '{baby+gkid:孙子|孙女|外孙|外孙女}这几天放学，直接回了自己家。'
     ask: ['「{baby+me:爷爷|奶奶|外公|外婆}，有没有吃的？什么都行。」', '{gkid:他|她}趴在饭桌上写作业，写着写着在画坦克。', 「手机给我，我给你把字调大。」, '「{baby+me:爷爷|奶奶|外公|外婆}，你十四岁的时候，在干什么？」', '{gkid:他|她}把书包往地上一放，说，我扶你下楼。']
+    mins: [20, 20, 10, 15, 30]
     say: [问了一句有没有肉，就不说话了。, '{gkid:他|她}把垃圾带下楼了，没人叫{gkid:他|她}。', '{gkid:他|她}说，以后我来扶，我力气大。']
 me:
   start: 3
@@ -47,6 +52,7 @@ meters:
   meal:
     name: 将就的饭
     ask: [到饭点了，锅还是凉的。, 米缸快见底了。, '{baby+gkid:孙子|孙女|外孙|外孙女}掀开锅盖，看了一眼，又盖上了。']
+    mins: [50, 40, 30]
     unit: 顿
     limit: 3
     type: count
@@ -55,6 +61,7 @@ meters:
   body:
     name: 没顾自己身体
     ask: [早上的药还在桌上。, 手要抬二十下，你抬到第七下。, 你站起来，眼前黑了一下。]
+    mins: [5, 10, 10]
     unit: 次
     limit: 2
     type: count
@@ -69,6 +76,7 @@ meters:
   missed:
     name: 没接的电话
     ask: [老大在开会，躲到走廊里给你打的。, 电话响了，你用左手，按了三次才接上。, 「没事，就问问。你那手怎么样了？」]
+    mins: [5, 10, 10]
     unit: 个
     limit: 2
     type: count
@@ -109,8 +117,8 @@ weeks:
       - slot: 6
         note: '周六下午：{baby+gkid:孙子|孙女|外孙|外孙女}想学包馄饨，皮和馅都备好了。老伴的几个老朋友在公园等着，想叫你们俩都去。'
         opts:
-          - { label: 包馄饨, act: kid, bond: { kid: 1 } }
-          - { label: 去公园, act: wife, bond: { wife: 1 }, miss: { kid: 1 } }
+          - { label: 包馄饨, act: kid, mins: 90, bond: { kid: 1 } }
+          - { label: 去公园, act: wife, mins: 120, bond: { wife: 1 }, miss: { kid: 1 } }
 done: { title: 灯都亮了, text: '馄饨有大有小，{baby+gkid:孙子|孙女|外孙|外孙女}包的那个像鞋。天黑了，{gkid:他|她}把灯一间一间打开，走廊那一盏，说给你们留着。' }
 moment:
   - { text: '天黑了。{baby+gkid:孙子|孙女|外孙|外孙女}说，我来开灯。', dark: 0.85 }
@@ -141,4 +149,5 @@ look:
   prop: table
   me: '#4a6a85'
   people: { wife: '#d98a6a', kid: '#7fb0a8' }
+  far: { big: { age: 43, pronoun: baby, hair: black, top: '#e0b04a' } }
   cast: { me: { age: 76, pronoun: me, hair: white }, wife: { age: 77, pronoun: mate, hair: white }, kid: { age: 14, pronoun: gkid, hair: black } }

@@ -66,11 +66,14 @@ live:
   weekend: [[5, 9], [5, 15], [6, 9], [6, 15]]   # day and hour of calendar slots 5 to 8; slots 0 to 4 are Monday to Friday at the level's weekday hour
   night: [25, 28]   # hour of the night decision, counted on past midnight
   part: 0.25        # one everyday call or visit counts for this much of a visit, job or limit
-  take: 10          # looking after someone or doing one job, the walk over included; a meter may set its own take
+  take: 10          # one job in the levels of `side`, which have no minutes of their own; every chapter on the road writes `minutes`
+  least: 1.5        # real seconds something takes at least: while a short thing is in hand the clock runs slower, so that it can be seen
   out: 20           # how long somebody who breaks down can do nothing
-  errand: 3         # a small surprise
   queue: 5          # how many things can wait in the list
-  own: [rest, self, play, ask]   # what the lead does for herself: on her own card, not among the housework
+  chores: [home, cook, pot]   # housework has cards of its own. Everything else is on the card of the person it belongs to, work and the rest on the card of the lead
+  # The switch that lets the lead go to the most urgent thing by itself. pick: part of the time of a decision that is left to the player before it answers;
+  # me: at or below this state, if the week ended now, the lead looks after herself first; lonely and hungry: levels of company and food that make it go to somebody
+  auto: { pick: 0.5, me: 2.5, lonely: 0.35, hungry: 0.35 }
   # The list of what comes next. margin is seconds.
   line: { snap: 1, margin: 0.5 }   # a task put off starts on whole hours; a call is put at least margin before it is gone
   # With nothing to do the lead makes a start on one thing the player chose. It never finishes: a start only shortens the job once the player asks for it.
@@ -123,11 +126,11 @@ live:
 # Each line of `moment` in a level is one beat. dark: how much of the photo behind it is still hidden, 0 to 1.
 # With `label` it waits for one tap, and says `yes`, or `late` when the tap never comes; a tap before `ready` only says `early`.
 moment: { stay: 3.5, wait: 9, dark: 0.7, beat: 0.42 }   # how long a line stays; how long a tap is waited for; how dark it begins; seconds between two heartbeats
-# Small things that happen in any home. ok when the lead sees to it, miss when not.
+# Small things that happen in any home. ok when the lead sees to it, miss when not; mins: how long it takes.
 surprises:
-  - { id: rain, icon: "\U0001F327️", miss: -0.15 }
-  - { id: soup, icon: "\U0001F372", ok: 0.15 }
-  - { id: leak, icon: "\U0001F4A7", miss: -0.15 }
-  - { id: parcel, icon: "\U0001F4E6", ok: 0.15 }
-  - { id: fuse, icon: "\U0001F4A1", miss: -0.15 }
-  - { id: cat, icon: "\U0001F408", ok: 0.15 }
+  - { id: rain, icon: "\U0001F327️", mins: 10, miss: -0.15 }
+  - { id: soup, icon: "\U0001F372", mins: 5, ok: 0.15 }
+  - { id: leak, icon: "\U0001F4A7", mins: 15, miss: -0.15 }
+  - { id: parcel, icon: "\U0001F4E6", mins: 5, ok: 0.15 }
+  - { id: fuse, icon: "\U0001F4A1", mins: 10, miss: -0.15 }
+  - { id: cat, icon: "\U0001F408", mins: 10, ok: 0.15 }
