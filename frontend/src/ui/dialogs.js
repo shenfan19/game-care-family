@@ -9,7 +9,7 @@
   /* ---------- 设置（齿轮） ---------- */
   const OPT = { 'play.backend_provider': ['builtin', 'lm', 'pack', 'http'], 'play.needs_source': ['builtin', 'backend'], 'time.daynight': ['auto', 'system', 'game'], 'ai.provider': ['none', 'openai_compat', 'mock'], 'ai.autonomy': ['text_only', 'suggest', 'bounded'] };
   /* 声音，时间倍率，时间模式，工作时段，时间制式都在角落按钮和日历菜单里，设置里不再重复 */
-  const SKIP = new Set(['audio.music_volume', 'audio.sfx_volume', 'audio.mute', 'economy.work_hours', 'ui.clock_12h', 'time.speed', 'time.mode', 'time.fast_speed', 'time.daynight', 'ui.theme', 'ui.language', 'ui.story_view', 'ui.story_camera', 'ui.story_speed', 'ui.story_auto', 'ui.figure', 'ui.house_view', 'play.last_mode']);
+  const SKIP = new Set(['audio.music_volume', 'audio.sfx_volume', 'audio.voice_volume', 'audio.music_on', 'audio.sfx_on', 'audio.voice_on', 'audio.mute', 'economy.work_hours', 'ui.clock_12h', 'time.speed', 'time.mode', 'time.fast_speed', 'time.daynight', 'ui.theme', 'ui.language', 'ui.story_view', 'ui.story_camera', 'ui.story_speed', 'ui.story_auto', 'ui.figure', 'ui.house_view', 'play.last_mode']);
   U.settingsDialog = function () {
     const free = CY.level.free();   /* 自由模式关着时，只管它的几项不列 */
     const leadAutoKey = 'play.lead_auto';

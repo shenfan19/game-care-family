@@ -153,6 +153,7 @@
   /* ---------- 名牌和气泡跟着人 ---------- */
   const frame = () => {
     if (!X.live()) return; const W0 = canvas.clientWidth, lead = G.protagonist(), stage = U.room.querySelector('.stagewrap:not(.ghost) .stage');
+    CY.sound?.walk(life.people.me);
     for (const n of stage.children) { const id = n.dataset && n.dataset.id; if (!id) continue; const b = pic.box(lead && id === lead.id ? 'me' : id), off = !b || b.off || (pic.view === 'first' && lead && id === lead.id); if (n._off3 !== off) { n._off3 = off; n.classList.toggle('gone3', off); } if (off) continue; n.classList.toggle('behind', b.behind); const w = Math.max(26, Math.min(b.wide, W0 * 0.5)), h = Math.max(20, b.bottom - b.top); n.style.left = b.x.toFixed(1) + 'px'; n.style.top = b.top.toFixed(1) + 'px'; n.style.width = w.toFixed(0) + 'px'; n.style.setProperty('--bh', h.toFixed(0) + 'px'); n.style.setProperty('--z', Math.round(1000 - b.near * 20)); }   /* const-ok 像素；近的在前 */
     if (near && !tip.hidden) { const b = pic.box(near); if (b && !b.off) { tip.style.left = Math.max(40, Math.min(W0 - 40, b.x)) + 'px'; tip.style.top = Math.max(24, canvas.offsetTop + canvas.parentNode.offsetTop + b.top - 26) + 'px'; } }   /* const-ok 像素 */
   };

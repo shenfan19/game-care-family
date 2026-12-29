@@ -99,6 +99,7 @@
   };
   const frame = () => {
     if (!host || !pic) return; const box = $('.lvroom').getBoundingClientRect(), W = box.width;
+    CY.sound?.walk(life.people.me);
     for (const n of host.querySelectorAll('.lvroom .cx')) {
       const k = n.dataset.k, p = pic.at(n._at || k), low = box.height - foot - 12; if (!Array.isArray(n._at) && p.y > low) p.y = low; if (!p.off && pic.deep) p.off = p.x < 46 ? -1 : p.x > W - 46 ? 1 : 0;   /* const-ok 像素 */
       if (pic.deep && n.querySelector('.nm') && p.y < head + 34) p.y = head + 34;   /* const-ok 名牌不出顶边 */
@@ -431,7 +432,11 @@
       if (a === 'def') { V.setDef(L, args[0]); return paint(); }
       if (a === 'pause') return pause(!paused);
       if (a === 'week') return week(args[0] !== '0'); if (U.lifeWeek.act(a, args)) return week(true);
-      if (a === 'who') { open = args[0] && open !== args[0] ? args[0] : null; return paint(); }
+      if (a === 'who') {
+        open = args[0] && open !== args[0] ? args[0] : null;
+        if (open && open !== 'me' && (r.well.p[open] || far(open))) CY.sound?.dialogue(L.id + ':' + open);
+        return paint();
+      }
       if (a === 'call' || a === 'act' || a === 'phone' || a === 'later') open = null;
       if (a === 'call' || a === 'later') { const o = r.open.find(q => q.id === +args[0]); if (o) V.order(L, r, o.act, o.id, null, null, a === 'later'); }
       else if (a === 'act') V.order(L, r, args[0]);
