@@ -355,8 +355,8 @@
     bump: e => note(t('bumped', { name: label(e.act) })), warm: e => { if (V.data.said.warm) return; V.data.said.warm = true; note(t('warm', { name: label(e.act) })); },
     worse: e => { note(esc(t('more', { name: V.text(L, `meters.${e.m}.name`), amount: t('amount', { n: Math.floor(r.meters[e.m]), unit: V.text(L, `meters.${e.m}.unit`) }) })), true); CY.sound.sfx('event'); },
     late: e => { note('⏰ ' + label(e.act), true); CY.sound.sfx('event'); }, cover: e => { spell[e.who] = { id: 'v' + e.n, act: DO3[e.act] || e.act, until: performance.now() + 2600 }; if (cast().includes(e.who)) fx(e.who, FX[e.act] || 'hand'); },
-    slip: e => { if (L.gentle) return; const a = L.meters[e.m].from; if (a in L.look.cast) note(esc(t('missed', { name: V.text(L, `acts.${a}`) }))); },
-    missed: e => { if (!L.gentle) note(esc(t('missed', { name: V.text(L, `people.${e.p}.name`) }))); }, passed: e => { if (sur(e.s).miss && !L.gentle) note(esc(t('passed'))); }, silent: () => note(esc(t('silent')), true),
+    slip: e => { const a = L.meters[e.m].from; if (a in L.look.cast) note(esc(t('missed', { name: V.text(L, `acts.${a}`) }))); },
+    missed: e => { note(esc(t('missed', { name: V.text(L, `people.${e.p}.name`) }))); }, passed: e => { if (sur(e.s).miss) note(esc(t('passed'))); }, silent: () => note(esc(t('silent')), true),
     worn: () => { note(esc(t('worn')), true); CY.sound.sfx('event'); }, badnight: () => note('🌙 ' + esc(t('badnight'))),
     lost: e => { note(x(e.text), true); }, help: e => { note(x('help.label')); const P = plan(); if (P.help_act) spell[L.help.who || 'help'] = { id: 'h' + e.n, act: P.help_act, until: performance.now() + 9000 }; },   /* const-ok 毫秒 */
     done: e => { const k = where(e.act), who = cast().includes(k) ? k : 'me'; fx(who, W.bringTo(e.act) ? 'feed' : FX[e.act] || 'hand'); gain(e); CY.sound.sfx('done'); },

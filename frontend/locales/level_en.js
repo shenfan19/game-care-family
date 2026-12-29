@@ -42,6 +42,7 @@
         say: ["You push out your lip and wait for somebody to ask.", "You drew all five of you on the wall. Everyone is round.", "You sing your way from one room to the next."],
       },
       meters: {
+        unheard: { name: "Calls you left unanswered", unit: "calls", end: { title: "Under the Quilt", text: "They called you for days, and you never answered. Grandma felt your forehead. Mum took the day off and brought you to the doctor, who found nothing wrong. Dad carried you home, and nobody said a word on the way." } },
         word: {
           name: "Writing not done",
           ask: ["You have written “big” three times. Two more to go.", "The exercise book is open. The pencil has rolled under the bed."],
@@ -57,7 +58,7 @@
       weeks: [
         {
           title: "The Biggest Piece",
-          text: "When there is an orange on the table, the biggest piece is always yours. Do nothing at all, and this week will still go well.",
+          text: "When there is an orange on the table, the biggest piece is always yours. When somebody calls you, go over, even just for a hug.",
           events: [
             {
               note: "Wednesday evening: the wind is up. Grandpa is at the door with the kite, and Grandma’s story has just got to the fox.",
@@ -139,6 +140,7 @@
         say: ["You fell asleep on the desk, with a crease across your cheek.", "You draw little people in the margin.", "You take the stairs three at a time."],
       },
       meters: {
+        unheard: { name: "Calls you left unanswered", unit: "calls", end: { title: "A Closed Door", text: "Your door had been closed for days, and you answered nobody. In the evening Dad knocked and sat down on the floor with a bowl of noodles. You don’t have to talk, he said. Eat first." } },
         pill: {
           name: "Pills Grandma forgot",
           ask: ["Grandma’s pills are still in the box.", "“Have I taken them or not?”", "Grandma has not touched this morning’s pills."],
@@ -722,6 +724,7 @@
         say: ["You are sitting on the bathroom floor, hugging the bin.", "You are in the corner shop, looking for a biscuit you have never heard of.", "You took a nap and woke up hungry, of all things."],
       },
       meters: {
+        unheard: { name: "Calls you left unanswered", unit: "calls", end: { title: "Three at the Table", text: "For days you had answered nobody. The table was laid for four, and three sat down. {mate:He|She|} opened the door, sat on the edge of the bed and said, let’s stop work for a while, shall we?" } },
         meal: {
           name: "Meals you missed",
           ask: ["You have been sick, and your stomach is empty.", "Everything has a smell. Even water has one.", "The porridge went cold, and now you are hungry.", "All at once you want something icy."],
@@ -820,6 +823,7 @@
               say: ["You sniffed your coat and went out to the stairs to change it.", "You are in the corner shop, looking for a biscuit you have never heard of.", "You slept soundly beside her."],
             },
             meters: {
+              unheard: { end: { text: "For days you had answered nobody. The table was laid for four, and three sat down. She opened the door, sat down beside you and said, let’s both stop toughing it out, shall we?" } },
               meal: {
                 name: "Meals she missed",
                 ask: ["She has been sick, and her stomach is empty.", "“Is there anything with no smell?”", "The porridge went cold, and now she is hungry.", "All at once she wants something icy."],
@@ -861,6 +865,7 @@
         },
         {
           set: {
+            meters: { unheard: { end: { title: "Two Bowls", text: "For days {mate:he|she|} had been calling, and you never answered. Two bowls on the table, and only one was touched. {mate:He|She|} opened the door, sat down beside you and said, let’s both stop toughing it out, shall we?" } } },
             intro: "It is the second year of your marriage, and you are two months pregnant. You cannot stand the smell of cooking. You are sick in the morning, sleepy in the afternoon, and still going to work. At home {mate:he|she|} rushes to do everything, and does it none too well.",
             help: { label: "Ask {mate:him|her|} to take half a day off and cook something plain, twice" },
             net: [

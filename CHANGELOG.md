@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 1.23.0, 2026-12-29
+
+- 什么都不做，每一章都过不去了。七岁、十七岁和三十二岁那三章，没应的喊声会记下来，记满就结束。
+- 「自动」只应一部分喊声，刚好够过这一周。想让大家过得更好，要自己来。
+- 一周日历改成汇总：睡觉、吃饭、陪伴照顾、做事这几类，每类一行，写一共多久，什么时候做的看图。点一类，图上只亮这一类。
+
+- A week in which you do nothing no longer passes in any chapter. At seven, seventeen and thirty-two, calls left unanswered are counted, and the week ends when the count is full.
+- Auto answers only some of the calls, just enough to get through the week. A better week for everybody takes you.
+- The calendar of the week is a summary: sleep, meals, company and care, work, one line each with the total time, and the chart shows when. Tap a line to light up only that in the chart.
+
 ## 1.22.0, 2026-12-29
 
 - 晚上会回屋躺下，睡到天亮。宝宝哭了、家里有人病着，会把你叫醒；忙完回去接着睡，过一会儿才睡得着。

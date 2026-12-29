@@ -68,7 +68,7 @@
     const u = V.run(L), w = u.week, on = !u.fresh && (w || u.now), P = `weeks.${w}.`, n = V.path().includes(L.id) ? V.nodes()[V.nodeOf(L.id)] : null;
     return `<div class="lvsheet"><div class="lvpaper" role="dialog" aria-modal="true" aria-labelledby="lvph"><button class="lvx" data-a="shut" aria-label="${esc(t('shut'))}">×</button>
       <h2 id="lvph">${x('title')}</h2><p class="mute">${n ? esc(t('age', { n: n.age })) + ' · ' : x('who') + ' · '}${esc(t('hard.' + L.hard))} · ${esc(t(L.weeks.length === 1 ? 'one_week' : 'weeks', { n: L.weeks.length }))}${on ? ` · ${esc(t('at_week', { n: w + 1 }))}` : ''} · ⏱ ${esc(V.pace(L))}</p>
-      <p>${x('intro')}</p>${V.recall(L).map(i => `<p>${x(`life.recall.${i}.text`)}</p>`).join('')}<p><b>${esc(t('week_n', { n: w + 1 }))} · ${x(P + 'title')}</b> ${x(P + 'text')}</p>${L.gentle ? `<p>${esc(t('gentle'))}</p>` : ''}
+      <p>${x('intro')}</p>${V.recall(L).map(i => `<p>${x(`life.recall.${i}.text`)}</p>`).join('')}<p><b>${esc(t('week_n', { n: w + 1 }))} · ${x(P + 'title')}</b> ${x(P + 'text')}</p>
       ${special()}${on ? '' : knobs() + castRow()}${on ? (L.ills || []).map(q => `<p>${esc(t(q.who === 'me' ? 'ill_now_me' : 'ill_now', { name: Q.name(L, q.who), ill: Q.text(L, `list.${q.id}.name`, q) }))}</p>`).join('') : illPick()}
       <div class="lvsure">${on ? big('begin', t('restart')) + big('resume', t('resume', { n: w + 1 }), true) : big('begin', t('start'), true)}</div></div></div>`;
   };
@@ -152,7 +152,7 @@
     resume: () => { const u = V.run(L); if (u.now) live(u.now, true); else ACTS.go(); },
     go: () => { const u = V.run(L); live(V.start(L, u.state, u.week), false); },
     def: a => { if (view === 'live') return U.levelRoom.act('def', [a]); V.setDef(L, a); draw(true); const b = el.querySelector(`[data-a="def,${a}"]`); if (b) b.focus({ preventScroll: true }); },
-    wkwho: k => week2('wkwho', k), wkday: d => week2('wkday', d),
+    wkwho: k => week2('wkwho', k), wkday: d => week2('wkday', d), wkonly: k => week2('wkonly', k),
     momentTap: () => U.moment.tap(), momentSkip: () => U.moment.skip(),
     settings: () => U.settingsDialog(),
     sound: () => U.soundPopover(el.querySelector('#lvSound'), true),

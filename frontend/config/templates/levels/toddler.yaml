@@ -110,7 +110,7 @@ net:
 weeks:
   - title: 还差一步
     text: '你写了满满两页纸，几点睡，几点吃。{side:奶奶|外婆}戴上老花镜看完，说，我也带大过一个，知道的。宝宝自己站住了，数到五才坐下。全家都不敢出门，怕错过。'
-    need: { miss: 3, back: 3, job: 3 }
+    need: { miss: 3.5, back: 3, job: 3 }
     events:
       - name: 多穿一件
         when: [0.15, 0.32]

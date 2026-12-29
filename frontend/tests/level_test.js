@@ -79,7 +79,7 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
     let wins = 0, close = 0; const total = p => Object.values(p.s.people).reduce((a, b) => a + b, 0), got = new Set(), N = nth ? 12 : 40;
     for (let i = 0; i < N; i++) { const p = playOut(L, {}); if (!p.fail) { wins++; close += total(p); V.badges(L, p.s, p.days).forEach(b => got.add(b.id)); } }
     for (let i = 0; i < 400 && V.path().includes(id) && got.size < L.badges.length; i++) { const p = playOut(L, { lean: Object.keys(L.meters)[i % Object.keys(L.meters).length] }); if (!p.fail) V.badges(L, p.s, p.days).forEach(b => got.add(b.id)); }
-    ok(wins > N * (V.path().includes(id) ? (nth ? .2 : .35) : nth ? .05 : .15), say(`用心玩也过不了，${N} 局过 ${wins}`)); const alone = Array.from({ length: nth ? 2 : L.gentle ? 20 : 5 }, () => playOut(L, null)); ok(alone.every(p => (L.gentle ? !p.fail : p.fail || total(p) < close / Math.max(1, wins))), say(L.gentle ? '什么也不做却过不了' : '什么也不管，和用心过的一样'));   /* 空着时自己会找事做，欠的活也许补得上；可没人应的喊声补不上 */ ok(!V.path().includes(id) || got.size === L.badges.length, say('有小成就拿不到：' + L.badges.filter(b => !got.has(b.id)).map(b => b.name)));
+    ok(wins > N * (V.path().includes(id) ? (nth ? .2 : .35) : nth ? .05 : .15), say(`用心玩也过不了，${N} 局过 ${wins}`)); const alone = Array.from({ length: nth ? 2 : 6 }, () => playOut(L, null)); ok(V.path().includes(id) ? alone.filter(p => p.fail).length >= alone.length - 1 : alone.every(p => p.fail || total(p) < close / Math.max(1, wins)), say('什么也不管也过得去'));   /* 每次抽的喊声不同，至多一局碰巧过去 */ ok(!V.path().includes(id) || got.size === L.badges.length, say('有小成就拿不到：' + L.badges.filter(b => !got.has(b.id)).map(b => b.name)));
     /* 译文：英文和繁中齐全，没有多出来的键；其余语言先看英文；占位都换掉了 */
     if (!nth) {
       const want = new Set(paths(V.raw(id), [], []).map(p => `level.${id}.${p}`));
@@ -93,7 +93,7 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
   }
   /* 一生：一条路，一站一章，站站打得开；问的几件事改了就算数，不改路，也不改别的回答 */
   const road = V.path(), side = V.rules().side, keptData = V.data, qs = LF.questions, Q = Object.fromEntries(qs.map(q => [q.id, q])), T0 = V.nodes(), knots = Object.keys(T0), fresh = a => { V.data = { version: 1, runs: {}, live: {}, pics: {}, badges: {}, gifts: {}, defs: {}, said: {}, life: { seen: {}, bonds: {}, did: {}, ...a } }; };
-  fresh(); ok(new Set(V.ids()).size === V.ids().length && V.next() === road[0] && V.get(road[0]).gentle && !V.isOpen, '一开始接着过的不是第一章，或者还有锁');
+  fresh(); ok(new Set(V.ids()).size === V.ids().length && V.next() === road[0] && !V.isOpen, '一开始接着过的不是第一章，或者还有锁');
   ok(road.join() === knots.join() && knots.every((n, i) => T0[n].to.join() === (knots[i + 1] || '') && (!i || T0[n].age > T0[knots[i - 1]].age)), '路上的站或去处写错了');
   ok(knots.every(n => T0[n].ask[0] === 'me' && T0[n].ask.length <= 3 && T0[n].ask.every(k => Q[k])) && qs.every(q => q.options.includes(LF.default[q.id]) && knots.some(n => T0[n].ask.includes(q.id))), '问的事写错了，或者有一问没有哪一章问');
   const shape = JSON.stringify(T0);
@@ -249,9 +249,13 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
   /* 短的事也看得见：钟走慢，做完时过去的钟点还是那么多 */
   const lr = V.start(Y, V.init(Y), 0); lr.plan = []; lr.open = []; lr.t = V.at(Y, 0, 19); V.order(Y, lr, ph, null, null, 'mom'); const long = V.hours(Y, lr, ph), h0 = V.clock(Y, lr.t).hour; let wait = 0; while (lr.cur && wait < 20) { V.tick(Y, lr, .1); wait += .1; } ok(wait >= T.least - .11 && Math.abs(V.clock(Y, lr.t).hour - h0 - long) < .1, '短的事一闪就过，或者走掉的钟点不对');
   /* 自动：最急的先做；玩家排的不碰；要拿主意的先等玩家，过了一半才替 TA 定；开着能走完一周 */
-  const au = line(); const late1 = shout(au, 'son', 30), soon1 = shout(au, 'elder', 8); V.auto(L, au); ok(au.cur && au.cur.item === soon1 && late1 !== soon1, '自动没有先做最急的'); const before = JSON.stringify(au.q); V.auto(L, au); ok(JSON.stringify(au.q) === before, '自动动了排着的事');
+  const au = line(); au.pep = .01; const late1 = shout(au, 'son', 30), soon1 = shout(au, 'elder', 8); V.auto(L, au); ok(au.cur && au.cur.item === soon1 && late1 !== soon1, '自动没有先做最急的'); const before = JSON.stringify(au.q); V.auto(L, au); ok(JSON.stringify(au.q) === before, '自动动了排着的事');
   const ac = V.start(L, base, 1); ac.plan = [{ at: 0, kind: 'event', i: 0 }]; V.tick(L, ac, .1); V.auto(L, ac); ok(ac.card, '自动抢着替玩家拿了主意'); let held = 0; while (ac.card && held++ < 999) { V.tick(L, ac, .1); V.auto(L, ac); } ok(ac.choice[0] !== null && ac.choice[0] !== undefined, '自动到了时候没有替玩家定');
-  for (const id of ['seven', 'solo', 'newborn', 'couple']) { const X = V.get(id), ra = V.start(X, V.init(X), 0); let n = 0; while (!ra.over && n++ < 14000) { V.auto(X, ra); V.tick(X, ra, .1); } ok(ra.over && !ra.over.fail, id + ' 开着自动没有走完这一周'); }
+  { const la = V.start(V.get('seven'), V.init(V.get('seven')), 0); la.plan = []; la.open = []; la.uid = 0; la.t = V.at(V.get('seven'), 5, 10); la.well.h = 9999; la.day.h = V.abs(V.get('seven'), la.t); const T_ = V.rules().live; let went = 0; for (let k = 1; k <= 20; k++) { la.uid = k - 1; la.cur = null; la.q = []; la.open = []; la.open.push({ kind: 'wish', p: 'gran', line: 0, act: 'gran', id: ++la.uid, life: 30, until: la.t + 30 }); V.auto(V.get('seven'), la); if (la.cur) went++; } ok(went > 20 * T_.auto.takes - 4 && went < 20 * T_.auto.takes + 4, '自动松着的时候该只应一部分：' + went); }
+  /* 自动刚好能过：每章走得完，多数章里有红线走到上限的一半以上 */
+  { let near_ = 0; const some = ['seven', 'nest', 'solo', 'couple']; for (const id of some) { const X = V.get(id), ra = V.start(X, V.init(X), 0); let n = 0, top = 0; while (!ra.over && n++ < 14000) { V.auto(X, ra); V.tick(X, ra, .1); for (const m in X.meters) if (X.meters[m].type !== 'streak') top = Math.max(top, ra.meters[m] / X.meters[m].limit); } ok(ra.over && !ra.over.fail, id + ' 开着自动没有走完这一周'); if (top >= .5) near_++; } ok(near_ >= some.length - 1, '自动过得太轻松'); }
+  /* 没应的喊声记进红线；旧的半周没有这一条，补上从零记 */
+  { const X = V.get('seven'), r = V.start(X, V.init(X), 0), p = Object.keys(X.people)[0]; r.plan = []; r.open = [{ kind: 'wish', p, line: 0, act: p, id: ++r.uid, life: 1, until: r.t + .05 }]; V.tick(X, r, .1); ok(r.meters.unheard === V.rules().live.part && V.risk(X, r, 'unheard').left === (X.meters.unheard.limit - V.rules().live.part) / V.rules().live.part, '没应的喊声没有记下'); }
   /* 有事等你决定时走得慢；不决定也会过去；答应了去就一定去 */
   const e = V.start(L, base, 1); e.plan = [{ at: 0, kind: 'event', i: 0 }]; V.tick(L, e, .1); const t0 = e.t; V.tick(L, e, 1); ok(e.card && Math.abs(e.t - t0 - T.slow) < 1e-9, '做决定时时间没有慢下来');
   ok(!V.choose(L, e, '7') && V.choose(L, e, '0') && e.cur.act === 'wife' && e.bond.wife === 1 && e.meters.owed === 1, '选了没有照做');

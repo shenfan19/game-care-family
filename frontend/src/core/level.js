@@ -320,12 +320,14 @@
   const card = (L, r, o) => { const k = still(L, r), life = V.rules().live.wait.card * k; r.card = Object.assign(o, { life, k, until: r.t + life }); say(r, 'card', { of: o.kind }); };
   const CARDS = ['event', 'night', 'guest'];
 
+  /* 有的章里，没应的喊声也记一条红线，写 of: calls */
+  const unheard = L => Object.keys(L.meters).find(m => L.meters[m].of === 'calls');
   /* 没人应的事 */
   const gone = (L, r, o) => {
     if (o.kind === 'care' || o.kind === 'meal') return;
     if (o.kind === 'ill') return say(r, 'late', { act: o.act });
     if (o.kind === 'task') worse(L, r, o.m, part(L, o.m));
-    else if (o.kind === 'wish') say(r, 'missed', { p: o.p });
+    else if (o.kind === 'wish') { say(r, 'missed', { p: o.p }); const m = unheard(L); if (m) worse(L, r, m, V.rules().live.part); }
     else { r.me += surprise(o.s).miss || 0; say(r, 'passed', { s: o.s }); }
   };
   const unanswered = (L, r) => {
@@ -464,7 +466,7 @@
   /* 一条红线走到哪了。hot 是只剩最后一格；left 是还能漏几次、欠几件，pay 是已经到头的欠账周日前至少要还几件 */
   V.risk = (L, r, m, z) => {
     if (L.meters[m].type === 'risk') return { type: 'risk', n: r.meters[m], limit: L.meters[m].limit, hot: CY.levelIll.warned(L, r, m) };
-    const M = L.meters[m], streak = M.type === 'streak', n = streak ? r.s.meters[m] : r.meters[m], step = M.from ? part(L, m) : L.care ? V.rules().live.part : 1;
+    const M = L.meters[m], streak = M.type === 'streak', n = streak ? r.s.meters[m] : r.meters[m], step = M.from ? part(L, m) : L.care || M.of === 'calls' ? V.rules().live.part : 1;
     if (streak) return { type: M.type, n, limit: M.limit, hot: r.t >= V.length(L) * V.rules().live.streak_warn && (z || V.settle(L, r)).state.meters[m] >= M.limit };
     const x = { type: M.type, n, limit: M.limit, hot: n >= M.limit - 1 }, tiny = 1e-6;   /* const-ok 浮点误差 */
     if (n < M.limit) x.left = Math.ceil((M.limit - n) / step - tiny); else x.pay = Math.floor((n - M.limit) / step + tiny) + 1;
@@ -486,8 +488,17 @@
   };
   V.askHelp = (L, r) => { if (!V.canHelp(L, r)) return false; r.help = true; r.aided = abs(L, r.t) + V.rules().live.help; apply(L, r, L.help); r.me -= L.help.me || 0; say(r, 'help', {}); return true; };
   /* ---------- 自动 ----------
-     开着的时候替玩家走：先应最急的那一声，没人喊就看谁缺得厉害、欠得多，都没有就歇着。玩家自己排的先做，排着东西就不插手。
-     抉择先留给玩家，过了 pick 还没选才替着选，选这一周结束时大家都好一点的那个 */
+     开着的时候替玩家走，刚刚够过这一周。平时松着：喊声只应 takes 那么多，没人喊就让人空着；哪条红线到了上限的 edge，或者谁的身体到了 body，
+     就紧起来：先应最急的那一声，没人喊就看谁缺得厉害、欠得多，都没有就歇着。玩家自己排的先做，排着东西就不插手。
+     抉择先留给玩家，过了 pick 还没选才替着选：松着选第一个，紧着选这一周结束时大家都好一点的那个 */
+  /* 照现在这样过完，自己会不会垮，留 spare 的余地 */
+  const sinking = (L, r) => { const m = Object.keys(L.meters).find(q => L.meters[q].type === 'streak' && L.meters[q].of === 'me'); return !!m && V.settle(L, r).state.me <= L.meters[m].at + V.rules().live.auto.spare; };
+  const tense = (L, r) => {
+    const A = V.rules().live.auto, own = k => k === 'me' || k in L.people;
+    return V.tired(r) || Object.keys(L.meters).some(m => L.meters[m].type !== 'streak' && r.meters[m] >= L.meters[m].limit * A.edge) || sinking(L, r) || Object.keys(r.well.p).some(k => own(k) && r.well.p[k].body < A.body);
+  };
+  /* 松着的时候这一声应不应：按喊声的号码隔着应，同一声每次问答案都一样 */
+  const takesIt = o => (o.id * V.rules().live.auto.stride) % 1 < V.rules().live.auto.takes;
   const worth = (L, r) => { const { state } = V.settle(L, r); return Object.values(state.people).reduce((a, b) => a + b, state.me) - Object.keys(state.meters).reduce((a, m) => a + state.meters[m] / L.meters[m].limit, 0) + Object.values(r.bond).reduce((a, b) => a + b, 0) * V.rules().live.part; };
   const best = (L, r) => V.options(L, r).filter(o => !o.off).map(o => { const q = JSON.parse(JSON.stringify(r)); V.choose(L, q, o.k); return { k: o.k, n: worth(L, q) }; }).sort((a, b) => b.n - a.n)[0];
   /* 没人喊的时候该做什么，按先后 */
@@ -503,10 +514,10 @@
   };
   V.auto = (L, r) => {
     if (r.over) return; const c = r.card;
-    if (c && (c.until - r.t) / c.life <= 1 - V.rules().live.auto.pick) { const o = best(L, r); if (o) V.choose(L, r, o.k); }
-    if (r.cur || r.q.length || r.out) return; if (V.canHelp(L, r) && Object.keys(L.meters).some(m => V.risk(L, r, m).hot)) V.askHelp(L, r);
-    const call = [...r.open].sort((a, b) => a.until - b.until).find(o => V.canOrder(L, r, o.act, o.id)); if (call && CY.levelDay.eating(r) && V.leftOf(L, r, call).h > V.rules().live.countdown.warn) return; if (call) { V.order(L, r, call.act, call.id); return; }
-    if (V.clock(L, r.t).fast || CY.levelDay.eating(r) || CY.levelDay.bathing(L, r)) return; const a = wants(L, r).find(q => q in L.acts && V.canOrder(L, r, q) && CY.levelDay.before(L, r, V.hours(L, r, q))); if (a) V.order(L, r, a);
+    if (c && (c.until - r.t) / c.life <= 1 - V.rules().live.auto.pick) { const o = tense(L, r) ? best(L, r) : V.options(L, r).find(q => !q.off); if (o) V.choose(L, r, o.k); }
+    if (r.cur || r.q.length || r.out) return; const hard = tense(L, r); if (V.canHelp(L, r) && Object.keys(L.meters).some(m => V.risk(L, r, m).hot)) V.askHelp(L, r);
+    const call = [...r.open].sort((a, b) => a.until - b.until).find(o => (hard || takesIt(o)) && V.canOrder(L, r, o.act, o.id)); if (call && CY.levelDay.eating(r) && V.leftOf(L, r, call).h > V.rules().live.countdown.warn) return; if (call) { V.order(L, r, call.act, call.id); return; }
+    if (!hard || V.clock(L, r.t).fast || CY.levelDay.eating(r) || CY.levelDay.bathing(L, r)) return; const a = wants(L, r).find(q => q in L.acts && V.canOrder(L, r, q) && CY.levelDay.before(L, r, V.hours(L, r, q))); if (a) V.order(L, r, a);
   };
   /* 眼前这件事能选什么 */
   V.options = (L, r) => {
@@ -618,6 +629,7 @@
     if (!(r.quiet >= 0)) delete r.quiet;
     if (!(r.pep >= 0 && r.pep <= 1)) r.pep = goodState(L, r.s) ? V.pepTop(L, r.s) : 1; if (r.nap !== undefined && !Number.isFinite(obj(r.nap).day)) delete r.nap;
     if (L.phone) for (const o of [...(Array.isArray(r.open) ? r.open : []), r.cur, ...r.q]) if (o && V.isPhone(L, o.act) && !V.contacts(L).includes(o.who)) o.who = V.contacts(L)[0];
+    if (r.meters && typeof r.meters === 'object') for (const m in L.meters) if (L.meters[m].of === 'calls') for (const s of [r.meters, obj(obj(r.s).meters)]) if (!(m in s)) s[m] = 0;   /* 后来才加的红线，从零记起 */
     CY.levelIll.mend(L, r); if (r.n && typeof r.n === 'object') for (const a in L.acts) if (!Number.isFinite(r.n[a])) r.n[a] = 0;
     if (goodState(L, r.s) && !CY.levelWell.good(L, r.well)) { r.well = CY.levelWell.start(L, r.s); r.well.h = Math.max(r.well.h, Math.floor(abs(L, r.t))); }   /* 没有身心的旧半周，从此刻算起 */
     if (r.help && !(r.aided >= 0)) r.aided = 0;

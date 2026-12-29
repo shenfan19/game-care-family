@@ -73,9 +73,10 @@ live:
   out: 20           # how long somebody who breaks down can do nothing
   queue: 5          # how many things can wait in the list
   chores: [home, cook, pot]   # housework has cards of its own. Everything else is on the card of the person it belongs to, work and the rest on the card of the lead
-  # The switch that lets the lead go to the most urgent thing by itself. pick: part of the time of a decision that is left to the player before it answers;
+  # The switch that lets the lead go to the most urgent thing by itself. pick: part of the time of a decision that is left to the player before it answers; it does just enough to get through the week:
+  # takes: part of the calls it goes to while nothing presses, spread by stride; edge: part of a limit, and body: a body, from which it does its best; spare: how far above breaking down the lead must be;
   # me: at or below this state, if the week ended now, the lead looks after herself first; lonely and hungry: levels of company and food that make it go to somebody
-  auto: { pick: 0.5, me: 2.5, lonely: 0.35, hungry: 0.35, rest: 12 }
+  auto: { takes: 0.5, stride: 0.618, edge: 0.6, body: 0.45, spare: 1, pick: 0.5, me: 2.5, lonely: 0.35, hungry: 0.35, rest: 12 }
   # The list of what comes next. margin is seconds.
   line: { snap: 1, margin: 0.5 }   # a task put off starts on whole hours; a call is put at least margin before it is gone
   # With nothing in hand the lead does the one thing the player chose, at `pace` of the usual speed; done to the end it counts like any other.

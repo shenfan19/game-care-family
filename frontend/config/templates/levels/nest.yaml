@@ -92,6 +92,13 @@ meters:
     type: debt
     from: study
     end: { title: 老师打来电话, text: 妈妈接的。她说，知道了，然后给你热了杯牛奶。 }
+  unheard:   # calls of the family that nobody answered; `of: calls` fills it
+    name: 喊你，你没应
+    unit: 声
+    limit: 2
+    type: count
+    of: calls
+    end: { title: 关着的门, text: 你的门关了好几天，谁喊你，你都没有应。晚上爸爸敲了敲门，端着一碗面，在地板上坐下来。他说，不想说也行，先吃面。 }
 net:
   - { from: mom, to: dad, min: 3, say: 妈妈给爸爸的茶杯添了水，他没抬头，说了声谢谢。 }
   - { from: gran, to: gpa, min: 4, say: 奶奶给爷爷的膝盖敷热毛巾，一边敷一边数落他。 }

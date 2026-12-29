@@ -6,7 +6,6 @@ hard: light
 life:
   needs: {}
   who: { mom: mom, dad: dad, gran: gran, gpa: gpa }
-gentle: true   # nobody can fail this one: a week without a single tap still passes
 title: 一家五口
 who: 你七岁
 intro: 你上一年级，跟爸爸妈妈、爷爷奶奶住在一起。饭有人做，鞋带有人系，夜里被子踢开了，也有人来盖。你只要张开胳膊，就有人抱。
@@ -72,13 +71,20 @@ meters:
     type: debt
     from: study
     end: { title: 一朵小红花, text: 老师说，没写完也不要紧，明天补上。妈妈牵着你的手，一路走回家。 }
+  unheard:   # calls of the family that nobody answered; `of: calls` fills it
+    name: 喊你，你没应
+    unit: 声
+    limit: 2
+    type: count
+    of: calls
+    end: { title: 被子里的你, text: 大人们喊了你好几天，你都没有应。奶奶摸摸你的额头，妈妈请了假，带你去看医生。医生说没生病。爸爸把你抱回家，一路上谁都没说话。 }
 net:
   - { from: gran, to: dad, min: 3, say: 奶奶给爸爸盛了第三碗汤，爸爸说吃不下，还是喝完了。 }
   - { from: gpa, to: gran, min: 3, say: 爷爷给奶奶捶背，捶着捶着，两个人都唱起了戏。 }
   - { from: mom, to: dad, min: 3, say: 妈妈和爸爸坐在阳台上小声说话，说的好像是你。 }
 weeks:
   - title: 最大的那瓣
-    text: 桌上的橘子，最大的一瓣总是你的。什么都不管，这一周也会好好过去。
+    text: 桌上的橘子，最大的一瓣总是你的。有人喊你，你就过去，抱一抱也好。
     need: { word: 1 }
     events:
       - slot: 2

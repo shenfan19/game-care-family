@@ -22,4 +22,6 @@ errand: [8, 18]      # hours of the day in which something done away from home, 
 spots: [sofa, chair, window]   # where somebody spends time besides their own places in `home`, when those are fewer than these
 mind: { under: 4, from: 18 }   # a child younger than `under` is minded by one of the grown-ups at home, from this age on, taking turns
 turn: 30             # minutes somebody else at home takes for a thing without minutes of its own
+# What the calendar of the week counts as work and as rest; every other thing done is company and care.
+sorts: { work: [work, study, run, home, cook, pot, meal, wash], home: [rest, self, play] }
 note: 0.1            # shortest entry of the calendar, hours

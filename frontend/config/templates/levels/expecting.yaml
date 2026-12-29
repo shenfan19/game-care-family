@@ -83,6 +83,13 @@ meters:
     type: debt
     from: work
     end: { title: 奖金没有了, text: 项目给了别人。你在楼下坐了一会儿，才上去。 }
+  unheard:   # calls of the family that nobody answered; `of: calls` fills it
+    name: 喊你，你没应
+    unit: 声
+    limit: 3
+    type: count
+    of: calls
+    end: { title: 三个人的饭桌, text: '好几天了，谁喊你，你都没有应。饭桌上摆着四副碗筷，坐着三个人。{mate:他|她|}推开门，在床边坐下，说，我们先不上班了，好不好。' }
 night_name: 你夜里醒了，想吐
 nights:
   me: { label: 自己悄悄起来, me: 1 }
@@ -173,6 +180,8 @@ variants:
           end: { title: 她自己去擦了, text: 你回来的时候，她跪在厨房的地上擦油烟机。你们都没有说话。 }
         job:
           ask: { 1: 要给家里多挣一点，活接多了。 }
+        unheard:
+          end: { text: 好几天了，谁喊你，你都没有应。饭桌上摆着四副碗筷，坐着三个人。她推开门，在你旁边坐下，说，我们都别硬撑了，好不好。 }
       night_name: 她夜里醒了
       nights: { me: { label: 起来陪她 }, half: { label: 递杯水，接着睡 } }
       net:
@@ -195,7 +204,7 @@ variants:
       intro: '你们结婚第二年，你怀孕两个月。你闻不了油烟，早上吐，下午困，还在上班。家里的事，{mate:他|她|}抢着做，做得不太像样。'
       acts: { po: null, gong: null }
       people: { po: null, gong: null }
-      meters: { meal: { limit: 4 } }
+      meters: { meal: { limit: 4 }, unheard: { limit: 2, end: { title: 两副碗筷, text: '好几天了，{mate:他|她|}喊你，你都没有应。桌上两副碗筷，只动了一副。{mate:他|她|}推开门，在你旁边坐下，说，我们都别硬撑了，好不好。' } } }
       help: { label: '请{mate:他|她|}告半天假，做两顿清淡的', who: ta }
       net:
         - { from: ta, me: 1, say: '{mate:他|她|}把你的闹钟调晚了半个小时。' }

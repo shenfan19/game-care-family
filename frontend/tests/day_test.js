@@ -1,5 +1,5 @@
 /* 故事关里每个人的一天：几点睡、起夜、吃饭、插进来与排着的、空闲真的在做、日历与睡眠统计、宝宝的一轮。用法：node tests/day_test.js */
-const { CY, G } = require('./harness');
+const { CY, G } = require('./harness'); globalThis.CY = CY; CY.ui = CY.ui || {}; CY.ui.esc = CY.ui.esc || String; require('vm').runInThisContext(require('fs').readFileSync(require('path').join(__dirname, '../src/ui/level_week.js'), 'utf8'));
 const V = CY.level, D = CY.levelDay, B = CY.levelInfant; let failed = 0;
 const check = (name, ok, detail = '') => { if (!ok) failed++; if (!ok || process.argv.includes('-v')) console.log((ok ? '通过 ' : '失败 ') + name + '  ' + detail); };
 let seed = 7; V.rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; V.save = () => {};
@@ -11,12 +11,14 @@ const empty = (L, day, hour) => { const r = V.start(L, V.init(L), 0); r.plan = [
   /* 每一章用自动过一周：日历连得上、每个人都有，夜里大家在睡，一天三顿，主角每晚睡得着 */
   for (const id of V.path()) {
     blank(); V.begin(V.get(id)); const L = V.get(id), heavy = !!L.infant, r = week(L, r => V.auto(L, r)), end = V.abs(L, r.t), log = r.day.log;
-    check(id + ' 每个人都有日历', D.kin(L).every(k => Array.isArray(log[k]) && log[k].length > 3) && Object.keys(L.look.cast).every(k => k in log), Object.keys(log).join());
+    check(id + ' 每个人都有日历', D.kin(L).every(k => Array.isArray(log[k]) && log[k].length > (k === 'me' || (L.look.d3.home || {})[k] && (L.look.d3.out || {})[k] !== 'visit' ? 3 : 0)) && Object.keys(L.look.cast).every(k => k in log), Object.keys(log).join());
     check(id + ' 日历按钟点往后走', Object.values(log).every(a => a.every((q, i) => !i || q[0] >= a[i - 1][0])));
     check(id + ' 半夜三点家里人都在睡', D.kin(L).every(k => D.daysOf(log[k], end).slice(1).every(d => { const q = d.find(x => x.from <= 3 && x.to > 3); return !q || !/^(at|eat|wash|idle|with:(?!ill))/.test(q.what) || heavy; })), D.kin(L).map(k => D.daysOf(log[k], end).slice(1).map(d => (d.find(x => x.from <= 3 && x.to > 3) || {}).what).join()).join(' | '));
     const n = D.nights(log.me, end), mean = n.reduce((a, q) => a + q.h, 0) / n.length; check(id + ' 主角一晚睡得像样', heavy ? mean > 3 && mean < 8 : mean > 6 && mean <= 11, mean.toFixed(1));
     check(id + ' 一周三顿都记着', (r.day.ate.me || [0]).reduce((a, b) => a + b, 0) >= 19, JSON.stringify(r.day.ate));
     check(id + ' 没有一件事占去四个小时以上', !log.me.some(([a, w], i) => /^(do|idle)/.test(w) && (i + 1 < log.me.length ? log.me[i + 1][0] : end) - a > 5 && !/rest|work|study/.test(w)), JSON.stringify(log.me.filter(([a, w], i) => /^do/.test(w) && !/work|study/.test(w) && (log.me[i + 1] || [end])[0] - a > 5)));
+    /* 日历下面每类的合计：一周加起来等于记下的钟点，睡觉跨过半夜也不少算 */
+    for (const k of D.kin(L)) { const all = D.daysOf(log[k], end).flat(), h = CY.ui.lifeWeek.hours(all), sum = Object.values(h).reduce((a, b) => a + b, 0), span = all.reduce((a, q) => a + q.to - q.from, 0); check(`${id} ${k} 日历合计对得上`, Math.abs(sum - span) < .01 && Object.values(h).every(q => q > 0) && (k !== 'me' || heavy || h.sleep > 6 * mean && h.eat > 4), JSON.stringify(h)); }
     const c = V.close(L, r); check(id + ' 结局带着日历', c.logs.length === 1 && c.logs[0].log === log && c.logs[0].end === end);
   }
   /* 排着的和插进来的：应一声喊，手上自己安排的先放下，回头接着做；选了做完再去就不打断 */
