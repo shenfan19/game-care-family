@@ -1,7 +1,7 @@
 /* 故事关里每个人的一天：几点睡、几点吃、谁在上班上学、空下来在哪。此刻每个人在做什么只由 D.now 说了算，
    画面照它走人，体力照它算，日历照它记，结尾的睡觉统计也从日历里数，几处不会对不上。
    数在 config/templates/day.yaml。这一周的都在 r.day：log 是每人一串 [从几点起, 在做什么]，钟点从周一零点数起。
-   在做什么是一个短字串：sleep nap woken eat out home here call worn bed cry，或 do:事 idle:事 with:事 turn:事 at:地方 */
+   在做什么是一个短字串：sleep nap woken eat out home here desk call worn bed cry，或 do:事 idle:事 with:事 turn:事 at:地方 */
 (function (CY) {
   const V = CY.level, G = CY.game, D = CY.levelDay = {}, DAY = 24;   /* const-ok 一天 24 小时 */
   let parsed = {};
@@ -34,11 +34,15 @@
 
   /* 出门办的事只在上班的钟点办得成 */
   const office = (L, act) => (((L.look.d3 || {}).do || {})[act] || [])[0] === 'out';
-  D.errand = (L, act, h) => { const [a, b] = D.doc().errand, x = h % DAY; return !office(L, act) || (x >= a && x < b) ? h : x < a ? h - x + a : h - x + a + (b - a) * V.rnd(); };
+  D.errand = (L, act, h) => {
+    const [a, b] = D.doc().errand, x = h % DAY, STEP = 0.25; if (!office(L, act)) return h; const p = x >= a && x < b ? h : x < a ? h - x + a : h - x + a + (b - a) * V.rnd(); if (!CY.levelWays.meOut(L, p)) return p;   /* const-ok 一刻钟一刻钟地找 */
+    const can = q => q >= V.dayOf(L)[0] && q < 7 * DAY && q % DAY >= a && q % DAY < b && !CY.levelWays.meOut(L, q), late = () => 5 * DAY + a + V.rnd() * (b - a) + (V.rnd() < 0.5 ? DAY : 0);   /* const-ok 周末两天，一半一半 */
+    for (let d = STEP; d < DAY / 2; d += STEP) if (can(p + d)) return p + d; return late();   /* const-ok 半天 */
+  };
   /* 从第 t 秒起，这件事最早什么时候做得成：人要在家、醒着，办事的地方要开着门 */
   D.open = (L, c, t) => {
     const STEP = 0.25, who = !c.who && c.act in L.people && c.act in L.look.cast ? c.act : null, out = office(L, c.act), [a, b] = D.doc().errand; if (!who && !out) return t;   /* const-ok 一刻钟一刻钟地找 */
-    const h = V.abs(L, t), can = q => (!who || D.around(L, who, q)) && (!out || (q % DAY >= a && q % DAY < b)); if (can(h)) return t;
+    const h = V.abs(L, t), can = q => (!who || D.around(L, who, q)) && (!out || (q % DAY >= a && q % DAY < b && !CY.levelWays.meOut(L, q))); if (can(h)) return t;
     for (let q = Math.ceil(h / STEP) * STEP; q < h + 2 * DAY; q += STEP) if (can(q)) return V.tOf(L, q); return t;
   };
   /* 来串门的回去了，或者出门上班了 */
@@ -73,11 +77,11 @@
   D.around = (L, k, h, days) => {
     const x = h % DAY, day = Math.floor(h / DAY), c = { day, hour: x }; if (!(k in L.look.cast)) return true;
     if (visits(L, k)) { const Q = D.doc().visit, S = Q.school, age = L.look.cast[k].age, own = ((L.look.d3 || {}).visit || {})[k] || {}; if ((own.days && !own.days.includes(day)) || (day < 5 && own.after && x < own.after)) return false; return x >= Q.hours[0] && x < Q.hours[1] && (!days || days.includes(day)) && !(day < 5 && age >= S.ages[0] && age < S.ages[1] && x < S.after); }   /* const-ok 周一到周五 */
-    const [bed, up] = bedOf(L, k); return !within(x, [bed - D.doc().settle, up]) && !V.isOut(L, k, c) && !going(L, k, c);
+    const [bed, up] = bedOf(L, k); return !within(x, [bed - D.doc().settle, up]) && !CY.levelWays.busy(L, k, c) && !going(L, k, c);
   };
   /* 一个人想说的话，挪到最近的、说得上的时候 */
   D.fit = (L, k, h, days) => {
-    if (D.around(L, k, h, days)) return h; const STEP = 0.25, end = V.abs(L, V.length(L)), first = V.dayOf(L)[0], can = q => q >= first && q < end - 1 && !V.nightAt(L, q) && D.around(L, k, q, days);   /* const-ok 一刻钟一刻钟地找 */
+    if (D.around(L, k, h, days) && !CY.levelWays.meOut(L, h)) return h; const STEP = 0.25, end = V.abs(L, V.length(L)), first = V.dayOf(L)[0], can = q => q >= first && q < end - 1 && !V.nightAt(L, q) && !CY.levelWays.meOut(L, q) && D.around(L, k, q, days);   /* const-ok 一刻钟一刻钟地找 */
     for (let d = STEP; d < 7 * DAY; d += STEP) for (const s of [1, -1]) if (can(h + s * d)) { const far = h + s * (d + V.rnd() * D.doc().block); return can(far) ? far : h + s * d; }   /* const-ok 一周七天 */
     return h;
   };
@@ -87,7 +91,7 @@
     const h = V.abs(L, r.t), x = h % DAY, c = V.clock(L, r.t), d = r.day, M = CY.levelWell.doc().meals, dining = M.at.some(a => x >= a && x < a + D.doc().meal.minutes / 60);   /* const-ok 一小时 60 分钟 */
     if (k === 'me') {
       if (r.out) return 'worn'; if (r.cur) return 'do:' + r.cur.act; if (c.away) return 'out'; if (D.asleep(L, r)) return 'sleep'; if (D.inBed(L, r) || (r.card && nightOf(L, r))) return 'woken'; if (d.eat) return 'eat';
-      if (D.bathing(L, r)) return 'wash'; if (D.late(L, r)) return 'tobed'; const a = V.idling(L, r); return a && !(a in L.people && V.isOut(L, a, c)) ? 'idle:' + a : 'at:lead';
+      if (D.bathing(L, r)) return 'wash'; if (D.late(L, r)) return 'tobed'; if (CY.levelWays.desk(L, 'me', c)) return 'desk'; const a = V.idling(L, r); return a && !(a in L.people && V.isOut(L, a, c)) ? 'idle:' + a : 'at:lead';
     }
     const mine = onWhom(L, r) === k, phone = r.cur && V.isPhone(L, r.cur.act);
     if (!(k in L.look.cast)) return mine ? 'call' : '';
@@ -97,7 +101,7 @@
     if (V.isOut(L, k, c) || going(L, k, c)) { const o = outOf(L, k); return o[0] > o[1] ? 'home' : 'out'; }
     if (d.turn[k] && d.turn[k].until > h) return 'turn:' + d.turn[k].act;
     const age = L.look.cast[k].age, nap = byAge(D.doc().nap, age), [bed, up] = bedOf(L, k); if (within(x, [bed - D.doc().settle, up])) return 'sleep';
-    if (dining) return 'eat'; if (washing(L, k, x)) return 'wash'; if ((L.ills || []).some(q => q.who === k && q.def.bed) || CY.levelIll.iso(L, k)) return 'bed'; if (nap && within(x, nap)) return 'nap';
+    if (dining) return 'eat'; if (washing(L, k, x)) return 'wash'; if (CY.levelWays.desk(L, k, c)) return 'desk'; if ((L.ills || []).some(q => q.who === k && q.def.bed) || CY.levelIll.iso(L, k)) return 'bed'; if (nap && within(x, nap)) return 'nap';
     const small = minds(L, r, k, h); return small ? 'mind:' + small : 'at:' + spotOf(L, k, h);
   };
   /* 到了饭点，饭留着：手上空了就坐下吃，过了时候就扒两口凉的 */

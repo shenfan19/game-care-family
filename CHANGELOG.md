@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- 每一章开始前，可以定每个人这一周怎么过：一直在家、在家办公、上下班或上学、偶尔来坐坐，或者这一周不在。
+- 你自己也可以白天出门上班或上学。那几个钟点只能看着家里人照应，晚上回来接手。
+- 你的名字写成「爸爸（你）」这样，一眼看得出是谁。
+- 路线图上每一章换成了关卡章，有这个岁数的你和第几关；过了的打上绿色的勾，旁边写已通过几关。
+- 过日子的时候房间铺满整个窗口，按钮、体力、红线、快慢和钟都浮在画面上。
+
+- Before a chapter you can set how everybody spends the week: at home, working from home, out at work or school, dropping in, or away.
+- You can go out to work or school as well. In those hours you look on while the others manage, and you take over in the evening.
+- You are named by your place in the family, such as "Dad (you)".
+- Every chapter on the road is a badge with you at that age and its number. A chapter you passed has a green tick, and the count stands beside the road.
+- During the week the home fills the whole window. Buttons, strength, limits, speed and the clock float over it.
+
 ## 1.23.0, 2026-12-29
 
 - 什么都不做，每一章都过不去了。七岁、十七岁和三十二岁那三章，没应的喊声会记下来，记满就结束。

@@ -13,9 +13,28 @@ The story levels are what the title screen opens. The everyday household, Free M
 - A new life clears the answers and what was carried; the album, the keepsakes and the small things done stay.
 - `hard` is `light`, `mid` or `heavy`.
 - The levels under `side` are not on the page. Their files stay, so that pictures already in an album can still be drawn.
-- `level_tree.js` draws the road as it runs from the feet of the player into the distance: near stops are large, far ones small, and it ends at a house with its lights on. A finished stop lights its lamp.
+- `level_tree.js` draws the road as it runs from the feet of the player into the distance: near stops are large, far ones small, and it ends at a house with its lights on. A stop is a badge with the face of the lead at that age and the number of the chapter. A chapter that was passed has a green ring and a green tick in place of the number; one that failed is grey; the next one is the largest and moves. The count of passed chapters stands beside the road.
 - The first visit opens with three short pages on what the game is, how time runs, and body and mind. The first week starts with four bubbles that point at the portraits, the list, the limits and the Auto switch while time stands still. `src/ui/level_guide.js` holds both; `said.intro` and `said.tour` in the save remember them. "How to play" beside the road opens the pages again.
 - "Free Mode", the everyday household, is a card beside the road while `free` is `true`.
+
+## How everybody spends the week
+
+The dialog of a chapter lists everybody. A tap on a person offers the week they can have; `src/core/level_ways.js` lays the choice over the chapter, with the numbers under `ways` in `levels.yaml`.
+
+| Way | What it means |
+|---|---|
+| `stay` | At home the whole week |
+| `desk` | At a desk at home in `hours.desk` on weekdays, free at `lunch`; does no housework in those hours |
+| `work` | Out in `hours.work` on weekdays; for a child it is school, `hours.school` |
+| `visit` | Lives elsewhere and drops in |
+| `none` | Away the whole week; says nothing, and events with this person do not happen |
+
+- The lead can have `stay`, `desk` or `work`. While the lead is out, an hour takes `live.watch` seconds, nothing can be lined up, and whoever is at home answers the calls. Fixed choices move to after the lead is back. At the desk the lead can get up for a call; tasks of their own wait.
+- `fixed`, `lying` and `story` name the people a chapter cannot do without.
+- A week cannot start if somebody younger than `mind`, or somebody in `fixed`, would be at home on weekdays without a grown-up (`Y.unwatched`).
+- With the lead at home for a part p of the hours, calls are scaled by p to the power `share`. If the lead goes out or sits at a desk, a counted limit gets at least `least` times its size in calls.
+- Choices are kept per chapter in `life.ways`. A week that has begun keeps the ways it began with, and so does its ending.
+- The lead is named by the place in the family and "you", such as "Dad (you)" (`Y.me`, keys `level.role.*`).
 
 ## Answers in a chapter file
 
@@ -121,7 +140,7 @@ W, A, S and D walk the lead through the home: by the screen in the view from abo
 
 ## The size of the page
 
-A running week fills the window. The time and the limits take the height they need and the home gets the rest, at least 240 px. The 2D picture shows the whole home where people stay large enough to read; on a narrow screen it is enlarged, follows the lead, and can be dragged to look elsewhere. The page scrolls only in a window lower than 560 px. The last few lines of what happened lie over the lower right of the room, and under the frame on a phone. The settings have one choice for the picture: 3D, 2D with dressed figures, or 2D with mini figures. It is stored as `ui.story_view` and `ui.figure`; choosing 3D leaves `ui.figure` as it was, and the places outside the everyday home, which are 2D only, use it.
+During a running week the home fills the whole window, at least 240 px high, and everything else floats over it: the buttons, the limits, the speed, the clock with the list, the views, the cards and the last lines of what happened. `room_for` in `level_room.js` measures how much is covered above and below, writes it to `data-head` and `data-foot` of the canvas, and the home is centred in what is left. The 2D picture shows the whole home where people stay large enough to read; on a narrow screen it is enlarged, follows the lead, and can be dragged to look elsewhere. The page scrolls only in a window lower than 560 px. The last few lines of what happened lie over the lower right of the room; a phone shows the last one, above the cards. The settings have one choice for the picture: 3D, 2D with dressed figures, or 2D with mini figures. It is stored as `ui.story_view` and `ui.figure`; choosing 3D leaves `ui.figure` as it was, and the places outside the everyday home, which are 2D only, use it.
 
 ## Drawing the page
 

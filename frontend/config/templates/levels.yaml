@@ -21,6 +21,29 @@ road:
   afternoon: { age: 56, ask: [me], to: [retired] }
   retired: { age: 66, ask: [me, gkid], to: [couple] }
   couple: { age: 76, ask: [me], to: [] }
+# How each person spends the week, picked on the sheet of a chapter: stay at home, desk (working from home), work (out on weekdays, a child at school),
+# visit (lives elsewhere and drops in) or none (away the whole week). A chapter's own hours come first; what is picked is laid over it by src/core/level_ways.js.
+ways:
+  order: [stay, desk, work, visit, none]
+  hours: { school: [8, 16], work: [8.5, 18], desk: [9, 17.5] }
+  lunch: [12, 13]            # free of the desk
+  from: 4                    # younger than this there is nothing to pick
+  grown: 18
+  until: 70                  # older than this nobody goes to work unless the chapter says so
+  mind: 12                   # younger than this somebody grown up has to be at home
+  share: 0.25                # the lead at home for a part p of the hours gets p to this power of the calls
+  back: 0.5                  # hours after coming home before a fixed date
+  office: 0.5                # part of the work owed that is left when the lead goes out to work
+  least: 2.4                 # when the player goes out or sits at a desk, a counted red line gets at least this many times its limit in calls
+  enough: 1.6                # where unanswered calls are counted, everybody together calls at least this many times the limit
+  desk_pace: 0.35            # how fast the lead gets through owed work at the desk with nothing else in hand
+  desk_acts: [work, study]
+  fixed: { ward: [sick], toddler: [kid] }                 # stay as the chapter has them
+  lying: [newborn]           # the one who gave birth stays in
+  story: { nest: [mom], afternoon: [friend], retired: [kid], couple: [wife, kid] }   # the chapter is about them: they can come less, not stay away
+  beds: { solo: { mom: couch, ta: sleep }, afternoon: { friend: couch }, retired: { girl: couch, kid: bed2lie }, couple: { kid: bed2lie } }   # where a visitor sleeps when living here
+  # Who the lead is at home, for a man and for a woman: keys of level.role in the interface text.
+  role: { seven: [son, daughter], nest: [son, daughter], solo: [son, daughter], ward: [son, daughter], expecting: [husband, wife], newborn: [dad, mum], toddler: [dad, mum], second: [dad, mum], afternoon: [husband, wife], retired: [grandpa, grandma], couple: [husband, wife] }
 # Time travellers in the story levels. false leaves them out; what the levels say about them stays in their files.
 travellers: false
 # Free Mode, the everyday household. false closes it: no button leads there and its clock stands still. Its files and saves stay.
@@ -63,6 +86,7 @@ live:
   streak_warn: 0.5   # part of the week gone before a streak limit warns that the week is heading for failure
   hour: 5           # one hour while the home is awake
   fast: 1           # one hour at night, or while the lead is away at school
+  watch: 2          # one hour while the lead is out at work, when the player can only look on
   speeds: { slow: 0.5, standard: 1, fast: 2 }   # what the player can pick: real seconds are multiplied by this before they reach the rules, so every number here stays as written
   day: [7, 23]      # hours the home is awake
   weekend: [[5, 9], [5, 15], [6, 9], [6, 15]]   # day and hour of calendar slots 5 to 8; slots 0 to 4 are Monday to Friday at the level's weekday hour

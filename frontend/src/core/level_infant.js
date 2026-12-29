@@ -34,7 +34,8 @@
 
   const night = (L, h) => V.nightAt(L, h);
   /* 另一个大人此刻顶不顶得上 */
-  const other = (L, r) => { const k = L.infant.by; return k && k in L.people && !V.isOut(L, k, V.clock(L, r.t)) && CY.levelIll.fit(L, r, k) ? k : null; };
+  const other = (L, r, must) => { const k = L.infant.by, c = V.clock(L, r.t); return k && k in L.people && !V.isOut(L, k, c) && (must || c.away || !CY.levelWays.desk(L, k, c)) && CY.levelIll.fit(L, r, k) ? k : null; };   /* 在家办公的，你也不在或者哭得厉害了才起身 */
+  const gone = (L, r) => !!r.out || V.clock(L, r.t).away;   /* 你累倒了，或者不在家 */
   const tied = (L, r) => { const t = r.day.turn[L.infant.by]; return !!t && t.until > V.abs(L, r.t); };   /* 手上还有别的事 */
   const target = (L, r, h) => { const S = L.care[Object.keys(B.doc().needs)[0]].share || { base: 0, step: 0 }; return night(L, h) ? (r.watch ? L.nights[r.watch].cover || 0 : 0) : Math.min(1, S.base + S.step * r.s.people[L.infant.by]); };
   /* 记的是各喂了几回；喊了你没去的也算你的 */
@@ -43,7 +44,7 @@
   /* 新的一轮归谁。说好的份额照数还，不是每回抽签 */
   const whose = (L, r, act, h) => {
     if (r.cover.some(c => h < c.until && c.items.includes(act)) && other(L, r) && !tied(L, r)) return 'they';
-    if (r.out && other(L, r)) return 'they';   /* 你累倒了 */
+    if (gone(L, r) && other(L, r)) return 'they';
     const b = r.infant; if (b.round && h < b.round.until) return b.round.who === 'they' && !other(L, r) ? 'me' : b.round.who;
     const p = target(L, r, h), side = night(L, h) ? 'night' : 'day', [n, k] = share(r, side), who = p > 0 && other(L, r) && (p >= 1 || k < p * (n + 1) + (V.rnd() - 0.5) * B.doc().round.mix) ? 'they' : 'me';   /* const-ok 正中 */
     b.round = { who, until: h + B.doc().round.again }; return who;
@@ -77,8 +78,8 @@
     if (settled(b.out)) for (const o of calls) if (o.act !== 'feed' && !taken.includes(o.id) && b.out[D.needs[o.act].out] < D.needs[o.act].at) r.open.splice(r.open.indexOf(o), 1);
     if (hand(r, h) || !moved || Object.keys(b.give).length) return;   /* 刚做完的还没落到身上，等下一步再看 */
     /* 喊了没人来：另一个人看见了就去 */
-    for (const o of calls) { const S = D.step_in, dark = night(L, h), side = dark ? 'night' : 'day', [n, k] = share(r, side), p = target(L, r, h); if (taken.includes(o.id) || !r.open.includes(o) || !other(L, r) || tied(L, r) || !r.out && !(b.wail >= S.cried) && (!(p > 0) || (o.until - r.t) / o.life > 1 - (dark ? S.night : S.day) || k > (p + S.over) * n)) continue;
-      if (!r.out && k > (p + S.over) * n) { const X = L.infant.over || {}; for (const w in X) r.meters[w] += X[w]; r.near[L.infant.by] = (r.near[L.infant.by] || 0) - S.tire; }   /* 说好的都让一个人做了，人会累 */
+    for (const o of calls) { const S = D.step_in, dark = night(L, h), side = dark ? 'night' : 'day', [n, k] = share(r, side), p = target(L, r, h); if (taken.includes(o.id) || !r.open.includes(o) || !other(L, r, b.wail >= S.cried) || tied(L, r) || !gone(L, r) && !(b.wail >= S.cried) && (!(p > 0) || (o.until - r.t) / o.life > 1 - (dark ? S.night : S.day) || k > (p + S.over) * n)) continue;
+      if (!gone(L, r) && k > (p + S.over) * n) { const X = L.infant.over || {}; for (const w in X) r.meters[w] += X[w]; r.near[L.infant.by] = (r.near[L.infant.by] || 0) - S.tire; }   /* 说好的都让一个人做了，人会累 */
       r.open.splice(r.open.indexOf(o), 1); b.round = { who: 'they', until: h + D.round.again }; goes(L, r, o.act, h, say); return; }
     const act = Object.keys(D.needs).find(a => b.out[D.needs[a].out] >= D.needs[a].at); if (!act || r.open.some(o => o.act === act) || (act !== 'feed' && r.open.some(o => B.mine(o.act))) || h < b.next) return;
     if (whose(L, r, act, h) !== 'they') return call(act, h); if (!tied(L, r)) goes(L, r, act, h, say);

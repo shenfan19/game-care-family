@@ -28,22 +28,23 @@
   const GUEST = { 2: ['guest_two'], 3: ['guest_three'] };   /* const-ok 客房里几张床 */
   I.lay = (L, x) => {
     if (!I.fits(L, x)) return L;
-    const D = I.doc(), acts = { ...L.acts }, minutes = { ...L.minutes }, meters = { ...L.meters }, d3 = L.look.d3 || {}, out = { ...d3.out }, home = { ...d3.home }, night = { ...d3.night }, called = { ...d3.called }, ills = [], away = [];
+    const D = I.doc(), acts = { ...L.acts }, minutes = { ...L.minutes }, meters = { ...L.meters }, d3 = L.look.d3 || {}, out = { ...d3.out }, home = { ...d3.home }, night = { ...d3.night }, called = { ...d3.called }, desk = { ...d3.desk }, ills = [], away = []; let free = false;
     for (const [j, q] of I.list(x).entries()) {
       const d = D.list[q.id], key = keyAt(j), at = `list.${q.id}.`, paths = {}, had = ills.filter(p => p.who === q.who).flatMap(p => Object.values(p.needs).map(n => n.relief)), needs = Object.fromEntries(Object.entries(d.needs).filter(([, n]) => !had.includes(n.relief)));
       for (const n in needs) { const act = key + '_' + n; acts[act] = d.needs[n].name; minutes[act] = d.needs[n].minutes; paths[`acts.${act}`] = `${at}needs.${n}.name`; d.needs[n].ask.forEach((_, i) => { paths[`${key}.needs.${n}.ask.${i}`] = `${at}needs.${n}.ask.${i}`; }); }
       Object.assign(paths, { [`meters.${key}.name`]: 'meter', [`meters.${key}.unit`]: 'unit', [`meters.${key}.end.title`]: at + 'end.title', [`meters.${key}.end.text`]: at + 'end.text' });
       meters[key] = { type: 'risk', limit: D.limit }; ills.push({ ...q, def: d, key, needs, paths, she: L.look.cast[q.who].pronoun === 'she' });
       if (d.isolate && !away.includes(q.who)) away.push(q.who);
+      if (d.bed) { delete desk[q.who]; if (q.who === 'me' && L.picks && L.picks.me) free = true; }   /* 躺着的那几天不上班 */
       if (d.bed && q.who !== 'me') { delete out[q.who]; const bed = Object.keys(d3.beds || {}).find(b => d3.beds[b] === q.who); if (bed) home[q.who] = [bed]; }
     }
-    for (const k of away) { night[k] = 'guestbedlie'; if (k !== 'me') { delete out[k]; home[k] = ['guestbed']; called[k] = 'guestbed'; } }
+    for (const k of away) { night[k] = 'guestbedlie'; delete desk[k]; if (k !== 'me') { delete out[k]; home[k] = ['guestbed']; called[k] = 'guestbed'; } }
     const room = away.length ? { ...d3.room, guest: true, sets: { ...(d3.room || {}).sets, ...(away.length > 1 ? { guest: GUEST[Math.min(away.length, 3)] } : {}) } } : d3.room;   /* const-ok 客房最多三张床 */
-    return { ...L, acts, minutes, meters, ills, iso: away, look: { ...L.look, d3: { ...d3, out, home, night, called, ...(room ? { room } : {}) } } };
+    return { ...L, ...(free ? { away: undefined } : {}), acts, minutes, meters, ills, iso: away, look: { ...L.look, d3: { ...d3, out, desk, home, night, called, ...(room ? { room } : {}) } } };
   };
   /* 病的文字：{name} 是病着的人的称呼，{he:他|她} 按性别。x 是 L.ills 里的一样。
      病的是你自己时，list.<病>.me 下面写着对你说的那一份，有就用它 */
-  I.name = (L, who) => (who === 'me' ? CY.t('level.you') : V.text(L, `people.${who}.name`));
+  I.name = (L, who) => (who === 'me' ? CY.levelWays.me(L) : V.text(L, `people.${who}.name`));
   const read = p => p.split('.').reduce((o, k) => (o === undefined || o === null ? undefined : o[k]), I.doc());
   I.text = (L, path, x) => {
     const q = x || (L.ills || []).find(o => own(o.paths, path)) || (L.ills || [])[0], own_ = path.startsWith('list.') || !q ? path : q.paths[path] || path, mine = q && q.who === 'me' ? own_.replace(/^(list\.[^.]+\.)/, '$1me.') : own_, p = read(mine) === undefined ? own_ : mine, zh = read(p), s = CY.tOr('illness.' + p, zh);

@@ -74,8 +74,9 @@
   const kitchen = (L, r, h, tools) => {
     const D = W.doc(), day = Math.floor(h / 24), x = h % 24, i = D.meals.at.findIndex(a => a > x && a - x <= D.kitchen.before), id = day * D.meals.at.length + i; if (i < 0 || r.well.pot >= 1 || r.well.ask === id || x < V.rules().live.day[0]) return;   /* const-ok 一天 24 小时 */
     r.well.ask = id; const by = home(L).by || {}, c = { day, hour: D.meals.at[i] };
-    const who = Object.keys(by).find(k => k in L.look.cast && !V.isOut(L, k, c) && CY.levelIll.fit(L, r, k) && V.rnd() < by[k] * (by[k] < 1 && V.band(r.s.people[k]) === 0 ? D.kitchen.far : 1));
+    const who = Object.keys(by).find(k => k in L.look.cast && !V.isOut(L, k, c) && !CY.levelWays.busy(L, k, V.clock(L, r.t)) && CY.levelIll.fit(L, r, k) && V.rnd() < by[k] * (by[k] < 1 && V.band(r.s.people[k]) === 0 ? D.kitchen.far : 1)) || (V.clock(L, r.t).away ? CY.levelWays.standIn(L, r, null, true) : null);   /* 你在外面，在家的大人就自己做了 */
     if (who) { cook(L, r, 1); CY.levelDay.turn(L, r, who, 'cook'); return tools.say(r, 'cover', { act: 'cook', who }); }
+    if (V.clock(L, r.t).away) return cook(L, r, 1);   /* 你在外面，在家的人也做不了：邻居送来，或者各自在外面吃 */
     /* 做饭的人病了，而这一章里做饭不归你：家里别的大人顶上，一个也没有就是邻居送来 */
     if (!home(L).act) { cook(L, r, 1); const other = W.kin(L).find(k => k !== 'me' && k in L.people && L.look.cast[k].age >= D.kitchen.age && !V.isOut(L, k, c) && CY.levelIll.fit(L, r, k)); if (other) CY.levelDay.turn(L, r, other, 'cook'); if (other) tools.say(r, 'cover', { act: 'cook', who: other }); return; }
     const act = home(L).act, m = W.meter(L); if ((act === 'pot' || m) && !(r.cur && r.cur.act === act) && !r.open.some(o => o.act === act)) tools.ring(L, r, act, day, D.meals.at[i], m);

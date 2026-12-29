@@ -7,11 +7,11 @@
   const t = (k, v) => CY.t('level.' + k, v), esc = U.esc, DAY = 24, ALL = 'all';   /* const-ok 一天 24 小时 */
   let who = 'me', day = null, only = null, now = 0;
   /* 每一样算哪一类；做的是哪件事，再看 day.yaml 的 sorts，那里没写的是陪人和照顾 */
-  const KIND = { sleep: 'sleep', nap: 'sleep', bed: 'sleep', tobed: 'sleep', woken: 'sleep', worn: 'sleep', eat: 'eat', mind: 'care', call: 'care', out: 'out', home: 'out' }, SORTS = ['sleep', 'eat', 'care', 'work', 'out', 'home'];
+  const KIND = { sleep: 'sleep', nap: 'sleep', bed: 'sleep', tobed: 'sleep', woken: 'sleep', worn: 'sleep', eat: 'eat', mind: 'care', call: 'care', out: 'out', home: 'out', desk: 'work' }, SORTS = ['sleep', 'eat', 'care', 'work', 'out', 'home'];
   const kind = what => { const [a, b] = what.split(/:(.*)/); if (KIND[a]) return KIND[a]; if (!['do', 'idle', 'with', 'turn'].includes(a)) return 'home'; const S = D.doc().sorts; return b[0] === '!' ? 'work' : Object.keys(S).find(k => S[k].includes(b)) || 'care'; };
   /* 接着的同一类并成一段 */
   const runs = list => list.reduce((a, q) => { const k = kind(q.what), z = a[a.length - 1]; if (z && z.k === k) z.to = q.to; else a.push({ k, from: q.from, to: q.to }); return a; }, []);
-  const nameOf = (L, k) => (k === 'me' ? t('you') : k === 'baby' ? t('baby') : k in L.look.cast ? V.text(L, k in L.people ? `people.${k}.name` : `acts.${k}`) : V.text(L, `phone.far.${k}.name`));
+  const nameOf = (L, k) => CY.levelWays.name(L, k);
   const at = h => U.oclock(h % DAY);
   const bar = (list, label, d, on) => `<button class="wkrow" data-a="wkday,${d}" aria-pressed="${on}"><b>${esc(label)}</b><span class="wkbar">${runs(list).map(q => `<i class="wk-${q.k}${only && only !== q.k ? ' dim' : ''}" style="left:${(q.from / DAY * 100).toFixed(2)}%;width:${((q.to - q.from) / DAY * 100).toFixed(2)}%" title="${esc(`${t('g_' + q.k)} ${at(q.from)}–${at(q.to)}`)}"></i>`).join('')}</span></button>`;   /* const-ok 百分比 */
   /* 每类一行：颜色、名字、一共多久 */

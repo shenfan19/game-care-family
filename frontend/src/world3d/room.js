@@ -49,7 +49,7 @@ export function open(canvas, { plan, life, view = 'top', child = '', rest = null
   /* three cameras over one scene */
   let yaw = canvas.clientWidth > canvas.clientHeight * 1.3 ? 0.4 : 0.72, pitch = canvas.clientWidth > canvas.clientHeight * 1.3 ? 0.68 : 0.78, zoom = 1, hand = 0, lookYaw = 0, lookPitch = 0.12, cut = true; const eye = new THREE.Vector3(4.3, 9, 14), aim = new THREE.Vector3(plan.w / 2, 0.5, plan.d / 2), goal = new THREE.Vector3(), mark = new THREE.Vector3(), deck = plan.rooms.balcony, corner = [[0, 0], [plan.w, 0], [0, plan.d + 0.5], [plan.w, plan.d], [deck.x, deck.z + deck.d], [deck.x + deck.w, deck.z + deck.d]].flatMap(([x, z]) => [-0.1, z ? 0.5 : 2.3].map((y) => new THREE.Vector3(x, y, z)));
   function overhead() {
-    const dir = goal.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)), rt = v.set(Math.cos(yaw), 0, -Math.sin(yaw)), up = w.copy(dir).cross(rt), ty = Math.tan(cam.fov * Math.PI / 360) * 0.98 * (1 - foot / (canvas._h || 1)), tx = Math.tan(cam.fov * Math.PI / 360) * 0.98 * cam.aspect; let far = 0; const c = mark.set(plan.w / 2, 0.4, plan.d / 2 + 0.3);
+    const dir = goal.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)), rt = v.set(Math.cos(yaw), 0, -Math.sin(yaw)), up = w.copy(dir).cross(rt), ty = Math.tan(cam.fov * Math.PI / 360) * 0.98 * (1 - (foot + head) / (canvas._h || 1)), tx = Math.tan(cam.fov * Math.PI / 360) * 0.98 * cam.aspect; let far = 0; const c = mark.set(plan.w / 2, 0.4, plan.d / 2 + 0.3);
     for (const p of corner) { const a = p.clone().sub(c), dd = a.dot(dir); far = Math.max(far, Math.abs(a.dot(rt)) / tx + dd, Math.abs(a.dot(up)) / ty + dd); } far *= zoom;
     if (zoom < 0.98) c.lerp(new THREE.Vector3(me.f.root.position.x, 0.8, me.f.root.position.z), clamp((1 - zoom) * 1.9)); return dir.multiplyScalar(far).add(c);
   }
@@ -108,8 +108,8 @@ export function open(canvas, { plan, life, view = 'top', child = '', rest = null
   const win = () => canvas.ownerDocument.defaultView || window; let host = null, timer = 0, asleep = false, eased = false;
   const next = (soon) => { host = win(); const gap = !soon && rest && !touches.size && !hand && !steer ? rest() : 0; if (gap) eased = true; if (gap) timer = host.setTimeout(() => { timer = 0; raf = host.requestAnimationFrame(frame); }, gap); else raf = host.requestAnimationFrame(frame); };
   const stop = () => { if (!host) return; host.cancelAnimationFrame(raf); host.clearTimeout(timer); timer = 0; };
-  let finest = 2, foot = 0;   /* pixels at the bottom that the task cards cover */
-  function size() { const b = canvas.getBoundingClientRect(), r = Math.min(win().devicePixelRatio || 1, 2, finest); if (!b.width || (canvas._w === b.width && canvas._h === b.height)) return; canvas._w = b.width; canvas._h = b.height; gl.setPixelRatio(r); gl.setSize(b.width, b.height, false); cam.aspect = b.width / b.height; foot = +canvas.dataset.foot || 0; cam.setViewOffset(b.width, b.height, 0, foot / 2, b.width, b.height); cut = true; }
+  let finest = 2, foot = 0, head = 0;   /* pixels at the bottom and at the top that cards and buttons cover */
+  function size() { const b = canvas.getBoundingClientRect(), r = Math.min(win().devicePixelRatio || 1, 2, finest); const f = +canvas.dataset.foot || 0, u = +canvas.dataset.head || 0; if (!b.width || (canvas._w === b.width && canvas._h === b.height && f === foot && u === head)) return; canvas._w = b.width; canvas._h = b.height; gl.setPixelRatio(r); gl.setSize(b.width, b.height, false); cam.aspect = b.width / b.height; foot = f; head = u; cam.setViewOffset(b.width, b.height, 0, (foot - head) / 2, b.width, b.height); cut = true; }
   let last = performance.now(), raf = 0, slow = 0, frames = 0, steer = 0;
   function frame() {
     if (dead || asleep) return; next(); const now = performance.now(), dt = Math.min(0.25, (now - last) / 1000); last = now; size(); frames++;

@@ -1,4 +1,4 @@
-/* 一生这条路：从脚下弯弯曲曲往远处走，近的大远的小，尽头是一间亮着灯的房子。一站是一章，一盏路灯，过完就亮，旁边只写年岁和章名，故事点开看。
+/* 一生这条路：从脚下弯弯曲曲往远处走，近的大远的小，尽头是一间亮着灯的房子。一站是一章，一枚关卡章：圆里是这个岁数的你，角上是第几关；过了换成绿色的勾，正等着的那一关最大、会跳，插着牌子。旁边写年岁和章名，故事点开看。
    站和次序照 levels.yaml 的 road，最前面的那一站最近。U.lifeTree.html() 出按钮，paint(box) 量好大小再画。只画，不知道规则 */
 (function (CY) {
   const V = CY.level, U = CY.ui = CY.ui || {}, X = U.lifeTree = {};
@@ -9,12 +9,15 @@
 
   X.html = (now, half) => {
     const seen = V.life().seen, at = V.life().at;
-    const list = stops().map(([n, o]) => {
-      V.visit(n); const how = seen[n], w = half[n], title = V.text(V.get(n), 'title'), state = w !== undefined ? t('at_week', { n: w + 1 }) : how === 'done' ? t('seen_through') : how === 'fail' ? t('carried') : '';
-      return `<button class="stop${how === 'done' ? ' lit' : how ? ' dim' : ''}${n === now ? ' now' : ''}" data-a="open,${n}" title="${esc(state || title)}" aria-haspopup="dialog" aria-label="${esc([t('age', { n: o.age }), title, state].filter(Boolean).join(' · '))}"><i></i><span class="tag"><u>${esc(t('age', { n: o.age }))}</u>${esc(title)}</span></button>`;
+    const list = stops().map(([n, o], i) => {
+      V.visit(n); const L = V.get(n, undefined, null, null), how = seen[n], w = half[n], title = V.text(L, 'title'), kind = w !== undefined ? 'half' : how === 'done' ? 'done' : how === 'fail' ? 'fail' : n === now ? 'go' : '', state = kind ? t('stop_' + kind) : '';
+      return `<button class="stop${how === 'done' ? ' lit' : how ? ' dim' : ''}${w !== undefined ? ' half' : ''}${n === now ? ' now' : ''}" data-a="open,${n}" title="${esc(state || title)}" aria-haspopup="dialog" aria-label="${esc([t('stop_n', { n: i + 1 }), t('age', { n: o.age }), title, state].filter(Boolean).join(' · '))}"><i><span class="av">${U.levelRoom.icon(L, 'me')}</span><em>${how === 'done' ? '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5 8.3 15 16 5.5"/></svg>' : i + 1}</em></i><span class="tag"><span><u>${esc(t('age', { n: o.age }))}</u>${esc(title)}</span>${state && kind !== 'done' ? `<small>${esc(state)}</small>` : ''}</span></button>`;
     }).join(''); V.life().at = at;
     return `<div class="lvroad"><div class="land" aria-hidden="true"></div>${list}</div>`;
   };
+
+  /* 过了几关 */
+  X.count = () => { const S = stops(), n = S.filter(([k]) => V.life().seen[k] === 'done').length; return `<div class="lvgot"><b>${esc(t('stop_count', { n, all: S.length }))}</b><span class="lvgoti" aria-hidden="true">${S.map(([k]) => `<i class="${V.life().seen[k] === 'done' ? 'on' : ''}"></i>`).join('')}</span></div>`; };
 
   const draw = box => {
     const w = box.clientWidth, S = stops(), last = S.length - 1, slim = w < NARROW, rnd = dice(77), host = box.closest('#levels'); if (!w) return;
