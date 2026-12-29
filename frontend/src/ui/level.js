@@ -27,9 +27,9 @@
     return [V.text(L, 'done.text'), ...far].join(sep());
   };
 
-  /* 这一章里能选的：你是谁、家里有谁。树不跟着变，变的是这一章 */
+  /* 这一章要问的：你是谁，再加至多两件。答过的就是默认，后面的章接着用 */
   let sure = false;
-  const ask = q => { const c = V.chosen(q, L.id); return `<div class="lvrow" role="group" aria-label="${esc(t('q.' + q.id))}"><b>${esc(t('q.' + q.id))}</b><span class="lvopts">${V.optionsOf(q, L.id).map(o => `<button data-a="answer,${q.id},${o}" aria-pressed="${o === c}">${esc(t(`opt.${q.id}.${o}`))}</button>`).join('')}</span></div>`; };
+  const ask = q => { const c = V.chosen(q, L.id); return `<div class="lvrow" role="group" aria-label="${esc(t('q.' + q.id))}"><b>${esc(t('q.' + q.id))}</b><span class="lvopts">${q.options.map(o => `<button data-a="answer,${q.id},${o}" aria-pressed="${o === c}">${esc(t(`opt.${q.id}.${o}`))}</button>`).join('')}</span></div>`; };
   const knobs = () => { const qs = V.asks(L.id); return qs.length ? `<div class="lvq lvill" role="group" aria-label="${esc(t('knobs_h'))}"><b>${esc(t('knobs_h'))}</b>${qs.map(ask).join('')}</div>` : ''; };
 
   /* 可以让合适的家人病一场：谁、什么病、轻重，最多选 most 样。默认都好好的 */
@@ -40,9 +40,9 @@
   const illPick = () => {
     const base = V.get(L.id, undefined, null), who = Q.who(base); if (!who.length) return '';
     const D = Q.doc(), has = (w, id) => ill.some(q => q.who === w && q.id === id), full = ill.length >= Q.most(), l = ill.length && Q.lay(base, ill);
-    return `<div class="lvq lvill" role="group" aria-label="${esc(t('ill_h'))}"><b>${esc(t('ill_h'))}</b><span class="mute">${esc(t('ill_most', { n: Q.most() }))}</span>
+    return `<details class="lvmore lvsick"${ill.length ? ' open' : ''}><summary>${esc(t('ill_h'))}</summary><div class="lvill" role="group" aria-label="${esc(t('ill_h'))}"><span class="mute">${esc(t('ill_most', { n: Q.most() }))}</span>
       ${who.map(w => `<div class="lvrow"><b>${esc(V.text(base, `people.${w.k}.name`))}</b><span class="lvopts">${w.ids.map(id => `<button data-a="ill,${w.k},${id}" aria-pressed="${has(w.k, id)}"${full && !has(w.k, id) ? ' disabled' : ''}>${illName(id)}</button>`).join('')}</span></div>`).join('')}
-      ${ill.map((q, i) => `<div class="lvrow lvpicked"><b>${esc(V.text(base, `people.${q.who}.name`))} · ${illName(q.id)}</b><span class="lvopts">${D.levels.map(k => `<button data-a="illLevel,${i},${k}" aria-pressed="${q.level === k}">${esc(t('ill_' + k))}</button>`).join('')}</span><p>${esc(Q.text(l, `list.${q.id}.about`, l.ills[i]))}</p></div>`).join('')}</div>`;
+      ${ill.map((q, i) => `<div class="lvrow lvpicked"><b>${esc(V.text(base, `people.${q.who}.name`))} · ${illName(q.id)}</b><span class="lvopts">${D.levels.map(k => `<button data-a="illLevel,${i},${k}" aria-pressed="${q.level === k}">${esc(t('ill_' + k))}</button>`).join('')}</span><p>${esc(Q.text(l, `list.${q.id}.about`, l.ills[i]))}</p></div>`).join('')}</div></details>`;
   };
   /* 一定在的和看你选的人。现在不在的淡一点 */
   const castRow = () => {
@@ -56,7 +56,7 @@
     return `<div class="lvsheet"><div class="lvpaper" role="dialog" aria-modal="true" aria-labelledby="lvph"><button class="lvx" data-a="shut" aria-label="${esc(t('shut'))}">×</button>
       <h2 id="lvph">${x('title')}</h2><p class="mute">${n ? esc(t('age', { n: n.age })) + ' · ' : x('who') + ' · '}${esc(t('hard.' + L.hard))} · ${esc(t(L.weeks.length === 1 ? 'one_week' : 'weeks', { n: L.weeks.length }))}${on ? ` · ${esc(t('at_week', { n: w + 1 }))}` : ''}</p>
       <p>${x('intro')}</p>${V.recall(L).map(i => `<p>${x(`life.recall.${i}.text`)}</p>`).join('')}<p><b>${esc(t('week_n', { n: w + 1 }))} · ${x(P + 'title')}</b> ${x(P + 'text')}</p>${L.gentle ? `<p>${esc(t('gentle'))}</p>` : ''}
-      ${on ? '' : castRow() + knobs()}${on ? (L.ills || []).map(q => `<p>${esc(t('ill_now', { name: V.text(L, `people.${q.who}.name`), ill: Q.text(L, `list.${q.id}.name`, q) }))}</p>`).join('') : illPick()}
+      ${on ? '' : knobs() + castRow()}${on ? (L.ills || []).map(q => `<p>${esc(t('ill_now', { name: V.text(L, `people.${q.who}.name`), ill: Q.text(L, `list.${q.id}.name`, q) }))}</p>`).join('') : illPick()}
       <details class="lvmore"><summary>${esc(t('more_h'))}</summary><p>${esc(t('how'))}</p><p>${esc(t('how_well'))}</p><p>${esc(t('how_axis'))}</p>${L.care ? `<p>${esc(t('how_care'))}</p>` : ''}<p class="mute">🔋 ${esc(t('pep_note'))}${V.sleepsBadly(L) ? (/。$/.test(t('pep_note')) ? '' : ' ') + esc(t('pep_old')) : ''}<br>⏱ ${esc(V.pace(L))}</p>
         <div class="card">${meters().map(k => `<div class="lvline"><span>${x(`meters.${k}.name`)}</span><b>${amount(k, L.meters[k].limit)}</b></div>`).join('')}<p class="mute">${esc(t('limits_note'))}</p></div>${fact()}${freq()}${ill.length && !on ? (l => l.ills.map(q => illFact(l, q)).join(''))(Q.lay(V.get(L.id, undefined, null), ill)) : ''}</details>
       <div class="lvsure">${on ? big('begin', t('restart')) + big('resume', t('resume', { n: w + 1 }), true) : big('begin', t('start'), true)}</div></div></div>`;
@@ -64,7 +64,7 @@
 
   /* ---------- 各页 ---------- */
   const PAGES = {
-    /* 一生是一条往下走的路，每一站都点得开；旁边是接着过和自由模式 */
+    /* 一生是一条往远处去的路，每一站都点得开；旁边是接着过和自由模式 */
     home() {
       const half = Object.fromEntries(V.halfway().map(([n, w]) => [n, w])), going = Object.keys(half).find(n => V.nodes()[n]), now = going || V.next(), seen = V.life().seen, C = U.album.count();
       const at = V.life().at, name = now && (V.visit(now), V.text(V.get(now), 'title')); V.life().at = at;
@@ -89,12 +89,12 @@
     live: () => U.levelRoom.html(L),
     end() {
       const r = last, e = r.ending, on = V.path().includes(L.id), to = V.after(on ? V.nodeOf(L.id) : L.id), at = V.life().at, nx = to.map(n => { if (on) V.visit(n); return [n, V.text(V.get(V.levelOf(n)), 'title')]; }); V.life().at = at;
-      return `${on && !r.fail ? `<div class="lvshot">${U.album.photo(L.id, 'end', e)}</div>` : picture(e)}<h1>${esc(title(e))}</h1><p>${esc(words(e))}</p>
+      return `${on && !r.fail ? `<div class="lvshot">${U.album.photo(L.id, e)}</div>` : picture(e)}<h1>${esc(title(e))}</h1><p>${esc(words(e))}</p>
         ${r.fail ? '' : `<div class="card">${near(r.state)}${meters().filter(k => L.meters[k].type === 'debt').map(k => `<div class="lvrow"><b>${x('acts.' + L.meters[k].from)}</b><span>${r.state.meters[k] ? esc(t('owed', { amount: t('amount', { n: U.lvNum(r.state.meters[k]), unit: V.text(L, `meters.${k}.unit`) }) })) : esc(t('paid'))}</span></div>`).join('')}</div>`}
         ${U.lifeCurve.html({ curve: r.curve, from: r.from, meals: r.meals, name: k => (k === 'me' ? esc(t('you')) : k === 'baby' ? esc(t('baby')) : x(k in L.people ? `people.${k}.name` : `acts.${k}`)), icon: k => U.levelRoom.icon(L, k) })}
         ${tally(r)}${r.bonds.length ? `<h2>${esc(t('bonds_h'))}</h2><div class="card">${r.bonds.map(i => `<p>${x(`net.${i}.say`)}</p>`).join('')}</div>` : ''}
-        ${r.badges.length ? `<h2>${esc(t('weeks_h'))}</h2><div class="shots">${r.badges.map(b => { const i = L.badges.indexOf(b); return `<figure class="photo">${on ? U.album.photo(L.id, b.id) : ''}<b>${x(`badges.${i}.name`)}</b><small>${x(`badges.${i}.text`)}</small></figure>`; }).join('')}</div>` : ''}
-        ${fact()}${(L.ills || []).map(q => illFact(L, q)).join('')}${r.fail ? big('resume', t('retry'), true) + (on ? big('carry', t('carry_on')) : '') : ''}${r.fail && on ? '' : `${nx.map(([n, name]) => big('open,' + n, (V.nodes()[n] || {}).what ? `${t('what_if')} · ${name}` : t('next', { title: name }), !r.fail && !(V.nodes()[n] || {}).what)).join('')}`}${big('home', t('others'))}`;
+        ${r.badges.length ? `<h2>${esc(t('weeks_h'))}</h2><div class="card">${r.badges.map(b => { const i = L.badges.indexOf(b); return `<p><b>${x(`badges.${i}.name`)}</b> ${x(`badges.${i}.text`)}</p>`; }).join('')}</div>` : ''}
+        ${fact()}${(L.ills || []).map(q => illFact(L, q)).join('')}${r.fail ? big('resume', t('retry'), true) + (on ? big('carry', t('carry_on')) : '') : ''}${r.fail && on ? '' : `${nx.map(([n, name]) => big('open,' + n, t('next', { title: name }), !r.fail)).join('')}`}${big('home', t('others'))}`;
     },
   };
 
@@ -106,16 +106,16 @@
   };
   /* 把那张纸铺上或收起；开着时底下的树点不到 */
   const lay = () => {
-    const old = el.querySelector('.lvsheet'), y = old ? old.firstElementChild.scrollTop : 0, open = old && old.querySelector('.lvmore') && old.querySelector('.lvmore').open; if (old) old.remove(); el.querySelector('.lvwrap').inert = sheet || !!shot; if (shot) { el.insertAdjacentHTML('beforeend', U.album.big(...shot)); el.querySelector('.lvsheet .lvx').focus({ preventScroll: true }); return; } if (!sheet) return;
-    el.insertAdjacentHTML('beforeend', paper()); const n = el.querySelector('.lvpaper'); n.scrollTop = y; if (open) n.querySelector('.lvmore').open = true; U.levelRoom.warm(L);
+    const old = el.querySelector('.lvsheet'), y = old ? old.firstElementChild.scrollTop : 0, open = old && [...old.querySelectorAll('.lvmore')].map(q => q.open); if (old) old.remove(); el.querySelector('.lvwrap').inert = sheet || !!shot; if (shot) { el.insertAdjacentHTML('beforeend', U.album.big(shot)); el.querySelector('.lvsheet .lvx').focus({ preventScroll: true }); return; } if (!sheet) return;
+    el.insertAdjacentHTML('beforeend', paper()); const n = el.querySelector('.lvpaper'); if (open) [...n.querySelectorAll('.lvmore')].forEach((q, i) => { if (open[i]) q.open = true; }); n.scrollTop = y; U.levelRoom.warm(L);
   };
-  const shut = () => { if (shot) { const b = el.querySelector(`.lvbody [data-a="photo,${shot.join()}"]`); shot = null; lay(); if (b) b.focus({ preventScroll: true }); return; } sheet = false; const n = L && V.path().includes(L.id) ? V.nodeOf(L.id) : L && L.id; L = null; lay(); const b = n && el.querySelector(`.lvbody [data-a="open,${n}"]`); if (b) b.focus({ preventScroll: true }); };
+  const shut = () => { if (shot) { const b = el.querySelector(`.lvbody [data-a="photo,${shot}"]`); shot = null; lay(); if (b) b.focus({ preventScroll: true }); return; } sheet = false; const n = L && V.path().includes(L.id) ? V.nodeOf(L.id) : L && L.id; L = null; lay(); const b = n && el.querySelector(`.lvbody [data-a="open,${n}"]`); if (b) b.focus({ preventScroll: true }); };
   const again = s => { L = V.get(L.id); lay(); const b = el.querySelector(s); if (b) b.focus({ preventScroll: true }); };
   const draw = still => {
     const body = el.querySelector('.lvbody');
     body.innerHTML = PAGES[view](); if (view === 'home') { U.lifeTree.paint(body); lay(); } if (view === 'end') U.lifeCurve.wire(body);
     if (still) return; if (sheet && view === 'home') { el.scrollTop = 0; return el.querySelector('.lvsure .primary').focus({ preventScroll: true }); }
-    el.scrollTop = 0; if (view === 'home') { const n = body.querySelector('.stop.now') || body.querySelector('.stop'); if (n) el.scrollTop = Math.max(0, n.getBoundingClientRect().top - el.getBoundingClientRect().top - el.clientHeight * 0.45); return n && n.focus({ preventScroll: true }); } const h = body.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    el.scrollTop = 0; if (view === 'home') { const n = body.querySelector('.stop.now') || body.querySelector('.stop'); return n && n.focus({ preventScroll: true }); } const h = body.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
   };
   const go = v => { U.levelRoom.stop(); if (v !== 'home') { sheet = false; lay(); } view = v; el.dataset.view = v; el.classList.toggle('lvlive', v === 'live'); if (v === 'brief' && L) U.levelRoom.warm(L); draw(); };
   const live = (r, paused) => { go('live'); U.levelRoom.start(el.querySelector('.lvbody'), L, r, paused, done => { last = Object.assign(V.close(L, done), { level: L.id }); go(last.end ? 'end' : 'brief'); }); };
@@ -126,7 +126,7 @@
     /* 清空前再问一次：同一个按钮换成说明，再按才算 */
     newlife: () => { if (sure) { V.newLife(); last = null; sure = false; return go('home'); } sure = true; const y = el.scrollTop; draw(true); el.scrollTop = y; el.querySelector('[data-a=newlife]').focus({ preventScroll: true }); },
     days: () => { U.closeLevels(); U.enterDays(); },
-    photo: (id, s) => { shot = [id, s]; lay(); },
+    photo: id => { shot = id; lay(); },
     open: n => { const at = view === 'home'; ill = []; if (!at) go('home'); L = V.get(V.visit(n)); sheet = true; lay(); el.querySelector('.lvsure .primary').focus({ preventScroll: true }); },
     ill: (who, id) => { const had = ill.findIndex(q => q.who === who && q.id === id); if (had >= 0) ill.splice(had, 1); else if (ill.length < Q.most()) ill.push({ who, id, level: Q.doc().levels[0] }); again(`[data-a="ill,${who},${id}"]`); },
     illLevel: (i, k) => { ill[i].level = k; again(`[data-a="illLevel,${i},${k}"]`); },

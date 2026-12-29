@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 1.18.0, 2026-12-29
+
+- 「一生」重写，十一章：七岁、十七岁、二十四、三十、三十二、三十三、三十四、三十八、五十六、六十六、七十六岁。七岁和爸爸妈妈、爷爷奶奶住在一起，撒个娇就行；十七岁还是这个家，奶奶忘了吃药，爷爷膝盖疼，该搭把手了。往后是合租、爸妈手术、怀孕、月子、孩子一周岁、老二、孩子都走了、带孙辈、老两口。
+- 每一章开始前选你是男是女，再选一两件这个故事里的事：和谁合租、谁做了手术、宝宝是儿子还是女儿、爷爷奶奶还是外公外婆来带。选过的会记住，后面的章接着用。
+- 路换了样子：从脚下弯弯曲曲往远处走，近的大，远的小，尽头是一间亮着灯的房子。过完一站，灯就亮。
+- 相册一章一张，一共十一张。小成就写在每章的结局页里。
+- 停着打开 2D 画面时，屋里的人不再缺席。
+
+- "A Whole Life" has been rewritten in eleven chapters, at 7, 17, 24, 30, 32, 33, 34, 38, 56, 66 and 76. At seven you live with your parents and grandparents, and a hug is all it takes. At seventeen it is the same home, but Grandma forgets her pills and Grandpa's knee hurts, and it is time to lend a hand. Then come a shared flat, a parent's operation, a pregnancy, the first month, a first birthday, a second child, the empty rooms, a grandchild, and an old couple.
+- Before each chapter you choose whether you are a man or a woman, and one or two things that belong to its story: who shares the flat, who had the operation, a son or a daughter, which grandparents come to help. Your answers are remembered in later chapters.
+- The road looks different: it winds from your feet into the distance, near stops large and far ones small, and ends at a house with its lights on. A finished stop lights its lamp.
+- The album has one photo for each chapter, eleven in all. The small things you managed are written on the last page of a chapter.
+- People no longer go missing from the 2D picture when a paused week is opened.
+
 ## 1.17.1, 2026-12-29
 
 - 换了新图标：爱心里一间小屋。

@@ -1,0 +1,107 @@
+# Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
+# Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
+version: 1
+id: seven
+hard: light
+life:
+  needs: {}
+  who: { mom: mom, dad: dad, gran: gran, gpa: gpa }
+gentle: true   # nobody can fail this one: a week without a single tap still passes
+title: 一家五口
+who: 你七岁
+intro: 你上一年级，跟爸爸妈妈、爷爷奶奶住在一起。饭有人做，鞋带有人系，夜里被子踢开了，也有人来盖。你只要张开胳膊，就有人抱。
+fact:
+  text: 2021 年，美国有将近六千万人住在几代同堂的家里，大约每六个人里就有一个。
+  sources:
+    - { name: 皮尤研究中心，2022, url: 'https://www.pewresearch.org/social-trends/2022/03/24/financial-issues-top-the-list-of-reasons-u-s-adults-live-in-multigenerational-homes/' }
+weekday: 17
+away: [8, 16]
+slots: [周一傍晚, 周二傍晚, 周三傍晚, 周四傍晚, 周五傍晚, 周六上午, 周六下午, 周日上午, 周日下午]
+acts: { gran: 奶奶, gpa: 爷爷, mom: 妈妈, dad: 爸爸, study: 写生字, play: 玩 }
+people:
+  gran:
+    name: 奶奶
+    start: 4
+    hold: 0
+    up: 1
+    far: 奶奶把剥好的橘子放在桌上，等你来拿。
+    ask: [「过来，让奶奶抱抱。」, 奶奶剥了一个橘子，最大的那瓣给你。, 「今天谁给你扎的红领巾？歪了。」, 奶奶拍拍床沿，要给你讲故事。]
+    say: [她说，等你有空，奶奶再讲。, 她往你书包里塞了两颗糖。, 她逢人就说，这是我家的宝贝。]
+  gpa:
+    name: 爷爷
+    start: 4
+    hold: 0
+    up: 1
+    far: 爷爷把风筝线绕好，挂回了墙上。
+    ask: [「上来，爷爷驮你。」, 爷爷用报纸折了一顶帽子。, 「猜猜，哪只手里有糖？」两只手里都有。, 爷爷学猫叫，学得不像。]
+    say: [他说，长大了，不要爷爷驮了。, 他给你削了一把木头剑。, 他驮着你，绕着楼走了三圈。]
+  mom:
+    name: 妈妈
+    start: 4
+    hold: 0
+    up: 1
+    far: 妈妈在你门口看了一会儿，把灯调暗了。
+    ask: [「让妈妈看看，长高了没有？」, 妈妈张开胳膊，等你跑过来。, 「牙刷了吗？笑一个我看看。」, 妈妈的包里露出一个角，像是新的图画书。]
+    say: [她亲了亲你的额头，你睡着了。, 她让你在她的本子上画了一朵花。, 她说，抱一下，今天就不累了。]
+  dad:
+    name: 爸爸
+    start: 3
+    hold: 0
+    up: 1
+    far: 爸爸回来的时候，你已经睡了。
+    ask: [「谁在门后面？我怎么看不见。」, 爸爸趴在地上，说自己是一匹马。, 「作业我看看。这个鸭字，写得真像鸭子。」, 爸爸的胡子扎人，他还非要亲你。]
+    say: [他说，周末一定陪你。, 他把你举过了头顶。, 他说，这匹马跑不动了，要吃草。]
+me:
+  start: 4
+  tire: 0
+  gain: { play: 2 }
+  lost: 你玩累了，趴在地板上就睡着了，是爷爷抱你上的床
+  say: [你噘着嘴，等人来问。, 你在墙上画了一家五口，都是圆的。, 你唱着歌，从这间屋子跑到那间屋子。]
+meters:
+  word:
+    name: 没写的生字
+    ask: [「大」字写了三遍，还差两遍。, 生字本翻开着，铅笔滚到了床底下。]
+    unit: 行
+    limit: 6
+    type: debt
+    from: study
+    end: { title: 一朵小红花, text: 老师说，没写完也不要紧，明天补上。妈妈牵着你的手，一路走回家。 }
+net:
+  - { from: gran, to: dad, min: 3, say: 奶奶给爸爸盛了第三碗汤，爸爸说吃不下，还是喝完了。 }
+  - { from: gpa, to: gran, min: 3, say: 爷爷给奶奶捶背，捶着捶着，两个人都唱起了戏。 }
+  - { from: mom, to: dad, min: 3, say: 妈妈和爸爸坐在阳台上小声说话，说的好像是你。 }
+weeks:
+  - title: 最大的那瓣
+    text: 桌上的橘子，最大的一瓣总是你的。什么都不管，这一周也会好好过去。
+    need: { word: 1 }
+    events:
+      - slot: 2
+        note: 周三傍晚：起风了。爷爷举着风筝在门口等，奶奶说故事正讲到狐狸。
+        opts:
+          - { label: 跟爷爷下楼放风筝, act: gpa, bond: { gpa: 1 } }
+          - { label: 趴在奶奶腿上听完, act: gran, bond: { gran: 1 } }
+      - name: 大人的脸
+        note: 晚上，爸爸妈妈坐在厨房里，谁也没说话，像是累了。
+        opts:
+          - { label: 跑过去，一人抱一条腿, bond: { mom: 1, dad: 1 } }
+          - { label: 给他们学爷爷学的猫叫, bond: { mom: 1, dad: 1 }, me: 1 }
+done: { title: 留着一盏灯, text: 你躺下了。大人们一间一间把灯关上，走廊里那一盏，给你留着。 }
+badges:
+  - { id: a, name: 一人一条腿, text: 你抱住了累了的大人, if: { choice: [0, 1, 0] } }
+  - { id: b, name: 人人有份, text: 四个大人，你都去抱过了, if: { person_min: { gran: 4, gpa: 4, mom: 4, dad: 4 } } }
+  - { id: c, name: 像鸭子的鸭, text: 生字一行没欠, if: { meter_zero: word } }
+look:
+  d3:
+    room: { sets: { elder: [elder_two] }, walls: ['#f6e7c8', '#efe3cc', '#e6e6d2'], floor: '#f0d9b5', bed: '#c98f78', bed2: '#f0b95e', sofa: '#c9805a', units: '#e0bf8f', curtain: '#f0b27c', rug: ['#d9754f', '#f1d08a', '#8fb08a'], props: [ball, blocks, tv, flowers, radio] }
+    beds: { bed: mom, elderbed: gran, elderbed2: gpa }
+    home: { gran: [table, cook, sofa, elderbed], gpa: [chair, sofa, window], mom: [cook, hang, table], dad: [sofa, table] }
+    with: { gran: [sit, play], gpa: [play, walk], mom: [sit, play], dad: [play, sit] }
+    do: { study: [work], play: [play] }
+    out: { mom: [8, 17.5], dad: [8, 18] }
+    night: { me: bed2lie, mom: sleep, dad: night, gran: elderbedlie, gpa: elderbed2lie }
+  sky: '#f8dca6'
+  ground: '#b9a56c'
+  prop: house
+  me: '#e08a4a'
+  people: { gran: '#a5768a', gpa: '#6f8a80', mom: '#d98a9a', dad: '#5f86a8' }
+  cast: { me: { age: 7, pronoun: me, hair: black }, gran: { age: 60, pronoun: she, hair: gray }, gpa: { age: 62, pronoun: he, hair: gray }, mom: { age: 33, pronoun: she, hair: black }, dad: { age: 35, pronoun: he, hair: black } }

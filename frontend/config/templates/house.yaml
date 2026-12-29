@@ -98,7 +98,7 @@ sets:
       - { thing: changer, name: baby, at: [1.5, 0.37] }
       - { thing: armchair, name: feed, at: [0.65, 2.3], yaw: 20 }
     spots: { soothe: { stand: [1.65, 1.6], yaw: 20 } }
-  # Rooms of the player's own home, where more people sleep in one room.
+  # Rooms where more people sleep. The player's own home uses them, and a chapter with look.d3.room.sets.
   bedroom_cot:
     doors: [{ side: s, at: -0.62, w: 0.85, kind: swing, hinge: 1 }]
     windows: [{ side: n, at: -0.72, w: 0.9, sill: 1.1, h: 1.1, curtain: true }, { side: w, at: 1.75, w: 1.3, sill: 0.9, h: 1.3, curtain: true }]
@@ -379,6 +379,8 @@ acts:
   kidbedlie: { at: [kidbedlie, bed2lie, elderbedlie, rest], pose: lie }
   elderbed: { at: [elderbed, bed2, kidbed], pose: bed }
   elderbedlie: { at: [elderbedlie, bed2lie, kidbedlie, rest], pose: lie }
+  elderbed2: { at: [elderbed2, elderbed, kidbed], pose: bed }       # the second bed of a room with the set elder_two
+  elderbed2lie: { at: [elderbed2lie, elderbedlie, kidbedlie, rest], pose: lie }
   guestbed: { at: [guestbed, sofa, sofa2], pose: bed }
   guestbedlie: { at: [guestbedlie, kidbedlie, elderbedlie, rest], pose: lie }
   couch: { at: [kidbedlie, elderbedlie, rest], pose: lie }          # a bed that is free, else the sofa

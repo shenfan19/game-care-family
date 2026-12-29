@@ -10,7 +10,7 @@ const week = (L, s, cook, upto = Infinity, each) => { const r = V.start(L, s, 0)
 (async () => {
   await G.load(); blank(); CY.lmSim = CY.lmSim || await import('../lm/runtime/sim/index.js'); const D = W.doc();
   check('每一章都写了谁做饭', V.ids().every(id => D.homes[id]) && Object.keys(D.homes).every(id => V.ids().includes(id)));
-  for (const id of V.ids()) { const L = V.get(id), a = W.cook(L); check(id + ' 做饭的事和人都在', (a === null || a in L.acts || a in (L.care || {})) && Object.keys(D.homes[id].by || {}).every(k => k in L.look.cast || id === 'nest')); }
+  for (const id of V.ids()) { const L = V.get(id), a = W.cook(L); check(id + ' 做饭的事和人都在', (a === null || a in L.acts || a in (L.care || {})) && Object.keys(D.homes[id].by || {}).every(k => k in L.look.cast)); }
   /* 忘了做饭：身子一天天往下掉，有人倒下；做了就好好的 */
   const by = D.homes.niece.by; D.homes.niece.by = {}; const L = V.get('niece'), none = week(L, V.init(L), false), fed = week(L, V.init(L), true); D.homes.niece.by = by;
   check('七天不做饭，有人撑不住', none.over && none.over.fail === 'well' && none.over.who in L.look.cast && none.well.h / 24 > 3, `${none.over && none.over.who} 第 ${Math.floor(none.well.h / 24) + 1} 天`);
@@ -31,7 +31,7 @@ const week = (L, s, cook, upto = Infinity, each) => { const r = V.start(L, s, 0)
     const split = V.get('niece', undefined, [{ who: 'kid', id: 'fever', level: 'mild' }, { who: 'ta', id: 'covid', level: 'mild' }]), s = week(split, V.init(split), true, 300); check('两个人各病各的', Object.keys(s.bodies).sort().join() === 'kid,ta' && s.log.length > 0); check('两条红线的名字和结局不混', V.text(split, 'meters.ill.end.title') !== V.text(split, 'meters.ill2.end.title') && !/undefined|[{}]/.test(V.text(split, 'acts.ill2_oxygen') + V.text(split, 'ill2.needs.oxygen.ask.0'))); check('病着的人身子更低', s.well.p.ta.body < week(L, V.init(L), true, 300).well.p.ta.body);
     check('最多两样，重复的不算', Q.most() === 2 && !Q.fits(L, [...split.ills, { who: 'kid', id: 'asthma', level: 'mild' }].map(({ who, id, level }) => ({ who, id, level }))) && !Q.fits(L, [split.ills[0], split.ills[0]])); }
   /* 谁一定在，谁看你选 */
-  V.rules().life.open = true; blank(); V.visit('nest'); { const c = V.castOf('nest'); check('还在家里：奶奶是可选的', c.must.join() === 'me' && ['mom', 'dad', 'gran'].every(k => c.maybe.includes(k)) && !c.here.includes('gran') && !!V.text(c.of.gran, 'people.gran.name'), JSON.stringify([c.must, c.maybe])); }
+  blank(); V.visit('ward'); { const c = V.castOf('ward'); check('爸妈手术：爷爷奶奶是可选的', ['me', 'sick', 'kin', 'ta'].every(k => c.must.includes(k)) && c.maybe.sort().join() === 'gpa,gran' && !c.here.includes('gran') && !!V.text(c.of.gran, 'people.gran.name'), JSON.stringify([c.must, c.maybe])); }
   check('每一章的人都写得出来', Object.keys(V.nodes()).every(n => { const id = V.visit(n), c = V.castOf(id); return c.must.includes('me') && [...c.must, ...c.maybe].every(k => c.of[k] && k in c.of[k].look.cast) && c.here.every(k => c.of[k]); }));
   /* 倒计时：条长按钟点，快没了才红 */
   { const r = V.start(L, V.init(L), 0), C = V.rules().live.countdown, at = h => V.leftOf(L, r, { until: V.tOf(L, V.abs(L, 0) + h) }); check('长的条长，短的条短', at(5).part > at(2).part && at(9).part === 1 && at(5).tone === '' && at(2).tone === 'warn' && at(1).tone === 'late', JSON.stringify([at(5), at(2), at(1)]) + C.full); }

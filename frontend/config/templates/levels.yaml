@@ -1,45 +1,44 @@
-version: 4
+version: 5
 # Shared rules of the story levels. One file per level in templates/levels.
-# The path is one life: the same woman from seventeen to eighty-three. Every chapter is open from the start; the order is only a suggestion.
-# Homes in `side` belong to other people. They are not on any page; their files stay so that pictures already in an album can still be drawn.
+# The path is one life, from seven to seventy-six. Every chapter is open from the start; the order is only a suggestion.
+# Levels in `side` are not on any page; their files stay so that pictures already in an album can still be drawn.
 path:
-  - { id: young, levels: [nest, solo, alone, pair] }
-  - { id: middle, levels: [ward, expecting, helpers, newborn, adopt, niece, second, grandpa, house] }
-  - { id: old, levels: [afternoon, retired, couple, cared] }
-side: [granny, teen, child, summer]
-# The road of a whole life, from the top down in this order. One stop is one chapter, with the answers `set` that differ from life.story.
-# to: where life goes on, the main road first. what: true is a stop beside the road, a life that might have been; it is never suggested as the next one.
+  - { id: young, levels: [seven, nest, solo] }
+  - { id: middle, levels: [ward, expecting, newborn, toddler, second] }
+  - { id: old, levels: [afternoon, retired, couple] }
+side: [alone, pair, helpers, adopt, niece, grandpa, house, cared, granny, teen, child, summer]
+# The road of a whole life, from the nearest stop to the farthest. One stop is one chapter.
+# to: where life goes on. ask: what the sheet of the chapter asks the player, ids of life.questions; the lead first, then two things at most.
 road:
-  nest: { age: 17, to: [solo] }
-  solo: { age: 24, to: [alone] }
-  alone: { age: 25, set: { love: none, child: none }, to: [pair] }
-  pair: { age: 27, to: [ward] }
-  ward: { age: 30, to: [expecting] }
-  expecting: { age: 32, to: [helpers] }
-  helpers: { age: 32, to: [newborn] }
-  newborn: { age: 33, to: [second, adopt, niece] }
-  adopt: { age: 35, what: true, set: { child: adopt }, to: [grandpa] }
-  niece: { age: 36, what: true, set: { child: none }, to: [grandpa] }
-  second: { age: 38, to: [grandpa] }
-  grandpa: { age: 45, to: [house] }
-  house: { age: 48, to: [afternoon] }
-  afternoon: { age: 55, to: [retired] }
-  retired: { age: 66, to: [couple] }
-  couple: { age: 74, to: [cared] }
-  cared: { age: 83, to: [] }
+  seven: { age: 7, ask: [me], to: [nest] }
+  nest: { age: 17, ask: [me], to: [solo] }
+  solo: { age: 24, ask: [me, flat, date], to: [ward] }
+  ward: { age: 30, ask: [me, op, old], to: [expecting] }
+  expecting: { age: 32, ask: [me, nana], to: [newborn] }
+  newborn: { age: 33, ask: [me, baby], to: [toddler] }
+  toddler: { age: 34, ask: [me, side, num], to: [second] }
+  second: { age: 38, ask: [me, two], to: [afternoon] }
+  afternoon: { age: 56, ask: [me], to: [retired] }
+  retired: { age: 66, ask: [me, gkid], to: [couple] }
+  couple: { age: 76, ask: [me], to: [] }
 # Time travellers in the story levels. false leaves them out; what the levels say about them stays in their files.
 travellers: false
-# Who the story is about. open: true lets the player pick the answers in `questions` on the sheet of a chapter instead; default is what they are until then.
+# What the player can answer. An answer is kept and is the one already chosen the next time; default is what holds until then.
+# love, child, more and kin are asked nowhere. Only the levels in `side` tell them apart.
 life:
-  open: false
-  story: { me: she, love: he, child: born, more: two, kin: both }
-  default: { me: she, love: other, child: born, more: one, kin: both }   # other is the other sex
+  default: { me: he, flat: he, date: some, op: dad, old: stay, nana: come, baby: she, side: pa, num: two, two: he, gkid: he, love: other, child: born, more: two, kin: both }   # other is the other sex
   questions:
     - { id: me, options: [he, she] }
-    - { id: kin, options: [both, gran, mom, grand] }
-    - { id: love, options: [he, she] }
-    - { id: child, options: [born, adopt, none] }
-    - { id: more, options: [one, two] }
+    - { id: flat, options: [he, she, alone] }     # who shares the flat
+    - { id: date, options: [some, none] }         # somebody to go out with
+    - { id: op, options: [dad, mom] }             # who had the operation
+    - { id: old, options: [stay, come] }          # whether the grandparents come along
+    - { id: nana, options: [come, none] }         # whether the parents of the one who is pregnant come
+    - { id: baby, options: [he, she] }
+    - { id: side, options: [pa, ma] }             # which grandparents look after the child
+    - { id: num, options: [two, one] }            # both of them or the grandmother alone
+    - { id: two, options: [he, she] }             # the second child
+    - { id: gkid, options: [he, she] }            # the grandchild
   # Closeness at the end of a chapter moves the start of the next one with the same person by step, kept between min and max.
   carry: { close: 4, far: 2, step: 1, min: 2, max: 4 }
 # Closeness of a person and the state of the lead both run from min to max.

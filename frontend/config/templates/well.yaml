@@ -21,13 +21,15 @@ bands: [0.4, 0.68]   # up to the first is low, up to the second is so-so
 # Who cooks. act: the job of the player that fills the pot; pot is the one added for chapters without such a job, null when the player never cooks.
 # by: others at home and the chance that they cook when the pot is empty. serves: when one cooking feeds less or more than usual.
 homes:
-  nest: { act: null, by: { mom: 1, gran: 1 } }
+  seven: { act: null, by: { gran: 1, mom: 0.6 } }
+  nest: { act: null, by: { mom: 1, gran: 0.5 } }
   solo: { act: cook }
   pair: { act: pot, by: { ta: 0.45 } }
   alone: { act: self }
-  ward: { act: pot, by: { mom: 0.4, ta: 0.3 } }
+  ward: { act: pot, by: { kin: 0.4, ta: 0.3 } }
   expecting: { act: cook, by: { ta: 0.35 } }
   helpers: { act: null, by: { mom: 1 } }
+  toddler: { act: pot, by: { nai: 0.7, ta: 0.2 } }
   newborn: { act: meal, serves: 1, by: { ta: 0.6 } }
   adopt: { act: pot, by: { ta: 0.45 } }
   niece: { act: pot, by: { ta: 0.35 } }

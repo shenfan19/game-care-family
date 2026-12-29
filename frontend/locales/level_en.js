@@ -1,28 +1,126 @@
 /* Story levels in English. Same structure as config/templates/levels/<id>.yaml, text only. */
 (function (CY) {
   CY.i18n.levels('en', {
+    seven: {
+      title: "Five of Us",
+      who: "You are seven",
+      intro: "You are in your first year at school, and you live with Mum and Dad and Grandma and Grandpa. Somebody cooks, somebody ties your laces, and when you kick the quilt off at night somebody comes to put it back. All you have to do is hold out your arms, and somebody picks you up.",
+      fact: {
+        text: "In 2021 nearly sixty million people in the United States lived in a home with several generations under one roof. That is about one person in six.",
+        sources: [{ name: "Pew Research Center, 2022" }],
+      },
+      slots: ["Mon eve", "Tue eve", "Wed eve", "Thu eve", "Fri eve", "Sat a.m.", "Sat p.m.", "Sun a.m.", "Sun p.m."],
+      acts: { gran: "Grandma", gpa: "Grandpa", mom: "Mum", dad: "Dad", study: "Writing", play: "Play" },
+      people: {
+        gran: {
+          name: "Grandma",
+          far: "Grandma leaves the peeled orange on the table for you.",
+          ask: ["“Come here and let Grandma hold you.”", "Grandma has peeled an orange. The biggest piece is yours.", "“Who tied your school scarf today? It’s crooked.”", "Grandma pats the edge of the bed. She has a story for you."],
+          say: ["She says the story can wait until you have time.", "She slipped two sweets into your school bag.", "“This is our treasure,” she tells everyone she meets."],
+        },
+        gpa: {
+          name: "Grandpa",
+          far: "Grandpa winds up the kite string and hangs the kite back on the wall.",
+          ask: ["“Climb up. Grandpa will carry you.”", "Grandpa has folded a hat out of newspaper.", "“Guess which hand has the sweet.” They both do.", "Grandpa is being a cat. He is not very good at it."],
+          say: ["He says you are too big now to ride on Grandpa’s back.", "He carved you a wooden sword.", "He carried you around the building, three times."],
+        },
+        mom: {
+          name: "Mum",
+          far: "Mum stands at your door for a while, then turns the light down.",
+          ask: ["“Let me see. Have you grown?”", "Mum opens her arms and waits for you to run.", "“Brushed your teeth? Show me a smile.”", "A corner of something sticks out of Mum’s bag. It looks like a new picture book."],
+          say: ["She kissed your forehead. You were asleep.", "She let you draw a flower in her notebook.", "One hug, she says, and today is not tiring any more."],
+        },
+        dad: {
+          name: "Dad",
+          far: "By the time Dad gets home, you are asleep.",
+          ask: ["“Who is that behind the door? I can’t see anyone.”", "Dad is down on the floor. He says he is a horse.", "“Let me see your homework. This ‘duck’ really looks like a duck.”", "Dad’s chin is scratchy, and he will kiss you anyway."],
+          say: ["He says he will be all yours at the weekend.", "He lifted you right above his head.", "This horse can’t run any more, he says. It needs some grass."],
+        },
+      },
+      me: {
+        lost: "You played until you dropped and fell asleep on the floor. Grandpa carried you to bed",
+        say: ["You push out your lip and wait for somebody to ask.", "You drew all five of you on the wall. Everyone is round.", "You sing your way from one room to the next."],
+      },
+      meters: {
+        word: {
+          name: "Writing not done",
+          ask: ["You have written “big” three times. Two more to go.", "The exercise book is open. The pencil has rolled under the bed."],
+          unit: "lines",
+          end: { title: "A Little Red Flower", text: "The teacher says it is all right, you can finish tomorrow. Mum holds your hand all the way home." },
+        },
+      },
+      net: [
+        { say: "Grandma gave Dad a third bowl of soup. He said he was full, and finished it." },
+        { say: "Grandpa was rubbing Grandma’s back, and after a while they were both singing opera." },
+        { say: "Mum and Dad are talking quietly on the balcony. It seems to be about you." },
+      ],
+      weeks: [
+        {
+          title: "The Biggest Piece",
+          text: "When there is an orange on the table, the biggest piece is always yours. Do nothing at all, and this week will still go well.",
+          events: [
+            {
+              note: "Wednesday evening: the wind is up. Grandpa is at the door with the kite, and Grandma’s story has just got to the fox.",
+              opts: [{ label: "Go down and fly the kite with Grandpa" }, { label: "Lie on Grandma’s lap and hear the end" }],
+            },
+            {
+              name: "Grown-up faces",
+              note: "In the evening Mum and Dad sit in the kitchen without a word. They look tired.",
+              opts: [{ label: "Run in and hug a leg each" }, { label: "Do Grandpa’s cat for them" }],
+            },
+          ],
+        },
+      ],
+      done: {
+        title: "One Light Left On",
+        text: "You are in bed. The grown-ups turn off the lights, one room after another. The one in the hallway they leave on, for you.",
+      },
+      badges: [
+        { name: "A Leg Each", text: "You hugged the tired grown-ups" },
+        { name: "Some for Everyone", text: "Four grown-ups, and you went to hug them all" },
+        { name: "A Duck Like a Duck", text: "Not one line of writing left over" },
+      ],
+    },
     nest: {
-      title: "Still at Home",
+      life: {
+        recall: [
+          { text: "When you were small you hung on to Mum’s and Dad’s legs. Now you are taller than Mum." },
+          { text: "Grandpa says that when you were seven he could carry you three times around the building." },
+        ],
+      },
+      title: "Taller than Mum",
       who: "You are seventeen",
-      intro: "You are in your second year of high school and live with your parents. Your little brother is away at training camp, so this week there are only the three of you. Someone cooks, someone does the washing, someone wakes you in the morning. All you have to do is go to school.",
+      intro: "You are in your second year of high school, still living with Mum and Dad and Grandma and Grandpa. Grandma has high blood pressure and pills three times a day, which she often forgets. Grandpa hurt his knee last year and needs an arm on the stairs. Mum and Dad come home from work and sit on the sofa for a while before they start to cook. You have homework, and it is time you lent a hand.",
       fact: {
         text: "Across eighteen countries and economies, 82% of parents said they sit down to the main meal with their fifteen-year-old every day or almost every day.",
         sources: [{ name: "OECD, PISA 2015, Students’ Well-Being" }],
       },
       slots: ["Mon eve", "Tue eve", "Wed eve", "Thu eve", "Fri eve", "Sat a.m.", "Sat p.m.", "Sun a.m.", "Sun p.m."],
-      acts: { mom: "Mum", dad: "Dad", study: "Homework", play: "Play" },
+      acts: { gran: "Grandma", gpa: "Grandpa", mom: "Mum", dad: "Dad", home: "Chores", study: "Homework", play: "Play" },
       people: {
+        gran: {
+          name: "Grandma",
+          far: "Gran has switched the radio off and sits on her bed, waiting for somebody to talk to.",
+          ask: ["“Come and thread this needle for me.”", "“What does it say on this box? The letters are too small.”", "Grandma slips two sweets into your pocket, the way she did when you were little.", "“Your father was up this late over his homework too.”"],
+          say: ["“You get on with your work,” she says. “Grandma is fine.”", "She said you have grown, and said it again.", "She tells everyone that you are the one who sorts her pills."],
+        },
+        gpa: {
+          name: "Grandpa",
+          far: "Grandpa makes his own way to the window, one hand on the wall.",
+          ask: ["“Come on, one game of chess.”", "Grandpa would like to sit in the sun downstairs. He looks at the steps.", "“My knee hurts. It’ll rain tomorrow.”", "Grandpa stops at your door, then walks on."],
+          say: ["Never mind going down, he says. There is sun at the window too.", "He has set out the chessboard and is waiting for you.", "He goes down the stairs with a hand on your shoulder. “Now you carry me,” he says."],
+        },
         mom: {
           name: "Mum",
           far: "Mum is in the kitchen and hears you shut your door.",
-          ask: ["“The soup is ready. Have it hot.”", "“Give me your uniform, I’ll wash it with the rest.”", "“It’s getting cold tomorrow. Your coat is on your chair.”", "Mum is holding a plate of sliced apple.", "“What did you have for lunch today?”"],
-          say: ["She warmed the food up a second time.", "She asked what you want to eat this weekend.", "She hums as she takes in your clothes on the balcony."],
+          ask: ["“The soup is ready. Have it hot.”", "Mum rubs her back. She has been on her feet all day.", "“It’s getting cold tomorrow. Your coat is on your chair.”", "“What did you have for lunch today?”"],
+          say: ["She warmed the food up a second time.", "She asked what you want to eat this weekend.", "She sat and watched you do the dishes. First time in her life, she said."],
         },
         dad: {
           name: "Dad",
-          far: "Dad is watching television with the sound turned low.",
-          ask: ["“Come on, one game of chess.”", "Dad is fixing the chain on your bike.", "“Have you got enough money?”", "Dad stops at your door, then walks on."],
-          say: ["“Don’t stay up late,” he said.", "He polished your bike.", "He told you about when he was seventeen."],
+          far: "Dad is watching television with the sound turned low. He is already asleep.",
+          ask: ["Dad is fixing the chain on your bike, squinting to see it.", "“Have you got enough money?”", "“Give me a hand. I can’t lift this water bottle on my own.”", "Dad stops at the top of the stairs to catch his breath."],
+          say: ["“Don’t stay up late,” he said.", "He polished your bike.", "He started to tell you about when he was seventeen, and halfway through he laughed."],
         },
       },
       me: {
@@ -30,98 +128,259 @@
         say: ["You fell asleep on the desk, with a crease across your cheek.", "You draw little people in the margin.", "You take the stairs three at a time."],
       },
       meters: {
+        pill: {
+          name: "Pills Grandma forgot",
+          ask: ["Grandma’s pills are still in the box.", "“Have I taken them or not?”", "Grandma has not touched this morning’s pills."],
+          unit: "meals",
+          end: {
+            title: "Grandma Felt Dizzy",
+            text: "Grandma swayed in the kitchen and caught hold of the table. Dad carried her to hospital, and she will be home in two days. You sorted the pill box again and put big letters on it.",
+          },
+        },
+        home: {
+          name: "Chores piled up",
+          ask: ["Five people’s dishes are soaking in the sink.", "The washing is done, and nobody has hung it up.", "The rubbish bag is full and leaning by the door."],
+          unit: "jobs",
+          end: {
+            title: "The Washing Machine at Midnight",
+            text: "It was midnight and the washing machine was still going. Mum sat on a stool waiting for it to stop, and fell asleep. From the next day on, hanging up the washing was your job.",
+          },
+        },
         work: {
           name: "Homework owed",
-          unit: "pieces",
           ask: ["Two long maths problems still to go.", "The vocabulary list is half copied.", "The essay has a title and nothing else."],
+          unit: "jobs",
           end: { title: "The Teacher Rang", text: "Mum answered. She said she understood, and then she warmed you a glass of milk." },
         },
       },
-      net: [{ say: "Mum filled Dad’s tea. He did not look up, but he said thank you." }, { say: "Dad did the dishes, and Mum sat through a whole episode." }],
-      guest: { come: "Someone pushes the front door open and walks in, sees your maths paper, and his eyes light up.", bye: "“This one is beautiful. Take your time with it.”" },
-      weeks: [{ title: "An Ordinary Week", text: "Mid-terms are over. Leave everything alone and this week will still go by just fine.", events: [{ note: "Wednesday evening: the boy who sits behind you wants you for basketball. Dad has bought the fish you like." }, { name: "Mum’s birthday", note: "On the calendar, there is a very small circle round Sunday.", opts: [{ label: "Ask what she would like" }, { label: "Get a cake in secret" }] }] }],
-      done: { title: "The Light Is On", text: "The kitchen light is on, and there is soup left in the pot for you." },
-      badges: [{ name: "A Very Small Circle", text: "You noticed the day on the calendar" }, { name: "One Game of Chess", text: "You sat with Dad for a while" }, { name: "All Done", text: "Not one piece of homework owed" }],
-      variants: [
-        { set: {
-          intro: "You are in your second year of high school and live with your parents and your gran. Your little brother is away at training camp, so this week there are four of you. Someone cooks, someone does the washing, and more than one person wakes you in the morning. All you have to do is go to school.",
-          acts: { gran: "Gran" },
-          people: { gran: { name: "Gran", far: "Gran has switched the radio off and sits on her bed, waiting for somebody to talk to.",
-            ask: ["“Come and thread this needle for me.”", "Gran slips two sweets into your pocket.", "“Your father was up this late over his homework too.”", "Gran is holding dinner until you are back."],
-            say: ["She said you have grown, and said it again.", "She kept the biggest orange for you.", "She taught you to fold dumplings. Yours will not stand up."] } },
-          net: [{ say: "Mum cut Gran’s nails, and the two of them talked about when you were small." }, { say: "Gran gave Dad a third bowl of soup. He said he was full, and finished it." }],
-        } },
-        { set: {
-          intro: "You are in your second year of high school and live with your mum. Dad works on a building site in another city and comes home once a month. Your little brother is away at training camp, so this week there are only the two of you. Someone cooks, and someone wakes you in the morning. All you have to do is go to school.",
-          weeks: [{ events: [{ note: "Wednesday evening: the boy who sits behind you wants you for basketball. Mum worked late and has bought the fish you like." }, { opts: [{ label: "Ask what she would like" }, { label: "Ring Dad and plan it with him" }] }] }],
-          done: { title: "The Light Is On", text: "The kitchen light is on. There are two bowls of soup in the pot, and one is yours." },
-          badges: { 1: { name: "Two Pairs of Chopsticks", text: "You sat through a whole meal with Mum" } },
-        } },
-        { set: {
-          intro: "You are in your second year of high school and live with your grandparents. Your parents work in another city and come home for New Year. Your little brother is away at training camp, so this week there are three of you. Someone cooks, someone does the washing, someone wakes you in the morning. All you have to do is go to school.",
-          acts: { gran: "Gran", gpa: "Grandpa" },
-          people: {
-            gran: { name: "Gran", far: "Gran covered the dishes and went to bed first.",
-              ask: ["“The soup is ready. Have it hot.”", "“Come and thread this needle for me.”", "“Your mum rang. She asked if you are warm enough.”", "Gran slips two sweets into your pocket."],
-              say: ["She warmed the food up a second time.", "She kept the biggest orange for you.", "She showed you photos of your mum as a girl."] },
-            gpa: { name: "Grandpa", far: "Grandpa is listening to an opera with the sound turned low.",
-              ask: ["“Come on, one game of chess.”", "Grandpa is fixing the chain on your bike.", "“Have you got enough money?”", "Grandpa stops at your door, then walks on."],
-              say: ["“Don’t stay up late,” he said.", "He polished your bike.", "He told you about when he was seventeen."] },
-          },
-          me: { lost: "You overslept, and Gran rang the school for you" },
-          meters: { work: { end: { title: "The Teacher Rang", text: "Gran answered. She said she understood, and then she warmed you a glass of milk." } } },
-          net: [{ say: "Gran filled Grandpa’s tea. He did not look up, but he said thank you." }, { say: "Grandpa did the dishes, and Gran sat through a whole opera." }],
-          weeks: [{ events: [{ note: "Wednesday evening: the boy who sits behind you wants you for basketball. Grandpa has bought the fish you like." }, { name: "Gran’s birthday", opts: [{ label: "Ask what she would like" }, { label: "Ring Mum and Dad and sing together" }] }] }],
-          badges: { 1: { name: "One Game of Chess", text: "You sat with Grandpa for a while" } },
-        } },
+      net: [
+        { say: "Mum filled Dad’s tea. He did not look up, but he said thank you." },
+        { say: "Grandma puts a hot towel on Grandpa’s knee, and scolds him while she does it." },
+        { say: "Dad did the dishes, and Mum sat through a whole episode." },
+      ],
+      guest: {
+        come: "Someone pushes the front door open and walks in, sees your maths paper, and his eyes light up.",
+        bye: "“This one is beautiful. Take your time with it.”",
+      },
+      weeks: [
+        {
+          title: "After the Mid-terms",
+          text: "There is a sheet of paper on the fridge, saying which pills Grandma takes on which day. It is in Mum’s writing. One box is empty.",
+          events: [
+            { note: "Wednesday evening: the classmate behind you wants you for basketball. Grandpa’s knee needs a new dressing today." },
+            {
+              name: "Mum’s birthday",
+              note: "There is a very small circle around Sunday on the calendar. She drew it herself and told nobody.",
+              opts: [{ label: "You will cook that day" }, { label: "Get a cake in secret" }],
+            },
+          ],
+        },
+      ],
+      done: {
+        title: "The Light Is On",
+        text: "You come home from evening study. The hallway light is on and there is soup in the pot. You finish the soup and leave the light on for Dad, who is not back yet.",
+      },
+      badges: [
+        { name: "A Very Small Circle", text: "You noticed the day on the calendar" },
+        { name: "One Game of Chess", text: "You took Grandpa to have his knee dressed, and played a game when you got back" },
+        { name: "Big Letters on the Box", text: "Grandma did not miss a single pill" },
       ],
     },
     solo: {
-      life: { recall: [{ text: "On moving day, Dad slipped the old chess set into your box." }, { text: "Mum circles days on the calendar. You have brought the habit with you." }] },
+      life: {
+        recall: [
+          { text: "On the day you moved out, Grandpa slipped his chess set into your suitcase." },
+          { text: "Mum circles days on the calendar. You have brought the habit with you." },
+        ],
+      },
       title: "Moving Out",
       who: "You are twenty-four",
-      intro: "You share a two-bedroom flat with your old classmate, the one who sat behind you in high school. He goes to an office; you work from home. Nobody wakes you, and nobody tells you to eat. Work, meals, exercise and sleep are all yours to arrange.",
-      fact: { text: "In 2024, young people in the EU left their parents’ home at 26.2 on average. Finland was earliest, at 21.4, and Croatia latest, at 31.3.", sources: [{ name: "Eurostat, 2025" }] },
+      intro: "You share a two-room flat with a flatmate you have only just met. You have agreed to take turns with the rubbish. Your {mate:boyfriend|girlfriend|} works across town, rings every day, and comes at weekends. Nobody wakes you up, and nobody tells you to eat. Work, meals, washing, sleep: for the first time it is all yours to arrange.",
+      fact: {
+        text: "In 2024, young people in the EU left their parents’ home at 26.2 on average. Finland was earliest, at 21.4, and Croatia latest, at 31.3.",
+        sources: [{ name: "Eurostat, 2025" }],
+      },
       slots: ["Mon p.m.", "Tue p.m.", "Wed p.m.", "Thu p.m.", "Fri p.m.", "Sat a.m.", "Sat p.m.", "Sun a.m.", "Sun p.m."],
-      acts: { work: "Work", cook: "Cook", self: "Exercise", rest: "Sleep", pal: "Classmate", mom: "Mum" },
+      acts: {
+        work: "Work",
+        cook: "Cook",
+        home: "Chores",
+        call: "Answer",
+        self: "Exercise",
+        rest: "Sleep",
+        pal: "Flatmate",
+        ta: "{mate:Boyfriend|Girlfriend|}",
+        mom: "Mum",
+      },
       people: {
+        pal: {
+          name: "Flatmate",
+          far: "Your flatmate comes in with headphones on and goes straight to {flat:his|her|} room.",
+          ask: ["“There’s a new noodle place downstairs.”", "“Who opened a tin with my screwdriver?”", "Your flatmate is holding a pot of mint that will not live.", "“Dishes. Rock, paper, scissors.”", "“You haven’t seen this one? Sit down. From the beginning.”"],
+          say: ["{flat:He|She|} left a note on the fridge, signed “Flatmate”.", "{flat:He|She|} put in too many noodles and brought you half a bowl.", "{flat:He|She|} knocks on your door and never waits for an answer."],
+        },
+        ta: {
+          name: "{mate:Boyfriend|Girlfriend|}",
+          far: "Your {mate:boyfriend|girlfriend|} has to work late this week. Another day, then.",
+          ask: ["“I was passing. I brought you something hot.”", "{mate:He|She|} is at the door with rain in {mate:his|her|} hair.", "“A whole flat, and one pillow?”", "{mate:He|She|} opens your fridge and laughs for a long time."],
+          say: ["A message from {mate:him|her|}: “Are you asleep?”", "{mate:He|She|} kept you company on the phone through a whole bowl of noodles.", "{mate:He|She|} left an umbrella at your place. It can stay there for now, {mate:he|she|} says."],
+        },
         mom: {
           name: "Mum",
           far: "Mum picks up her phone, looks at the clock, and puts it down.",
           ask: ["Mum is here with a bag of dumplings.", "“When did you last air this quilt?”", "Mum opens your fridge and says nothing.", "“You’ve lost weight.”"],
           say: ["“Nothing, just asking,” she said.", "She sent you a box of apples.", "She says all is well at home, get on with your things."],
         },
-        pal: {
-          name: "Your old classmate",
-          far: "He comes in with his headphones on and goes straight to his room.",
-          ask: ["“There’s a new noodle place downstairs.”", "“Who opened a tin with my screwdriver?”", "“Come down for a walk. You sit too much.”", "He is holding a pot of mint that will not grow.", "“Dishes. Rock, paper, scissors.”"],
-          say: ["He left a note on the fridge, signed “Your flatmate”.", "He made too many noodles and brought you half a bowl.", "He knocks and never waits for an answer."],
-        },
       },
-      me: { lost: "You slept all day and woke in the dark", say: ["The takeaway boxes are three high.", "You ate the whole meal looking at a screen.", "You woke before the alarm."] },
+      me: {
+        lost: "You slept all day and woke in the dark",
+        say: ["The takeaway boxes are three high.", "You ate the whole meal looking at a screen.", "You woke before the alarm."],
+      },
       meters: {
         job: {
-          name: "Work not handed in",
-          unit: "jobs",
+          name: "Work owed",
           ask: ["“Can we have the plan today?”", "One more message marked in red.", "The meeting is over, and there are two more things to do.", "“It’s only a small change.”"],
-          end: { title: "Your Team Lead Rang", text: "He said the others would take the work for now. You said all right, hung up, closed the laptop, and slept for twelve hours." },
+          unit: "jobs",
+          end: {
+            title: "Your Team Lead Rang",
+            text: "The team leader says the work will go to someone else for now. You say all right. You hang up, close the laptop, and sleep for twelve hours.",
+          },
         },
         meal: {
           name: "Makeshift meals",
-          unit: "meals",
           ask: ["Your stomach rumbles.", "One pack of instant noodles left.", "The greens have gone yellow in the bag.", "You have opened the takeaway app again."],
+          unit: "meals",
           end: {
             title: "A Night of Stomach Pain",
-            text: "You crouched on the floor and could not straighten up. Your classmate carried you downstairs on his back. Mum came on the first bus, with a pot of rice porridge.",
+            text: "You were crouching on the floor, in too much pain to stand up. You took a taxi to hospital on your own. Mum came on the first train, with a pot of porridge.",
+          },
+        },
+        home: {
+          name: "Chores piled up",
+          ask: ["The clothes in the machine were washed the day before yesterday.", "A bulb has gone. You showered in the dark.", "The water and electricity bill is stuck to the door."],
+          unit: "jobs",
+          end: {
+            title: "No Water, No Light",
+            text: "The bill had been lying there for two weeks, and the water and the power went off together. By the light of your phone you tidied the whole place until morning.",
+          },
+        },
+        missed: {
+          name: "Calls you missed",
+          ask: ["Mum is on the phone, asking if your quilt is thick enough.", "The phone is ringing. It is {mate:him|her|}.", "The phone has rung six times.", "“It’s nothing. I just wanted to hear your voice.”"],
+          unit: "calls",
+          end: {
+            title: "Someone at the Door",
+            text: "You had not picked up for days. Early on Saturday there was a knock, and Mum stood at the door, out of breath from running. “You’re all right,” she said. “You’re all right.”",
           },
         },
       },
-      help: { label: "Ask your classmate to cook, and wash up yourself" },
-      net: [{ say: "After Mum left, you found the fridge full." }, { say: "After work, your classmate took you downstairs for two laps of the block." }],
-      guest: { come: "Someone pushes the front door open and walks in, shakes the rain from his sleeves, and asks where your family is.", bye: "“When you have time, write home.”" },
-      weeks: [{ title: "The Key", text: "The landlord gives each of you a key. Your classmate grabbed the sunny room and promised to take out the rubbish for a year.", events: [{ note: "Thursday afternoon: your team lead asks if you can stay on for a while tonight." }, { name: "Mum asks", note: "“Are you getting used to it there?”", opts: [{ label: "Say it’s fine" }, { label: "Say you miss home a little" }] }, { note: "Saturday morning: your classmate wants to climb a hill. You want to sleep until noon." }] }],
+      help: { label: "Ask your flatmate to cook, and do the dishes yourself" },
+      net: [
+        { say: "After Mum left, you found the fridge full." },
+        { say: "Your flatmate came home from work and dragged you out for two laps around the estate." },
+        { say: "{mate:He|She|} read you something over the phone, and you fell asleep listening." },
+      ],
+      guest: {
+        come: "Someone pushes the front door open and walks in, shakes the rain from his sleeves, and asks where your family is.",
+        bye: "“When you have time, write home.”",
+      },
+      weeks: [
+        {
+          title: "The Key",
+          text: "The landlord gave you a key each. Your flatmate grabbed the room facing south and promised to take the rubbish out for a year.",
+          events: [
+            { note: "Thursday afternoon: your team lead asks if you can stay on for a while tonight." },
+            {
+              name: "Mum asks",
+              note: "“Are you getting used to it there?”",
+              opts: [{ label: "Say it’s fine" }, { label: "Say you miss home a little" }],
+            },
+            {
+              note: "Saturday morning: your flatmate and some friends are going up a hill and ask if you are coming. You would also like to sleep until noon.",
+            },
+          ],
+        },
+        {
+          title: "Thirty-Eight and a Half",
+          text: "Your throat begins to hurt. The kettle is empty, and there is nothing in the medicine box but a roll of gauze.",
+          events: [
+            {
+              name: "Ill",
+              note: "In the night your temperature is 38.5°C. You want water and cannot get up.",
+              opts: [{ label: "Knock on your flatmate’s wall" }, { label: "Ring Mum" }, { label: "Hold out until morning" }],
+            },
+            {
+              note: "Saturday afternoon: your {mate:boyfriend|girlfriend|} is on the way with food to cook. Three days of dishes are still in the sink.",
+              opts: [{ label: "Open the door and do it together" }, { label: "Say another day, and tidy up first" }],
+            },
+          ],
+        },
+      ],
       done: { title: "One Dish, One Soup", text: "You cooked a dish and a soup and sent a photo home. Mum sent back three thumbs up." },
-      badges: [{ name: "Made It Yourself", text: "A week without a makeshift meal" }, { name: "A Little Homesick", text: "You told Mum the truth" }, { name: "Before the Alarm", text: "You looked after yourself well" }],
+      badges: [
+        { name: "Made It Yourself", text: "Two weeks, and never a makeshift meal" },
+        { name: "A Little Homesick", text: "You told Mum the truth" },
+        { name: "You Said So", text: "On the night you were ill, you did not hold out alone" },
+      ],
+      variants: [
+        {
+          set: {
+            intro: "You rent a small flat facing south and live there alone. Your {mate:boyfriend|girlfriend|} works across town, rings every day, and comes at weekends. Nobody wakes you up, and nobody tells you to eat. Work, meals, washing, sleep: for the first time it is all yours to arrange.",
+            help: { label: "Have the noodle shop downstairs bring meals for two days" },
+            net: [
+              { say: "After Mum left, you found the fridge full." },
+              { say: "{mate:He|She|} read you something over the phone, and you fell asleep listening." },
+            ],
+            weeks: [
+              {
+                text: "The landlord gave you two keys. One you carry. You thought about the other, and posted it to Mum.",
+                events: {
+                  2: {
+                    note: "Saturday morning: a fine day, and there are hills at the end of the metro line. You would also like to sleep until noon.",
+                  },
+                },
+              },
+              {
+                events: [
+                  {
+                    opts: [
+                      { label: "Ring Mum" },
+                      { label: "Message the owner of the noodle shop downstairs for something hot" },
+                      { label: "Hold out until morning" },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        },
+        {
+          set: {
+            intro: "You share a two-room flat with a flatmate you have only just met. You have agreed to take turns with the rubbish. Nobody wakes you up, and nobody tells you to eat. Work, meals, washing, sleep: for the first time it is all yours to arrange.",
+            meters: { missed: { ask: { 1: "The phone is ringing. It is a number from your home town." } } },
+            net: [
+              { say: "After Mum left, you found the fridge full." },
+              { say: "Your flatmate came home from work and dragged you out for two laps around the estate." },
+            ],
+            weeks: {
+              1: {
+                events: {
+                  1: {
+                    note: "Saturday afternoon: the fever is gone and the sky has cleared. There are still unopened boxes by the door.",
+                    opts: [{ label: "Go down and sit in the sun" }, { label: "Unpack the boxes" }],
+                  },
+                },
+              },
+            },
+          },
+        },
+        {
+          set: {
+            intro: "You rent a small flat facing south and live there alone. Nobody wakes you up, and nobody tells you to eat. Work, meals, washing, sleep: for the first time it is all yours to arrange.",
+            net: [{ say: "After Mum left, you found the fridge full." }],
+          },
+        },
+      ],
     },
     pair: {
       life: {
@@ -232,32 +491,39 @@
     },
     ward: {
       life: {
-        recall: [{ text: "That game of chess from when you were seventeen is not over, says Dad. The box is beside his pillow." }, { text: "You once told Mum you were homesick. This time she is the one who has come to stay with you." }, { text: "You were ill on your own once, and you rang somebody. You know now that it is not so hard to ask." }],
+        recall: [
+          { text: "At seventeen you took Grandpa to have his knee dressed. This time it is {op:Dad|Mum}." },
+          { text: "You once told Mum you missed home. This time, home has come to stay with you." },
+          { text: "You were ill once, and you asked for help. You know now that it is not so hard to ask." },
+        ],
       },
-      title: "Dad’s Operation",
+      title: "{op:Dad|Mum}’s Operation",
       who: "You are thirty",
-      intro: "Dad suddenly needed an operation. After some days in hospital he has been sent home to rest, and home is your place for now. Mum came too. Your brother’s baby is a month old, and he cannot get away. You have a job and errands at the hospital. Luckily your {mate:boyfriend|girlfriend|old classmate} lends a hand.",
-      fact: { text: "In the United States 63 million people look after a family member, and six in ten of them have a job as well.", sources: [{ name: "AARP, 2025" }] },
+      intro: "{op:Dad|Mum} was rushed into the operating theatre. After a few days in hospital the doctor sent {op:him|her} home to recover. For now {op:he|she} is staying with you, and {op:Mum|Dad} has come too. The two of them can just about look after themselves, but not at night, and not when it comes to walking. You have a job, and the hospital to run to. Luckily your {mate:husband|wife|} is there to lend a hand.",
+      fact: {
+        text: "In the United States 63 million people look after a family member, and six in ten of them have a job as well.",
+        sources: [{ name: "AARP, 2025" }],
+      },
       slots: ["Mon p.m.", "Tue p.m.", "Wed p.m.", "Thu p.m.", "Fri p.m.", "Sat a.m.", "Sat p.m.", "Sun a.m.", "Sun p.m."],
-      acts: { dad: "Dad", mom: "Mum", ta: "{mate:Boyfriend|Girlfriend|Classmate}", run: "Errands", work: "Work", rest: "Rest" },
+      acts: { sick: "{op:Dad|Mum}", kin: "{op:Mum|Dad}", ta: "{mate:Husband|Wife|}", run: "Errands", work: "Work", rest: "Rest" },
       people: {
-        dad: {
-          name: "Dad",
-          far: "Dad faces the wall and says he is asleep.",
-          ask: ["“I can get up by myself.” He does not get up.", "“Go to work. Don’t mind me.”", "Dad would like a shave.", "“What did the doctor really say?”", "Dad is looking at you as if he had something to say."],
-          say: ["“How much did it cost? Don’t hide it from me.”", "He finished a whole bowl of porridge.", "He walked to the window by himself and looked back at you."],
+        sick: {
+          name: "{op:Dad|Mum}",
+          far: "{op:Dad|Mum} faces the wall and says {op:he|she} is asleep.",
+          ask: ["“I can get up on my own.” {op:He|She} does not get up.", "“Go to work. Don’t mind me.”", "{op:Dad would like a shave.|Mum would like her hair combed.}", "“What did the doctor really say?”", "{op:Dad|Mum} is looking at you, as if there is something to say."],
+          say: ["“How much did it cost?” {op:he|she} says. “Don’t hide it from me.”", "{op:He|She} finished a whole bowl of porridge.", "{op:He|She} walked to the window alone, and looked back at you."],
         },
-        mom: {
-          name: "Mum",
-          far: "Mum is in the kitchen with the tap running.",
-          ask: ["Mum has checked the pill box three times.", "“He didn’t sleep again last night.”", "Mum ate her bowl of rice standing up.", "“I can’t make out this form. You look.”"],
-          say: ["“I’m fine. See to your dad.”", "She dozed off on the sofa.", "At last she sat down to a hot meal."],
+        kin: {
+          name: "{op:Mum|Dad}",
+          far: "{op:Mum|Dad} is in the kitchen, and the tap has been running for a long time.",
+          ask: ["{op:Mum|Dad} reads the pill box for the third time.", "“{op:He|She} didn’t sleep again last night.”", "{op:Mum|Dad} ate a whole bowl of rice standing up.", "“I can’t make out this form. You look.”"],
+          say: ["“I’m fine,” {op:she|he} says. “You see to your {op:dad|mum}.”", "{op:She|He} dozed off on the sofa.", "{op:She|He} sat down at last and had a hot meal."],
         },
         ta: {
-          name: "Your {mate:boyfriend|girlfriend|old classmate}",
-          far: "{mate:He|She|He} went to stay with a friend for two days, to leave the family to itself.",
-          ask: ["“I took half a day off. You go and sleep.”", "“Have you eaten today?”", "{mate:He|She|He} puts a hot coffee down beside you.", "“What does your dad like to eat?”"],
-          say: ["{mate:He|She|He} wrote: “Tell me when you’re done.”", "{mate:He|She|He} plugged in your phone for you.", "{mate:He|She|He} and Mum sorted the papers into three piles."],
+          name: "{mate:Husband|Wife|}",
+          far: "Your {mate:husband|wife|} works late. The house is full, {mate:he|she|} says, and one more would only be in the way.",
+          ask: ["“I took half a day off. You go and sleep.”", "“Have you eaten today?”", "{mate:He|She|} puts a hot coffee by your hand.", "“What does your {op:dad|mum} like to eat?”"],
+          say: ["A message from {mate:him|her|}: “Tell me when you’re done.”", "{mate:He|She|} plugged your phone in for you.", "Together with {op:Mum|Dad}, {mate:he|she|} sorted the bills into three piles."],
         },
       },
       me: {
@@ -266,60 +532,151 @@
       },
       meters: {
         walk: {
-          name: "Walks he missed",
+          name: "Walks {op:he|she} missed",
+          ask: ["The doctor said two walks today.", "{op:Dad|Mum} holds the edge of the bed and waits for your hand.", "“All right, all right. Give me your arm.”"],
           unit: "walks",
-          ask: ["The doctor said two walks today.", "Dad holds the edge of the bed and waits for your hand.", "“All right, all right. Give me your arm.”"],
-          end: { title: "Back on the Ward", text: "He lay still for too long and ran a fever. The doctor wants him in for a few more days. “I’m sorry,” he said." },
+          end: {
+            title: "Back on the Ward",
+            text: "{op:He|She} had been lying down too long, and a fever came. The doctor wants {op:him|her} back in for a few days. “I’m sorry,” {op:he|she} says.",
+          },
         },
         form: {
           name: "Errands not run",
-          unit: "trips",
-          ask: ["The hospital rang. One more form to fill in.", "Only one day of pills left.", "The claim form needs one more stamp."],
-          end: { title: "A Day without Pills", text: "The pills ran out for a day, and he lay awake in pain all night. Your uncle drove over and took charge of the rest." },
+          ask: ["The hospital rang. One more form to fill in.", "Only one day of pills left.", "The claim needs one more stamp."],
+          unit: "walks",
+          end: {
+            title: "A Day without Pills",
+            text: "The medicine ran out for a day, and {op:he|she} lay awake all night in pain. Your uncle drove over and took charge of the rest.",
+          },
         },
         job: {
-          name: "Work not handed in",
-          unit: "jobs",
+          name: "Work owed",
           ask: ["“No hurry. Today, though.”", "A colleague sat in for you and took three pages of notes.", "They asked about your leave again."],
+          unit: "jobs",
           end: { title: "Unpaid Leave", text: "You asked for a long leave. Family comes first, said your manager. The pay stopped that day." },
         },
-        down: { name: "Exhausted in a row", unit: "weeks", end: { title: "Two Beds", text: "You collapsed at the hospital counter. This time, Dad sat by your bed." } },
+        down: {
+          name: "Exhausted in a row",
+          unit: "weeks",
+          end: { title: "Two Beds", text: "You went down in front of the hospital counter. This time it is {op:Dad|Mum} who sits by your bed." },
+        },
       },
       night_name: "Who stays up tonight",
-      nights: { me: { label: "I will" }, turns: { label: "Take turns with {mate:him|her|him}" }, mom: { label: "Mum will" } },
-      help: { label: "Ask your {mate:boyfriend|girlfriend|old classmate} to take Dad for a walk and run an errand" },
-      net: [{ say: "{mate:He|She|He} took Mum downstairs for a bowl of wonton soup." }, { say: "Mum cut Dad’s fingernails, one by one." }, { say: "Dad pulled the blanket up over you. He thought you were asleep." }],
-      guest: { come: "Someone pushes the front door open and walks in very quietly, and asks if the patient is asleep.", bye: "“Leave the lamp on. Morning comes by itself.”" },
-      weeks: [{ title: "Home from the Ward", text: "The nurse gave you a long list. It is all in your phone.", events: [{ note: "Thursday afternoon: Dad has his stitches out. The company meeting is at the same hour." }] }, { title: "Waiting for the Results", text: "The lab report is not out yet. Nobody brings it up.", events: [{ name: "He asks you", note: "“It’s bad, isn’t it? Tell me the truth.”", opts: [{ label: "Say he will be the first to know when it comes" }, { label: "Say it’s nothing, don’t worry" }] }, { note: "Saturday afternoon: it is your {mate:boyfriend|girlfriend|old classmate}’s birthday, and you are needed at home." }] }],
-      done: { title: "Nothing Marked", text: "Not one value on the report was marked. Dad folded it and put it in his shirt pocket." },
-      badges: [{ name: "Every Walk", text: "You walked every one of them with him" }, { name: "The Truth", text: "You did not hide it from him" }, { name: "Family", text: "{mate:He|She|He} stood with all of you" }, { name: "You Go and Sleep", text: "You asked for a hand" }],
-      variants: [{ set: { intro: "Dad suddenly needed an operation. After some days in hospital he has been sent home to rest, and home is your place for now. Mum came too. Your brother’s baby is a month old, and he cannot get away. You have a job and errands at the hospital. Luckily your old classmate heard, and turned up with a quilt under his arm.", people: { ta: { far: "Your classmate texts from downstairs: he has left the things at the door.", ask: { 3: "“Does your dad still take back his moves at chess?”" }, say: { 1: "He mended the dripping tap and never mentioned it." } } }, help: { label: "Ask your old classmate to take Dad for a walk and run an errand" }, badges: { 2: { text: "Mum fills a bowl for him too" } } } }],
+      nights: { me: { label: "I will" }, turns: { label: "Take turns with {mate:him|her|}" }, kin: { label: "{op:Mum|Dad} stays up" } },
+      help: { label: "Ask your {mate:husband|wife|} to take {op:Dad|Mum} for a walk and do one hospital run" },
+      net: [
+        { say: "{mate:He|She|} took {op:Mum|Dad} downstairs for a bowl of dumpling soup." },
+        { say: "{op:Mum is cutting Dad’s nails, one at a time.|Dad is combing Mum’s hair, not very straight.}" },
+        { say: "{op:Dad|Mum} pulled the quilt over you, thinking you were asleep." },
+      ],
+      guest: {
+        come: "Someone pushes the front door open and walks in very quietly, and asks if the patient is asleep.",
+        bye: "“Leave the lamp on. Morning comes by itself.”",
+      },
+      weeks: [
+        {
+          title: "Home from Hospital",
+          text: "The nurse gave you a long list. It is all in your phone.",
+          events: [{ note: "Thursday afternoon: {op:Dad|Mum} has the stitches out. The meeting at work is at the same time." }],
+        },
+        {
+          title: "Waiting for the Results",
+          text: "The lab report is not out yet. Nobody brings it up.",
+          events: [
+            {
+              name: "{op:He|She} asks you",
+              note: "“It’s bad, isn’t it? Tell me the truth.”",
+              opts: [{ label: "Say {op:he|she} will be the first to know when the results are in" }, { label: "Say it’s nothing, don’t worry" }],
+            },
+            { note: "Saturday afternoon: your {mate:husband’s|wife’s|} birthday. And you can hardly leave the house." },
+          ],
+        },
+      ],
+      done: {
+        title: "Nothing Marked",
+        text: "There is not a single asterisk on the lab report. {op:Dad|Mum} folds it and puts it in {op:his|her} breast pocket.",
+      },
+      badges: [
+        { name: "Every Walk", text: "You walked every walk with {op:him|her}" },
+        { name: "The Truth", text: "You hid nothing from {op:him|her}" },
+        { name: "Family", text: "{mate:He|She|} stood with you" },
+        { name: "You Go and Sleep", text: "You asked for a hand" },
+      ],
+      variants: {
+        1: {
+          set: {
+            intro: "{op:Dad|Mum} was rushed into the operating theatre. After a few days in hospital the doctor sent {op:him|her} home to recover. For now {op:he|she} is staying with you, and {op:Mum|Dad} has come too. Grandma and Grandpa are eighty-three and eighty-five. There was nobody to look after them at home, so they have come along as well. They say they are here to help. You have a job, and the hospital to run to. Luckily your {mate:husband|wife|} is there to lend a hand.",
+            acts: { gran: "Grandma", gpa: "Grandpa" },
+            people: {
+              gran: {
+                name: "Grandma",
+                far: "Grandma sat on her bed all morning, afraid of being in the way.",
+                ask: ["“I’ll cook.” Grandma cannot find the salt.", "Grandma asks if your {op:dad|mum} is any better today. It is the fourth time.", "“I’m not thirsty, you’re busy.” Grandma’s cup is empty."],
+                say: ["“I’m nothing but trouble to you,” she says.", "She peeled you an orange and gave you the biggest piece.", "She sat all afternoon holding your {op:dad’s|mum’s} hand."],
+              },
+              gpa: {
+                name: "Grandpa",
+                far: "Grandpa wanted to go down. He stood at the door for a while and went back in.",
+                ask: ["“Which button is it, in this lift?”", "Grandpa has forgotten where he put his hearing aid.", "“Come on, one game of chess.” He has set one knight in the wrong place."],
+                say: ["He says little. He is afraid that asking would bother you.", "He polished your shoes, all four pairs.", "“I used to carry you,” he says. “Now you have to hold me up.”"],
+              },
+            },
+            meters: {
+              old: {
+                name: "Nobody saw to the old people",
+                ask: ["Nobody has sorted Grandma’s pills today.", "Grandpa needs the toilet and cannot get up from the chair.", "The two of them sit at the table, waiting for the meal."],
+                unit: "times",
+                end: {
+                  title: "Three Patients",
+                  text: "Grandma got up in the night and tripped in a hallway she did not know. Luckily nothing was broken. Your uncle came the next day and took the two of them home.",
+                },
+              },
+            },
+            net: [
+              { say: "{mate:He|She|} took {op:Mum|Dad} downstairs for a bowl of dumpling soup." },
+              { say: "{op:Mum is cutting Dad’s nails, one at a time.|Dad is combing Mum’s hair, not very straight.}" },
+              { say: "{op:Dad|Mum} pulled the quilt over you, thinking you were asleep." },
+              { say: "Grandma sits on the bed telling {op:Dad|Mum} about the time you had a fever as a child." },
+            ],
+          },
+        },
+      },
     },
     expecting: {
       life: {
-        recall: [{ text: "The year of Dad’s operation you told him the truth. This truth goes to Mum first, and only Mum." }, { text: "The year of Dad’s operation you asked for a hand. It will come in useful again." }, { text: "The year of Dad’s operation wore you out. Now he says on the phone: this time you lie down." }],
+        recall: [
+          { text: "In the year of the operation you promised they would be the first to know. This time too, your family is the first to hear." },
+          { text: "In the year of the operation you asked for a hand. It will be useful this time as well." },
+          { text: "In the year of the operation you wore yourself out and could not go on. This time you have a deal: whoever is tired says so." },
+        ],
       },
       title: "Two Lines",
       who: "You are thirty-two and pregnant",
-      intro: "It is the second year of your marriage, and you are two months pregnant. You cannot stand the smell of cooking. You are sick in the morning, sleepy in the afternoon, and still going to work. {mate:He|She|Your classmate} insists on doing the chores, and does them after a fashion.",
+      intro: "It is the second year of your marriage, and you are two months pregnant. You cannot stand the smell of cooking. You are sick in the morning, sleepy in the afternoon, and still going to work. When your parents heard, they moved in with all their bags. They already call themselves Grandma and Grandpa.",
       fact: {
         text: "About seven in ten pregnant women feel sick or vomit. The figure sums up studies of more than ninety thousand women in thirteen countries.",
         sources: [{ name: "Meta-analysis of nausea and vomiting in pregnancy, 2013" }],
       },
       slots: ["Mon p.m.", "Tue p.m.", "Wed p.m.", "Thu p.m.", "Fri p.m.", "Sat a.m.", "Sat p.m.", "Sun a.m.", "Sun p.m."],
-      acts: { ta: "{mate:Husband|Wife|Classmate}", mom: "Mum", cook: "Something to eat", home: "Chores", work: "Work", rest: "Rest" },
+      acts: { ta: "{mate:Husband|Wife|}", po: "Grandma", gong: "Grandpa", cook: "Something to eat", home: "Chores", work: "Work", rest: "Rest" },
       people: {
         ta: {
-          name: "Your {mate:husband|wife|old classmate}",
-          far: "{mate:He|She|Your classmate} stood on the balcony for a long time and came back in without a word.",
-          ask: ["“I changed the soap too. This one has no smell.”", "“Who do you think it will look like?”", "{mate:He|She|Your classmate} brought three kinds of sour plums for you to choose from.", "“Sit down, I’ll do it.” A lid hits the floor.", "{mate:He|She|Your classmate} is reading a book on pregnancy, with many corners folded down.", "“It says here it’s as big as a blueberry now.”"],
-          say: ["“Drink some hot water,” {mate:he|she|your classmate} said.", "{mate:He|She|Your classmate} has learned to make plain porridge without burning it.", "{mate:He|She|Your classmate} put an ear to your belly and heard something. It was your stomach."],
+          name: "{mate:Husband|Wife|}",
+          far: "Your {mate:husband|wife|} stood on the balcony for a long time and came in without a word.",
+          ask: ["“I changed the soap too. This one has no smell.”", "“Who do you think it will look like?”", "{mate:He|She|} has brought home three kinds of sour plums for you to choose from.", "“Sit down, I’ll do it.” A lid hits the floor.", "“It says here it’s as big as a blueberry now.”"],
+          say: ["“Drink plenty of hot water,” {mate:he|she|} says.", "{mate:He|She|} has learned to make plain porridge, the kind that does not burn.", "{mate:He|She|} put an ear to your belly and heard something. It was you, being hungry."],
         },
-        mom: {
-          name: "Mum",
-          far: "Mum rang, said two things, and hung up.",
-          ask: ["Mum has brought a jar of pickled radish.", "“Be careful these first three months.”", "“With you I was sick till the day you came.”", "Mum has found the jumper you wore as a baby."],
-          say: ["“You young people have your own ideas,” she said.", "She asked first, and only then sent the parcel.", "She has learned to knock."],
+        po: {
+          name: "Grandma",
+          far: "Grandma sits in the kitchen, listening for sounds from your room.",
+          ask: ["Grandma brings you a small dish of pickled radish.", "“Be careful these first three months.”", "“With you I was sick till the day you came.”", "Grandma has dug out the jumper you wore as a baby."],
+          say: ["“You young people have your own ideas,” she said.", "She adds one pinch of salt to each dish and lets you smell it first.", "She has learned to knock."],
+        },
+        gong: {
+          name: "Grandpa",
+          far: "Grandpa is downstairs alone, walking around the flower bed.",
+          ask: ["Grandpa is drawing plans for a cot. There are seven months to go.", "“I’ve thought of twelve names.”", "Grandpa threw his own cigarettes away."],
+          say: ["He did not know what to say, so he changed every light bulb in the house.", "He goes to three markets a day, looking for the plums you mean.", "He said hello to your belly, very quietly."],
         },
       },
       me: {
@@ -329,43 +686,155 @@
       meters: {
         meal: {
           name: "Meals you missed",
-          unit: "meals",
           ask: ["You have been sick, and your stomach is empty.", "Everything has a smell. Even water has one.", "The porridge went cold, and now you are hungry.", "All at once you want something icy."],
-          end: { title: "On a Drip", text: "You could not even keep water down. {mate:He|She|Your classmate} sat with you all night beside the drip. “You should have come sooner,” said the nurse." },
+          unit: "meals",
+          end: {
+            title: "On a Drip",
+            text: "You could not even keep water down. {mate:He|She|} sat with you in the hospital all night beside the drip. “You should have come sooner,” said the nurse.",
+          },
         },
         home: {
           name: "Chores piled up",
-          unit: "loads",
           ask: ["The kitchen smells, and you cannot go in.", "The rubbish bag is by the door. You hold your breath and go round it.", "You have changed your clothes again and again."],
+          unit: "jobs",
           end: {
             title: "The Stove at Midnight",
-            text: "The smell of grease kept you awake, so you got up and scrubbed the stove, a while of scrubbing, a while of being sick. The next day Mum came to stay for a few days.",
+            text: "The smell of grease kept you awake. In the middle of the night you got up to wipe the cooker hood, wiping a while and being sick a while. {mate:He|She|} woke up and took the cloth from you.",
           },
         },
         job: {
-          name: "Work not handed in",
-          unit: "jobs",
+          name: "Work owed",
           ask: ["“Can you travel next week?”", "You had to run out of the meeting twice.", "The subject line says “Second reminder”."],
+          unit: "jobs",
           end: { title: "No Bonus", text: "The project went to someone else. You sat downstairs for a while before you went up." },
-        },
-        down: {
-          name: "Exhausted in a row",
-          unit: "weeks",
-          end: { title: "Salty Noodles", text: "Your fever reached thirty-nine, and you took two weeks off. {mate:He|She|Your classmate} cooked you noodles, with too much salt. You ate them all." },
         },
       },
       night_name: "You wake in the night, feeling sick",
-      nights: { me: { label: "Get up quietly on your own" }, half: { label: "Wake {mate:him|her|your classmate} for a glass of water" } },
-      help: { label: "Ask Mum to come and cook two mild meals" },
-      net: [{ say: "Mum sent a bag of dried tangerine peel and taught {mate:him|her|your classmate} over the phone how to brew it." }, { say: "{mate:He|She|Your classmate} set your alarm half an hour later." }, { say: "{mate:He|She|Your classmate} sent Mum a photo of the scan, and Mum put it on her phone screen." }],
-      guest: { come: "Someone pushes the front door open and walks in with a lamp, and says that children like stories even before they are born.", bye: "“That is all for tonight. Tomorrow I shall go on.”" },
-      weeks: [{ title: "Not Yet", text: "Nobody knows but your mum. You agreed to say nothing until the third month is over. You smile to yourself in the lift.", events: [{ note: "Thursday afternoon: the first check-up, and {mate:he|she|your classmate} has taken the afternoon off. You have a presentation at the same time." }] }, { title: "If the Fridge So Much As Opens", text: "It is the worst week yet: the fridge door opens, and you have to run. At the weekend there is another scan. They say you may hear the heartbeat.", events: [{ name: "Not going to work", note: "You are sitting on the edge of the bed with one shoe on. {mate:He|She|Your classmate} is crouching there with the other, waiting.", opts: [{ label: "Talk it over with {mate:him|her|your classmate}" }, { label: "Take the day off and go back to sleep" }] }, { note: "Saturday afternoon: {mate:he|she|your classmate} wants to look at baby clothes. Mum says she is coming too." }] }],
+      nights: { me: { label: "Get up quietly on your own" }, half: { label: "Wake {mate:him|her|} for a glass of water" } },
+      help: { label: "Ask Grandma to cook something plain, twice" },
+      net: [
+        { say: "Grandma is teaching {mate:him|her|} to make porridge. By the third pot she has learned to use less salt herself." },
+        { say: "{mate:He|She|} set your alarm half an hour later." },
+        { say: "Grandpa walked Grandma around the park, and came back to report that the children’s slide is new." },
+      ],
+      guest: {
+        come: "Someone pushes the front door open and walks in with a lamp, and says that children like stories even before they are born.",
+        bye: "“That is all for tonight. Tomorrow I shall go on.”",
+      },
+      weeks: [
+        {
+          title: "Not Yet",
+          text: "Nobody outside the family has been told. You agreed to wait until three months. There is a check-up this week, and they say you may hear the heartbeat.",
+          events: [
+            { note: "Thursday afternoon: the first check-up, and {mate:he|she|} has taken time off. You also have a presentation that afternoon." },
+            {
+              name: "Not going to work",
+              note: "You are sitting on the edge of the bed with one shoe on. {mate:He|She|} is crouching there with the other, waiting.",
+              opts: [{ label: "Talk it over with {mate:him|her|}" }, { label: "Take the day off and go back to sleep" }],
+            },
+            { note: "Saturday afternoon: {mate:he|she|} wants to go and look at baby clothes. Grandma has made soup and is waiting for you." },
+          ],
+        },
+      ],
       done: {
         title: "A Black and White Picture",
         text: "It was dark in the scan room. You both heard the heartbeat, as fast as a little horse running. There is only a very small blur in the picture. You both looked at it all evening.",
       },
-      badges: [{ name: "Half a Bowl", text: "You never missed a meal" }, { name: "The First Check-up", text: "The two of you went together" }, { name: "Only Hungry", text: "{mate:He|She|Your classmate} listens to your belly every day" }],
-      variants: [{ set: { life: { recall: { 2: { text: "The year of Dad’s operation wore you out. This time, she says, speak up when you are tired." } } }, who: "You are thirty-two, and she is pregnant", intro: "It is the second year of your marriage, and she is two months pregnant. She cannot stand the smell of cooking. She is sick in the morning, sleepy in the afternoon, and still going to work. The home is yours for now.", acts: { cook: "Mild meals" }, people: { ta: { far: "She lies with her back to you. The light is still on.", ask: ["“Who is frying fish?” Her hand is over her mouth.", "“I want those sour plums we had as children.”", "She has undone one button of her trousers.", "“Will it look like you or like me?”", "“I cried on the train today.”", "She is hugging the bin and waves you away."], say: ["“You don’t understand,” she said.", "She got down half a bowl of plain porridge.", "She put your hand on her belly."] } }, me: { say: ["You sniffed your coat and went out to the stairs to change it.", "You are in the corner shop, looking for a biscuit you have never heard of.", "You slept soundly beside her."] }, meters: { meal: { name: "Meals she missed", ask: ["She has been sick, and her stomach is empty.", "“Is there anything with no smell?”", "The porridge went cold, and now she is hungry.", "All at once she wants something icy."], end: { text: "She could not even keep water down. You sat in the hospital all night beside the drip. “You should have come sooner,” said the nurse." } }, home: { ask: ["The kitchen smells, and she cannot go in.", "The rubbish has to go before she is up.", "She has changed her clothes again and again."], end: { title: "She Did It Herself", text: "When you came home, she was on her knees on the kitchen floor, wiping the stove. Neither of you spoke." } }, job: { ask: { 1: "You wanted to earn a little more, and took on too much." } }, down: { end: { title: "She Looked After You", text: "Your fever reached thirty-nine. She held her breath and cooked you a bowl of noodles." } } }, night_name: "She wakes in the night", nights: { me: { label: "Get up with her" }, half: { label: "Hand her some water and go back to sleep" } }, net: { 0: { say: "Mum sent her a bag of dried tangerine peel, with a note on how to brew it." }, 1: { say: "She set your alarm half an hour later." }, 2: { say: "She sent Mum a photo of the scan, and Mum put it on her phone screen." } }, weeks: { 0: { events: { 0: { note: "Thursday afternoon: her first check-up. You have a presentation the same afternoon." } } }, 1: { text: "It is her worst week yet: the fridge door opens, and she has to run. At the weekend there is another scan. They say you may hear the heartbeat.", events: { 0: { name: "She does not want to go to work", note: "She is sitting on the edge of the bed with one shoe on.", opts: { 0: { label: "Think it through with her" }, 1: { label: "Ring in for her, and stay home too" } } }, 1: { note: "Saturday afternoon: she wants to look at baby clothes. Mum says she is coming too." } } } }, badges: { 0: { text: "She never missed a meal" }, 1: { text: "You were there, in the corridor" }, 2: { name: "Right Here", text: "She put your hand on her belly" } } } }, { set: { life: { recall: { 2: { text: "The year of Dad’s operation wore you out. Now he says on the phone: this time you lie down. I’ve sent you your mother." } } }, intro: "You thought about it for a long time and decided to have this baby on your own. You are two months along. You cannot stand the smell of cooking. You are sick in the morning, sleepy in the afternoon, and still going to work. Mum has moved in, and your old classmate comes by after work. Neither of them lets you into the kitchen. Dinner is often burnt.", people: { ta: { far: "Your classmate asked if you needed anything. You did not answer.", ask: { 0: "“No aftershave today, don’t worry.” He never wears any.", 1: "“So am I an uncle, or what?”", 4: "He is reading a book on pregnancy and has gone quite red." }, say: { 2: "He told your belly a joke and laughed first." } }, mom: { far: "Mum sits in the kitchen, listening for you.", ask: { 0: "Mum brings you a little dish of pickled radish." }, say: ["“You know your own mind,” she said.", "She adds one pinch of salt to each dish and lets you smell it first.", "She has learned to knock."] } }, meters: { meal: { end: { text: "You could not even keep water down. Mum sat with you all night beside the drip. “You should have come sooner,” said the nurse." } }, home: { end: { text: "The smell of grease kept you awake, so you got up and scrubbed the stove, a while of scrubbing, a while of being sick. Mum stood in the doorway, and took the cloth from you." } }, down: { end: { text: "Your fever reached thirty-nine, and you took two weeks off. Mum sat with you and cooked you noodles, with too much salt. You ate them all." } } }, nights: { half: { label: "Wake Mum for a glass of water" } }, help: { label: "Ask Mum to cook two mild meals just for you" }, net: { 0: { say: "Mum packed your classmate a box of dumplings and told him to mind the road." }, 1: { say: "Your classmate talked your morning meeting back to ten o’clock." }, 2: { say: "Your classmate taught Mum to call a taxi on her phone. The next day she went to three markets." } }, weeks: { 0: { text: "Nobody knows but Mum and your classmate. You mean to say nothing until the third month is over. You smile to yourself in the lift." }, 1: { events: { 0: { note: "You are sitting on the edge of the bed with one shoe on. Mum is crouching there with the other, waiting.", opts: { 0: { label: "Talk it over with Mum" } } }, 1: { note: "Saturday afternoon: your classmate wants to take you to look at baby clothes. Mum has made soup and is waiting for you." } } } }, done: { text: "It was dark in the scan room. Mum held your hand. You both heard the heartbeat, as fast as a little horse running. There is only a very small blur in the picture. You both looked at it all evening." }, badges: { 1: { text: "Your classmate went with you" }, 2: { name: "A Joke", text: "Someone comes to cheer up your belly every day" } } } }],
+      badges: [
+        { name: "Half a Bowl", text: "You managed nearly every meal" },
+        { name: "The First Check-up", text: "The two of you went together" },
+        { name: "Only Hungry", text: "{mate:He|She|} comes to listen to your belly every day" },
+      ],
+      variants: [
+        {
+          set: {
+            who: "You are thirty-two, and she is pregnant",
+            intro: "It is the second year of your marriage, and she is two months pregnant. She cannot stand the smell of cooking. She is sick in the morning, sleepy in the afternoon, and still going to work. The home is yours for now. Her parents have moved in with all their bags. They already call themselves Grandma and Grandpa.",
+            acts: { cook: "Mild meals" },
+            people: {
+              ta: {
+                far: "She lies with her back to you. The light is still on.",
+                ask: ["“Who is frying fish?” Her hand is over her mouth.", "“I want those sour plums we had as children.”", "She has undone one button of her trousers.", "“Will it look like you or like me?”", "She is hugging the bin and waves you away."],
+                say: ["“You don’t understand,” she said.", "She got down half a bowl of plain porridge.", "She put your hand on her belly."],
+              },
+              po: {
+                far: "Grandma sits in the kitchen, listening for sounds from her daughter’s room.",
+                ask: {
+                  2: "“When I was carrying her, I was sick until the day she was born.”",
+                  3: "Grandma has dug out the jumper her daughter wore as a baby.",
+                },
+                say: { 1: "She adds one pinch of salt to each dish and lets her daughter smell it first." },
+              },
+              gong: {
+                say: {
+                  1: "He goes to three markets a day, looking for the plums his daughter means.",
+                  2: "He said hello to his daughter’s belly, very quietly.",
+                },
+              },
+            },
+            me: {
+              say: ["You sniffed your coat and went out to the stairs to change it.", "You are in the corner shop, looking for a biscuit you have never heard of.", "You slept soundly beside her."],
+            },
+            meters: {
+              meal: {
+                name: "Meals she missed",
+                ask: ["She has been sick, and her stomach is empty.", "“Is there anything with no smell?”", "The porridge went cold, and now she is hungry.", "All at once she wants something icy."],
+                end: {
+                  text: "She could not even keep water down. You sat in the hospital all night beside the drip. “You should have come sooner,” said the nurse.",
+                },
+              },
+              home: {
+                ask: ["The kitchen smells, and she cannot go in.", "The rubbish has to go before she is up.", "She has changed her clothes again and again."],
+                end: {
+                  title: "She Did It Herself",
+                  text: "When you came home, she was on her knees on the kitchen floor, wiping the stove. Neither of you spoke.",
+                },
+              },
+              job: { ask: { 1: "You wanted to earn a little more, and took on too much." } },
+            },
+            night_name: "She wakes in the night",
+            nights: { me: { label: "Get up with her" }, half: { label: "Hand her some water and go back to sleep" } },
+            net: { 1: { say: "She set your alarm half an hour later." } },
+            weeks: [
+              {
+                events: [
+                  { note: "Thursday afternoon: her first check-up. You have a presentation the same afternoon." },
+                  {
+                    name: "She does not want to go to work",
+                    note: "She is sitting on the edge of the bed with one shoe on.",
+                    opts: [{ label: "Think it through with her" }, { label: "Ring in for her, and stay home too" }],
+                  },
+                  { note: "Saturday afternoon: she wants to go and look at baby clothes. Grandma has made soup and is waiting for you both." },
+                ],
+              },
+            ],
+            badges: [
+              { text: "She managed nearly every meal" },
+              { text: "You were there, in the corridor" },
+              { name: "Right Here", text: "She put your hand on her belly" },
+            ],
+          },
+        },
+        {
+          set: {
+            intro: "It is the second year of your marriage, and you are two months pregnant. You cannot stand the smell of cooking. You are sick in the morning, sleepy in the afternoon, and still going to work. At home {mate:he|she|} rushes to do everything, and does it none too well.",
+            help: { label: "Ask {mate:him|her|} to take half a day off and cook something plain, twice" },
+            net: [
+              { say: "{mate:He|She|} set your alarm half an hour later." },
+              { say: "{mate:He|She|} scrubbed the kitchen from end to end, even the walls." },
+            ],
+            weeks: [{ events: { 2: { note: "Saturday afternoon: {mate:he|she|} wants to go and look at baby clothes. You only want to lie down." } } }],
+          },
+        },
+        {
+          set: {
+            intro: "It is the second year of your marriage, and she is two months pregnant. She cannot stand the smell of cooking. She is sick in the morning, sleepy in the afternoon, and still going to work. The home is yours for now.",
+            help: { label: "Take half a day off and cook her something plain, twice" },
+            net: [{ say: "She set your alarm half an hour later." }, { say: "Between bouts of sickness she folded all the clothes." }],
+            weeks: [{ events: { 2: { note: "Saturday afternoon: she wants to go and look at baby clothes. You can hardly keep your eyes open either." } } }],
+          },
+        },
+      ],
     },
     helpers: {
       life: {
@@ -426,32 +895,62 @@
     },
     newborn: {
       life: {
-        recall: [{ text: "The hospital bag had everything in it. At the very bottom was a pair of red socks. Nobody said who put them there." }, { text: "It was snowing hard the day you were born, Mum said. The day the baby came, the sun was out." }, { text: "There was a week before the birth you could not get through. The nurse remembered you, and poured you a glass of water first." }],
+        recall: [
+          { text: "The black-and-white picture from the first check-up is still on the fridge. The person in it is yawning in your arms." },
+          { text: "{mate:He|She|} used to listen to your belly every day. No need to press an ear to it now. The whole building can hear." },
+          { text: "There was a time in the pregnancy when you could not go on. This time, who gets up when is written on the fridge." },
+        ],
       },
       title: "The First Month",
       who: "You are thirty-three, and you have just given birth",
-      intro: "It is a girl. You had a caesarean and came home on the third day. Your wound hurts, and you cannot hold her for long. The baby feeds eight to twelve times a day and needs about as many clean nappies, nights included. Mum has gone home to take Dad to his check-up, but she is one call away. This story runs at the real rate. One person cannot do it all, so do ask for help.",
+      intro: "It is a {baby:boy|girl}. You came home on the third day after a caesarean. The wound hurts, and you cannot hold the baby for long. You have agreed to ask nobody in this month. It is just the two of you. A baby needs eight to twelve feeds a day and about ten nappies, nights included. This chapter uses the real numbers. One person cannot do it all; it takes two, in turns.",
       fact: {
         text: "About one birth in five worldwide is a caesarean, and about one new mother in six goes through postnatal depression. It is not because she is not strong enough.",
-        sources: [{ name: "Review of 565 studies, 2021" }, { name: "World Health Organization, 2021" }, { name: "NHS, how often to feed" }, { name: "NHS, how often to change a nappy" }, { name: "Review of 28 crying diary studies, 2017" }, { name: "NHS, recovery after a caesarean" }],
+        sources: [
+          { name: "Review of 565 studies, 2021" },
+          { name: "World Health Organization, 2021" },
+          { name: "NHS, how often to feed" },
+          { name: "NHS, how often to change a nappy" },
+          { name: "Review of 28 crying diary studies, 2017" },
+          { name: "NHS, recovery after a caesarean" },
+        ],
       },
       slots: ["Mon eve", "Tue eve", "Wed eve", "Thu eve", "Fri eve", "Sat a.m.", "Sat p.m.", "Sun a.m.", "Sun p.m."],
-      acts: { feed: "Feed", nappy: "Nappy", soothe: "Soothe", pill: "Pills", wound: "Wound", meal: "Hot meal", wash: "Wash", ta: "{mate:Husband|Wife|Mum}", work: "Paperwork", rest: "Nap" },
+      acts: {
+        feed: "Feed",
+        nappy: "Nappy",
+        soothe: "Soothe",
+        pill: "Pills",
+        wound: "Wound",
+        meal: "Hot meal",
+        wash: "Wash",
+        ta: "{mate:Husband|Wife|}",
+        work: "Paperwork",
+        rest: "Nap",
+      },
       care: {
-        feed: { ask: ["The baby smacks her lips, looking for milk.", "The baby is crying with hunger.", "The baby has her whole fist in her mouth.", "Almost three hours since the last feed."] },
-        nappy: { ask: ["The nappy is full.", "There is a smell.", "The baby kicks her legs. Something is uncomfortable.", "Just changed, and wet again."] },
-        soothe: { ask: ["Fed, changed, and still crying.", "The baby wakes the moment you put her down.", "The baby has cried herself red."] },
+        feed: {
+          ask: ["The baby smacks {baby:his|her} lips, looking for milk.", "The baby is crying with hunger.", "The baby has {baby:his|her} whole fist in {baby:his|her} mouth.", "Almost three hours since the last feed."],
+        },
+        nappy: {
+          ask: ["The nappy is full.", "There is a smell.", "The baby kicks {baby:his|her} legs. Something is uncomfortable.", "Just changed, and wet again."],
+        },
+        soothe: { ask: ["Fed, changed, and still crying.", "The baby wakes the moment you put {baby:him|her} down.", "The baby has cried herself red."] },
         pill: { ask: ["Time for your painkillers.", "The pills are on the table. The water is cold.", "You hold the bed to get up, and the wound pulls."] },
         wound: { ask: ["The wound has not been cleaned today.", "You cannot see the wound when you look down. Where is the mirror?"] },
-        meal: { ask: ["Time to eat. You are still hungry.", "The baby is on one arm. The other cannot reach the bowl.", "The food was warmed up, and it is cold again."] },
-        wash: { ask: ["Not one clean bottle left.", "Leave the little clothes much longer and the basin will be too heavy.", "A basin of little clothes is soaking."] },
+        meal: {
+          ask: ["Time to eat. You are still hungry.", "The baby is on one arm. The other cannot reach the bowl.", "The food was warmed up, and it is cold again."],
+        },
+        wash: {
+          ask: ["Not one clean bottle left.", "Leave the little clothes much longer and the basin will be too heavy.", "A basin of little clothes is soaking."],
+        },
       },
       people: {
         ta: {
-          name: "{mate:Your husband|Your wife|Mum}",
-          far: "{mate:He|She|Mum} is asleep on the sofa, still holding a burp cloth.",
-          ask: ["“Lie down. I’ll hold her.”", "“Who do you think she looks like?”", "{mate:He|She|Mum} holds up a nappy. Which way is the front?", "“Let me wash your hair for you.”", "{mate:He|She|Mum} is holding the baby, standing very straight, not daring to move.", "“Was that a smile just now?”", "“You have a bite too.”"],
-          say: ["{mate:He|She|Mum} asked what was wrong. You said it was nothing.", "{mate:He|She|Mum} admits to being a little tired, and asks you the time.", "{mate:He|She|Mum} rocks the baby and hums half a song."],
+          name: "{mate:Husband|Wife|}",
+          far: "Your {mate:husband|wife|} is asleep on the sofa, still holding a dribble cloth.",
+          ask: ["“Lie down. I’ll hold {baby:him|her}.”", "“Who do you think {baby:he|she} looks like?”", "{mate:He|She|} is holding up a nappy, trying to tell front from back.", "“Let me wash your hair for you.”", "{mate:He|She|} is holding the baby, standing perfectly straight and not daring to move.", "“Was that a smile just now?”", "“You have a bite too.”"],
+          say: ["{mate:He|She|} asked what was wrong. You said nothing was.", "{mate:He|She|} says it is a little tiring, and asks you the time.", "{mate:He|She|} rocked the baby and hummed half a song."],
         },
       },
       me: {
@@ -462,45 +961,162 @@
         baby: {
           name: "Missed feeds and changes",
           unit: "times",
-          end: { title: "Emergency at Night", text: "Hardly a wet nappy, always asleep, hard to wake. The doctor kept the baby in to watch. She will be all right. You two sit in the corridor and wait." },
+          end: {
+            title: "Emergency at Night",
+            text: "Hardly a wet nappy, and the baby slept and would not wake. The doctor is keeping {baby:him|her} in for observation. {baby:He|She} will be all right. The two of you sit in the corridor and wait.",
+          },
         },
         wound: {
           name: "Times you pushed through",
           unit: "times",
-          end: { title: "The Wound", text: "On an empty stomach, you bent down and lifted a big basin of washing. That night you had a fever, and went back to hospital." },
+          end: {
+            title: "The Wound",
+            text: "On an empty stomach, you bent down and lifted a big basin of washing. That night you had a fever, and went back to hospital.",
+          },
         },
         low: {
           name: "Keeping it to yourself",
           unit: "weeks",
           end: {
             title: "You Did Not Want to Hold the Baby",
-            text: "You cried all night. At daybreak {mate:he|she|Mum} took you to hospital. The doctor said: sooner would have been better, but it is not too late. Your mum hurried over and is taking the baby for a few days.",
+            text: "You cried all night. At daybreak {mate:he|she|} took you to the hospital. The doctor said it would have been better to come sooner, but it was not too late. On the way back the two of you sat in the car for a long time, and neither was in a hurry to get out.",
           },
         },
         down: {
           name: "Exhausted in a row",
           unit: "weeks",
-          end: { title: "You Went Down Too", text: "With the baby in your arms, you swayed on the stairs. A neighbour caught you both. Your mum came that same evening." },
+          end: {
+            title: "You Went Down Too",
+            text: "You swayed on the stairs with the baby in your arms. A neighbour caught you both, saw you home, and left a pot of soup at the door.",
+          },
         },
         owed: {
           name: "Paperwork left",
-          unit: "forms",
           ask: ["The birth certificate needs one more form.", "The claim needs one more stamp.", "Work is asking when your leave slip will come."],
+          unit: "jobs",
           end: {
             title: "A Table Full of Forms",
-            text: "The deadline passed, and the claim came back. You two sat in front of a table full of forms and said nothing. Your mum came the next day, and cleared the table first.",
+            text: "The date had passed, and the claim came back. You sat among a table full of papers and nobody spoke. Then one of you laughed first and said, tomorrow.",
           },
         },
       },
       night_name: "Who gets up when the baby wakes at night this week?",
-      nights: { me: { label: "I always do" }, turns: { label: "Take turns" }, ta: { label: "{mate:He|She|Mum} does it" } },
-      help: { label: "Ask Mum to stay two days, to cook and wash" },
-      net: [{ say: "{mate:He|She|Mum} wrapped the baby into a little roll. On the fourth try it held." }, { say: "{mate:He|She|Mum} sent you to bed. Someone would keep watch this time." }],
-      guest: { come: "Someone pushes the front door open and walks in with a bag of herbs on her back, and asks to stay for two days.", bye: "“Wherever I am needed, that is my place.”" },
-      weeks: [{ title: "Home from Hospital", text: "The baby weighs just over three kilos and frowns even in her sleep. {mate:He|She|Mum} has a week off, and is studying the buckle of the car seat.", events: [{ note: "Tuesday evening: relatives want to see the baby. If they come, they can cook and hold the baby, but you will have to sit up with the guests.", opts: [{ label: "Let them come" }, { label: "Another day. Just the two of you, talking" }] }] }, { title: "You Cried", text: "You say it is nothing. At night you sat in the bathroom for a long time with the tap running.", events: [{ note: "Wednesday evening: the claim is due tonight. {mate:He|She|Mum} asks if you could sit down for a while; staying leaves 1 more form undone." }, { name: "The doctor", note: "“Let’s go and see someone. I’ll come with you.” It takes half a day and leaves 1 more form undone.", opts: [{ label: "Go" }, { label: "Wait and see" }] }] }],
-      done: { title: "Before the First Month Is Out", text: "Before she fell asleep, the baby looked straight at you for a long time, the first time ever. For this one moment, the house makes no sound." },
-      badges: [{ name: "Nappy Master", text: "Two weeks, and the baby hardly ever had to wait" }, { name: "An Appointment", text: "When you were low, you went to the doctor" }, { name: "Half a Song", text: "Someone at home is humming" }, { name: "You Did Not Bend Down", text: "You hardly touched a heavy job" }],
-      variants: [{ set: { who: "You are thirty-three, and a new father", intro: "It is a girl. Your wife had a caesarean and came home on the third day. Her wound hurts, and she cannot hold the baby for long. The baby feeds eight to twelve times a day and needs about as many clean nappies, nights included. Your mum has gone home to take Dad to his check-up, but she is one call away. This story runs at the real rate. One person cannot do it all, so do ask for help.", acts: { pill: "Pills", meal: "Cook", ta: "Her", work: "Work" }, care: { pill: { ask: ["Time for her painkillers.", "“Could you get me some warm water?”", "“Help me up a moment. My wound hurts.”"] }, wound: { ask: { 1: "“Have a look. Is it a bit red?”" } }, meal: { ask: ["Time to cook. She has not eaten.", "She walks to the kitchen, one hand on the wall.", "The pot is still cold."] }, wash: { ask: { 1: "She bends down to pick up the laundry." } } }, people: { ta: { far: "She is still in the bedroom, the curtain half open.", ask: ["“My wound hurts. Give me a hand.”", "She hugs her knees and looks out of the window.", "“Who do you think the baby looks like?”", "“Could you get me some warm water?”", "She is holding the baby. Her arms are shaking.", "“I’d love to wash my hair.”", "“Sit down for a while, you too.”"], say: ["Looking at the baby, she says: “Am I no good at this?”", "She says she is a little tired, and asks you the time.", "She rocks the baby and hums half a song."] } }, me: { say: { 0: "How many scoops was that? You lost count halfway." } }, meters: { wound: { name: "Chores she forced herself to do", end: { text: "She bent down and lifted a basin of washing. That night she had a fever, and went back to hospital." } }, low: { name: "She stays low", end: { title: "She Did Not Want to Hold the Baby", text: "She cried all night. At daybreak you took her to hospital. The doctor said: sooner would have been better, but it is not too late. Your mum hurried over and is taking the baby for a few days." } }, owed: { name: "Work owed", ask: ["A colleague asks: can I have it today?", "Three more emails have come in.", "Someone in the group chat has called your name."], end: { title: "The Phone Rang All Night", text: "The company wants you back tomorrow. Only she and the baby are left at home." } } }, net: { 0: { say: "Propped on a pillow, she fed the baby once herself, very slowly." }, 1: { say: "She sent you to bed and said she would keep watch this time." } }, weeks: { 0: { text: "The baby weighs just over three kilos and frowns even in her sleep. You have one week of paternity leave left. Last night you practised the buckle of the car seat ten times.", events: { 0: { note: "Tuesday evening: relatives want to see the baby. If they come, they can cook and hold the baby, but she will have to sit up with the guests.", opts: { 1: { label: "Another day. Stay with her" } } } } }, 1: { title: "She Cried", text: "Your leave is over. She says it is nothing, but at night you hear her crying.", events: { 0: { note: "Wednesday evening: work is due tonight. She asks if you could sit with her a while; staying leaves 1 more job owed." }, 1: { note: "Taking half a day off to go with her leaves 1 more job owed.", opts: { 0: { label: "Go with her" } } } } } }, badges: { 1: { text: "When she was low, you went to the doctor with her" }, 2: { text: "She is humming again" }, 3: { name: "She Did Not Bend Down", text: "You kept nearly every heavy job away from her" } } } }, { set: { life: { recall: { 0: { text: "The hospital bag had everything in it. At the very bottom was a pair of red socks. “Oh,” said Mum, “who put those there?”" } } }, intro: "It is a girl. You had a caesarean and came home on the third day. Your wound hurts, and you cannot hold her for long. The baby feeds eight to twelve times a day and needs about as many clean nappies, nights included. Mum is staying on, and her back is not good either. Your old classmate says he is one call away. This story runs at the real rate. One person cannot do it all, so do ask for help.", people: { ta: { far: "Mum has been in the kitchen for a long time with the light off.", ask: ["“Lie down. I’ll hold her.”", "“She’s just like you were.”", "“Nappies with no pins? Since when?”", "“Let me wash your hair for you.”", "Mum is walking the baby round the room, lap twenty.", "“Was that a smile just now?”", "“Soup, while it’s hot.”"], say: ["Mum asked what was wrong. You said it was nothing.", "Mum says she is a little tired, and asks you the time.", "Mum rocks the baby and hums the song she used to sing to you."] } }, meters: { low: { end: { text: "You cried all night. At daybreak Mum took you to hospital. The doctor said: sooner would have been better, but it is not too late. The baby slept in Mum’s room for a few days." } }, down: { end: { text: "With the baby in your arms, you swayed on the stairs. A neighbour caught you both. Dad took a bus over that same evening." } }, owed: { end: { text: "The deadline passed, and the claim came back. You and Mum sat in front of a table full of forms and said nothing. Your classmate came the next day and pasted the receipts in for you, one by one." } } }, help: { label: "Ask your old classmate to stay two days, to cook and wash" }, net: { 0: { say: "Mum wrapped the baby into a little roll, right the first time." } }, weeks: { 0: { text: "The baby weighs just over three kilos and frowns even in her sleep. Mum has brought thirty nappies, cut from the sheets you slept on as a child.", events: { 0: { opts: { 1: { label: "Another day. Stay and talk with Mum" } } } } } }, badges: { 2: { text: "Mum is humming the old song" } } } }],
+      nights: { me: { label: "I always do" }, turns: { label: "Take turns" }, ta: { label: "{mate:He|She|} gets up" } },
+      help: { label: "Tell {mate:him|her|} you cannot go on, and ask {mate:him|her|} to take half a day" },
+      net: [
+        { say: "{mate:He|She|} rolled the baby into a little bundle. On the fourth try it held." },
+        { say: "{mate:He|She|} sent you to bed. Somebody will be on watch, {mate:he|she|} said." },
+      ],
+      guest: {
+        come: "Someone pushes the front door open and walks in with a bag of herbs on her back, and asks to stay for two days.",
+        bye: "“Wherever I am needed, that is my place.”",
+      },
+      weeks: [
+        {
+          title: "Home from Hospital",
+          text: "The baby weighs just over three kilos and frowns even when asleep. {mate:He|She|} has a week of leave and is studying the buckle of the car seat.",
+          events: [
+            {
+              note: "Tuesday evening: the baby is asleep at last. The dishes are soaking, and {mate:he|she|} is sitting in the dark living room.",
+              opts: [{ label: "Go and sit close for a while" }, { label: "You cannot go on either; go to bed" }],
+            },
+          ],
+        },
+        {
+          title: "You Cried",
+          text: "You say it is nothing. At night you sat in the bathroom for a long time with the tap running.",
+          events: [
+            {
+              note: "Wednesday evening: the claim closes tonight. {mate:He|She|} asks if you could sit for a while; staying leaves 1 more form owed.",
+            },
+            {
+              name: "The doctor",
+              note: "“Let’s go and see someone. I’ll come with you.” It takes half a day and leaves 1 more form undone.",
+              opts: [{ label: "Go and see" }, { label: "Wait and see" }],
+            },
+          ],
+        },
+      ],
+      done: {
+        title: "Before the First Month Is Out",
+        text: "Before falling asleep, the baby looked straight at you for a long time, the first time ever. For this one moment, the house makes no sound.",
+      },
+      badges: [
+        { name: "Nappy Master", text: "Two weeks, and the baby hardly ever had to wait" },
+        { name: "An Appointment", text: "When you were low, you went to the doctor" },
+        { name: "Half a Song", text: "Someone at home is humming" },
+        { name: "You Did Not Bend Down", text: "You hardly touched a heavy job" },
+      ],
+      variants: [
+        {
+          set: {
+            who: "You are thirty-three, and a new father",
+            life: {
+              recall: [
+                { text: "The black-and-white picture from the first check-up is still on the fridge. The person in it is yawning on your shoulder." },
+                { text: "She used to put your hand on her belly. Now those two little feet push against your palm." },
+              ],
+            },
+            intro: "It is a {baby:boy|girl}. She came home on the third day after a caesarean. The wound hurts, and she cannot hold the baby for long. You have agreed to ask nobody in this month. It is just the two of you. A baby needs eight to twelve feeds a day and about ten nappies, nights included. This chapter uses the real numbers. One person cannot do it all; it takes two, in turns.",
+            acts: { pill: "Pills", meal: "Cook", ta: "Her", work: "Work" },
+            care: {
+              pill: { ask: ["Time for her painkillers.", "“Could you get me some warm water?”", "“Help me up a moment. My wound hurts.”"] },
+              wound: { ask: { 1: "“Have a look. Is it a bit red?”" } },
+              meal: { ask: ["Time to cook. She has not eaten.", "She walks to the kitchen, one hand on the wall.", "The pot is still cold."] },
+              wash: { ask: { 1: "She bends down to pick up the laundry." } },
+            },
+            people: {
+              ta: {
+                far: "She is still in the bedroom, the curtain half open.",
+                ask: ["“My wound hurts. Give me a hand.”", "She hugs her knees and looks out of the window.", "“Who do you think the baby looks like?”", "“Could you get me some warm water?”", "She is holding the baby. Her arms are shaking.", "“I’d love to wash my hair.”", "“Sit down for a while, you too.”"],
+                say: ["Looking at the baby, she says: “Am I no good at this?”", "She says she is a little tired, and asks you the time.", "She rocks the baby and hums half a song."],
+              },
+            },
+            me: { say: ["How many scoops was that? You lost count halfway."] },
+            meters: {
+              wound: {
+                name: "Chores she forced herself to do",
+                end: { text: "She bent down and lifted a basin of washing. That night she had a fever, and went back to hospital." },
+              },
+              low: {
+                name: "She stays low",
+                end: {
+                  title: "She Did Not Want to Hold the Baby",
+                  text: "She cried all night. At daybreak you took her to the hospital. The doctor said it would have been better to come sooner, but it was not too late. On the way back the two of you sat in the car for a long time, and neither was in a hurry to get out.",
+                },
+              },
+              owed: {
+                name: "Work owed",
+                ask: ["A colleague asks: can I have it today?", "Three more emails have come in.", "Someone in the group chat has called your name."],
+                end: { title: "The Phone Rang All Night", text: "The company wants you back tomorrow. Only she and the baby are left at home." },
+              },
+            },
+            net: [
+              { say: "Propped on a pillow, she fed the baby once herself, very slowly." },
+              { say: "She sent you to bed and said she would keep watch this time." },
+            ],
+            weeks: [
+              {
+                text: "The baby weighs just over three kilos and frowns even when asleep. You have one week of paternity leave left. Last night you practised the buckle of the car seat ten times.",
+                events: [{ note: "Tuesday evening: the baby is asleep at last. The dishes are soaking, and she is sitting in the dark living room." }],
+              },
+              {
+                title: "She Cried",
+                text: "Your leave is over. She says it is nothing, but at night you hear her crying.",
+                events: [
+                  { note: "Wednesday evening: work is due tonight. She asks if you could sit with her a while; staying leaves 1 more job owed." },
+                  { note: "Taking half a day off to go with her leaves 1 more job owed.", opts: [{ label: "Go with her" }] },
+                ],
+              },
+            ],
+            badges: {
+              1: { text: "When she was low, you went to the doctor with her" },
+              2: { text: "She is humming again" },
+              3: { name: "She Did Not Bend Down", text: "You kept nearly every heavy job away from her" },
+            },
+          },
+        },
+      ],
     },
     adopt: {
       life: {
@@ -630,38 +1246,194 @@
       badges: [{ name: "Three Leaves", text: "Not one school thing was forgotten" }, { name: "Round", text: "You fried a round egg" }, { name: "A Snail with No Lines", text: "She was a snail, and you sat in the front row" }, { name: "Our House", text: "She told her friend “our house”" }],
       variants: [{ set: { intro: "Your brother is away for work for two weeks, and his daughter, six, is staying with you. She has brought a suitcase. Half of it is stones. One of her teeth is loose, and nobody may touch it. Your old classmate has heard, and comes every day to watch the fun.", acts: { ta: "Old classmate" }, people: { ta: { name: "Your old classmate", far: "He says he is busy these days and will drop by some other time.", ask: ["He has been made a pirate, with a plaster over one eye.", "“So do snails have knees or not?”", "“I brought dumplings. For three.”", "He has stepped on a stone and comes hopping over."], say: ["“Why is it so loud in here?” he says.", "He sorted the stones and wrote labels for them.", "“It’s so loud in here,” he says. “I like it.”"] } }, help: { label: "Ask your classmate to go to the parents’ meeting" }, net: [{ say: "Your classmate lay on the floor with her, looking for a stone that fell behind the sofa." }, { say: "She drew a portrait of your classmate and took great care over the moustache. He has no moustache." }, { say: "Your classmate took her down for an ice lolly, and you had half an hour of quiet." }], weeks: [{ text: "You cleared the study for her. The bed is nice, she says, but it is too quiet.", events: { 1: { note: "Saturday afternoon: your classmate has two spare cinema tickets. Your niece asks if a child can sit in the popcorn’s seat.", opts: { 1: { label: "Ask the neighbour for two hours, and go with him" } } } } }, { text: "The tooth came out. It came out in the dumpling soup, and the three of you searched all evening." }] } }],
     },
+    toddler: {
+      life: {
+        recall: [
+          {
+            text: "On those nights before the first month was out, you could change a nappy with your eyes shut. Now you start, and the customer runs away.",
+          },
+          { text: "The half a song {mate:he|she|} used to hum is the whole family’s lullaby now." },
+          { text: "In the first month there was a time you two could not go on. So this time you asked early." },
+        ],
+      },
+      title: "First Birthday",
+      who: "You are thirty-four",
+      intro: "The baby is one, and walks along the sofa but will not let go of it. You and your {mate:husband|wife|} are both back at work, and {side:his parents have|her parents have} moved in to look after the baby. More people, more hands, and more opinions.",
+      fact: {
+        text: "Healthy children start walking on their own at very different ages. Some do it at just over eight months, some at over seventeen, and neither is out of the ordinary.",
+        sources: [{ name: "World Health Organization, motor development study, 2006" }],
+      },
+      slots: ["Mon eve", "Tue eve", "Wed eve", "Thu eve", "Fri eve", "Sat a.m.", "Sat p.m.", "Sun a.m.", "Sun p.m."],
+      acts: { kid: "Baby", nai: "Grandma", ye: "Grandpa", ta: "{mate:Husband|Wife|}", work: "Work", rest: "Rest" },
+      people: {
+        kid: {
+          name: "Baby",
+          far: "The baby fell over and held out both arms, to Grandma.",
+          ask: ["The baby holds the sofa with one hand and reaches for you with the other.", "The baby pushes a biscuit into your mouth.", "The baby hangs on to your leg and will not let you change your shoes.", "The baby points at the lamp and waits for you to say the word.", "The baby climbs on to your lap with a book, upside down."],
+          say: ["You came home from work. {baby:He|She} looked at you once and went back to Grandma.", "{baby:He|She} called out. Perhaps it was for you, perhaps for the cat.", "When {baby:he|she} hears the keys, {baby:he|she} crawls to the door."],
+        },
+        nai: {
+          name: "Grandma",
+          far: "Grandma has got the baby to sleep and sits by the cot alone.",
+          ask: ["“Such cold hands. One more layer.”", "Grandma picks bricks up off the floor, one hand on her back.", "“Half a bowl today. The egg yolk came back up.”", "“That book of yours, what does it actually say?”", "Grandma has been carrying the baby all morning."],
+          say: ["“If you don’t like the way I do it, just say so,” she said.", "The lullaby she hums is older than the two of you together.", "“My back is much better,” she says. “Off to work, and don’t worry.”"],
+        },
+        ye: {
+          name: "Grandpa",
+          far: "Grandpa is downstairs alone, pushing an empty pram around.",
+          ask: ["Grandpa is on the floor, barking like a puppy.", "“It was one lick of ice lolly. Just one.”", "Grandpa has wrapped every table corner in old towels."],
+          say: ["The vegetable patch at home must be all weeds by now, he says.", "He is teaching the baby about cars. He got two of them wrong.", "He pushes the pram and tells the whole estate: walking, any day now."],
+        },
+        ta: {
+          name: "{mate:Husband|Wife|}",
+          far: "After work your {mate:husband|wife|} sat in the car for twenty minutes before coming up.",
+          ask: ["“Could you have a word with Grandma? About all the feeding.”", "{mate:He|She|} filmed the baby standing, and has shown you three times.", "“Tonight, just the two of us, once around the block?”"],
+          say: ["{mate:He|She|} is caught in the middle and says nothing to either side.", "It is your turn to tell the story tonight, {mate:he|she|} says.", "{mate:He|She|} and Grandma made the baby’s dinner into a little bear."],
+        },
+      },
+      me: {
+        lost: "You were telling the baby a story, and fell asleep first",
+        say: ["You watched the home camera for ten minutes in the toilets at work.", "There is a tiny sock in your bag.", "You left the meeting early. Nobody said a word."],
+      },
+      meters: {
+        miss: {
+          name: "Times you were not there",
+          ask: ["The baby is at the door, patting it.", "The baby has been holding up a book for quite a while.", "The baby will not sleep, and keeps looking at the door."],
+          unit: "times",
+          end: {
+            title: "Not You",
+            text: "You held out your arms. {baby:He|She} turned away and held on tight to Grandma’s neck. That evening you told the office that from now on you leave at half past five.",
+          },
+        },
+        back: {
+          name: "Grandma got no rest",
+          ask: ["Grandma is frying with one hand and holding the baby back with one foot.", "“Let me, let me. You’ve been at work all day.” Grandma has a hand on her back.", "Grandma is on her third pain patch."],
+          unit: "times",
+          end: {
+            title: "She Could Not Straighten Up",
+            text: "Grandma bent down for the baby and could not straighten up again. Two weeks lying down, said the doctor. Even lying down she was saying that the milk is on the second shelf.",
+          },
+        },
+        job: {
+          name: "Work owed",
+          ask: ["“You go on home. Can I have it first thing tomorrow?”", "The meeting is set for half past five.", "The email is marked in red."],
+          unit: "jobs",
+          end: {
+            title: "A Different Post",
+            text: "Your manager is moving you to something quieter for a while. You said all right. On the way home you sat in the car for a bit.",
+          },
+        },
+        down: {
+          name: "Exhausted in a row",
+          unit: "weeks",
+          end: {
+            title: "A Cold for Three",
+            text: "You, the baby and Grandma all came down with a fever together. {mate:He|She|} took a week off, and there was nothing in the house but porridge.",
+          },
+        },
+      },
+      help: { label: "Hire a helper for a day, so that the older ones can rest" },
+      net: [
+        { say: "Grandma got the baby to sleep with a very, very old song." },
+        { say: "{mate:He|She|} bought Grandma a back support, and said it was a free one from work." },
+        { say: "Grandpa crouches three steps away, clapping his hands. Come on, come on." },
+      ],
+      weeks: [
+        {
+          title: "The Handover",
+          text: "You wrote two full pages: when to sleep, when to eat. Grandma put on her reading glasses, read it all, and said she had raised one herself, she knew.",
+          events: [
+            {
+              note: "Tuesday evening: a sudden meeting at work. The baby is hanging on to your leg and will not let you take the call.",
+              opts: [{ label: "Skip the meeting, crouch down and hug" }],
+            },
+            {
+              name: "One more layer",
+              note: "Grandma says three layers. {mate:He|She|} says two will do. They are both looking at you.",
+              opts: [{ label: "Do as Grandma says" }, { label: "Do as {mate:he|she|} says" }, { label: "Two layers on, and one in the bag" }],
+            },
+          ],
+        },
+        {
+          title: "One Step Short",
+          text: "The baby stood up alone and stayed up for a count of five. Nobody dares to go out, for fear of missing it. In the night Grandma groaned as she turned over.",
+          events: [
+            {
+              name: "The smell of the patch",
+              note: "In the night you can smell a pain patch. Grandma sees you and takes her hand off her back.",
+              opts: [{ label: "Take half a day off tomorrow, and make her lie down" }, { label: "Sit down and rub it for her" }, { label: "Say nothing" }],
+            },
+            {
+              note: "Saturday afternoon: the first birthday. Grandma wants a big table of guests. {mate:He|She|} wants a cake, and only the family.",
+              opts: [{ label: "A table of guests" }, { label: "Just a cake" }],
+            },
+          ],
+        },
+      ],
+      done: {
+        title: "Two Steps",
+        text: "{baby:He|She} let go of the sofa, looked at you, took one step, then another, and sat down. At first there was no sound in the room. Then everybody shouted at once.",
+      },
+      badges: [
+        { name: "The Sound of Keys", text: "When {baby:he|she} looked for you, you were there" },
+        { name: "Rubbing It Better", text: "You noticed Grandma’s back" },
+        { name: "The One in the Bag", text: "You upset nobody" },
+        { name: "Walking towards You", text: "The first two steps were for you" },
+      ],
+      variants: [
+        {
+          set: {
+            intro: "The baby is one, and walks along the sofa but will not let go of it. You and your {mate:husband|wife|} are both back at work, and {side:his mother has|her mother has} moved in on her own to look after the baby. One more pair of hands, and one more opinion.",
+            net: [
+              { say: "Grandma got the baby to sleep with a very, very old song." },
+              { say: "{mate:He|She|} bought Grandma a back support, and said it was a free one from work." },
+              { say: "The baby copies Grandma and puts a hand on {baby:his|her} own back. Grandma laughs so hard she has to sit down on the floor." },
+            ],
+          },
+        },
+      ],
+    },
     second: {
       life: {
-        recall: [{ text: "Three years ago she fell asleep against you for the first time. That spot is hers, she says now." }, { text: "The first time, the first month got the better of you. This time you can find the nappies with your eyes shut." }, { text: "When your eldest first came, none of you got it right at once. This time you told her first." }],
+        recall: [
+          { text: "Your eldest took those first two steps towards you. Now {baby:he|she} can run ten laps around the cot." },
+          { text: "The first time, the first month got the better of you. This time you can find the nappies with your eyes shut." },
+        ],
       },
       title: "The Second One",
       who: "You are thirty-eight",
-      intro: "There is a new one in the house, two months old and very loud. Your eldest is five, and says he looks like a potato. Feeds and nappies still go by the clock. Only now there are two of them calling at once.",
+      intro: "There is a new one at home, two months old and very loud. Your eldest is five, and says the baby looks like a potato. Feeds and nappies still come by the clock, only now there are two people calling you at once.",
       fact: {
         text: "In the United States, about 85% of children living with two parents also live with a brother or sister. Whoever came first was an only child for a while.",
         sources: [{ name: "US Census Bureau, 2020" }],
       },
       slots: ["Mon eve", "Tue eve", "Wed eve", "Thu eve", "Fri eve", "Sat a.m.", "Sat p.m.", "Sun a.m.", "Sun p.m."],
-      acts: { feed: "Feed", nappy: "Nappy", soothe: "Soothe", meal: "Cook", wash: "Wash", kid: "Eldest", ta: "{mate:Husband|Wife}", rest: "Nap" },
+      acts: { feed: "Feed", nappy: "Nappy", soothe: "Soothe", meal: "Cook", wash: "Wash", kid: "Eldest", ta: "{mate:Husband|Wife|}", rest: "Nap" },
       care: {
-        feed: { ask: ["The little one is smacking his lips, looking for milk.", "The little one is crying with hunger.", "The little one has his whole fist in his mouth."] },
-        nappy: { ask: ["“He stinks!” Your eldest comes to report, holding her nose.", "The little one’s nappy is full.", "Just changed, and wet again."] },
-        soothe: { ask: ["Fed, changed, and still crying.", "He wakes the moment you put him down.", "Your eldest sang to him. Now he is louder."] },
-        meal: { ask: ["Time to cook. Your eldest is chewing her fingers.", "The pot is still cold.", "“What’s for dinner? No carrots.”"] },
+        feed: {
+          ask: ["The little one is smacking {two:his|her} lips, looking for milk.", "The little one is crying with hunger.", "The little one has {two:his|her} whole fist in {two:his|her} mouth."],
+        },
+        nappy: {
+          ask: ["“{two:He|She} stinks!” Your eldest reports, holding {baby:his|her} nose.", "The little one’s nappy is full.", "Just changed, and wet again."],
+        },
+        soothe: {
+          ask: ["Fed, changed, and still crying.", "The baby wakes the moment you put {two:him|her} down.", "Your eldest sings to the baby. The baby cries louder."],
+        },
+        meal: { ask: ["Time to cook. Your eldest is chewing {baby:his|her} fingers.", "The pot is still cold.", "“What’s for dinner? No carrots.”"] },
         wash: { ask: ["Not one clean bottle left.", "Two children’s worth of socks, and not one pair.", "A basin of little clothes is soaking."] },
       },
       people: {
         kid: {
-          name: "Your eldest",
-          far: "Your eldest has moved her little chair to the corner farthest from the cot.",
-          ask: ["“I want to be held too.”", "Your eldest has climbed into the cot. She is a baby too, she says.", "“When can he play with me?”", "Your eldest has stuck a drawing on your back and is waiting for you to notice.", "“Listen to me first. I called first.”"],
-          say: ["She asks if the potato can go back to the shop.", "She picked out three old toys and said he may borrow these.", "“This is my potato,” she tells the neighbours."],
+          name: "Eldest",
+          far: "Your eldest has moved {baby:his|her} little chair to the corner farthest from the cot.",
+          ask: ["“I want to be held too.”", "Your eldest has climbed into the cot. “I’m a baby too.”", "“When can {two:he|she} play with me?”", "Your eldest has stuck a drawing on your back and is waiting for you to notice.", "“Listen to me first. I called first.”"],
+          say: ["{baby:He|She} asks if the potato can be returned.", "{baby:He|She} picked out three old toys that the potato may borrow.", "{baby:He|She} tells the neighbours: this is my potato."],
         },
         ta: {
-          name: "Your {mate:husband|wife}",
-          far: "{mate:He|She} stands at the window holding the little one, and has not said a word for a while.",
-          ask: ["“When did we last eat sitting down?”", "{mate:He|She} has a bottle in one hand and a small shoe in the other, and is looking for a third.", "“She asked me today if she’s the old one.”", "“Sit down. Drink something hot.”"],
-          say: ["{mate:He|She} fell asleep leaning on the washing machine.", "One on each arm, {mate:his|her} hair like a bird’s nest.", "“Two more years of this,” {mate:he|she} says, “and she’ll have someone to play with.”"],
+          name: "{mate:Husband|Wife|}",
+          far: "Your {mate:husband|wife|} stands at the window with the little one, and has not spoken for a while.",
+          ask: ["“When did we last eat sitting down?”", "A bottle in one hand, a small shoe in the other. {mate:He|She|} is looking for a third hand.", "“Your eldest asked me today if {baby:he|she} is the old one.”", "“Sit down. Drink something hot.”"],
+          say: ["{mate:He|She|} fell asleep against the washing machine.", "{mate:He|She|} has one on each arm, and hair like a bird’s nest.", "Two more tired years, {mate:he|she|} says, and they will play with each other."],
         },
       },
       me: {
@@ -674,41 +1446,76 @@
           unit: "times",
           end: {
             title: "Emergency at Night",
-            text: "The little one would not drink and hardly woke. The doctor kept him in for two days. He will be all right. Your eldest put her toy rabbit into the hospital bag.",
+            text: "The little one would not feed and would hardly wake. The doctor kept {two:him|her} in for two days. {two:He|She} will be all right. Your eldest slipped {baby:his|her} own rabbit into the hospital bag.",
           },
         },
         mess: {
           name: "Cold pots and dirty washing",
-          unit: "loads",
-          end: { title: "Three Days of Biscuits", text: "The teacher rang: three days in a row, lunch was biscuits. Your eldest had no complaints. That same night your mother came with a pot under her arm." },
+          unit: "jobs",
+          end: {
+            title: "Three Days of Biscuits",
+            text: "The teacher rang: your eldest has had biscuits for lunch three days running. {baby:He|She} thinks it is a fine arrangement. Grandma came that same night with her pots.",
+          },
         },
         jealous: {
           name: "Your eldest called and nobody came",
-          ask: ["“I called you three times.”", "Your eldest can’t put on her shoes. She could yesterday.", "Your eldest knocked down her tower. Then she did it again."],
+          ask: ["“I called you three times.”", "Your eldest will not put {baby:his|her} own shoes on. {baby:He|She} could yesterday.", "Your eldest knocked the tower down. Then again."],
           unit: "times",
           end: {
-            title: "She Packed",
-            text: "Your eldest put on her backpack and said she was moving to the slide in the playground. You sat on it with her until dark. Now somebody comes in for three hours a day.",
+            title: "{baby:He|She} Has Packed",
+            text: "Your eldest put on a rucksack and said {baby:he|she} was moving to the slide downstairs. You sat on the slide together until dark. Now someone comes in to help for three hours a day.",
           },
         },
         down: {
           name: "Worn out",
           unit: "weeks",
-          end: { title: "Three in One Bed", text: "You ran a fever. Your eldest covered you with her little blanket and offered you Potato’s dummy. It works, she said. Your mother came that same evening." },
+          end: {
+            title: "Three in One Bed",
+            text: "You have a fever. Your eldest laid a small blanket over you and handed you the potato’s dummy, because it works. Grandma came that same evening.",
+          },
         },
       },
       night_name: "Who gets up at night this week?",
-      nights: { me: { label: "I always do" }, turns: { label: "Take turns" }, ta: { label: "{mate:He|She} does it" } },
-      help: { label: "Ask Mum to come for a day, to cook and wash" },
-      net: [{ say: "{mate:He|She} took your eldest out on her bike. Just the two of them, no potatoes allowed." }, { say: "Your eldest stood on tiptoe and tucked you in with a tea towel." }],
+      nights: { me: { label: "I always do" }, turns: { label: "Take turns" }, ta: { label: "{mate:He|She|} gets up" } },
+      help: { label: "Ask Grandma to stay for a day, to cook and wash" },
+      net: [
+        { say: "{mate:He|She|} and your eldest went cycling, just the two of them. No little ones allowed." },
+        { say: "Your eldest stood on tiptoe and tucked you in with a tea towel." },
+      ],
       guest: {
         come: "Someone pushes the front door open and walks in, his notebook full of birds, and asks if he may see how the baby’s hand takes hold of things.",
-        bye: "“The older one keeps looking to see if you are looking.”",
+        bye: "“The bigger one kept looking to see if you were looking.”",
       },
-      weeks: [{ title: "Potato", text: "What she had asked for, says your eldest, was a dog.", events: [{ note: "Wednesday evening: your eldest is a tree in the nursery play, one night only. It is also the little one’s worst hour. Staying in would make for a calmer evening.", opts: [{ label: "Go, and watch the tree from the front row" }, { label: "Stay home, and ask someone to film it" }] }, { name: "Returns", note: "“He’s stayed long enough,” says your eldest. “Take him back.”", opts: [{ label: "Say not today, and ask her to choose his socks" }, { label: "Say she is the big sister now and should know better" }] }] }],
-      done: { title: "Forty Minutes", text: "The little one has hold of her finger and will not let go. Your eldest does not dare to move. “Shh,” she whispers. “Potato’s asleep.”" },
-      badges: [{ name: "Rocking with One Foot", text: "The little one hardly ever had to wait" }, { name: "The Front Row", text: "You went to see the tree" }, { name: "I Called First", text: "Every time your eldest called, you came" }, { name: "No Returns", text: "“This is my potato,” she told the neighbours" }],
-      variants: [{ set: { intro: "Another one has come home, four months old and very loud. Your eldest is seven, and says he looks like a potato. Feeds and nappies go by the clock. And now there are two of them calling at once.", weeks: [{ events: [{ note: "Wednesday evening: your eldest is a tree in the school play, one night only. It is also the little one’s worst hour. Staying in would make for a calmer evening." }] }] } }, { set: { acts: { ta: "Mum" }, people: { ta: { name: "Mum", far: "Mum stands at the window with the little one, rubbing the small of her back.", ask: ["“When I had you, there weren’t this many bottles.”", "Mum has a bottle in one hand and a small shoe in the other, and is looking for a third.", "“She asked me today if she’s the old one.”", "“Sit down. Drink something hot.”"], say: ["She fell asleep leaning on the washing machine.", "One on each arm, she says it was harder in her day.", "“You wanted to send your brother back too,” she says."] } }, nights: { ta: { label: "Mum does it" } }, help: { label: "Ask your old classmate to come for a day, to cook and wash" }, meters: { mess: { end: { text: "The teacher rang: three days in a row, lunch was biscuits. Your eldest had no complaints. That same night your old classmate came with a pot under his arm." } }, down: { end: { text: "You ran a fever. Your eldest covered you with her little blanket and offered you Potato’s dummy. It works, she said. Your old classmate came that same evening." } } }, net: [{ say: "Mum took your eldest out on her bike. Just the two of them, no potatoes allowed." }] } }],
+      weeks: [
+        {
+          title: "Potato",
+          text: "What {baby:he|she} had ordered, says your eldest, was a dog.",
+          events: [
+            {
+              note: "Wednesday evening: your eldest is a tree in the nursery play, one night only. It is also the little one’s worst hour. Staying in would make for a calmer evening.",
+              opts: [{ label: "Go, and watch the tree from the front row" }, { label: "Stay home, and ask someone to film it" }],
+            },
+            {
+              name: "Returns",
+              note: "“{two:He|She}’s stayed long enough,” says your eldest. “Send {two:him|her} back.”",
+              opts: [
+                { label: "Say no returns today, and ask {baby:him|her} to pick socks for the potato" },
+                { label: "Say: you are the big {baby:brother|sister}, be sensible" },
+              ],
+            },
+          ],
+        },
+      ],
+      done: {
+        title: "Forty Minutes",
+        text: "The little one has hold of a finger and will not let go. Your eldest does not dare to move. “Shh,” {baby:he|she} whispers. “Potato’s asleep.”",
+      },
+      badges: [
+        { name: "Rocking with One Foot", text: "The little one hardly ever had to wait" },
+        { name: "The Front Row", text: "You went to see the tree" },
+        { name: "I Called First", text: "Every time your eldest called, you came" },
+        { name: "No Returns", text: "“This is my potato,” {baby:he|she} told the neighbours" },
+      ],
     },
     grandpa: {
       life: {
@@ -954,96 +1761,160 @@
     },
     afternoon: {
       life: {
-        recall: [{ text: "One year you listened to Mum for a whole evening. Since then you have noticed how much you would like to say yourself." }, { text: "In the most crowded weeks you went to the bathroom just to breathe. Now every room is yours, and it takes some getting used to." }, { text: "When the house was at its fullest, you once sat on the bench downstairs. The bench is still there, says your classmate. It gets the sun." }],
+        recall: [
+          { text: "The child who once played a tree goes to work now. The photo of you in the front row is still under the glass on the desk." },
+          { text: "At twenty-four you told Mum you missed home a little. Now it is your children who tell you they are fine." },
+          {
+            text: "In those weeks when two children called you at once, there was a time you could not go on. Now nobody calls, and you cannot sleep.",
+          },
+        ],
       },
       title: "The Empty Afternoon",
-      who: "You are fifty-five",
-      intro: "Your daughter has gone to work in another city. Your {mate:husband|wife} has not retired yet. Since last month you have worked mornings only. It is three in the afternoon. The house is quiet, even the fridge. You do not know what to do.",
-      fact: { text: "About one person in six in the world is lonely. Seeing other people often is good for the body too.", sources: [{ name: "World Health Organization, 2025" }] },
+      who: "You are fifty-six",
+      intro: "Your eldest has a job, and this autumn the younger one left for university. Your {mate:husband|wife|} has not retired yet; since last month you only work mornings. At three in the afternoon the house is very quiet, and even the fridge has stopped humming. For the first time there are three arrows on your medical report.",
+      fact: {
+        text: "About one person in six in the world is lonely. Seeing other people often is good for the body too.",
+        sources: [{ name: "World Health Organization, 2025" }],
+      },
       slots: ["Mon p.m.", "Tue p.m.", "Wed p.m.", "Thu p.m.", "Fri p.m.", "Sat a.m.", "Sat p.m.", "Sun a.m.", "Sun p.m."],
-      acts: { home: "Chores", ask: "Her calls", man: "{mate:Husband|Wife}", friend: "Old classmate", self: "My own thing", rest: "Rest" },
+      acts: { home: "Chores", ask: "Answer the children", man: "{mate:Husband|Wife|}", friend: "Old classmate", self: "Get moving", rest: "Rest" },
       people: {
         man: {
-          name: "Your {mate:husband|wife}",
-          far: "{mate:He|She} is still on the phone.",
-          ask: ["“Something happened at work today.”", "{mate:He|She} sits on the sofa, phone face down.", "“Shall we go for a walk?”", "“Where’s my blue shirt?”", "{mate:He|She} stands on the balcony in the dark.", "“Just the two of us. Shall we share a bowl of noodles?”"],
-          say: ["{mate:He|She} came home late and fell straight asleep.", "{mate:He|She} asked how your day was, and did not wait for the answer.", "{mate:He|She} did the dishes, then sat down to listen."],
+          name: "{mate:Husband|Wife|}",
+          far: "Your {mate:husband|wife|} is still on the phone.",
+          ask: ["“Something happened at work today.”", "{mate:He|She|} is on the sofa, phone face down.", "“Shall we go for a walk?”", "“Where’s my blue shirt?”", "{mate:He|She|} is standing on the balcony with the light off.", "“Just the two of us. Shall we share a bowl of noodles?”"],
+          say: ["{mate:He|She|} came home late and went straight to sleep.", "{mate:He|She|} asked how your day was, and did not wait for the answer.", "{mate:He|She|} did the dishes, then sat down to listen to you."],
         },
         friend: {
-          name: "Your old classmate",
+          name: "Old classmate",
           far: "Your old classmate did not come.",
-          ask: ["Your old classmate sends a voice message, fifty-eight seconds long. For the first fifty he is laughing.", "“I’m just passing your place.” He lives on the other side of town.", "“Do you remember that song?”", "Your old classmate sends a photo from the market. What vegetable is this?", "“Got a minute? I just want to talk.”"],
-          say: ["The last message is from New Year.", "He sent an old photograph. You are both thin in it.", "“Wednesday, the usual place. Don’t be late.”"],
+          ask: ["Your old classmate sends a voice message, fifty-eight seconds long. The first fifty are laughter.", "“I was just passing your place.” {me:He|She} lives across town.", "“Do you remember that song?”", "Your old classmate sends a photo from the market. What vegetable is this?", "“Got a minute? I just want to talk.”"],
+          say: ["The last message is from New Year.", "{me:He|She} sent an old photo. You were both thin.", "“Wednesday, the usual place. Don’t be late.”"],
         },
       },
-      me: { lost: "You sat on the sofa until dark", say: ["The washing machine stopped. You did not move.", "The days go by. You can’t say what is wrong.", "You hear yourself humming in the kitchen."] },
+      me: {
+        lost: "You sat on the sofa until dark",
+        say: ["The washing machine stopped. You did not move.", "The days go by. You can’t say what is wrong.", "You hear yourself humming in the kitchen."],
+      },
       meters: {
         empty: {
           name: "Feeling empty",
           unit: "weeks",
           end: {
             title: "The Lights Were Off",
-            text: "{mate:He|She} came home from work and found you sitting in the dark. {mate:He|She} left the light off and sat down beside you. The next day you went to the doctor together.",
+            text: "{mate:He|She|} came home and found you sitting in the dark living room. {mate:He|She|} left the light off and sat down close to you. The next day you went to see a doctor together.",
           },
         },
         missed: {
           name: "Calls you missed",
-          ask: ["“How long do I boil an egg?”", "“It’s snowing here. Look!”", "Your daughter is calling. Her camera shows the ceiling.", "“Nothing. I’m just bored on the way home.”"],
+          ask: ["“How long do you boil an egg?” asks your eldest.", "“It’s snowing here. Look!”", "The younger one is on a video call, with the camera facing the ceiling.", "“Nothing. I’m just bored on the way home.”"],
           unit: "calls",
           end: {
-            title: "She Bought a Ticket",
-            text: "You had not picked up for days. Your daughter bought a ticket, and on Friday evening she was at the door with a bag of eggs. “Good,” she said. “You can show me.”",
+            title: "Raw Eggs at the Door",
+            text: "You had not picked up for days. Your eldest bought a ticket and stood at the door on Friday evening with a bag of raw eggs. “Good,” said the visitor. “Now you can teach me how to boil them.”",
+          },
+        },
+        body: {
+          name: "Own health ignored",
+          ask: ["The medical report is still in the drawer, with its three arrows.", "You have to push your glasses up to read the label on the bottle.", "You joined the walking group downstairs. You have been once."],
+          unit: "times",
+          end: {
+            title: "On the Stairs",
+            text: "On the fourth floor your chest went tight, and you sat down on the steps. You came in time, said the doctor. From now on, the pills on time and a walk every day. {mate:He|She|} held your hand all the way home.",
           },
         },
         pile: {
           name: "Chores piled up",
           ask: ["The washing machine beeps. There were three things in it.", "The breakfast bowls are still in the sink.", "There is dust on the floor again."],
-          unit: "loads",
-          end: { title: "The House Stopped", text: "The fridge was empty and the clothes were piled on a chair. Nobody blamed anybody. You cleaned together until midnight, and ordered a grilled fish." },
+          unit: "jobs",
+          end: {
+            title: "The House Stopped",
+            text: "The fridge was empty and the clothes were piled on a chair. Nobody blamed anybody. You cleaned together until midnight, and ordered a grilled fish.",
+          },
         },
       },
-      help: { label: "Ask {mate:him|her} to take on 1 load of chores" },
-      net: [{ say: "Your classmate brought over a pot of soup. No cooking tonight." }, { say: "Your classmate taught {mate:him|her} to play pool, and lost three games." }, { say: "{mate:He|She} did all the weekend dishes and told you to stay sitting." }],
+      help: { label: "Ask {mate:him|her|} to take on 1 household job" },
+      net: [
+        { say: "Your classmate brought over a pot of soup. No cooking tonight." },
+        { say: "Your old classmate taught {mate:him|her|} to play pool, and lost three games to {mate:him|her|}." },
+        { say: "{mate:He|She|} did all the weekend dishes and told you to stay in your chair." },
+      ],
       guest: {
         come: "Someone pushes the front door open and walks in, her hair down past her waist, one robe over another, and asks to borrow the small table to write something.",
         bye: "“Afternoons are long. That is when long things get written.”",
       },
-      weeks: [{ title: "Three in the Afternoon", text: "You have dusted your daughter’s room, and then dusted it again. A message from your old classmate: “Nothing to do, have you?”", events: [{ note: "Tuesday afternoon: the one who laughed most in your class is in hospital, and your old classmate asks you to come along. {mate:He|She} is bringing colleagues home that evening and counts on you for two dishes." }, { note: "Thursday afternoon: the first rehearsal of the neighbourhood choir. They have kept a place for you. {mate:He|She} is home early for once and would like a walk by the river." }, { name: "Her Room", note: "{mate:He|She} stands in the doorway. “Shall we make it a study?”", opts: [{ label: "Put a desk in, and keep the bed" }, { label: "Leave it for now" }] }] }],
-      done: { title: "Someone Is Waiting", text: "Wednesday afternoon. You lock the door and go downstairs. Your old classmate is honking at the corner, to the tune of that song." },
-      badges: [{ name: "The Usual Place", text: "You and your old classmate see each other again" }, { name: "By the Hospital Window", text: "The one who laughed most laughed again that day" }, { name: "A Place Kept", text: "You went and sang" }, { name: "Boiled Eggs", text: "You did not miss one of her calls" }],
-      variants: [{ set: { intro: "Your daughter has gone to work in another city. Since last month you have worked mornings only. It is three in the afternoon. The house is quiet, even the fridge. You do not know what to do.", meters: { empty: { end: { text: "Your old classmate knocked and found you sitting in the dark. He left the light off, sat down beside you and told you a terrible joke. The next day he went to the doctor with you." } }, pile: { end: { text: "The fridge was empty and the clothes were piled on a chair. Your old classmate came, said nothing, rolled up his sleeves and cleaned with you until midnight. Then he ordered a grilled fish." } } }, help: { label: "Ask your classmate to take on 1 load of chores" }, net: [{ say: "Your classmate brought over a pot of soup. No cooking tonight." }, { say: "Your classmate came to mend the tap. Now it drips louder. The two of you laughed all afternoon." }], weeks: [{ events: [{ note: "Tuesday afternoon: the one who laughed most in your class is in hospital, and your old classmate asks you to come along. The plumber says he is coming then too." }, { note: "Thursday afternoon: the first rehearsal of the neighbourhood choir. They have kept a place for you. Your classmate says, come and feed the fish with me first.", opts: [{ label: "Go and sing, and take him along" }, { label: "Go and feed the fish" }] }, { name: "Her Room", note: "Your classmate stands in the doorway. “Why not make it a study?”", opts: [{ label: "Put a desk in, and keep the bed" }, { label: "Leave it for now" }] }] }] } }, { set: { intro: "Your niece has gone to work in another city. Your {mate:husband|wife} has not retired yet. Since last month you have worked mornings only. It is three in the afternoon. The house is quiet, even the fridge. You do not know what to do.", acts: { ask: "Her calls" }, meters: { missed: { ask: { 2: "Your niece is calling. Her camera shows the ceiling." }, end: { text: "You had not picked up for days. Your niece bought a ticket, and on Friday evening she was at the door with a bag of eggs. “Good,” she said. “You can show me.”" } } }, weeks: [{ text: "You have dusted your niece’s room, and then dusted it again. A message from your old classmate: “Nothing to do, have you?”", events: { 2: { name: "Her Room" } } }], badges: { 3: { text: "You did not miss one of her calls" } } } }, { set: { intro: "Your niece has gone to work in another city. Since last month you have worked mornings only. It is three in the afternoon. The house is quiet, even the fridge. You do not know what to do." } }, { set: { weeks: [{ text: "Your daughter is away, and the little one boards at school until the weekend. You have dusted both rooms, and then dusted them again. A message from your old classmate: “Nothing to do, have you?”" }] } }],
+      weeks: [
+        {
+          title: "Three in the Afternoon",
+          text: "You dusted the children’s two rooms, and then you dusted them again. A message from your old classmate: “At home with nothing to do, right?”",
+          events: [
+            {
+              note: "Tuesday afternoon: the one who laughed the most in your class is in hospital, and your old classmate wants to visit with you. {mate:He|She|} is bringing people from work home for dinner and is counting on you for two dishes.",
+            },
+            {
+              note: "Thursday afternoon: the community choir has its first rehearsal and has kept you a place. {mate:He|She|} is off early for once, and would like to walk by the river with you.",
+            },
+            {
+              name: "Dad got lost again",
+              note: "Mum is on the phone. Dad went out for salt and was gone for two hours. She is eighty-two, and she is keeping her voice down.",
+              opts: [
+                { label: "Drive over tonight" },
+                { label: "Talk to {mate:him|her|} about having them live here" },
+                { label: "Say it is all right, and hang up for now" },
+              ],
+            },
+          ],
+        },
+      ],
+      done: {
+        title: "Someone Is Waiting",
+        text: "Wednesday afternoon. You lock the door and go down. At the corner your old classmate is sounding the horn, to the tune of that song. “Come on,” {me:he|she} says. “There’s a good breeze today.”",
+      },
+      badges: [
+        { name: "The Usual Place", text: "You and your old classmate see each other again" },
+        { name: "By the Hospital Window", text: "The one who laughed most laughed again that day" },
+        { name: "A Place Kept", text: "You went and sang" },
+        { name: "Boiled Eggs", text: "You did not miss one call from the children" },
+      ],
     },
     retired: {
       life: {
-        recall: [{ text: "You are still in the choir. You have moved up to the second row." }, { text: "You never missed a nappy in your day. Your hands still know how." }, { text: "One year the house was too quiet, and you learned to put all the lights on. Now somebody comes round and plays with the switches all afternoon." }],
+        recall: [
+          { text: "You are still in the choir. You have moved up to the second row." },
+          { text: "The year Grandma looked after the baby, you rubbed her back for her. Now you know where it hurts." },
+          { text: "You hardly missed a nappy in those days. Now you lead someone who runs, and your hand is still steady." },
+          {
+            text: "One year the house was too quiet, and you learned to put all the lights on. Now somebody comes round and plays with the switches all afternoon.",
+          },
+        ],
       },
       title: "Lending a Hand",
       who: "You are sixty-six",
-      intro: "You have retired and live with your {mate:husband|wife}. You take your own blood pressure and walk your own walks. Your daughter is raising a child, and when she cannot manage, you lend a hand. The little one is four, and has got as far as “why”.",
+      intro: "You are retired, and it is just the two of you at home. Your blood pressure needs taking and your walks need walking. Your eldest is married with a child, and when things get too much, you are the one who gets the call. The little one is four, and is asking why.",
       fact: {
         text: "In Europe, between a quarter and six in ten grandparents look after a grandchild, depending on the country. Grandmothers do it more often than grandfathers.",
         sources: [{ name: "Study of grandparents in Europe, 2023" }],
       },
       slots: ["Mon p.m.", "Tue p.m.", "Wed p.m.", "Thu p.m.", "Fri p.m.", "Sat a.m.", "Sat p.m.", "Sun a.m.", "Sun p.m."],
-      acts: { pa: "{mate:Husband|Wife}", girl: "Daughter", kid: "Little one", self: "Myself", cook: "Cook", rest: "Rest" },
+      acts: { pa: "{mate:Husband|Wife}", girl: "Eldest", kid: "Little one", self: "Mind myself", cook: "Cook", rest: "Rest" },
       people: {
         pa: {
-          name: "Your {mate:husband|wife}",
-          far: "{mate:He|She} is downstairs alone, watching others play chess.",
-          ask: ["“Where are my glasses?” They are on {mate:his|her} head.", "“Shall we go out for a walk?”", "{mate:He|She} keeps counting those pills, and one is missing.", "{mate:He|She} is arguing with someone on television."],
-          say: ["“You only have eyes for that boy,” {mate:he|she} says.", "{mate:He|She} filled your glass as well.", "{mate:He|She} bought two tickets to the seaside."],
+          name: "{mate:Husband|Wife}",
+          far: "Your {mate:husband|wife|} is downstairs alone, watching others play chess.",
+          ask: ["“Where are my reading glasses?” They are on {mate:his|her|} head.", "“Shall we go for a walk?”", "{mate:He|She} keeps counting those pills, and one is missing.", "{mate:He|She} is arguing with someone on television."],
+          say: ["You only have eyes for that little one, {mate:he|she|} says.", "{mate:He|She|} filled your cup too.", "{mate:He|She|} bought two tickets to the seaside."],
         },
         girl: {
-          name: "Daughter",
-          far: "“{me:Dad|Mum}, I can manage,” says your daughter.",
-          ask: ["“{me:Dad|Mum}, he’s got a temperature of thirty-eight. Is that bad?”", "“{me:Dad|Mum}, how do you make that braised pork?”", "She leans on the door frame with her eyes shut.", "“Am I no good at this?”"],
-          say: ["“People don’t do it that way now,” she said.", "She fell asleep on your sofa.", "“{me:Dad|Mum}, how did you ever get through it?”"],
+          name: "Eldest",
+          far: "“{me:Dad|Mum}, I can manage,” says your eldest.",
+          ask: ["“{me:Dad|Mum}, {gkid:he|she} has a temperature of 38. Is that bad?”", "“{me:Dad|Mum}, how do you make that braised pork?”", "Your eldest leans on the door frame, eyes closed.", "“Am I no good at this?”"],
+          say: ["Children are not brought up like that any more, {baby:he|she} says.", "{baby:He|She} fell asleep on your sofa.", "“{me:Dad|Mum},” {baby:he|she} says, “how did you ever get through it?”"],
         },
         kid: {
-          name: "The little one",
-          far: "He hides behind his mother’s legs.",
-          ask: ["“{me:Grandpa|Granny}, up!”", "“What’s this bug called? Where’s its mum?”", "He has spilt the rice and is walking on it.", "“{me:Grandpa|Granny}, how many teeth have you got?”"],
-          say: ["He wants his mum, not you.", "He broke his biscuit and gave you half.", "He is asleep, still holding your finger."],
+          name: "Little one",
+          far: "The little one hides behind {gkid:his|her} {baby:dad’s|mum’s} legs.",
+          ask: ["“{me:Grandpa|Grandma}, up.”", "“What’s this bug called? Where’s its mum?”", "{gkid:He|She} has spilled the rice all over the floor and is walking on it.", "“{me:Grandpa|Grandma}, how many teeth have you got?”"],
+          say: ["{gkid:He|She} wants {baby:Dad|Mum}, not you.", "{gkid:He|She} broke a biscuit and gave you half.", "{gkid:He|She} fell asleep, still holding your finger."],
         },
       },
       me: {
@@ -1052,205 +1923,216 @@
       },
       meters: {
         body: {
-          name: "Not minding yourself",
+          name: "Own health ignored",
           ask: ["You have not taken your blood pressure.", "Your knees say it will rain.", "Time for a walk.", "The check-up form is still under the cup."],
           unit: "times",
           end: {
             title: "Their Turn",
-            text: "You felt dizzy and sat down on the ground at the market. Your daughter came running with the child, and all three of you squeezed onto one hospital bed. The little one blew on it to make it better.",
+            text: "You felt dizzy, and sat down on the ground at the market. Your eldest came running with the little one. The three of you squeezed on to one hospital bed, and the little one blew on you to make it better.",
           },
         },
         meal: {
           name: "Meals not cooked",
-          ask: ["The rice is not on yet.", "{mate:He|She} stands at the kitchen door with a bowl.", "She is bringing the boy to dinner."],
+          ask: ["The rice is not on yet.", "{mate:He|She} stands at the kitchen door with a bowl.", "Your eldest is bringing the little one to dinner tonight."],
           unit: "meals",
-          end: { title: "A Cold Stove", text: "Your {mate:husband|wife} ate leftovers for three days and got a bad stomach ache. “Let’s hire someone to cook,” said your daughter." },
+          end: {
+            title: "A Cold Stove",
+            text: "After three days of leftovers your {mate:husband|wife|} was doubled up with stomach ache. Your eldest says someone should come in to cook from now on.",
+          },
         },
         down: {
           name: "Exhausted in a row",
           unit: "weeks",
           end: {
-            title: "She Told You to Stay Home",
-            text: "“Rest, {me:Dad|Mum},” she said. You sat at home and listened to the clock. At the weekend she came with the child and the shopping, to rest at your place.",
+            title: "You Are Told to Stay at Home",
+            text: "“{me:Dad|Mum},” {baby:he|she} says, “have a rest.” You sit at home and listen to the clock. At the weekend {baby:he|she} comes with the child and the shopping, to have a rest at your place.",
           },
         },
       },
-      help: { label: "Send your {mate:husband|wife} for the boy, and for two dishes on the way back" },
-      net: [{ say: "She read him a story. It is the book you used to read to her." }, { say: "Your {mate:husband|wife} went down on all fours to be a horse. Getting up took five minutes." }, { say: "She bought you soft shoes, in just the right size." }],
+      help: { label: "Send your {mate:husband|wife|} to fetch the little one, with two dishes on the way back" },
+      net: [
+        { say: "Your eldest is reading the little one a story. It is a book you used to read to {baby:him|her}." },
+        { say: "Your {mate:husband|wife} went down on all fours to be a horse. Getting up took five minutes." },
+        { say: "Your eldest bought you a pair of soft shoes, exactly the right size." },
+      ],
       guest: {
         come: "Someone pushes the front door open and walks in with a straw hat on his back. He is tired of walking and would like to see the flowers.",
         bye: "“Go slowly. There is something to see all along the road.”",
       },
-      weeks: [{ title: "After Work Ends", text: "You wake at seven and remember that you need not go in.", events: [{ note: "Thursday afternoon: the nursery closes early, and his mother cannot get away. Your {mate:husband|wife} has asked you to go dancing." }] }, { title: "A Fever", text: "The little one has a fever. His mother has not slept for two nights.", events: [{ name: "Bringing the fever down", note: "Her way is not the way you did it.", opts: [{ label: "Do it her way, and go and rinse the towels" }, { label: "Say “Listen to me”" }] }, { note: "Saturday afternoon: she would like to sleep. You can hardly walk yourself." }] }],
-      done: { title: "Two Tickets", text: "It is windy by the sea, and your {mate:husband|wife} ties your scarf. The phone buzzes. A photo of the little one, with rice on his front teeth." },
-      badges: [{ name: "Normal Reading", text: "You did not forget yourself" }, { name: "Her Way", text: "You left it to her" }, { name: "Holding a Finger", text: "The little one fell asleep at your side" }],
-      variants: {
-        1: {
-          set: {
-            intro: "You have retired and live by yourself, and your old classmate has moved in across the landing. You take your own blood pressure and walk your own walks. Your daughter is raising a child, and when she cannot manage, you lend a hand. The little one is four, and has got as far as “why”.",
-            acts: { pa: "Old classmate" },
-            people: {
-              pa: {
-                name: "Your old classmate",
-                far: "He is downstairs alone, watching others play chess.",
-                ask: ["“Where are my glasses?” They are on his head.", "“Shall we go out for a walk?”", "He knocks. He is out of salt. He was out of salt last week too.", "He is arguing with someone on your television."],
-                say: ["“You only have eyes for that boy,” he says.", "He filled your glass as well.", "He bought two tickets to the seaside."],
-              },
+      weeks: [
+        {
+          title: "After Work Ends",
+          text: "You wake at seven and remember that you need not go in.",
+          events: [
+            {
+              note: "Thursday afternoon: nursery finishes early, and the little one’s {baby:dad|mum} cannot get away. Your {mate:husband|wife|} has asked you to go dancing.",
             },
-            meters: {
-              meal: {
-                ask: { 1: "He stands at your kitchen door with his bowl." },
-                end: { text: "You and your classmate ate leftovers for three days, and both got bad stomachs. “Let’s hire someone to cook,” said your daughter." },
-              },
-            },
-            help: { label: "Send your classmate for the boy, and for two dishes on the way back" },
-            net: { 1: { say: "Your classmate went down on all fours to be a horse. Getting up took five minutes." } },
-            weeks: [{ events: [{ note: "Thursday afternoon: the nursery closes early, and his mother cannot get away. Your classmate has asked you to go dancing, and the partners are all arranged." }] }],
-            done: { text: "It is windy by the sea. Your classmate’s hat blew off, and the two of you chased it along the beach. The phone buzzes. A photo of the little one, with rice on his front teeth." },
-          },
+          ],
         },
-        2: {
-          set: {
-            intro: "You have retired and live with your {mate:husband|wife}. You take your own blood pressure and walk your own walks. Your niece has moved back to this city and is raising a child. When she cannot manage, you lend a hand. The little one is four, and has got as far as “why”.",
-            acts: { girl: "Niece" },
-            people: {
-              girl: {
-                name: "Your niece",
-                far: "“{me:Uncle|Auntie}, I can manage,” says your niece.",
-                ask: ["“{me:Uncle|Auntie}, he’s got a temperature of thirty-eight. Is that bad?”", "“{me:Uncle|Auntie}, how do you make that braised pork?”"],
-                say: { 2: "“How did you put up with me, that time I came to stay?” she says." },
-              },
-              kid: { ask: { 0: "“{me:Uncle|Auntie}, up!”", 3: "“{me:Uncle|Auntie}, how many teeth have you got?”" } },
+        {
+          title: "Fever",
+          text: "The little one has a fever. Your eldest has not slept for two nights.",
+          events: [
+            {
+              name: "Bringing the fever down",
+              note: "{baby:He|She} does it differently from the way you used to.",
+              opts: [{ label: "Do it {baby:his|her} way, and go and rinse the towels" }, { label: "Say “Listen to me”" }],
             },
-            meters: {
-              body: {
-                end: {
-                  text: "You felt dizzy and sat down on the ground at the market. Your niece came running with the child, and all three of you squeezed onto one hospital bed. The little one blew on it to make it better.",
-                },
-              },
-              meal: { end: { text: "Your {mate:husband|wife} ate leftovers for three days and got a bad stomach ache. “Let’s hire someone to cook,” said your niece." } },
-              down: { end: { text: "“Rest, {me:Uncle|Auntie},” she said. You sat at home and listened to the clock. At the weekend she came with the child and the shopping, to rest at your place." } },
-            },
-            net: [{ say: "She told him a story about somebody who went to stay for two weeks with a suitcase of stones." }],
-          },
+            { note: "Saturday afternoon: your eldest would like to sleep. You can hardly walk yourself." },
+          ],
         },
-        3: {
-          set: {
-            intro: "You have retired and live by yourself, and your old classmate has moved in across the landing. You take your own blood pressure and walk your own walks. Your niece has moved back to this city and is raising a child. When she cannot manage, you lend a hand. The little one is four, and has got as far as “why”.",
-            meters: { meal: { end: { text: "You and your classmate ate leftovers for three days, and both got bad stomachs. “Let’s hire someone to cook,” said your niece." } } },
-          },
-        },
+      ],
+      done: {
+        title: "Two Tickets",
+        text: "It is windy by the sea, and your {mate:husband|wife|} ties your scarf. The phone buzzes. A photo of the little one, with rice on {gkid:his|her} front teeth.",
       },
+      badges: [
+        { name: "Normal Reading", text: "You did not forget yourself" },
+        { name: "{baby:His|Her} Way", text: "You let {baby:him|her} decide" },
+        { name: "Holding a Finger", text: "The little one fell asleep at your side" },
+      ],
     },
     couple: {
       life: {
-        recall: [{ text: "Your little blood pressure notebook is now in its ninth volume." }, { text: "The little one who used to fall asleep holding your finger has bigger hands than you now." }, { text: "The children never forgot how you overdid it that year. So the two of you have a deal: you keep an eye on each other." }],
+        recall: [
+          { text: "Your little blood pressure notebook is now in its ninth volume." },
+          { text: "The little one who used to fall asleep holding your finger has bigger hands than you now." },
+          { text: "At seventeen you put big letters on Grandma’s pill box. Now someone has put them on yours." },
+        ],
       },
       title: "The Old Couple",
-      who: "You are seventy-four",
-      intro: "Since the stroke, your {mate:husband|wife} needs an arm to walk. You have high blood pressure yourself. You have a deal: each reminds the other to eat and to take the pills. Your daughter lives nearby, and the little one, twelve now, often drops in after school to be fed. At night there are only the two of you.",
+      who: "You are seventy-six",
+      intro: "Last month you slipped in the bathroom. Your right arm is still in a sling, and you need an arm to walk. Your {mate:husband|wife|} is seventy-seven and has high blood pressure. You have a deal: you look after {mate:his|her|} pills, and {mate:he|she|} looks after your hand. The children are at their busiest and ring every few days. Your {gkid:grandson|granddaughter} is fourteen and often drops in after school. At night there are only the two of you.",
       fact: {
         text: "In England about one person in three over sixty-five falls at least once a year, and one in two over eighty. There is no shame in a night light.",
         sources: [{ name: "UK government: falls, applying All Our Health" }],
       },
       slots: ["Mon p.m.", "Tue p.m.", "Wed p.m.", "Thu p.m.", "Fri p.m.", "Sat a.m.", "Sat p.m.", "Sun a.m.", "Sun p.m."],
-      acts: { wife: "{mate:Husband|Wife}", kid: "Little one", cook: "Cook", self: "My health", rest: "Rest" },
+      acts: {
+        wife: "{mate:Husband|Wife}",
+        kid: "{gkid:Grandson|Granddaughter}",
+        cook: "Cook",
+        self: "Pills and exercise",
+        call: "Answer the children",
+        rest: "Rest",
+      },
       people: {
         wife: {
-          name: "Your {mate:husband|wife}",
-          far: "Your {mate:husband|wife} sits by the window and has not come down.",
-          ask: ["“Old {me:man|girl}, help me up.”", "{mate:He|She} cannot reach the comb on the table.", "“Is it nice out today?”", "“Have you taken your pills? Don’t fib.”", "{mate:He|She} has done up a button wrong.", "“That tune on the radio. Is it the one from back then?”"],
-          say: ["“Send me away,” {mate:he|she} says. “It would be easier on you.”", "{mate:He|She} held on to the table and stood for a while.", "{mate:He|She} says you cut the vegetables too thick, and laughs."],
+          name: "{mate:Husband|Wife}",
+          far: "Your {mate:husband|wife|} sits by the window and does not call you. You could not get up anyway, {mate:he|she|} says.",
+          ask: ["“Arm up. Let me do your buttons.”", "{mate:He|She|} has cut the vegetables and wants you at the stove. The left hand will do, {mate:he|she|} says.", "“Have you taken your pills? Don’t fib.”", "{mate:He|She|} held you up, and you held {mate:him|her|} up, all the way to the window.", "“That tune on the radio. Is it the one from back then?”"],
+          say: ["“If I go down first,” {mate:he|she|} says, “what will you do?”", "{mate:He|She|} tied your shoelaces, in a knot that will not come undone.", "Your left hand is too slow with the chopsticks. {mate:He|She|} put some food in your bowl, and laughed."],
         },
         kid: {
-          name: "The little one",
-          far: "These days he goes straight home after school.",
-          ask: ["“{me:Grandpa|Granny}, is there anything to eat? Anything.”", "He is doing his homework at the dinner table. By now it is a tank.", "“Give me your phone. I’ll make the letters bigger.”", "He stands against the door frame. He wants to be measured.", "“{me:Grandpa|Granny}, did you have homework too?”"],
-          say: ["He asked if there was meat, and said no more.", "He took the rubbish down. Nobody had asked.", "“I’ll do the lifting,” he says. “I’m strong.”"],
+          name: "{gkid:Grandson|Granddaughter}",
+          far: "These days your {gkid:grandson|granddaughter} goes straight home after school.",
+          ask: ["“{me:Grandpa|Grandma}, is there anything to eat? Anything.”", "{gkid:He|She} is doing homework at the dinner table. By now it is a tank.", "“Give me your phone. I’ll make the letters bigger.”", "“{me:Grandpa|Grandma}, what were you doing when you were fourteen?”", "{gkid:He|She} drops the school bag on the floor. “I’ll take you downstairs.”"],
+          say: ["{gkid:He|She} asked if there was meat, and said no more.", "{gkid:He|She} took the rubbish down. Nobody had asked.", "“I’ll do the holding up from now on,” {gkid:he|she} says. “I’m strong.”"],
         },
       },
       me: {
         lost: "You could not get up until noon",
-        say: ["On the third floor you leaned on the wall for a long time.", "Your knees creak, but they still carry you.", "This morning you walked a full lap of the park."],
+        say: ["You write with your left hand, like a child.", "You walked to the kitchen on your own, one hand on the wall.", "Your right hand can hold a cup today."],
       },
       meters: {
         meal: {
           name: "Makeshift meals",
-          ask: ["It is mealtime and the pot is cold.", "The rice is almost gone.", "The little one lifts the lid, looks in, and puts it back."],
+          ask: ["It is mealtime and the pot is cold.", "The rice is almost gone.", "Your {gkid:grandson|granddaughter} lifts the lid, looks in, and puts it back."],
           unit: "meals",
-          end: { title: "An Empty Fridge", text: "The little one went home and reported one spring onion in the fridge. Your daughter came that same evening, took you both home, and fed you for a month." },
+          end: {
+            title: "An Empty Fridge",
+            text: "Your {gkid:grandson|granddaughter} went home and reported one spring onion in the fridge. Your eldest came that same evening, took you both home, and fed you for a month.",
+          },
         },
         body: {
           name: "Own health ignored",
-          ask: ["Time to take your blood pressure.", "You stand up, and it goes dark for a moment.", "Your morning pills are still on the table."],
+          ask: ["Your morning pills are still on the table.", "You are supposed to lift the arm twenty times. You are on the seventh.", "You stand up, and it goes dark for a moment."],
           unit: "times",
           end: {
-            title: "You Were Taken to Hospital",
-            text: "Your blood pressure was too high. You sat down at the market gate and did not get up. You will recover, but for now someone else has to hold this home together.",
+            title: "Back in Hospital",
+            text: "Your blood pressure was too high. You sat down on the sofa and did not get up. You will recover. There are two beds in the room, and your {mate:husband|wife|} says the other one is taken.",
           },
         },
         slip: {
-          name: "Nights without an arm to hold",
+          name: "Nights alone in the dark",
           unit: "times",
-          end: { title: "A Fall", text: "{mate:He|She} did not want to wake you, and went to the toilet alone. It means a while in hospital, but it will mend." },
-        },
-        down: {
-          name: "Exhausted in a row",
-          unit: "weeks",
           end: {
-            title: "You Went Down Too",
-            text: "The little one knocked after school and nobody answered. The neighbour had a key. Your daughter came and said she was in charge of you both now, and no bargaining.",
+            title: "Another Fall",
+            text: "You did not want to wake {mate:him|her|}, and went to the toilet alone. {mate:He|She|} heard it and came running barefoot, and sat on the floor holding you until the ambulance came.",
+          },
+        },
+        missed: {
+          name: "Calls you missed",
+          ask: ["Your eldest is in a meeting, and has slipped into the corridor to ring you.", "The phone rang. With your left hand it took you three tries.", "“Nothing, just asking. How’s the hand?”"],
+          unit: "calls",
+          end: {
+            title: "Knocking at Midnight",
+            text: "Nobody answered the phone. Your eldest drove over in the middle of the night and stood at the door, knocking and calling. You were both asleep. Since the next day there has been a spare key with the neighbour.",
           },
         },
       },
-      night_name: "Helping {mate:him|her} at night",
-      nights: { me: { label: "Get up every time" }, half: { label: "If I wake up" }, none: { label: "{mate:He|She} manages alone" } },
-      help: { label: "Call your daughter and ask her to come for two days, only once" },
-      net: [{ say: "{mate:He|She} pushed your pills and a glass of water across to you, and watched until you swallowed." }, { say: "{mate:He|She} went through the medicine boxes with the little one. None of these words are in his schoolbook, he said." }, { say: "The little one massaged {mate:his|her} legs and counted to two hundred. Then somebody fell asleep. It was him." }],
+      night_name: "You need to get up in the night",
+      nights: {
+        wife: { label: "Wake {mate:him|her|} to help you" },
+        half: { label: "Put the small light on and go slowly" },
+        none: { label: "Go in the dark, and let {mate:him|her|} sleep" },
+      },
+      help: { label: "Ring your eldest and have the children come in turns for two days; only once" },
+      net: [
+        { say: "{mate:He|She|} pushes your pills and a glass of water across the table, and watches until you swallow." },
+        {
+          say: "{mate:He|She|} is going through old photos with your {gkid:grandson|granddaughter}, and points at the one holding a baby. That is your {me:grandpa|grandma}.",
+        },
+        {
+          say: "Your {gkid:grandson|granddaughter} was rubbing your {mate:husband’s|wife’s|} legs, counted to two hundred, and fell asleep. The {gkid:grandson|granddaughter}, that is.",
+        },
+      ],
       guest: {
         come: "Someone pushes the front door open and walks in, bald, a brush in his hand, and says he would like to draw your window.",
-        bye: "“Seventy-four? I was past seventy myself before I could draw a little.”",
+        bye: "“Seventy-six? I was past seventy myself before I could draw a little.”",
       },
-      weeks: [{ title: "As Usual", text: "On the phone your daughter asks how things are. You say: all fine.", events: [{ note: "Thursday afternoon: {mate:his|her} physiotherapy. The little one is running in the school relay, on the last leg." }] }, { title: "Dumplings", text: "When you got up this morning, the room turned. You held on to the bed and waited for it to stop.", events: [{ name: "You feel dizzy", note: "The clinic means a whole morning in the queue, and 1 meal not cooked.", opts: [{ label: "Go and see" }, { label: "Bear with it" }] }, { note: "Saturday afternoon: the little one wants to learn to make dumplings. {mate:His|Her} old friends are waiting in the park, and you would have to push the wheelchair." }] }],
-      done: { title: "Three Bowls", text: "Some dumplings are big, some small. The one the boy made looks like a shoe. {mate:He|She} ate seven, and the shoe as well." },
-      badges: [{ name: "The Call You Made", text: "You asked your daughter for help" }, { name: "The House Speciality", text: "Two weeks, and never a makeshift meal" }, { name: "Blood Pressure Taken", text: "You counted yourself among those who need care" }, { name: "A Laugh", text: "{mate:He|She} complained about your chopping again" }],
-      variants: {
-        1: {
-          set: {
-            title: "Housemates",
-            intro: "Your old classmate had a stroke last year and needs an arm to walk. He has moved in: two people, one pot. You have high blood pressure yourself. You have a deal: each reminds the other to eat and to take the pills. Your daughter lives nearby, and the little one, twelve now, often drops in after school to be fed. At night there are only the two of you.",
-            acts: { wife: "Old classmate" },
-            people: {
-              wife: {
-                name: "Your old classmate",
-                far: "Your classmate sits by the window and says he is not going down today.",
-                ask: ["“Class monitor, help me up.” You were never class monitor.", "He cannot reach the comb on the table. He has hardly any hair.", "“Is it nice out today?”", "“Have you taken your pills? Don’t fib.”", "He has done up a button wrong.", "“That tune on the radio. Is it the one from back then?”"],
-                say: ["“I’m in your way here, aren’t I,” he says.", "He held on to the table and stood for a while.", "He says you cut the vegetables too thick, just like your handwriting."],
-              },
+      weeks: [
+        {
+          title: "All Fine",
+          text: "Your eldest asks on the phone how things are at home. A little later the younger one rings and asks the same. You said it twice: all fine.",
+          events: [
+            {
+              note: "Thursday afternoon: your hand has a check-up, and your {mate:husband|wife|} is coming with you. At school your {gkid:grandson|granddaughter} is running the last leg of the relay.",
+              opts: [{ label: "Go to the check-up, and ask {gkid:him|her} to come and tell you about it" }, { label: "Go and sit by the track" }],
             },
-            done: { text: "Some dumplings are big, some small. The one the boy made looks like a shoe. Your classmate ate seven, and the shoe as well." },
-          },
-        },
-        2: {
-          set: {
-            intro: "Since the stroke, your {mate:husband|wife} needs an arm to walk. You have high blood pressure yourself. You have a deal: each reminds the other to eat and to take the pills. Your niece lives nearby, and the little one, twelve now, often drops in after school to be fed. At night there are only the two of you.",
-            people: { kid: { ask: { 0: "“{me:Uncle|Auntie}, is there anything to eat? Anything.”", 4: "“{me:Uncle|Auntie}, did you have homework too?”" } } },
-            meters: {
-              meal: { end: { text: "The little one went home and reported one spring onion in the fridge. Your niece came that same evening, took you both home, and fed you for a month." } },
-              down: { end: { text: "The little one knocked after school and nobody answered. The neighbour had a key. Your niece came and said she was in charge of you both now, and no bargaining." } },
+            {
+              name: "To say or not to say",
+              note: "Last night you nearly slipped again. Your eldest happens to ring.",
+              opts: [{ label: "Say it’s all fine" }, { label: "Tell the truth" }],
             },
-            help: { label: "Call your niece and ask her to come for two days, only once" },
-            weeks: [{ text: "On the phone your niece asks how things are. You say: all fine." }],
-            badges: [{ text: "You asked your niece for help" }],
-          },
+          ],
         },
-        3: {
-          set: {
-            intro: "Your old classmate had a stroke last year and needs an arm to walk. He has moved in: two people, one pot. You have high blood pressure yourself. You have a deal: each reminds the other to eat and to take the pills. Your niece lives nearby, and the little one, twelve now, often drops in after school to be fed. At night there are only the two of you.",
-          },
+        {
+          title: "Dumplings",
+          text: "Your eldest could not get time off, and sent a night light with your {gkid:grandson|granddaughter}. {gkid:He|She} stood on a stool and put it up in the hallway for you.",
+          events: [
+            {
+              name: "Washing your hair",
+              note: "You cannot wash your hair with one hand. {mate:He|She|} has brought a stool and the water is just right. You are a little embarrassed.",
+              opts: [{ label: "Bend your head and let {mate:him|her|} wash it" }, { label: "Say you can manage" }],
+            },
+            {
+              note: "Saturday afternoon: your {gkid:grandson|granddaughter} wants to learn to make dumplings. A few old friends of your {mate:husband’s|wife’s|} are waiting in the park and want you both to come.",
+              opts: [{ label: "Make dumplings" }, { label: "Go to the park" }],
+            },
+          ],
         },
-        4: { set: { weeks: [{ text: "On the phone your daughter asks how things are. A little later your son rings and asks too. You say it twice: all fine." }] } },
+      ],
+      done: {
+        title: "All the Lights Are On",
+        text: "Some dumplings are big and some are small, and the one your {gkid:grandson|granddaughter} made looks like a shoe. It gets dark. {gkid:He|She} turns on the lights, one room after another. The one in the hallway, {gkid:he|she} says, is to be left on for you.",
       },
+      badges: [
+        { name: "The Call You Made", text: "You asked the children for help" },
+        { name: "The Truth", text: "You did not say it was all fine" },
+        { name: "The Hallway Light", text: "You never went in the dark at night" },
+        { name: "A Laugh", text: "{mate:He|She|} put some food in your bowl" },
+      ],
     },
     cared: {
       life: {

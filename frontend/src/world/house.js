@@ -5,8 +5,8 @@
   const H = CY.housePlan = {}, PATH = 'templates/house.yaml', RAD = Math.PI / 180;
   let parsed = null;
   H.doc = () => { const x = (CY.game && CY.game.T && CY.game.T()[PATH]) || CY.templatesPacked[PATH]; if (!parsed || parsed.src !== x) parsed = { src: x, doc: jsyaml.load(x) }; return parsed.doc; };
-  /* 哪一种户型：look.d3.room 的 size 和 guest 说了算，没写就看家里几个人；有来客的关有客房；study 写成 false 的小房子没有书房，书桌在客厅 */
-  H.kind = look => { const D = H.doc(), d3 = look.d3 || {}, R = d3.room || {}, size = R.size || (Object.keys(look.cast).length >= D.three_from ? 'three' : 'two'), guest = R.guest === undefined ? !!d3.guest : R.guest, study = R.study !== false; return { size, guest, study, key: size + (guest ? '_guest' : '') + (study ? '_study' : ''), nursery: !!R.nursery || 'baby' in look.cast }; };
+  /* 哪一种户型：look.d3.room 的 size 和 guest 说了算，没写就看家里几个人；有来客的关有客房；study 写成 false 的小房子没有书房，书桌在客厅；sets 让某间改用另一套家具，比如放两张床 */
+  H.kind = look => { const D = H.doc(), d3 = look.d3 || {}, R = d3.room || {}, size = R.size || (Object.keys(look.cast).length >= D.three_from ? 'three' : 'two'), guest = R.guest === undefined ? !!d3.guest : R.guest, study = R.study !== false; return { size, guest, study, key: size + (guest ? '_guest' : '') + (study ? '_study' : ''), nursery: !!R.nursery || 'baby' in look.cast, sets: R.sets || {} }; };
 
   /* 局部坐标转到房间里：先按 side 左右翻，再按朝向转 */
   const turn = (it, [x, z]) => { const a = it.yaw * RAD, X = x * it.side; return [it.x + X * Math.cos(a) + z * Math.sin(a), it.z - X * Math.sin(a) + z * Math.cos(a)]; };
@@ -36,7 +36,7 @@
   H.of = look => {
     const D = H.doc(), k = H.kind(look), props = ((look.d3 || {}).room || {}).props || [], id = JSON.stringify([k, props]), hit = made.get(id);
     if (hit && hit.D === D) return Object.assign(Object.create(hit.plan), { room: (look.d3 || {}).room || {} });
-    const plan = H.make(k.key, { nursery: k.nursery, props }); made.set(id, { D, plan }); return Object.assign(Object.create(plan), { room: (look.d3 || {}).room || {} });
+    const plan = H.make(k.key, { nursery: k.nursery, props, sets: k.sets }); made.set(id, { D, plan }); return Object.assign(Object.create(plan), { room: (look.d3 || {}).room || {} });
   };
   /* sets：某间改用另一套家具，{ 房间: [套名] }；extra：靠墙另外摆的东西 [{ thing, name, rooms: [先试哪间] }]，一间摆不下试下一间，都摆不下的记在 plan.left 里 */
   H.make = (key, { nursery = false, props = [], sets = {}, extra = [] } = {}) => {

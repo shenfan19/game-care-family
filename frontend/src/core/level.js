@@ -10,24 +10,23 @@
   V.path = () => V.rules().path.flatMap(c => c.levels);
   V.ids = () => [...V.path(), ...V.rules().side];
   /* ---------- 一生 ----------
-     一条往下走的路，levels.yaml 的 road：一站是一章，加上和 life.story 不一样的回答（set）。路和回答都是定死的，V.data.life.at 是正看着的一站。
-     life.open 打开时，回答改在每一章的弹窗里选，记在 V.data.life：me 是男是女，kin 小时候家里有谁，love 喜欢上了谁，child 孩子怎么来，more 两个孩子吗；没选的按 life.default。
-     规则和界面只看 facts：mate 有没有伴侣，kid 有没有孩子，carry 谁怀孕。
-     一章的 variants 按 facts 套在原文上：映射逐层合并，列表整个换，写成 {0: …} 只改列表里那一项，null 是去掉；文字里的 {me:他|她}、{mate:他|她|老同学} 按性别取一段；单身而没写第三段的取第一段，那时说的是老同学，他是男的 */
-  const QS = ['me', 'kin', 'love', 'child', 'more'];
+     一条路，levels.yaml 的 road：一站是一章，ask 是这一站要问玩家的几件事。回答记在 V.data.life，下次就是默认；没答过的按 life.default。V.data.life.at 是正看着的一站。
+     规则和界面只看 facts：每条回答，加上 mate 有没有伴侣，kid 有没有孩子，carry 谁怀孕。love、child、more、kin 不再问，只有不在路上的旧章还用，相册里从前的画要靠它们。
+     一章的 variants 按 facts 套在原文上：映射逐层合并，列表整个换，写成 {0: …} 只改列表里那一项，null 是去掉。
+     文字里的 {me:他|她}、{baby:儿子|女儿} 按回答取一段，次序照 questions 里的选项；{baby+me:爷爷|奶奶|外公|外婆} 先按前一条再按后一条；{mate:他|她|老同学} 按伴侣取，单身而没写第三段的取第一段，那时说的是老同学，他是男的 */
+  const OLD = ['love', 'child', 'more', 'kin'], qsOf = () => V.rules().life.questions, QS = () => [...qsOf().map(q => q.id), ...OLD];
   V.life = () => (V.data && V.data.life) || {};
   V.nodes = () => V.rules().road;
   V.levelOf = n => n;
   /* 这一章现在算哪个结：正看着的那个，不是它就取和它同名的 */
   V.nodeOf = id => (V.levelOf(V.life().at) === id && V.nodes()[V.life().at] ? V.life().at : id);
   V.visit = n => { V.life().at = V.nodes()[n] ? n : null; return V.levelOf(n); };
-  const fixed = (o, n) => ({ ...o, ...(V.nodes()[n] || {}).set });
-  V.answers = (n = V.life().at) => { const K = V.rules().life; return fixed(K.open ? Object.fromEntries(QS.map(k => [k, V.life()[k]]).filter(x => x[1])) : K.story, n); };
+  V.answers = () => Object.fromEntries(qsOf().map(q => [q.id, V.life()[q.id]]).filter(x => x[1]));
   const carrier = q => (q.me === 'she' ? 'me' : q.love === 'she' ? 'mate' : null);
   /* needs 是这一章要的回答；和现在的回答不合，就按这一章的来，不改玩家的回答 */
   const suit = (q, needs) => {
     const d = V.rules().life.default, o = { ...q }; o.me = o.me || d.me;
-    const other = o.me === 'he' ? 'she' : 'he'; o.love = o.love || (d.love === 'other' ? other : d.love); o.child = o.child || d.child; o.more = o.more || d.more; o.kin = o.kin || d.kin;
+    const other = o.me === 'he' ? 'she' : 'he'; o.love = o.love || (d.love === 'other' ? other : d.love); for (const k of QS()) o[k] = o[k] || d[k];
     const n = { ...needs }; if (n.mate) { n.love = n.mate[0] ? ['he', 'she'] : ['none']; delete n.mate; } if (n.kid) { n.child = n.kid[0] ? ['born', 'adopt'] : ['none']; delete n.kid; }
     for (const k in n) if (!n[k].includes(o[k])) o[k] = n[k].includes(d[k]) ? d[k] : k === 'love' && n[k].includes(other) ? other : n[k][0];
     if (o.child === 'born' && !carrier(o)) { if (n.child && !n.child.includes('adopt')) o.love = 'she'; else o.child = 'adopt'; }
@@ -49,20 +48,21 @@
     const src = plain(id); if (!src.life) return src;
     const facts = V.facts(q, src.life.needs), key = id + JSON.stringify(facts), hit = made[key]; if (hit && hit.src === src) return hit.L;
     const on = (src.variants || []).map((v, i) => (meets(v.if, facts) ? i : -1)).filter(i => i >= 0);
-    let L = on.reduce((o, i) => lay(o, src.variants[i].set), src); const cast = {}, sex = p => (p === 'me' ? facts.me : p === 'mate' ? (facts.mate ? facts.love : 'he') : p);
+    let L = on.reduce((o, i) => lay(o, src.variants[i].set), src); const cast = {}, sex = p => (p === 'mate' ? (facts.mate ? facts.love : 'he') : facts[p] || p);
     for (const k in L.look.cast) cast[k] = { ...L.look.cast[k], pronoun: sex(L.look.cast[k].pronoun) };
-    L = { ...L, look: { ...L.look, cast }, facts, over: on }; made[key] = { src, L }; return L;
+    const help = L.look.d3.help, d3 = help ? { ...L.look.d3, help: { ...help, pronoun: sex(help.pronoun) } } : L.look.d3;
+    L = { ...L, look: { ...L.look, d3, cast }, facts, over: on }; made[key] = { src, L }; return L;
   };
   /* 停在半路的那一章按开始时的回答走；相册里的画按画下来时的 */
   const liveOf = id => { const d = V.data && V.data.live[id]; return d && (d.node || id) === V.nodeOf(id) ? d : null; };   /* 同一章在别的枝上停着的不算 */
   V.get = (id, q, ill) => { const d = liveOf(id), x = ill !== undefined ? ill : !q && d && d.ill, L = CY.levelWell.lay(make(id, q || (d && d.life) || V.answers())); return x ? CY.levelIll.lay(L, x) : L; };   /* 给了 ill 就按它，null 是没人生病；不给就按停在半路的那一章 */
   /* 关卡文字：当前语言有就用，没有就用 YAML 里的中文 */
   const dig = (o, path) => path.split('.').reduce((x, k) => (x === undefined || x === null ? undefined : x[k]), o);
-  const PICK = { he: 0, she: 1, none: 2 };
+  const LOVE = ['he', 'she', 'none'], pickOf = (f, k) => { const list = k === 'mate' ? LOVE : qsOf().find(q => q.id === k).options; return [list.indexOf(f[k === 'mate' ? 'love' : k]), list.length]; };
   V.text = (L, path) => {
     if (CY.levelIll.owns(L, path)) return CY.levelIll.text(L, path); if (CY.levelWell.owns(path)) return CY.levelWell.text(path);
     const i = [...(L.over || [])].reverse().find(n => dig(L.variants[n].set, path) !== undefined), s = CY.tOr(`level.${L.id}.${i === undefined ? '' : `variants.${i}.set.`}${path}`, dig(L, path));
-    return L.facts && typeof s === 'string' ? s.replace(/\{(me|mate):([^{}]*)\}/g, (m, k, list) => { const c = list.split('|'); return c[PICK[L.facts[k === 'me' ? 'me' : 'love']]] ?? c[0]; }) : s;
+    return L.facts && typeof s === 'string' ? s.replace(/\{([a-z+]+):([^{}]*)\}/g, (m, k, list) => { const c = list.split('|'); return c[k.split('+').map(q => pickOf(L.facts, q)).reduce((n, [i, len]) => n * len + i, 0)] ?? c[0]; }) : s;
   };
   V.guestText = (L, k) => CY.t(`visitor.${V.raw(L.id).guest.card}.${k}`);
 
@@ -505,9 +505,9 @@
   const obj = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
   /* 没有 life 的旧存档：相册里过完的算过完了 */
   const goodLife = (x, pics) => {
-    const o = obj(x), out = { seen: obj(o.seen), bonds: {}, did: obj(o.did) }; for (const q of V.rules().life.questions) if (q.options.includes(o[q.id])) out[q.id] = o[q.id];
+    const o = obj(x), out = { seen: obj(o.seen), bonds: {}, did: obj(o.did) }; for (const q of qsOf()) if (q.options.includes(o[q.id])) out[q.id] = o[q.id];
     for (const p in obj(o.bonds)) if (Number.isFinite(o.bonds[p])) out.bonds[p] = o.bonds[p];
-    if (o.love === 'none') out.love = 'none'; const T = V.nodes();
+    const T = V.nodes();
     if (!x) for (const e of Object.values(pics)) if (e && !e.fail && V.path().includes(e.level)) out.seen[e.level] = 'done';
     /* 早先有两根枝的存档：一个人过的那根枝上走过的章，算在现在的路上 */
     const now = n => (T[n] ? n : String(n).replace(/_1$/, '')); for (const n in out.seen) if (!T[n]) { if (T[now(n)] && !out.seen[now(n)]) out.seen[now(n)] = out.seen[n]; delete out.seen[n]; }
@@ -537,8 +537,8 @@
     if (!d || !Number.isInteger(d.week) || d.week < 0 || d.week >= L.weeks.length || !goodState(L, d.state) || !Array.isArray(d.days) || d.days.length !== d.week) return { week: 0, state: V.init(L), days: [], now: null, fresh: true };
     mend(L, d.now); return { week: d.week, state: d.state, days: d.days, now: goodWeek(L, d.now, d.week) ? d.now : null, fresh: false };
   };
-  /* 重来用现在的回答，不用上次停下时的 */
-  V.begin = (l, ill) => { delete V.data.live[l.id]; const L = V.get(l.id, undefined, ill || null); if (L.life && V.rules().life.open) Object.assign(V.life(), V.answers()); V.data.live[L.id] = { week: 0, state: V.init(L), days: [], now: null, ...(L.life ? { life: V.answers(), node: V.nodeOf(L.id) } : {}), ...(L.ills ? { ill: CY.levelIll.list(ill) } : {}) }; return V.save(); };
+  /* 重来用现在的回答，不用上次停下时的；这一章问过的就此记下，后面的章接着用 */
+  V.begin = (l, ill) => { delete V.data.live[l.id]; const L = V.get(l.id, undefined, ill || null); for (const q of V.asks(l.id)) V.life()[q.id] = L.facts[q.id]; V.data.live[L.id] = { week: 0, state: V.init(L), days: [], now: null, ...(L.life ? { life: V.answers(), node: V.nodeOf(L.id) } : {}), ...(L.ills ? { ill: CY.levelIll.list(ill) } : {}) }; return V.save(); };
   V.keep = (L, r) => { const d = V.data.live[L.id]; if (d) d.now = r; return V.save(); };
   /* 这一周过完了，记下来。失败时回到这一周的开头，可以再来一次；结局进相册 */
   V.close = (L, r) => {
@@ -567,35 +567,27 @@
   V.carryOn = (L, e) => { V.mark(L, e, 'fail'); delete V.data.live[L.id]; return V.save(); };
   /* 从头再过一生：回答和一路的事清空，相册、纪念品和小成就留着 */
   V.newLife = () => { for (const id of V.path()) delete V.data.live[id]; V.data.life = { seen: {}, bonds: {}, did: {} }; return V.save(); };
-  /* 这一章能选什么：说得上话的、没被枝定死的才列出来 */
-  const talks = {};
-  const words = id => { const src = V.raw(id); if (!talks[id] || talks[id].src !== src) { const ifs = new Set((src.variants || []).flatMap(v => Object.keys(v.if))); talks[id] = { src, ifs, mate: JSON.stringify(src).includes('{mate:') || Object.values(src.look.cast).some(c => c.pronoun === 'mate') }; } return talks[id]; };
-  V.asks = id => {
-    const src = V.raw(id); if (!src.life || !V.rules().life.open) return []; const n = src.life.needs, set = (V.nodes()[V.nodeOf(id)] || {}).set || {}, f = V.facts(undefined, n), w = words(id);
-    const on = { me: true, kin: w.ifs.has('kin'), love: f.mate && w.mate, child: !set.child && !n.child && (w.ifs.has('kid') || w.ifs.has('child')), more: f.kid && !set.more && !n.more && w.ifs.has('more') };
-    return V.rules().life.questions.filter(q => on[q.id] && V.optionsOf(q, id).length > 1);
-  };
+  /* 这一章要问的几件事，写在路上那一站的 ask 里；不在路上的不问 */
+  V.asks = id => { const n = V.nodes()[V.nodeOf(id)]; return n ? (n.ask || []).map(k => qsOf().find(q => q.id === k)) : []; };
   /* 这一章里谁一定在，谁看你选。of 是有这个人的一种样子，拿来写名字和画像 */
   V.castOf = id => {
     const src = V.raw(id), here = Object.keys(V.get(id, undefined, null).look.cast), out = { must: [], maybe: [], here, of: {} }; if (!src.life) { for (const k of here) { out.must.push(k); out.of[k] = V.get(id, undefined, null); } return out; }
     let ways = [{ ...V.answers() }]; for (const q of V.asks(id)) if (q.id !== 'me') ways = ways.flatMap(a => q.options.map(o => ({ ...a, [q.id]: o })));
-    const set = (V.nodes()[V.nodeOf(id)] || {}).set, all = ways.map(a => V.get(id, set ? fixed(a, V.nodeOf(id)) : a, null)); all.push(V.get(id, undefined, null));
+    const all = ways.map(a => V.get(id, a, null)); all.push(V.get(id, undefined, null));
     for (const L of all) for (const k in L.look.cast) if (!out.of[k] || (here.includes(k) && L === all[all.length - 1])) out.of[k] = L;
     for (const k in out.of) out[all.every(L => k in L.look.cast) ? 'must' : 'maybe'].push(k); return out;
   };
-  /* 怀孕要你或伴侣是女性 */
-  V.optionsOf = (q, id) => { const n = id ? V.raw(id).life.needs : {}, o = V.facts(undefined, n); return q.options.filter(x => (q.id === 'child' ? (x !== 'born' || carrier(o)) && (x !== 'none' || !n.kid) : q.id === 'love' ? x === 'she' || o.me === 'she' || !(n.child || []).includes('born') : true)); };
-  V.chosen = (q, id) => V.facts(undefined, id ? V.raw(id).life.needs : {})[q.id];
-  V.answer = (id, x, at) => { const q = V.rules().life.questions.find(o => o.id === id); if (!q || !V.optionsOf(q, at).includes(x)) return false; V.life()[id] = x; V.save(); return true; };
+  V.chosen = (q, id) => V.facts(undefined, V.raw(id).life.needs)[q.id];
+  V.answer = (id, x) => { const q = qsOf().find(o => o.id === id); if (!q || !q.options.includes(x)) return false; V.life()[id] = x; V.save(); return true; };
   V.passed = n => (V.nodes()[n] ? V.life().seen[n] === 'done' : Object.values(V.data.pics).some(e => e && e.level === n && !e.fail));
-  /* 过完一章接着去哪：路上往后的一站和路边的几站，别人家的去下一家 */
+  /* 过完一章接着去哪：路上往后的一站；不在路上的去下一个不在路上的 */
   V.after = n => { const T = V.nodes(), side = V.rules().side; return T[n] ? T[n].to : [side[(side.indexOf(n) + 1) % side.length]]; };
-  /* 接着过：从最近过的那一章顺着路往后，第一个没过的；还没开始就是第一章，走到头了就没有。路边的不算 */
+  /* 接着过：从最近过的那一章顺着路往后，第一个没过的；还没开始就是第一章，走到头了就没有 */
   V.next = () => { const T = V.nodes(), seen = V.life().seen; let n = V.life().last; if (!T[n]) return Object.keys(T)[0]; while (n && seen[n]) n = T[n].to[0]; return n || null; };
   /* 停在半路的几章：[结, 第几周] */
   V.halfway = () => Object.entries((V.data && V.data.live) || {}).filter(([id, d]) => V.ids().includes(id) && d && (d.week || d.now)).map(([id, d]) => [d.node || id, d.week, d.life]);
   /* 前面的事在这一章开头提一句：做到过哪件小事，或者哪一章没撑住 */
-  V.recall = L => ((L.life && L.life.recall) || []).map((r, i) => (!(V.nodes()[r.did ? r.did[0] : r.fail] || {}).what && (r.did ? (V.life().did[r.did[0]] || []).includes(r.did[1]) : Object.keys(V.life().seen).some(n => V.levelOf(n) === r.fail && V.life().seen[n] === 'fail')) ? i : -1)).filter(i => i >= 0);
+  V.recall = L => ((L.life && L.life.recall) || []).map((r, i) => ((r.did ? (V.life().did[r.did[0]] || []).includes(r.did[1]) : Object.keys(V.life().seen).some(n => V.levelOf(n) === r.fail && V.life().seen[n] === 'fail')) ? i : -1)).filter(i => i >= 0);
   /* 停在哪条红线上的话；身子垮了的那种不在关卡文件里 */
   V.endText = (L, e, k) => (e.fail === 'well' ? CY.t('level.well_end_' + k, { name: e.who === 'me' ? CY.t('level.you') : V.text(L, e.who in L.people ? `people.${e.who}.name` : `acts.${e.who}`) }) : V.text(L, `meters.${e.fail}.end.${k}`));
   const close = n => V.band(n) > 0;

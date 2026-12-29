@@ -8,8 +8,8 @@ most: 2              # illnesses that can be picked for one chapter, on one pers
 limit: 4             # boxes of the bar that ends in hospital; the model's risk of 1 fills it
 warn: 0.6            # risk from which the signs are written out
 levels: [mild, advanced]   # names of the presets in the pack
-# Chapters whose own story is already a birth, a pregnancy or an operation.
-closed: [expecting, helpers, newborn, second, ward]
+# Chapters whose own story is already a birth, a small child or an operation, and the first one, where nothing can go wrong.
+closed: [seven, expecting, helpers, newborn, toddler, second, ward]
 sleep: [21, 7]       # hours the ill person sleeps
 # Another adult at home who is close enough sometimes goes instead of the player; so does whoever was asked to help.
 share: { age: 18, chance: 0.25, help: 0.7 }

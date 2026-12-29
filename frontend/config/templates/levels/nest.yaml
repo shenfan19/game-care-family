@@ -1,15 +1,17 @@
 # Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
 # Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
-version: 1
+version: 2
 id: nest
 hard: light
 life:
   needs: {}
-  who: { mom: mom, dad: dad }
-gentle: true   # nobody can fail this one: a week without a single tap still passes
-title: 还在家里
+  who: { mom: mom, dad: dad, gran: gran, gpa: gpa }
+  recall:
+    - { did: [seven, a], text: 小时候你抱着爸爸妈妈的腿不放。现在你比妈妈高了。 }
+    - { did: [seven, b], text: 爷爷说，你七岁那年，他驮着你能绕楼走三圈。 }
+title: 比妈妈高了
 who: 你十七岁
-intro: 你上高二，跟爸妈住。弟弟去集训了，这一周家里只有你们三个。饭有人做，衣服有人洗，早上有人喊你起床。你只要去上学。
+intro: 你上高二，还跟爸爸妈妈、爷爷奶奶住在一起。奶奶血压高，药一天三顿，常常忘。爷爷去年伤了膝盖，下楼要人扶。爸妈下班回来，先在沙发上坐一会儿，才去做饭。你要写作业，家里的事，也该搭把手了。
 fact:
   text: 在十八个国家和地区，八成二的家长说，几乎每天都和十五岁的孩子围着桌子吃一顿正餐。
   sources:
@@ -17,31 +19,64 @@ fact:
 weekday: 17
 away: [8, 16]
 slots: [周一傍晚, 周二傍晚, 周三傍晚, 周四傍晚, 周五傍晚, 周六上午, 周六下午, 周日上午, 周日下午]
-acts: { mom: 妈妈, dad: 爸爸, study: 作业, play: 玩 }
+acts: { gran: 奶奶, gpa: 爷爷, mom: 妈妈, dad: 爸爸, home: 家务, study: 作业, play: 玩 }
 people:
-  mom:
-    name: 妈妈
+  gran:
+    name: 奶奶
     start: 4
     hold: 0
-    up: 2
+    up: 1
+    far: 奶奶把收音机关了，坐在床边等人来说话。
+    ask: [「来，帮奶奶穿个针。」, 「这药盒上写的什么？字太小了。」, 奶奶往你口袋里塞了两颗糖，跟你小时候一样。, 「你爸小时候，作业也写到这么晚。」]
+    say: [她说，你忙你的，奶奶没事。, 她说你长高了，说了两遍。, 她逢人就说，药是我家孩子给我分的。]
+  gpa:
+    name: 爷爷
+    start: 3
+    hold: 0
+    up: 1
+    far: 爷爷扶着墙，自己慢慢挪到了窗边。
+    ask: [「来，下一盘棋。」, 爷爷想下楼晒太阳，看了看楼梯。, 「膝盖疼，明天要下雨。」, 爷爷站在你门口，又走开了。]
+    say: [他说，下楼就算了，窗边也有太阳。, 他把棋盘摆好，等你。, 他扶着你的肩膀下楼，说现在换你驮我了。]
+  mom:
+    name: 妈妈
+    start: 3
+    hold: 0
+    up: 1
     far: 妈妈在厨房里，听见你关上了房门。
-    ask: [「汤好了，趁热。」, 「校服脱下来，我一起洗。」, 「明天降温，外套放你椅子上了。」, 妈妈端着一盘切好的苹果。, 「今天在学校吃的什么？」]
-    say: [她把饭菜热了第二遍。, 她问你周末想吃什么。, 她哼着歌，在阳台上收你的衣服。]
+    ask: [「汤好了，趁热。」, 妈妈揉着腰，说站一天了。, 「明天降温，外套放你椅子上了。」, 「今天在学校吃的什么？」]
+    say: [她把饭菜热了第二遍。, 她问你周末想吃什么。, 她坐着看你洗碗，说这辈子头一回。]
   dad:
     name: 爸爸
     start: 3
     hold: 0
-    up: 2
-    far: 爸爸在看电视，声音调得很小。
-    ask: [「来，下一盘棋。」, 爸爸在修你自行车的链条。, 「钱够不够花？」, 爸爸站在你门口，又走开了。]
-    say: [他说了句「早点睡」。, 他把你的自行车擦亮了。, 他讲起他十七岁的时候。]
+    up: 1
+    far: 爸爸在看电视，声音调得很小，已经睡着了。
+    ask: [爸爸在修你自行车的链条，眯着眼看不清。, 「钱够不够花？」, 「搭把手，这桶水我一个人换不上去。」, 爸爸站在楼梯口喘了一会儿。]
+    say: [他说了句「早点睡」。, 他把你的自行车擦亮了。, 他讲起他十七岁的时候，讲到一半笑了。]
 me:
   start: 4
-  tire: 0
+  tire: 1
   gain: { play: 2 }
   lost: 你睡过了头，妈妈替你请了半天假
   say: [你趴在桌上，头发压出了印子。, 你在课本边上画小人。, 你下楼的时候，一步跨三级。]
 meters:
+  pill:
+    name: 奶奶忘了的药
+    ask: [奶奶的药还在盒子里。, 「我吃过了没有？」, 早上那格药，奶奶没动。]
+    unit: 顿
+    limit: 2
+    type: count
+    from: gran
+    hurt: gran
+    end: { title: 奶奶头晕, text: 奶奶在厨房里晃了一下，扶住了桌子。爸爸背她去的医院，住两天就回来。你把药盒重新分好，贴上了大字。 }
+  home:
+    name: 攒下的家务
+    ask: [水池里泡着五个人的碗。, 衣服洗好了，没有人晾。, 垃圾袋满了，靠在门口。]
+    unit: 份
+    limit: 4
+    type: debt
+    from: home
+    end: { title: 半夜的洗衣机, text: 十二点了，洗衣机还在响。妈妈坐在小板凳上等它停，睡着了。第二天，你把晾衣服这件事接了过来。 }
   work:
     name: 欠下的作业
     ask: [数学卷子还有两道大题。, 英语单词抄到一半。, 作文只写了题目。]
@@ -52,148 +87,46 @@ meters:
     end: { title: 老师打来电话, text: 妈妈接的。她说，知道了，然后给你热了杯牛奶。 }
 net:
   - { from: mom, to: dad, min: 3, say: 妈妈给爸爸的茶杯添了水，他没抬头，说了声谢谢。 }
-  - { from: dad, to: mom, min: 3, say: 爸爸把碗洗了，妈妈坐着看完了一集电视。 }
+  - { from: gran, to: gpa, min: 4, say: 奶奶给爷爷的膝盖敷热毛巾，一边敷一边数落他。 }
+  - { from: dad, to: mom, min: 4, say: 爸爸把碗洗了，妈妈坐着看完了一集电视。 }
 guest:
   week: 0
   card: ramanujan
   come: 有人推开大门走进来，看见你摊开的数学卷子，眼睛亮了。
   bye: 「这道题很美，你慢慢做。」
 weeks:
-  - title: 平常的一周
-    text: 期中考刚过。什么都不管，这一周也会好好过去。
-    need: { work: 2 }
+  - title: 期中考刚过
+    text: 冰箱上贴着一张纸，写着奶奶哪天吃哪种药。是妈妈的字，有一格空着。
+    need: { pill: 2, home: 1, work: 1 }
     events:
       - slot: 2
-        note: 周三傍晚：坐你后排的同学喊你去打球。爸爸买了你爱吃的鱼。
+        note: 周三傍晚：坐你后排的同学喊你去打球。爷爷的膝盖今天要去换药。
         opts:
-          - { act: play }
-          - { act: dad, bond: { dad: 1 } }
+          - { act: play, miss: { gpa: 1 } }
+          - { act: gpa, bond: { gpa: 1 } }
       - name: 妈妈的生日
-        note: 日历上，周日那天画了一个很小的圈。
+        note: 日历上，周日那天画了一个很小的圈。她自己画的，没跟人说。
         opts:
-          - { label: 问她想要什么, bond: { mom: 1 } }
+          - { label: 那天的饭你来做, bond: { mom: 1 }, add: { work: 0.5 } }
           - { label: 偷偷去买蛋糕, bond: { mom: 1, dad: 1 } }
-done: { title: 灯是亮的, text: 厨房的灯亮着，锅里还给你留着汤。 }
+done: { title: 灯是亮的, text: 你下了晚自习回来，走廊的灯亮着，锅里留着汤。你喝完汤，把灯留给了还没回来的爸爸。 }
 badges:
   - { id: a, name: 小小的圈, text: 你看见了日历上那天, if: { choice: [0, 1, [0, 1]] } }
-  - { id: b, name: 下一盘棋, text: 你和爸爸坐了一会儿, if: { act_every_week: dad } }
-  - { id: c, name: 写完了, text: 作业一份没欠, if: { meter_zero: work } }
+  - { id: b, name: 下一盘棋, text: 你陪爷爷去换了药，回来下了一盘, if: { choice: [0, 0, 1] } }
+  - { id: c, name: 贴了大字的药盒, text: 奶奶一顿药没忘, if: { meter_zero: pill } }
 look:
   d3:
-    room: { walls: ['#f0e4cf', '#ebe0cd', '#e2e2d4'], floor: '#efd9bd', bed: '#8a6f8f', bed2: '#6f9bb5', sofa: '#b07a55', units: '#d9b98f', curtain: '#e0b27c', rug: ['#c9764f', '#e6c98a', '#7f9a88'], props: [books, ball, tv, flowers] }
-    beds: { bed: mom }
-    home: { mom: [cook, table, hang, sofa], dad: [sofa, chair, table] }
-    with: { mom: [sit], dad: [sit] }
+    room: { sets: { elder: [elder_two] }, walls: ['#f0e4cf', '#ebe0cd', '#e2e2d4'], floor: '#efd9bd', bed: '#8a6f8f', bed2: '#6f9bb5', sofa: '#b07a55', units: '#d9b98f', curtain: '#e0b27c', rug: ['#c9764f', '#e6c98a', '#7f9a88'], props: [books, ball, tv, cane, radio] }
+    beds: { bed: mom, elderbed: gran, elderbed2: gpa }
+    home: { mom: [cook, table, hang, sofa], dad: [sofa, chair, table], gran: [elderbed, chair, table], gpa: [window, sofa, elderbed2] }
+    with: { mom: [sit], dad: [sit], gran: [sit], gpa: [walk, sit] }
     do: { study: [work], play: [play] }
-    out: { dad: [8, 18] }
-    night: { me: bed2lie, mom: sleep, dad: night }
+    out: { mom: [8, 17.5], dad: [8, 18] }
+    night: { me: bed2lie, mom: sleep, dad: night, gran: elderbedlie, gpa: elderbed2lie }
     guest: { age: 29, pronoun: he, hair: black, top: '#565a63', bottom: '#565a63', skin: '#a8714b', wear: { top: 0.02, len: 0.16, waist: 0.162, flare: 0.03, folds: 0.004, collar: suit, inner: '#f6f3ea', trim: '#5a2f34', shoe: '#2c2624' } }
   sky: '#f3dcb4'
   ground: '#b9946c'
   prop: house
   me: '#4a6a85'
-  people: { mom: '#a5768a', dad: '#7f8f78' }
-  cast: { me: { age: 17, pronoun: me, hair: black }, mom: { age: 45, pronoun: she, hair: black }, dad: { age: 47, pronoun: he, hair: black } }
-# Who is at home. The default life has both parents there.
-variants:
-  - if: { kin: [gran] }
-    set:
-      intro: 你上高二，跟爸妈和奶奶住。弟弟去集训了，这一周家里你们四个。饭有人做，衣服有人洗，早上有人喊你起床，还不止一个。你只要去上学。
-      acts: { gran: 奶奶 }
-      people:
-        gran:
-          name: 奶奶
-          start: 4
-          hold: 0
-          up: 2
-          far: 奶奶把收音机关了，坐在床边等人来说话。
-          ask: [「来，帮奶奶穿个针。」, 奶奶往你口袋里塞了两颗糖。, 「你爸小时候，作业也写到这么晚。」, 奶奶在等你回来再开饭。]
-          say: [她说你长高了，说了两遍。, 她给你留着最大的那个橘子。, 她教你包的饺子，你包得站不住。]
-      net:
-        - { from: mom, to: gran, min: 3, say: 妈妈给奶奶剪了指甲，两个人说起你小时候。 }
-        - { from: gran, to: dad, min: 3, say: 奶奶给爸爸盛了第三碗汤，他说吃不下，还是喝完了。 }
-      look:
-        d3:
-          beds: { bed: mom, elderbed: gran }
-          home: { gran: [chair, elderbed, sofa, table] }
-          with: { gran: [sit] }
-          night: { gran: elderbedlie }
-        people: { gran: '#8d8792' }
-        cast: { gran: { age: 73, pronoun: she, hair: grey } }
-  - if: { kin: [mom] }
-    set:
-      intro: 你上高二，跟妈妈住。爸爸在外地的工地上，一个月回来一次，弟弟去集训了，这一周家里只有你们两个。饭有人做，早上有人喊你起床。你只要去上学。
-      life: { who: { dad: null } }
-      acts: { dad: null }
-      people: { dad: null }
-      net: []
-      weeks:
-        0:
-          events:
-            0:
-              note: 周三傍晚：坐你后排的同学喊你去打球。妈妈加班回来，买了你爱吃的鱼。
-              opts:
-                - { act: play }
-                - { act: mom, bond: { mom: 1 } }
-            1:
-              opts:
-                - { label: 问她想要什么, bond: { mom: 1 } }
-                - { label: 打电话跟爸爸商量, bond: { mom: 1 } }
-      done: { title: 灯是亮的, text: 厨房的灯亮着，锅里留着两碗汤，一碗是你的。 }
-      badges: { 1: { name: 两双筷子, text: 你和妈妈坐着吃完了一顿饭, if: { act_every_week: mom } } }
-      look:
-        d3: { home: { dad: null }, with: { dad: null }, out: { dad: null }, night: { dad: null } }
-        people: { dad: null }
-        cast: { dad: null }
-  - if: { kin: [grand] }
-    set:
-      intro: 你上高二，跟奶奶爷爷住。爸妈在外地上班，过年才回来，弟弟去集训了，这一周家里你们三个。饭有人做，衣服有人洗，早上有人喊你起床。你只要去上学。
-      life: { who: { mom: null, dad: null } }
-      acts: { mom: null, dad: null, gran: 奶奶, gpa: 爷爷 }
-      people:
-        mom: null
-        dad: null
-        gran:
-          name: 奶奶
-          start: 4
-          hold: 0
-          up: 2
-          far: 奶奶把饭菜罩好，自己先睡了。
-          ask: [「汤好了，趁热。」, 「来，帮奶奶穿个针。」, 「你妈来电话，问你冷不冷。」, 奶奶往你口袋里塞了两颗糖。]
-          say: [她把饭菜热了第二遍。, 她给你留着最大的那个橘子。, 她把你妈小时候的照片翻给你看。]
-        gpa:
-          name: 爷爷
-          start: 3
-          hold: 0
-          up: 2
-          far: 爷爷在听戏，声音开得很小。
-          ask: [「来，下一盘棋。」, 爷爷在修你自行车的链条。, 「钱够不够花？」, 爷爷站在你门口，又走开了。]
-          say: [他说了句「早点睡」。, 他把你的自行车擦亮了。, 他讲起他十七岁的时候。]
-      me: { lost: 你睡过了头，奶奶替你请了半天假 }
-      meters: { work: { end: { title: 老师打来电话, text: 奶奶接的。她说，知道了，然后给你热了杯牛奶。 } } }
-      net:
-        - { from: gran, to: gpa, min: 3, say: 奶奶给爷爷的茶杯添了水，他没抬头，说了声谢谢。 }
-        - { from: gpa, to: gran, min: 3, say: 爷爷把碗洗了，奶奶坐着听完了一出戏。 }
-      weeks:
-        0:
-          events:
-            0:
-              note: 周三傍晚：坐你后排的同学喊你去打球。爷爷买了你爱吃的鱼。
-              opts:
-                - { act: play }
-                - { act: gpa, bond: { gpa: 1 } }
-            1:
-              name: 奶奶的生日
-              opts:
-                - { label: 问她想要什么, bond: { gran: 1 } }
-                - { label: 给爸妈打电话，一起唱, bond: { gran: 1, gpa: 1 } }
-      badges: { 1: { name: 下一盘棋, text: 你和爷爷坐了一会儿, if: { act_every_week: gpa } } }
-      look:
-        d3:
-          beds: { bed: gran }
-          home: { mom: null, dad: null, gran: [cook, table, chair, sofa], gpa: [chair, sofa, table] }
-          with: { mom: null, dad: null, gran: [sit], gpa: [sit] }
-          out: { dad: null }
-          night: { mom: null, dad: null, gran: sleep, gpa: night }
-        people: { mom: null, dad: null, gran: '#8d8792', gpa: '#7f8f78' }
-        cast: { mom: null, dad: null, gran: { age: 70, pronoun: she, hair: grey }, gpa: { age: 72, pronoun: he, hair: white } }
+  people: { mom: '#a5768a', dad: '#7f8f78', gran: '#8d8792', gpa: '#6f8a80' }
+  cast: { me: { age: 17, pronoun: me, hair: black }, gran: { age: 70, pronoun: she, hair: gray }, gpa: { age: 72, pronoun: he, hair: white }, mom: { age: 43, pronoun: she, hair: black }, dad: { age: 45, pronoun: he, hair: black } }

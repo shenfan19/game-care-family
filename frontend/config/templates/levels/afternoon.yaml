@@ -1,42 +1,42 @@
 # Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
 # Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
-version: 1
+version: 2
 id: afternoon
 hard: mid
 life:
   needs: {}
   who: { man: mate, friend: pal }
   recall:
-    - { did: [house, a], text: 有一年，你听妈妈说了一整个晚上。后来你发现，自己也有好多话，没找到人说。 }
-    - { did: [house, d], text: 屋里最挤的那两周，你躲在厕所里喘气。现在每个房间都归你，倒有点不习惯。 }
-    - { fail: house, text: 屋里最挤的那阵子，你在楼下长椅上坐过。老同学说，那条长椅还在，去晒晒太阳。 }
+    - { did: [second, b], text: '当年演一棵树的那个孩子，现在上班了。你坐在第一排的照片，还压在玻璃板底下。' }
+    - { did: [solo, b], text: 二十四岁那年，你跟妈妈说过有点想家。现在轮到孩子跟你说挺好的。 }
+    - { fail: second, text: 两个孩子一起喊你的那几周，你没撑住过。现在没有人喊了，你倒睡不着。 }
 title: 空下来的下午
-who: 你五十五岁
-intro: 女儿去外地上班了，{mate:丈夫|妻子}还没退休。你从上个月起，只上半天班。下午三点，家里很安静，冰箱也不响。你不知道要做什么。
+who: 你五十六岁
+intro: '老大工作了，老二今年秋天也去外地上了大学。{mate:丈夫|妻子|}还没退休，你从上个月起只上半天班。下午三点，家里很安静，冰箱也不响。体检单上，头一回有了三个箭头。'
 fact:
   text: 全世界大约每六个人里，就有一个感到孤独。常和人来往，对身体也好。
   sources:
     - { name: 世界卫生组织，2025, url: 'https://www.who.int/news/item/30-06-2025-social-connection-linked-to-improved-heath-and-reduced-risk-of-early-death' }
 weekday: 15
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
-acts: { home: 家务, ask: 接女儿电话, man: '{mate:丈夫|妻子}', friend: 老同学, self: 自己的事, rest: 歇着 }
+acts: { home: 家务, ask: 接孩子电话, man: '{mate:丈夫|妻子|}', friend: 老同学, self: 出去动一动, rest: 歇着 }
 people:
   man:
-    name: '{mate:丈夫|妻子}'
+    name: '{mate:丈夫|妻子|}'
     start: 3
     hold: 1
     up: 2
-    far: '{mate:他|她}还在接电话。'
-    ask: [「今天公司出了点事。」, '{mate:他|她}坐在沙发上，手机扣着。', 「出去走走？」, 「我那件蓝衬衫在哪？」, '{mate:他|她}在阳台上站着，没开灯。', 「就咱们俩，煮一碗面分着吃？」]
-    say: ['{mate:他|她}回来得很晚，倒头就睡。', '{mate:他|她}问你今天怎么样，没等你答完。', '{mate:他|她}洗了碗，坐下来听你说。']
+    far: '{mate:丈夫|妻子|}还在接电话。'
+    ask: [「今天公司出了点事。」, '{mate:他|她|}坐在沙发上，手机扣着。', 「出去走走？」, 「我那件蓝衬衫在哪？」, '{mate:他|她|}在阳台上站着，没开灯。', 「就咱们俩，煮一碗面分着吃？」]
+    say: ['{mate:他|她|}回来得很晚，倒头就睡。', '{mate:他|她|}问你今天怎么样，没等你答完。', '{mate:他|她|}洗了碗，坐下来听你说。']
   friend:
     name: 老同学
     start: 3
     hold: 1
     up: 2
     far: 老同学没有来。
-    ask: [老同学发来语音，有五十八秒，前五十秒都在笑。, 「我路过你家楼下。」他家在城那头。, 「你还记得那首歌吗？」, 老同学发来一张菜市场的照片，问你这是什么菜。, 「有空吗？就想跟你说说话。」]
-    say: [上一条消息，还是过年时候的。, 他发来一张旧照片，你们俩都瘦。, 「周三老地方，别迟到。」]
+    ask: [老同学发来语音，有五十八秒，前五十秒都在笑。, '「我路过你家楼下。」{me:他|她}家在城那头。', 「你还记得那首歌吗？」, 老同学发来一张菜市场的照片，问你这是什么菜。, 「有空吗？就想跟你说说话。」]
+    say: [上一条消息，还是过年时候的。, '{me:他|她}发来一张旧照片，你们俩都瘦。', 「周三老地方，别迟到。」]
 me:
   start: 2
   tire: 1
@@ -51,15 +51,23 @@ meters:
     type: streak
     of: me
     at: 1
-    end: { title: 灯没有开, text: '{mate:他|她}下班回来，你坐在黑着的客厅里。{mate:他|她}没开灯，挨着你坐下。第二天，你们一起去看了医生。' }
+    end: { title: 灯没有开, text: '{mate:他|她|}下班回来，你坐在黑着的客厅里。{mate:他|她|}没开灯，挨着你坐下。第二天，你们一起去看了医生。' }
   missed:
     name: 没接到的电话
-    ask: [「鸡蛋要煮几分钟？」, 「这边下雪了，你看！」, 女儿打来视频，镜头对着天花板。, 「没事，就是下班路上无聊。」]
+    ask: [「鸡蛋要煮几分钟？」老大问。, 「这边下雪了，你看！」, 老二打来视频，镜头对着天花板。, 「没事，就是下班路上无聊。」]
     unit: 个
     limit: 3
     type: count
     from: ask
-    end: { title: 她买了票, text: 你好几天没接电话。女儿买了张票，周五晚上出现在门口，手里拎着一袋生鸡蛋。她说，正好，你教我煮。 }
+    end: { title: 门口的生鸡蛋, text: '你好几天没接电话。老大买了张票，周五晚上出现在门口，手里拎着一袋生鸡蛋，说，正好，你教我煮。' }
+  body:
+    name: 没顾的身体
+    ask: [体检单还在抽屉里，三个箭头。, 眼镜推上去，药瓶上的字才看得清。, 楼下的步道，你办了卡，去过一次。]
+    unit: 次
+    limit: 3
+    type: count
+    from: self
+    end: { title: 楼梯上, text: '你上到四楼，胸口发紧，在台阶上坐了下来。医生说，来得及时，往后药要按时吃，路要天天走。{mate:他|她|}把你的手攥了一路。' }
   pile:
     name: 攒下的家务
     ask: [洗衣机响了，才三件衣服。, 水池里泡着早上的碗。, 地板上又是一层灰。]
@@ -68,11 +76,11 @@ meters:
     type: debt
     from: home
     end: { title: 家里停摆了, text: 冰箱空了，衣服堆在椅子上。你们谁也没说谁，周末一起收拾到半夜，点了一份烤鱼。 }
-help: { who: man, label: '开口请{mate:他|她}分担 1 份家务', sup: { pile: 1 } }
+help: { who: man, label: '开口请{mate:他|她|}分担 1 份家务', sup: { pile: 1 } }
 net:
   - { from: friend, sup: { pile: 1 }, say: 老同学端来一锅汤，今晚不用做饭。 }
-  - { from: friend, to: man, say: '老同学教{mate:他|她}打台球，输给了{mate:他|她}三局。' }
-  - { from: man, me: 1, say: '{mate:他|她}把周末的碗都洗了，叫你坐着。' }
+  - { from: friend, to: man, say: '老同学教{mate:他|她|}打台球，输给了{mate:他|她|}三局。' }
+  - { from: man, me: 1, say: '{mate:他|她|}把周末的碗都洗了，叫你坐着。' }
 guest:
   week: 0
   card: murasaki
@@ -80,30 +88,31 @@ guest:
   bye: 「下午很长。长的东西，都是在这样的下午写出来的。」
 weeks:
   - title: 下午三点
-    text: 你把女儿的房间擦了一遍，又擦了一遍。老同学发来消息：「在家闲着呢吧？」
-    need: { pile: 3, missed: 2 }
+    text: 你把两间孩子的屋子擦了一遍，又擦了一遍。老同学发来消息：「在家闲着呢吧？」
+    need: { pile: 3, missed: 2, body: 2 }
     events:
       - slot: 1
-        note: '周二下午：当年班上最爱笑的那个人住院了，老同学约你去看看。{mate:他|她}晚上要带同事回来吃饭，指望你做两个菜。'
+        note: '周二下午：当年班上最爱笑的那个人住院了，老同学约你去看看。{mate:他|她|}晚上要带同事回来吃饭，指望你做两个菜。'
         opts:
           - { act: friend, bond: { friend: 1 }, add: { pile: 0.5 } }
           - { act: home, bond: { man: 1 }, miss: { friend: 1 } }
       - slot: 3
-        note: '周四下午：社区合唱团第一次排练，给你留了一个位置。{mate:他|她}难得早下班，想和你去河边走走。'
+        note: '周四下午：社区合唱团第一次排练，给你留了一个位置。{mate:他|她|}难得早下班，想和你去河边走走。'
         opts:
           - { act: self, bond: { friend: 1 } }
           - { act: man, bond: { man: 1 } }
-      - name: 女儿的房间
-        note: '{mate:他|她}站在门口问：「要不要改成书房？」'
+      - name: 爸爸又走丢了一次
+        note: 妈妈打来电话，说爸爸出门买盐，两个小时才回来。她八十二了，声音压得很低。
         opts:
-          - { label: 搬张桌子进去，床留着, bond: { man: 1 } }
-          - { label: 先别动，再想想, me: 0.5 }
-done: { title: 有人等你, text: 周三下午，你锁上门，下楼。老同学在路口按喇叭，按的是那首歌。 }
+          - { label: 晚上开车过去一趟, me: -0.5, add: { pile: 0.5 } }
+          - { label: '跟{mate:他|她|}商量，接他们来住', bond: { man: 1 } }
+          - { label: 说没事，先挂了, me: -1 }
+done: { title: 有人等你, text: '周三下午，你锁上门，下楼。老同学在路口按喇叭，按的是那首歌。{me:他|她}说，走快点，今天风好。' }
 badges:
   - { id: a, name: 老地方, text: 你和老同学又常见面了, if: { person_min: { friend: 4 } } }
   - { id: b, name: 病房的窗边, text: 爱笑的那个人，那天又笑了, if: { choice: [0, 0, 0] } }
   - { id: c, name: 留的位置, text: 你去唱了歌, if: { choice: [0, 1, 0] } }
-  - { id: d, name: 煮鸡蛋, text: 女儿的电话，你一个没漏, if: { meter_zero: missed } }
+  - { id: d, name: 煮鸡蛋, text: 孩子们的电话，你一个没漏, if: { meter_zero: missed } }
 look:
   d3:
     room: { walls: ['#f0e6e0', '#ebe0dc', '#e2e4e0'], bed: '#b98a9c', bed2: '#6f8fa6', sofa: '#c9a58c', units: '#b7a9b8', curtain: '#d9b6bd', rug: ['#b98a9c', '#8fa595', '#e6c99a'], props: [piano, flowers, books] }
@@ -121,50 +130,4 @@ look:
   prop: tree
   me: '#4a6a85'
   people: { man: '#d98a6a', friend: '#5f86a8' }
-  cast: { me: { age: 55, pronoun: me, hair: gray }, man: { age: 56, pronoun: mate, hair: brown }, friend: { age: 55, pronoun: he, hair: gray } }
-variants:
-  - if: { mate: false }
-    set:
-      life: { who: { man: null } }
-      intro: 女儿去外地上班了。你从上个月起，只上半天班。下午三点，家里很安静，冰箱也不响。你不知道要做什么。
-      acts: { man: null }
-      people: { man: null, friend: { hold: 1, up: 3 } }
-      meters:
-        empty: { end: { text: 老同学来敲门，你坐在黑着的客厅里。他没开灯，挨着你坐下，讲了个很冷的笑话。第二天，他陪你去看了医生。 } }
-        pile: { end: { text: 冰箱空了，衣服堆在椅子上。老同学来了，什么也没说，挽起袖子陪你收拾到半夜，点了一份烤鱼。 } }
-      help: { who: friend, label: 开口请老同学来分担 1 份家务 }
-      net:
-        - { from: friend, sup: { pile: 1 }, say: 老同学端来一锅汤，今晚不用做饭。 }
-        - { from: friend, me: 1, say: 老同学来修水龙头，修完更响了。你们笑了一个下午。 }
-      weeks:
-        0:
-          events:
-            - slot: 1
-              note: 周二下午：当年班上最爱笑的那个人住院了，老同学约你去看看。水管工也说这会儿来。
-              opts:
-                - { act: friend, bond: { friend: 1 }, add: { pile: 0.5 } }
-                - { act: home, miss: { friend: 1 } }
-            - slot: 3
-              note: 周四下午：社区合唱团第一次排练，给你留了一个位置。老同学说，先陪他去河边喂鱼。
-              opts:
-                - { label: 去唱歌，拉他一起去, act: self, bond: { friend: 1 } }
-                - { label: 去喂鱼, act: friend }
-            - name: 女儿的房间
-              note: 老同学站在门口问：「要不要改成书房？」
-              opts:
-                - { label: 搬张桌子进去，床留着, bond: { friend: 1 } }
-                - { label: 先别动，再想想, me: 0.5 }
-      look: { d3: { beds: { bed: null }, home: { man: null }, with: { man: null }, out: { man: null }, night: { man: null }, net: { 0: cook, 1: home, 2: null } }, people: { man: null }, cast: { man: null } }
-  - if: { kid: false }
-    set:
-      intro: 侄女去外地上班了，{mate:丈夫|妻子}还没退休。你从上个月起，只上半天班。下午三点，家里很安静，冰箱也不响。你不知道要做什么。
-      acts: { ask: 接侄女电话 }
-      meters: { missed: { ask: { 2: 侄女打来视频，镜头对着天花板。 }, end: { text: 你好几天没接电话。侄女买了张票，周五晚上出现在门口，手里拎着一袋生鸡蛋。她说，正好，你教我煮。 } } }
-      weeks: { 0: { text: 你把侄女的房间擦了一遍，又擦了一遍。老同学发来消息：「在家闲着呢吧？」, events: { 2: { name: 侄女的房间 } } } }
-      badges: { 3: { text: 侄女的电话，你一个没漏 } }
-  - if: { kid: false, mate: false }
-    set:
-      intro: 侄女去外地上班了。你从上个月起，只上半天班。下午三点，家里很安静，冰箱也不响。你不知道要做什么。
-  - if: { kid: true, more: [two] }
-    set:
-      weeks: { 0: { text: 女儿在外地，小的住校，周末才回。你把两间屋子擦了一遍，又擦了一遍。老同学发来消息：「在家闲着呢吧？」 } }
+  cast: { me: { age: 56, pronoun: me, hair: gray }, man: { age: 57, pronoun: mate, hair: brown }, friend: { age: 56, pronoun: me, hair: gray } }

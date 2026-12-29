@@ -1,136 +1,140 @@
 # Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
 # Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
-version: 1
+version: 2
 id: couple
 hard: mid
 life:
   needs: {}
-  who: { wife: mate }
+  who: { wife: mate, kid: grandkid }
   recall:
     - { did: [retired, a], text: 量血压的小本子，你已经写到第九本了。 }
-    - { did: [retired, c], text: 当年抓着你手指睡觉的那个小家伙，手已经比你的大了。 }
-    - { fail: retired, text: 那年你在菜市场坐到了地上，孩子们记到现在。这回你们说好了，两个人互相盯着。 }
+    - { did: [retired, c], text: '当年抓着你手指睡觉的那个小家伙，手已经比你的大了。' }
+    - { did: [nest, c], text: 你十七岁的时候，给奶奶的药盒贴过大字。现在有人给你贴。 }
 title: 老两口
-who: 你七十四岁
-intro: 老伴中风以后，走路要人扶。你血压也高。你们说好了，互相提醒吃饭吃药。女儿家就在附近，小家伙十二岁了，放学常来蹭饭。夜里就你们俩。
+who: 你七十六岁
+intro: '上个月你在浴室滑了一跤，右手还吊着，走路要扶。老伴七十七了，血压也高，说好了，你管{mate:他|她|}的药，{mate:他|她|}管你的手。孩子们正是忙的时候，隔几天来个电话。{baby+gkid:孙子|孙女|外孙|外孙女}上初二，放学常来坐坐。夜里，就你们俩。'
 fact:
   text: 在英格兰，六十五岁以上的人，大约三个里有一个每年会跌倒一次；过了八十，是两个里一个。夜里开一盏小灯，不丢人。
   sources:
     - { name: 英国政府，跌倒的预防, url: 'https://www.gov.uk/government/publications/falls-applying-all-our-health/falls-applying-all-our-health' }
-weekday: 15
+weekday: 16
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
-acts: { wife: 老伴, kid: 小家伙, cook: 买菜做饭, self: 顾自己身体, rest: 歇着 }
+acts: { wife: 老伴, kid: '{baby+gkid:孙子|孙女|外孙|外孙女}', cook: 做饭, self: 吃药练手, call: 接孩子电话, rest: 歇着 }
 people:
   wife:
     name: 老伴
     start: 3
-    hold: 2
-    up: 3
-    far: 老伴坐在窗边，没有下楼。
-    ask: ['「{me:老头子|老婆子}，扶我起来。」', '{mate:他|她}够不着桌上的梳子。', 「今天外头天好不好？」, 「你的药吃了没有？别哄我。」, '{mate:他|她}把扣子扣错了一颗。', 「收音机里唱的，是那年那段吧？」]
-    say: ['{mate:他|她}说：「把我送走吧，你轻省点。」', '{mate:他|她}自己扶着桌子，站了一会儿。', '{mate:他|她}嫌你菜切得太粗，笑了。']
+    hold: 1
+    up: 2
+    far: '老伴坐在窗边，没有喊你。{mate:他|她|}说，喊了你也起不来。'
+    ask: ['「手抬起来，给你扣扣子。」', '{mate:他|她|}把菜切好了，叫你去掌勺，说左手也行。', 「你的药吃了没有？别哄我。」, '{mate:他|她|}扶着你，你扶着{mate:他|她|}，走到了窗边。', '「收音机里唱的，是那年那段吧？」']
+    say: ['{mate:他|她|}说：「我要是先倒了，你怎么办。」', '{mate:他|她|}给你系鞋带，系了个死结。', '{mate:他|她|}嫌你左手夹菜太慢，夹了一筷子放进你碗里，笑了。']
   kid:
-    name: 小家伙
+    name: '{baby+gkid:孙子|孙女|外孙|外孙女}'
     start: 3
     hold: 0
-    up: 2
-    far: 他这几天放学，直接回了自己家。
-    ask: ['「{me:外公|外婆}，有没有吃的？什么都行。」', 他趴在饭桌上写作业，写着写着在画坦克。, 「手机给我，我给你把字调大。」, 他站在门框边上，要你给他量个子。, '「{me:外公|外婆}，你小时候也写作业吗？」']
-    say: [问了一句有没有肉，就不说话了。, 他把垃圾带下楼了，没人叫他。, 他说，以后我来扶，我劲大。]
+    up: 1
+    far: '{baby+gkid:孙子|孙女|外孙|外孙女}这几天放学，直接回了自己家。'
+    ask: ['「{baby+me:爷爷|奶奶|外公|外婆}，有没有吃的？什么都行。」', '{gkid:他|她}趴在饭桌上写作业，写着写着在画坦克。', 「手机给我，我给你把字调大。」, '「{baby+me:爷爷|奶奶|外公|外婆}，你十四岁的时候，在干什么？」', '{gkid:他|她}把书包往地上一放，说，我扶你下楼。']
+    say: [问了一句有没有肉，就不说话了。, '{gkid:他|她}把垃圾带下楼了，没人叫{gkid:他|她}。', '{gkid:他|她}说，以后我来扶，我劲大。']
 me:
   start: 3
   tire: 1
-  gain: { rest: 2, self: 1 }
+  gain: { rest: 2 }
   lost: 你起不来，中午才下床
-  say: [上到三楼，你扶着墙站了很久。, 膝盖响，还走得动。, 早上去公园，走了整整一圈。]
+  say: [你用左手写字，写得像小孩。, 你扶着墙，自己走到了厨房。, 你的右手，今天能握住杯子了。]
 meters:
   meal:
     name: 将就的饭
-    ask: [到饭点了，锅还是凉的。, 米缸快见底了。, 小家伙掀开锅盖，看了一眼，又盖上了。]
+    ask: [到饭点了，锅还是凉的。, 米缸快见底了。, '{baby+gkid:孙子|孙女|外孙|外孙女}掀开锅盖，看了一眼，又盖上了。']
     unit: 顿
     limit: 4
     type: count
     from: cook
-    end: { title: 冰箱空了, text: 小家伙回去说，那边冰箱里只有一根葱。女儿当晚就来了，把你们俩接回家，吃了一个月的饭。 }
+    end: { title: 冰箱空了, text: '{baby+gkid:孙子|孙女|外孙|外孙女}回去说，那边冰箱里只有一根葱。老大当晚就来了，把你们俩接回家，吃了一个月的饭。' }
   body:
     name: 没顾自己身体
-    ask: [你该量血压了。, 你站起来，眼前黑了一下。, 早上的药还在桌上。]
+    ask: [早上的药还在桌上。, 手要抬二十下，你抬到第七下。, 你站起来，眼前黑了一下。]
     unit: 次
     limit: 3
     type: count
     from: self
-    end: { title: 你被送进医院, text: 血压太高，你在菜市场门口坐下，没有站起来。你会好的，但这段日子，家里要换人撑了。 }
+    end: { title: 又住了院, text: '血压太高，你在沙发上坐下，没有站起来。你会好的。病房里两张床，老伴说，另一张给{mate:他|她|}留着。' }
   slip:
-    name: 夜里没人扶
+    name: 夜里自己摸黑
     unit: 次
     limit: 4
     type: count
-    hurt: wife
-    end: { title: 摔了一跤, text: '{mate:他|她}不想叫醒你，自己去厕所。医院要住一阵，好在能养回来。' }
-  down:
-    name: 你连着累垮
-    unit: 周
-    limit: 2
-    type: streak
-    of: me
-    at: 1
-    end: { title: 你也倒下了, text: 小家伙放学敲门，没有人应。邻居有钥匙。女儿来了，说两个人都归她管，不许讲价。 }
-night_name: '夜里扶{mate:他|她}'
+    end: { title: 又滑了一跤, text: '你不想叫醒{mate:他|她|}，自己去厕所。{mate:他|她|}听见声音，光着脚跑过来，坐在地上抱着你，等救护车来。' }
+  missed:
+    name: 没接的电话
+    ask: [老大在开会，躲到走廊里给你打的。, 电话响了，你用左手，按了三次才接上。, 「没事，就问问。你那手怎么样了？」]
+    unit: 个
+    limit: 3
+    type: count
+    from: call
+    end: { title: 半夜的敲门声, text: 电话没人接，老大半夜开车过来，在门口一边敲一边喊。你们俩都睡着了。第二天，门口多了一把备用钥匙，在邻居那儿。 }
+night_name: 你夜里要起来
 nights:
-  me: { label: 每次都起, me: 2 }
-  half: { label: 睡着就算了, me: 1, add: { slip: 1 } }
-  none: { label: '让{mate:他|她}自己来', add: { slip: 2 } }
-help: { once: true, label: 给女儿打电话，请她来两天，只能一次, sup: { meal: 2 } }
+  wife: { label: '叫醒{mate:他|她|}，扶你去', who: { wife: 1 } }
+  half: { label: 开着小灯，自己慢慢去, add: { slip: 1 } }
+  none: { label: '摸黑去，不吵醒{mate:他|她|}', me: 1, add: { slip: 2 } }
+help: { once: true, label: 给老大打电话，请孩子们轮着来两天，只能一次, sup: { meal: 2 }, bond: { wife: 1 } }
 net:
-  - { from: wife, me: 1, say: '{mate:他|她}把你的药和一杯水，一起推到你面前，看着你咽下去。' }
-  - { from: wife, to: kid, say: '{mate:他|她}教小家伙认字，认的是药盒上的。他说这些字课本里没有。' }
-  - { from: kid, to: wife, say: '小家伙给{mate:他|她}捶腿，数到了两百，睡着了，是他自己睡着了。' }
+  - { from: wife, me: 1, say: '{mate:他|她|}把你的药和一杯水，一起推到你面前，看着你咽下去。' }
+  - { from: wife, to: kid, say: '{mate:他|她|}教{baby+gkid:孙子|孙女|外孙|外孙女}认老照片，指着抱孩子的那个人说，这是你{baby+me:爷爷|奶奶|外公|外婆}。' }
+  - { from: kid, to: wife, min: 3, say: '{baby+gkid:孙子|孙女|外孙|外孙女}给老伴捶腿，数到了两百，睡着了，是{gkid:他|她}自己睡着了。' }
 guest:
   week: 1
   card: hokusai
   come: 有人推开大门走进来，光着头，拿着一支笔，说想画一画你们家的窗户。
-  bye: 「七十四岁？我也是过了七十，才刚会画一点。」
+  bye: 「七十六岁？我也是过了七十，才刚会画一点。」
 weeks:
-  - title: 照常
-    text: 女儿在电话里问家里怎么样。你说：都好。
-    need: { meal: 3, body: 1.5 }
+  - title: 都好
+    text: 老大在电话里问家里怎么样，过一会儿老二也打来问。你说了两遍：都好。
+    need: { meal: 3, body: 2, missed: 2 }
     events:
       - slot: 3
-        note: '周四下午：{mate:他|她}的康复课。小家伙在学校跑接力，跑最后一棒。'
+        note: '周四下午：你的手要去复查，老伴陪着。{baby+gkid:孙子|孙女|外孙|外孙女}在学校跑接力，跑最后一棒。'
         opts:
-          - { act: wife, bond: { wife: 1 }, miss: { kid: 1 } }
-          - { act: kid, bond: { kid: 1 }, miss: { wife: 1 } }
+          - { label: '去复查，请{gkid:他|她}跑完来讲给你听', act: wife, bond: { wife: 1 } }
+          - { label: 坐到操场边上去看, act: kid, bond: { kid: 1 }, add: { body: 1 } }
+      - name: 说不说
+        note: 你昨晚又差点滑倒。老大正好打来电话。
+        opts:
+          - { label: 说都好, miss: { wife: 1 } }
+          - { label: 说实话, bond: { wife: 1 }, me: 0.5 }
   - title: 饺子
-    text: 早上起来，屋子转了一下。你扶着床沿，等它停下来。
-    need: { meal: 3, body: 1.5 }
+    text: '老大请不出假，托{baby+gkid:孙子|孙女|外孙|外孙女}带来一盏夜灯。{gkid:他|她}踩着凳子，给你们装在走廊里。'
+    need: { meal: 3, body: 2, missed: 2 }
     events:
-      - name: 你头晕
-        note: 去社区医院要排一上午，少做 1 顿饭。
+      - name: 谁洗头
+        note: '你一只手洗不了头。{mate:他|她|}搬了凳子，水都兑好了。你有点不好意思。'
         opts:
-          - { label: 去看看, add: { meal: 1 } }
-          - { label: 忍一忍, add: { body: 1 } }
+          - { label: '低下头，让{mate:他|她|}洗', bond: { wife: 1 } }
+          - { label: 说自己能行, me: -1 }
       - slot: 6
-        note: '周六下午：小家伙想学包饺子。{mate:他|她}的几个老朋友在公园等着，要你推着去。'
+        note: '周六下午：{baby+gkid:孙子|孙女|外孙|外孙女}想学包饺子。老伴的几个老朋友在公园等着，想叫你们俩都去。'
         opts:
-          - { act: kid, bond: { kid: 1 }, miss: { wife: 1 } }
-          - { act: wife, bond: { wife: 1 }, miss: { kid: 1 } }
-done: { title: 三副碗筷, text: '饺子有大有小，小家伙包的那个像鞋。{mate:他|她}吃了七个，把那只鞋也吃了。' }
+          - { label: 包饺子, act: kid, bond: { kid: 1 } }
+          - { label: 去公园, act: wife, bond: { wife: 1 }, miss: { kid: 1 } }
+done: { title: 灯都亮了, text: '饺子有大有小，{baby+gkid:孙子|孙女|外孙|外孙女}包的那个像鞋。天黑了，{gkid:他|她}把灯一间一间打开，走廊那一盏，说给你们留着。' }
 badges:
-  - { id: a, name: 拨出去的电话, text: 你开口请女儿帮忙了, if: { helped: true } }
-  - { id: b, name: 拿手菜, text: 两周，没有一顿将就, if: { meter_zero: meal } }
-  - { id: c, name: 量过血压, text: 你把自己也当成要照顾的人, if: { meter_zero: body } }
-  - { id: d, name: '{mate:他|她}笑了', text: '{mate:他|她}又嫌你菜切得粗', if: { person_min: { wife: 4 } } }
+  - { id: a, name: 拨出去的电话, text: 你开口请孩子们帮忙了, if: { helped: true } }
+  - { id: b, name: 说了实话, text: 你没有说都好, if: { choice: [0, 1, 1] } }
+  - { id: c, name: 走廊的灯, text: '夜里，你没有摸黑', if: { meter_max: { slip: 2 } } }
+  - { id: d, name: 老伴笑了, text: '{mate:他|她|}夹了一筷子菜，放进你碗里', if: { person_min: { wife: 4 } } }
 look:
   d3:
     room: { walls: ['#efe0c4', '#ead9bd', '#e5dcc6'], floor: '#f0dcc4', bed: '#7f8f78', bed2: '#e0b25e', sofa: '#8c6a52', units: '#b98f68', curtain: '#d9b98a', rug: ['#a5563f', '#7f8f78', '#e0b25e'], props: [radio, cane, walker, flowers] }
     beds: { bed: wife }
-    home: { wife: [bed, chair, east, bed], kid: [table, study] }
-    with: { wife: [walk, sit], kid: [sit, teach] }
-    do: { rest: [rest] }
+    home: { wife: [chair, table, cook, east], kid: [table, study] }
+    with: { wife: [walk, sit], kid: [sit, walk] }
+    do: { rest: [rest], call: [sofa, window] }
     out: { kid: visit }
     night: { me: night, wife: sleep, kid: bed2lie }
     net: { 0: table, 1: table }
-    help: { age: 41, pronoun: she, hair: black, top: '#e0b04a' }
+    help: { age: 43, pronoun: baby, hair: black, top: '#e0b04a' }
     help_act: cook
     guest: { age: 75, pronoun: he, hair: white, top: '#59697a', skin: '#ecc9a4', style: bald, wear: { top: 0.05, flare: 0.05, sleeve: 0.07, collar: cross, inner: '#ece6d8', trim: '#3a4653', belt: '#3a4653', shoe: '#bfa273' } }
   sky: '#f0dcc0'
@@ -138,39 +142,4 @@ look:
   prop: table
   me: '#4a6a85'
   people: { wife: '#d98a6a', kid: '#7fb0a8' }
-  cast: { me: { age: 74, pronoun: me, hair: gray }, wife: { age: 75, pronoun: mate, hair: white }, kid: { age: 12, pronoun: he, hair: black } }
-variants:
-  - if: { child: [adopt] }
-    set:
-      look: { d3: { help: { age: 43 } } }
-  - if: { mate: false }
-    set:
-      life: { who: { wife: pal } }
-      title: 搭伙
-      intro: 老同学去年中风，走路要人扶。他搬来和你搭伙，两个人一口锅。你血压也高。你们说好了，互相提醒吃饭吃药。女儿家就在附近，小家伙十二岁了，放学常来蹭饭。夜里就你们俩。
-      acts: { wife: 老同学 }
-      people:
-        wife:
-          name: 老同学
-          far: 老同学坐在窗边，说不下楼了。
-          ask: [「班长，扶我起来。」你没当过班长。, 他够不着桌上的梳子。他没几根头发。, 「今天外头天好不好？」, 「你的药吃了没有？别哄我。」, 他把扣子扣错了一颗。, 「收音机里唱的，是那年那段吧？」]
-          say: [他说：「我住过来，是不是给你添乱了。」, 他自己扶着桌子，站了一会儿。, 他嫌你菜切得太粗，说跟你当年写字一样。]
-      done: { text: 饺子有大有小，小家伙包的那个像鞋。老同学吃了七个，把那只鞋也吃了。 }
-      look: { d3: { beds: { bed2: wife, bed: null }, home: { wife: [chair, bed2, east, bed2] }, night: { wife: bed2lie, kid: couch } }, people: { wife: '#5f86a8' }, cast: { wife: { age: 74, pronoun: he, hair: white } } }
-  - if: { kid: false }
-    set:
-      intro: 老伴中风以后，走路要人扶。你血压也高。你们说好了，互相提醒吃饭吃药。侄女家就在附近，小家伙十二岁了，放学常来蹭饭。夜里就你们俩。
-      people: { kid: { ask: { 0: '「{me:大外公|姑婆}，有没有吃的？什么都行。」', 4: '「{me:大外公|姑婆}，你小时候也写作业吗？」' } } }
-      meters:
-        meal: { end: { text: 小家伙回去说，那边冰箱里只有一根葱。侄女当晚就来了，把你们俩接回家，吃了一个月的饭。 } }
-        down: { end: { text: 小家伙放学敲门，没有人应。邻居有钥匙。侄女来了，说两个人都归她管，不许讲价。 } }
-      help: { label: 给侄女打电话，请她来两天，只能一次 }
-      weeks: { 0: { text: 侄女在电话里问家里怎么样。你说：都好。 } }
-      badges: { 0: { text: 你开口请侄女帮忙了 } }
-      look: { d3: { help: { age: 44 } } }
-  - if: { kid: false, mate: false }
-    set:
-      intro: 老同学去年中风，走路要人扶。他搬来和你搭伙，两个人一口锅。你血压也高。你们说好了，互相提醒吃饭吃药。侄女家就在附近，小家伙十二岁了，放学常来蹭饭。夜里就你们俩。
-  - if: { kid: true, more: [two] }
-    set:
-      weeks: { 0: { text: 女儿在电话里问家里怎么样，过一会儿老二也打来问。你说了两遍：都好。 } }
+  cast: { me: { age: 76, pronoun: me, hair: white }, wife: { age: 77, pronoun: mate, hair: white }, kid: { age: 14, pronoun: gkid, hair: black } }

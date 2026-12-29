@@ -169,7 +169,8 @@
     };
     const tick = () => {
       if (!pic || pic !== me) return; raf = requestAnimationFrame(tick); const now = performance.now(), dt = Math.min(0.25, (now - last) / 1000); last = now; size();   /* const-ok 毫秒 */
-      if (!frozen) { for (let q = dt; q > 1e-4; q -= 0.05) { stride(Math.min(q, 0.05)); life.step(Math.min(q, 0.05)); } for (const k of [...cast(), ...EXTRA()]) paintOne(k); }   /* const-ok 一步最多 0.05 秒 */
+      if (!frozen) { for (let q = dt; q > 1e-4; q -= 0.05) { stride(Math.min(q, 0.05)); life.step(Math.min(q, 0.05)); } }   /* const-ok 一步最多 0.05 秒 */
+      for (const k of [...cast(), ...EXTRA()]) if (!frozen || !drawn[k]) paintOne(k);   /* 停着打开时也要先把人画出来 */
       for (const q of life.doors) { const o = Math.round(q.open * 20) / 20; if (doors[q.id] !== o) { doors[q.id] = o; const n = scene.querySelector(`[data-door="${q.id}"]`); if (n) n.setAttribute('points', CY.iso.leaf(house, q, o)); } }   /* const-ok 二十分之一 */
       look(dt); frame();
     };

@@ -1,0 +1,171 @@
+# Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
+# Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
+version: 1
+id: toddler
+hard: mid
+life:
+  needs: {}
+  who: { kid: kid, ta: mate, nai: grandma, ye: grandpa }
+  recall:
+    - { did: [newborn, a], text: 满月以前那些夜里，你闭着眼也能换尿布。现在一换，人就跑了。 }
+    - { did: [newborn, c], text: '{mate:他|她|}当年哼的那半首歌，现在是全家的催眠曲。' }
+    - { fail: newborn, text: 月子里你们没撑住过一回。所以这一回，你们早早开了口。 }
+title: 一周岁
+who: 你三十四岁
+intro: '宝宝满一岁了，会扶着沙发走，还不肯撒手。你和{mate:丈夫|妻子|}都回去上班了，{side:爷爷奶奶|外公外婆}搬过来带孩子。人多了，手也多了，主意也多了。'
+fact:
+  text: 健康的孩子，会自己走路的时候差得很远。早的八个多月，晚的十七个多月，都不算不正常。
+  sources:
+    - { name: 世界卫生组织，运动发育研究，2006, url: 'https://pubmed.ncbi.nlm.nih.gov/16817682/' }
+weekday: 18
+slots: [周一傍晚, 周二傍晚, 周三傍晚, 周四傍晚, 周五傍晚, 周六上午, 周六下午, 周日上午, 周日下午]
+acts: { kid: 宝宝, nai: '{side:奶奶|外婆}', ye: '{side:爷爷|外公}', ta: '{mate:丈夫|妻子|}', work: 工作, rest: 歇着 }
+people:
+  kid:
+    name: 宝宝
+    start: 3
+    hold: 2
+    up: 3
+    far: '宝宝摔了一跤，张开手，找的是{side:奶奶|外婆}。'
+    ask: [宝宝扶着沙发，朝你伸出一只手。, 宝宝把一块饼干，塞进了你嘴里。, 宝宝抱着你的腿，不让你换鞋。, 宝宝指着灯，等你说那个字。, 宝宝把书倒着拿，坐到你腿上。]
+    say: ['你下班进门，{baby:他|她}看了你一眼，又去找{side:奶奶|外婆}了。', '{baby:他|她}叫了一声，像是在叫你，也像是在叫猫。', '{baby:他|她}听见钥匙响，就往门口爬。']
+  nai:
+    name: '{side:奶奶|外婆}'
+    start: 3
+    hold: 1
+    up: 2
+    far: '{side:奶奶|外婆}把宝宝哄睡了，一个人坐在小床边上。'
+    ask: ['「手这么凉，得多穿一件。」', '{side:奶奶|外婆}扶着腰，从地上捡积木。', 「今天吃了半碗，蛋黄吐出来了。」, '「你们那本书上，到底怎么说的？」', '{side:奶奶|外婆}抱着宝宝，抱了一上午了。']
+    say: [她说，嫌我带得不好，就直说。, 她哼的摇篮曲，比你们俩加起来还老。, 她说，这两天腰好多了，你们放心去上班。]
+  ye:
+    name: '{side:爷爷|外公}'
+    start: 3
+    hold: 0
+    up: 1
+    far: '{side:爷爷|外公}一个人推着空的婴儿车，在楼下转。'
+    ask: ['{side:爷爷|外公}趴在地上，学小狗叫。', '「我就喂了一口冰棍，就一口。」', '{side:爷爷|外公}把桌角都包上了旧毛巾。']
+    say: [他说老家的菜地，该长草了。, 他教宝宝认车，教错了两种。, 他推着婴儿车，跟全小区的人说，会走了，快了。]
+  ta:
+    name: '{mate:丈夫|妻子|}'
+    start: 3
+    hold: 1
+    up: 2
+    far: '{mate:丈夫|妻子|}下了班，在车里坐了二十分钟才上楼。'
+    ask: ['「你跟{side:奶奶|外婆}说说？别喂那么多了。」', '{mate:他|她|}拍到一段宝宝站着的视频，给你看了三遍。', 「今晚我们俩，出去走一圈？」]
+    say: ['{mate:他|她|}夹在中间，两头不说话。', '{mate:他|她|}说，今天轮到你讲故事。', '{mate:他|她|}和{side:奶奶|外婆}一起，把辅食做成了小熊。']
+me:
+  start: 3
+  tire: 1.6
+  gain: { rest: 2 }
+  lost: 你给宝宝讲故事，自己先睡着了
+  say: [你在公司的厕所里，看了十分钟监控。, 你的包里，有一只小袜子。, 你从会上提前走了，没有人说什么。]
+meters:
+  miss:
+    name: 宝宝找你，你不在
+    ask: [宝宝趴在门上，拍门。, 宝宝举着书，等了好一会儿。, 宝宝不肯睡，一直看着门口。]
+    unit: 次
+    limit: 3
+    type: count
+    from: kid
+    hurt: kid
+    end: { title: 不要你抱, text: '你伸出手，{baby:他|她}扭过头，抱紧了{side:奶奶|外婆}的脖子。那天晚上，你跟公司说，以后五点半一定要走。' }
+  back:
+    name: '{side:奶奶|外婆}没歇着'
+    ask: ['{side:奶奶|外婆}一边炒菜，一边用脚拦着宝宝。', '「我来我来，你上了一天班。」{side:奶奶|外婆}扶着腰。', '{side:奶奶|外婆}的膏药，换到第三张了。']
+    unit: 回
+    limit: 3
+    type: count
+    from: nai
+    hurt: nai
+    end: { title: 直不起腰, text: '{side:奶奶|外婆}弯腰抱孩子，没能直起来。医生说要躺两周。她躺着还在说，奶在冰箱第二层。' }
+  job:
+    name: 没交的活
+    ask: [「你先走吧，明早能给我吗？」, 会定在下午五点半。, 邮件标成了红的。]
+    unit: 份
+    limit: 5
+    type: debt
+    from: work
+    end: { title: 换了个岗位, text: 领导说，先给你换个清闲些的位子。你说好。回家的路上，你在车里坐了一会儿。 }
+  down:
+    name: 你连着累垮
+    unit: 周
+    limit: 2
+    type: streak
+    of: me
+    at: 1
+    end: { title: 三个人的感冒, text: '你、宝宝和{side:奶奶|外婆}，一起烧了起来。{mate:他|她|}请了一周的假，家里只剩下粥。' }
+help: { once: true, label: 请钟点工来一天，让老人歇歇, sup: { back: 1 }, bond: { nai: 1 } }
+net:
+  - { from: nai, to: kid, min: 3, say: '{side:奶奶|外婆}把宝宝哄睡了，哼的是一首很老很老的歌。' }
+  - { from: ta, to: nai, say: '{mate:他|她|}给{side:奶奶|外婆}买了一个护腰，说是单位发的。' }
+  - { from: ye, to: kid, min: 3, say: '{side:爷爷|外公}蹲在三步远的地方，拍着手，说，来，来。' }
+weeks:
+  - title: 交接
+    text: '你写了满满两页纸，几点睡，几点吃。{side:奶奶|外婆}戴上老花镜看完，说，我也带大过一个，知道的。'
+    need: { miss: 3, back: 3, job: 3 }
+    events:
+      - slot: 1
+        note: 周二傍晚：公司临时开会。宝宝抱着你的腿，不让你接电话。
+        opts:
+          - { label: 会先不开了，蹲下来抱抱, act: kid, bond: { kid: 1 }, add: { job: 1 } }
+          - { act: work, miss: { kid: 1 } }
+      - name: 多穿一件
+        note: '{side:奶奶|外婆}说要穿三件，{mate:他|她|}说两件够了。两个人都看着你。'
+        opts:
+          - { label: '听{side:奶奶|外婆}的', bond: { nai: 1 }, miss: { ta: 1 } }
+          - { label: '听{mate:他|她|}的', bond: { ta: 1 }, miss: { nai: 1 } }
+          - { label: 穿两件，包里再带一件, me: -0.5 }
+  - title: 还差一步
+    text: '宝宝自己站住了，数到五才坐下。全家都不敢出门，怕错过。{side:奶奶|外婆}夜里翻身的时候，哼了一声。'
+    need: { miss: 3, back: 3, job: 3 }
+    events:
+      - name: 膏药的味道
+        note: '夜里，你闻见膏药的味道。{side:奶奶|外婆}看见你，把手从腰上放下来了。'
+        opts:
+          - { label: 明天我请半天假，你躺着, bond: { nai: 1 }, add: { job: 1 } }
+          - { label: 坐下来，给她揉一会儿, bond: { nai: 1 }, me: -0.5 }
+          - { label: 什么也没说, miss: { nai: 1 } }
+      - slot: 6
+        note: '周六下午：周岁。{side:奶奶|外婆}想摆一桌，{mate:他|她|}想就自己家里人，切个蛋糕。'
+        opts:
+          - { label: 摆一桌, act: nai, bond: { nai: 1 }, miss: { ta: 1 } }
+          - { label: 切个蛋糕, act: ta, bond: { ta: 1 }, miss: { nai: 1 } }
+done: { title: 两步, text: '{baby:他|她}松开了沙发，看着你，走了一步，又走了一步，然后坐下了。屋里先是没有声音，后来所有人一起喊了出来。' }
+badges:
+  - { id: a, name: 钥匙响了, text: '{baby:他|她}找你的时候，你都在', if: { meter_zero: miss } }
+  - { id: b, name: 揉一会儿, text: '你看见了{side:奶奶|外婆}的腰', if: { choice: [1, 0, [0, 1]] } }
+  - { id: c, name: 包里那一件, text: 你谁也没得罪, if: { choice: [0, 1, 2] } }
+  - { id: d, name: 朝着你走, text: 头两步，是走给你的, if: { person_min: { kid: 4 } } }
+look:
+  d3:
+    room: { walls: ['#f4e6cf', '#eee1cc', '#e4e8d8'], floor: '#efd6b0', bed: '#c58f78', bed2: '#8fb0b4', sofa: '#9fb08a', units: '#dcc7a0', curtain: '#f3cf9c', rug: ['#8fb08a', '#f1d9a0', '#d98a6a'], props: [mat, blocks, ball, flowers] }
+    beds: { bed: ta, elderbed: kid, bed2: nai, kidbed: ye }
+    home: { kid: [play, sofa, play], nai: [cook, sofa, table], ye: [chair, window, table], ta: [sofa, table] }
+    with: { kid: [play, sit], nai: [sit], ye: [sit], ta: [sit] }
+    out: { ta: [8.5, 18] }
+    night: { me: night, ta: sleep, kid: elderbedlie, nai: bed2lie, ye: kidbedlie }
+    net: { 2: play }
+    help: { age: 45, pronoun: she, hair: black, top: '#7fa08a', apron: '#efe3d0' }
+    help_act: home
+  sky: '#f7e0b8'
+  ground: '#b5a878'
+  prop: window
+  me: '#4a6a85'
+  people: { kid: '#e0b04a', nai: '#a5768a', ye: '#6f8a80', ta: '#d98a6a' }
+  cast: { me: { age: 34, pronoun: me, hair: black }, kid: { age: 1, pronoun: baby, hair: black }, nai: { age: 61, pronoun: she, hair: gray }, ye: { age: 63, pronoun: he, hair: gray }, ta: { age: 35, pronoun: mate, hair: brown } }
+# Only the grandmother came.
+variants:
+  - if: { num: [one] }
+    set:
+      life: { who: { ye: null } }
+      intro: '宝宝满一岁了，会扶着沙发走，还不肯撒手。你和{mate:丈夫|妻子|}都回去上班了，{side:奶奶|外婆}一个人搬过来带孩子。多了一双手，也多了一个主意。'
+      acts: { ye: null }
+      people: { ye: null }
+      net:
+        - { from: nai, to: kid, min: 3, say: '{side:奶奶|外婆}把宝宝哄睡了，哼的是一首很老很老的歌。' }
+        - { from: ta, to: nai, say: '{mate:他|她|}给{side:奶奶|外婆}买了一个护腰，说是单位发的。' }
+        - { from: kid, to: nai, min: 4, say: '宝宝学{side:奶奶|外婆}的样子，也扶着自己的腰。{side:奶奶|外婆}笑得坐在了地上。' }
+      look:
+        d3: { beds: { kidbed: null }, home: { ye: null }, with: { ye: null }, night: { ye: null }, net: { 2: play } }
+        people: { ye: null }
+        cast: { ye: null }

@@ -4,20 +4,24 @@ The story levels are short levels beside the everyday household. The title scree
 
 ## One life
 
-- `path` in `levels.yaml` is "A Whole Life": seventeen chapters about one person, from seventeen to eighty-three. `road` lists the stops from top to bottom, each with an `age`, the stops that follow (`to`) and the answers that hold there (`set`). A stop with `what: true` stands beside the road as another way it could have gone; `V.next()` never leads to one. Every stop is open from the start.
-- The story is told one way: `life.story` holds the answers for the whole life, and `life.open: false` keeps the dialog from asking. With `life.open: true` `V.asks(id)` lists the questions of a chapter again; the options are in `life.questions` and the tests run every one of them.
-- `V.visit(n)` stands on a stop, `V.answers(n)` gives the answers that hold there, `V.next()` is the stop to go on from. An album or a run from an earlier version is moved to the stop it belongs to.
+- `path` in `levels.yaml` is "A Whole Life": eleven chapters about one person, at 7, 17, 24, 30, 32, 33, 34, 38, 56, 66 and 76. `road` lists the stops from the nearest to the farthest, each with an `age`, the stop that follows (`to`) and what its sheet asks (`ask`). Every stop is open from the start.
+- The first two chapters teach the page. At seven nobody can fail (`gentle: true`): people come to the child, and the only limit is a little homework. At seventeen the same home, with the grandparents ailing, needs a hand, and a week left alone ends in failure, as in every later chapter. `tests/level_test.js` checks both.
+- A chapter asks whether the lead is a man or a woman, and at most two things that belong to its story. `life.questions` lists the questions and their options, `life.default` what holds until the player has answered. An answer is kept: it is the one already chosen the next time, and later chapters use it.
+- `V.visit(n)` stands on a stop, `V.asks(id)` gives its questions, `V.chosen(q, id)` the answer that holds, `V.answer(id, x)` sets one, `V.next()` is the stop to go on from. A save from an earlier version keeps its finished chapters where the stop still exists.
 - Three things are carried on: the answers, how close each person of the family is, and a few small things done. `life.who` says who in the chapter is who in the life. Somebody close at the end of the last chapter together starts one step closer, somebody far one step further (`life.carry`). `life.recall` lines appear on the opening page when the thing they speak of has happened.
 - After a failure the week can be tried again, or the player goes on with what happened (`V.carryOn`), or picks another chapter.
 - A new life clears the answers and what was carried; the album, the keepsakes and the small things done stay.
-- `hard` is `light`, `mid` or `heavy`. `gentle: true` marks a level that can be finished without doing anything. The first chapter is the only one; in all the others a week left alone ends in failure. `tests/level_test.js` checks both, for every way a chapter can turn out.
-- The levels under `side` are no longer on the page. Their files stay, so that pictures already in an album can still be drawn.
+- `hard` is `light`, `mid` or `heavy`.
+- The levels under `side` are not on the page. Their files stay, so that pictures already in an album can still be drawn.
+- `level_tree.js` draws the road as it runs from the feet of the player into the distance: near stops are large, far ones small, and it ends at a house with its lights on. A finished stop lights its lamp.
 - "Free Mode", the everyday household, is a card beside the road.
 
 ## Answers in a chapter file
 
-- The file tells the default life. `variants` is a list of `{ if, set }`: `if` names answers or facts (`me`, `kin`, `love`, `child`, `more`, and `mate`, `kid`, `carry`), and every `set` whose `if` holds is laid over the file in order. Maps merge, `{ 0: … }` changes one entry of a list, a list replaces the list, `null` takes a key away.
-- A text may hold `{me:he|she}` or `{mate:he|she|an old friend}`; the part for the answer is shown. `pronoun` in `look.cast` may be `me` or `mate`.
+- The file tells the default life. `variants` is a list of `{ if, set }`: `if` names answers, and every `set` whose `if` holds is laid over the file in order. Maps merge, `{ 0: … }` changes one entry of a list, a list replaces the list, `null` takes a key away.
+- Besides the answers `if` may name `mate` (is there a partner), `kid` (is there a child) and `carry` (who is pregnant: `me` or `mate`). `love`, `child`, `more` and `kin` are asked nowhere; only the levels in `side` use them.
+- A text may hold `{baby:a son|a daughter}`; the part for the answer is shown, in the order of the options in `life.questions`. `{baby+me:…}` goes through the second answer within the first. `{mate:he|she|nobody}` follows the partner.
+- `pronoun` in `look.cast` and in `look.d3.help` may be the name of an answer or `mate`.
 - `V.get(id)` returns the chapter as it is for this player, so the rules and the pages know nothing about answers. `V.get(id, answers)` returns it for other answers. A chapter in progress keeps the answers it was started with, and a picture in the album those it was made with.
 - Translations follow the file by path, including `variants.<n>.set`.
 
@@ -55,7 +59,7 @@ Each limit is a bar with as many cells as the limit has shares. `count` cells ar
 
 ## Real rates
 
-A level with `care` calls things out as often as they really come round. "The First Month" is the first.
+A level with `care` calls things out as often as they really come round. "The First Month" and "The Second One" are two of them.
 
 - Each `care` entry has `per_day` (a range, spread over 24 hours with some jitter) or `at` (fixed hours), `minutes` for how long one takes at the level's clock, and `wait`, the hours before it is late. `night: true` calls at night too.
 - `late` says what being late costs: `add` to a limit, `miss` closeness, `me` the lead's own strength. `keep: true` keeps calling until somebody comes; otherwise the moment is lost.
@@ -68,7 +72,7 @@ A level with `care` calls things out as often as they really come round. "The Fi
 
 The 3D and the 2D picture show the same home with the same people in the same places. A level with a `look.d3` section, which all of them have, is drawn in 3D unless the setting `ui.story_view` is `2d`, the page was opened as a local file, or the module fails to load; then the 2D picture is used. Both share the rules, the calls, the names and the task cards.
 
-- `config/templates/house.yaml` is the floor plan, in metres: rooms, doors, windows, furniture, places to stand and sit (`spots`) and what an act looks like (`acts`). There are two bedrooms or three, each with or without a guest room.
+- `config/templates/house.yaml` is the floor plan, in metres: rooms, doors, windows, furniture, places to stand and sit (`spots`) and what an act looks like (`acts`). There are two bedrooms or three, each with or without a guest room. `sets` in the file holds furniture for rooms where more people sleep; a level picks it with `look.d3.room.sets`, for example `{ elder: [elder_two] }` for two beds in the room of the grandparents.
 - `look.d3.room.size` is `two` or `three`; without it, up to three people in `look.cast` get two bedrooms and more get three. `look.d3.room.guest: true|false` decides about the guest room; without it, a level with a `look.d3.guest` has one. A baby in `look.cast` turns the small room into a nursery.
 - Rooms: `living`, `study` (with the desk), `kitchen`, `bedroom`, `kids`, `elder`, `guest`, `toilet`, `hall`, `balcony`. In a home with two bedrooms, `kids` is the second one. `room.study: false` leaves the study out, and the desk stands in the living room.
 - `src/world/house.js` turns the file into walls, doors, furniture, spots and paths. `src/world/house_life.js` walks the people and opens the doors: a door opens when somebody is near and means to pass, and closes behind them. It knows no rule. A job shorter than the walk is still shown for a moment, so the picture may trail the rules by a second or two.
@@ -93,8 +97,8 @@ Names for `home`, `called`, `do`, `night`, `net` and `help_act`:
 | Living room | `sofa` `chair` `window` `rest` `self` `play` `work` `study` `door` `enter` `leave` `lead` `mat` |
 | Kitchen and balcony | `cook` `home` `wash` `table` `east` `balcony` `hang` |
 | Hall and toilet | `hall` `stroll` `bath` |
-| Beds, sitting or beside | `bed` `bed2` `kidbed` `elderbed` `guestbed` |
-| Beds, lying | `sleep` `night` `bed2lie` `kidbedlie` `elderbedlie` `guestbedlie` `couch` `doze` |
+| Beds, sitting or beside | `bed` `bed2` `kidbed` `elderbed` `elderbed2` `guestbed` |
+| Beds, lying | `sleep` `night` `bed2lie` `kidbedlie` `elderbedlie` `elderbed2lie` `guestbedlie` `couch` `doze` |
 | Care | `feed` `nappy` `soothe` `pill` `wound` |
 
 `couch` takes a free bed first and the sofa when there is none. A bed the plan does not have falls back to another bed. `mat` needs the prop `mat`.
@@ -123,14 +127,14 @@ A running week fills the window. The time and the limits take the height they ne
 
 ## The album
 
-- Every chapter on the road has one photo for its ending and one for each of its badges, 77 in all. A photo that has not been earned is an empty sheet with its name.
-- `config/templates/album.yaml` lists in `ready` the photos that exist as `assets/album/<chapter>_<slot>.webp`, the slot being `end` or the id of the badge. For the others `level_album.js` draws a simple picture. Photos are 3:2; the road, the album and the last page crop the same file.
+- Every chapter on the road has one photo, for its ending. A chapter that is not finished is an empty sheet with its age and name. The small things done are written on the last page of the chapter.
+- `config/templates/album.yaml` lists in `ready` the chapters whose photo exists as `assets/album/<chapter>.webp`. For the others `level_album.js` draws a simple picture. Photos are 3:2.
 - Pictures of a chapter that did not work out, and those from levels no longer on the page, are at the end under "Other pictures".
 
 ## Looking after each other
 
 - A family member who is close enough looks after someone else without being asked (`net`). It happens at some moment of the week, in the room, and is listed again at the ending.
-- In one week of every level a visitor walks in. The player picks who looks after the visitor. That person gains one step of closeness and has no hands free for the others that week. Visitors do no housework.
+- In a level with a `guest`, while `travellers` is on, a visitor walks in during one week. The player picks who looks after the visitor. That person gains one step of closeness and has no hands free for the others that week. Visitors do no housework.
 
 ## Separate from the everyday household
 

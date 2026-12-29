@@ -1,50 +1,50 @@
 # Story level. Chinese text here is the source; other languages override it by path in locales/level_<lang>.js.
 # Week, slot, event and option numbers count from 0. Limits and counts are game rules, not medical standards.
-version: 1
+version: 2
 id: ward
 hard: mid
 life:
   needs: {}
-  who: { dad: dad, mom: mom, ta: mate }
+  who: { sick: dad, kin: mom, ta: mate }
   recall:
-    - { did: [nest, b], text: 十七岁那盘棋，爸爸说还没下完。棋盒就放在他的枕头边。 }
-    - { did: [solo, b], text: 你跟妈妈说过想家。这回，是她住到你这儿来了。 }
-    - { did: [alone, a], text: 你自己病过一场，打过一个电话。这回你知道，开口没有那么难。 }
-title: 爸爸做了手术
+    - { did: [nest, b], text: '十七岁那年，你陪爷爷去换过药。这回，是陪{op:爸爸|妈妈}。' }
+    - { did: [solo, b], text: '你跟妈妈说过想家。这回，是他们住到你这儿来了。' }
+    - { did: [solo, c], text: 你自己病过一场，开过一次口。这回你知道，开口没有那么难。 }
+title: '{op:爸爸|妈妈}做了手术'
 who: 你三十岁
-intro: '爸爸突然进了手术室。住了几天院，医生让他出院养着，先住在你这儿。妈妈跟着来了。弟弟的孩子刚满月，走不开。你要上班，还要跑医院。好在有{mate:男朋友|女朋友|老同学}搭把手。'
+intro: '{op:爸爸|妈妈}突然进了手术室。住了几天院，医生让{op:他|她}出院养着，先住在你这儿，{op:妈妈|爸爸}也跟着来了。两个人勉强还能照应自己，就是夜里和走路离不开人。你要上班，还要跑医院。好在有{mate:丈夫|妻子|}搭把手。'
 fact:
   text: 美国有六千三百万人在照顾家人，十个里有六个同时还在上班。
   sources:
     - { name: 美国退休人员协会，2025, url: 'https://www.aarp.org/press/releases/2025-07-24-new-report-reveals-crisis-point-for-americas-63-million-family-caregivers' }
 weekday: 15
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
-acts: { dad: 爸爸, mom: 妈妈, ta: '{mate:男朋友|女朋友|老同学}', run: 跑医院, work: 工作, rest: 歇着 }
+acts: { sick: '{op:爸爸|妈妈}', kin: '{op:妈妈|爸爸}', ta: '{mate:丈夫|妻子|}', run: 跑医院, work: 工作, rest: 歇着 }
 people:
-  dad:
-    name: 爸爸
+  sick:
+    name: '{op:爸爸|妈妈}'
     start: 3
     hold: 1
     up: 3
-    far: 爸爸脸朝着墙，说自己睡着了。
-    ask: [「我自己能起来。」他没起来。, 「你去上班，别管我。」, 爸爸想刮胡子。, 「医生到底怎么说的？」, 爸爸盯着你，像有话要说。]
-    say: [他说，花了多少钱，你别瞒我。, 他喝完了一整碗粥。, 他自己走到了窗边，回头看你。]
-  mom:
-    name: 妈妈
+    far: '{op:爸爸|妈妈}脸朝着墙，说自己睡着了。'
+    ask: ['「我自己能起来。」{op:他|她}没起来。', 「你去上班，别管我。」, '{op:爸爸想刮胡子。|妈妈想梳梳头。}', 「医生到底怎么说的？」, '{op:爸爸|妈妈}盯着你，像有话要说。']
+    say: ['{op:他|她}说，花了多少钱，你别瞒我。', '{op:他|她}喝完了一整碗粥。', '{op:他|她}自己走到了窗边，回头看你。']
+  kin:
+    name: '{op:妈妈|爸爸}'
     start: 3
     hold: 0
     up: 2
-    far: 妈妈在厨房里，水龙头一直开着。
-    ask: [妈妈把药盒看了三遍。, 「他夜里又没睡。」, 妈妈站着吃完了一碗饭。, 「单子我看不懂，你看看。」]
-    say: [她说，我没事，你管你爸。, 她在沙发上打了个盹。, 她终于坐下来，吃了顿热饭。]
+    far: '{op:妈妈|爸爸}在厨房里，水龙头一直开着。'
+    ask: ['{op:妈妈|爸爸}把药盒看了三遍。', '「{op:他|她}夜里又没睡。」', '{op:妈妈|爸爸}站着吃完了一碗饭。', 「单子我看不懂，你看看。」]
+    say: ['{op:她|他}说，我没事，你管你{op:爸|妈}。', '{op:她|他}在沙发上打了个盹。', '{op:她|他}终于坐下来，吃了顿热饭。']
   ta:
-    name: '{mate:男朋友|女朋友|老同学}'
+    name: '{mate:丈夫|妻子|}'
     start: 4
     hold: 1
     up: 2
-    far: '{mate:他|她|他}去朋友家住了两天，说让你们一家人待着。'
-    ask: [「我请了半天假，换你睡。」, 「你今天吃了吗？」, '{mate:他|她|他}把一杯热咖啡，放在你手边。', 「叔叔爱吃什么？」]
-    say: ['{mate:他|她|他}发来一句「忙完说一声」。', '{mate:他|她|他}把你的手机充上了电。', '{mate:他|她|他}和妈妈一起，把单子理成了三摞。']
+    far: '{mate:丈夫|妻子|}在单位加班到很晚，说家里人多，自己先不回来添乱。'
+    ask: [「我请了半天假，换你睡。」, 「你今天吃了吗？」, '{mate:他|她|}把一杯热咖啡，放在你手边。', '「{op:爸|妈}爱吃什么？」']
+    say: ['{mate:他|她|}发来一句「忙完说一声」。', '{mate:他|她|}把你的手机充上了电。', '{mate:他|她|}和{op:妈妈|爸爸}一起，把单子理成了三摞。']
 me:
   start: 3
   tire: 2.8
@@ -53,14 +53,14 @@ me:
   say: [你在电梯里，按错了楼层。, 你记得每一种药的颜色。, 你睡了六个小时，中间没有醒。]
 meters:
   walk:
-    name: 他没下床走
-    ask: [医生说，今天要下床走两趟。, 爸爸扶着床沿，等你的手。, 「走就走，扶着我。」]
+    name: '{op:他|她}没下床走'
+    ask: [医生说，今天要下床走两趟。, '{op:爸爸|妈妈}扶着床沿，等你的手。', 「走就走，扶着我。」]
     unit: 趟
     limit: 3
     type: count
-    from: dad
-    hurt: dad
-    end: { title: 又回了病房, text: 他躺得太久，发起烧来。医生说，再住几天看看。他说，对不起啊。 }
+    from: sick
+    hurt: sick
+    end: { title: 又回了病房, text: '{op:他|她}躺得太久，发起烧来。医生说，再住几天看看。{op:他|她}说，对不起啊。' }
   form:
     name: 没跑的手续
     ask: [医院打来电话，要补一张表。, 药只剩明天的了。, 报销的单子要补一个章。]
@@ -68,7 +68,7 @@ meters:
     limit: 3
     type: count
     from: run
-    end: { title: 药断了一天, text: 药断了一天，他疼得一夜没睡。舅舅开车过来，把后面的事都接了过去。 }
+    end: { title: 药断了一天, text: '药断了一天，{op:他|她}疼得一夜没睡。舅舅开车过来，把后面的事都接了过去。' }
   job:
     name: 没交的活
     ask: [「不急，不过今天要。」, 同事替你开了个会，记了三页。, 请假条又被问了一遍。]
@@ -84,17 +84,17 @@ meters:
     type: streak
     of: me
     at: 2
-    end: { title: 两张床, text: 你在挂号窗口前倒了下去。这回，爸爸坐在你的床边。 }
+    end: { title: 两张床, text: '你在挂号窗口前倒了下去。这回，{op:爸爸|妈妈}坐在你的床边。' }
 night_name: 夜里谁陪着
 nights:
   me: { label: 我来, me: 1 }
-  turns: { label: '和{mate:他|她|他}轮流', need: ta, who: { ta: 1 } }
-  mom: { label: 妈妈陪, who: { mom: 1 } }
-help: { once: true, label: '请{mate:男朋友|女朋友|老同学}替你陪爸爸走一趟、跑一次医院', sup: { walk: 1, form: 1 }, who: ta }
+  turns: { label: '和{mate:他|她|}轮流', need: ta, who: { ta: 1 } }
+  kin: { label: '{op:妈妈|爸爸}陪', who: { kin: 1 } }
+help: { once: true, label: '请{mate:丈夫|妻子|}替你陪{op:爸爸|妈妈}走一趟、跑一次医院', sup: { walk: 1, form: 1 }, who: ta }
 net:
-  - { from: ta, to: mom, say: '{mate:他|她|他}拉着妈妈下楼，去吃了一碗馄饨。' }
-  - { from: mom, to: dad, say: 妈妈给爸爸剪指甲，一个一个剪。 }
-  - { from: dad, me: 1, min: 4, say: 爸爸把被子往你身上拉了拉，以为你没醒。 }
+  - { from: ta, to: kin, say: '{mate:他|她|}拉着{op:妈妈|爸爸}下楼，去吃了一碗馄饨。' }
+  - { from: kin, to: sick, say: '{op:妈妈给爸爸剪指甲，一个一个剪。|爸爸给妈妈梳头，梳得歪歪的。}' }
+  - { from: sick, me: 1, min: 4, say: '{op:爸爸|妈妈}把被子往你身上拉了拉，以为你没醒。' }
 guest:
   week: 1
   card: tagore
@@ -106,40 +106,40 @@ weeks:
     need: { walk: 4, form: 3, job: 4 }
     events:
       - slot: 3
-        note: 周四下午：爸爸要拆线。公司也在这个时候开会。
+        note: '周四下午：{op:爸爸|妈妈}要拆线。公司也在这个时候开会。'
         opts:
-          - { act: dad, bond: { dad: 1 }, add: { job: 1 } }
-          - { act: work, miss: { dad: 1 } }
+          - { act: sick, bond: { sick: 1 }, add: { job: 1 } }
+          - { act: work, miss: { sick: 1 } }
   - title: 等结果
     text: 化验单还要等。谁也不提这件事。
     need: { walk: 4, form: 3, job: 4 }
     events:
-      - name: 他问你
+      - name: '{op:他|她}问你'
         note: 「结果是不是不好？你跟我说实话。」
         opts:
-          - { label: 说一出来，就先告诉他, bond: { dad: 1 } }
-          - { label: 说没事，别多想, me: 1, miss: { dad: 1 } }
+          - { label: '说一出来，就先告诉{op:他|她}', bond: { sick: 1 } }
+          - { label: 说没事，别多想, me: 1, miss: { sick: 1 } }
       - slot: 6
-        note: '周六下午：{mate:男朋友|女朋友|老同学}的生日。家里又走不开。'
+        note: '周六下午：{mate:丈夫|妻子|}的生日。家里又走不开。'
         opts:
           - { act: ta, bond: { ta: 1 } }
-          - { act: dad, miss: { ta: 1 } }
-done: { title: 没有星号, text: 化验单上，一个星号也没有。爸爸把它折好，放进上衣口袋。 }
+          - { act: sick, miss: { ta: 1 } }
+done: { title: 没有星号, text: '化验单上，一个星号也没有。{op:爸爸|妈妈}把它折好，放进上衣口袋。' }
 badges:
-  - { id: a, name: 一趟不少, text: 你陪他走完了每一趟, if: { meter_zero: walk } }
-  - { id: b, name: 实话, text: 你没有瞒他, if: { choice: [1, 0, 0] } }
-  - { id: c, name: 一家人, text: '{mate:他|她|他}和你们站在了一起', if: { person_min: { ta: 4 } } }
+  - { id: a, name: 一趟不少, text: '你陪{op:他|她}走完了每一趟', if: { meter_zero: walk } }
+  - { id: b, name: 实话, text: '你没有瞒{op:他|她}', if: { choice: [1, 0, 0] } }
+  - { id: c, name: 一家人, text: '{mate:他|她|}和你们站在了一起', if: { person_min: { ta: 4 } } }
   - { id: d, name: 换你睡, text: 你请人搭了把手, if: { helped: true } }
 look:
   d3:
     room: { walls: ['#e6ebe8', '#dde6e4', '#d7e0e3'], floor: '#dcd3c4', bed: '#7f94a6', bed2: '#e8eeee', sofa: '#6f8a80', units: '#bccbd0', curtain: '#a8c0c4', rug: ['#7f94a6', '#d8c79a', '#8fa89a'], props: [rail, walker, books, flowers] }
-    beds: { bed2: dad, bed: ta }
-    called: { dad: bed2 }
-    home: { dad: [bed2, bed2, chair], mom: [table, cook, window], ta: [sofa, table] }
-    with: { dad: [walk, sit], mom: [sit], ta: [sit] }
+    beds: { bed2: sick, bed: ta, kidbed: kin }
+    called: { sick: bed2 }
+    home: { sick: [bed2, bed2, chair], kin: [table, cook, window], ta: [sofa, table] }
+    with: { sick: [walk, sit], kin: [sit], ta: [sit] }
     do: { run: [door] }
     out: { ta: [9, 18] }
-    night: { me: night, dad: bed2lie, mom: couch, ta: sleep }
+    night: { me: night, sick: bed2lie, kin: kidbedlie, ta: sleep }
     net: { 2: bed2 }
     help_act: table
     guest: { age: 60, pronoun: he, hair: white, top: '#b98d56', skin: '#cf9a6e', style: up, wear: { top: 0.1, waist: 0.16, flare: 0.07, sleeve: 0.04, collar: open, inner: '#f3ead6', trim: '#a0763f', flow: true, beard: full, shoe: '#7a5236' } }
@@ -147,23 +147,60 @@ look:
   ground: '#9fb0ae'
   prop: window
   me: '#4a6a85'
-  people: { dad: '#7f8f78', mom: '#a5768a', ta: '#d98a6a' }
-  cast: { me: { age: 30, pronoun: me, hair: black }, dad: { age: 60, pronoun: he, hair: gray }, mom: { age: 58, pronoun: she, hair: black }, ta: { age: 31, pronoun: mate, hair: brown } }
+  people: { sick: '#7f8f78', kin: '#a5768a', ta: '#d98a6a' }
+  cast: { me: { age: 30, pronoun: me, hair: black }, sick: { age: 58, pronoun: he, hair: gray }, kin: { age: 56, pronoun: she, hair: black }, ta: { age: 31, pronoun: mate, hair: brown } }
+# Mum had the operation; the grandparents came along.
 variants:
-  - if: { mate: false }
+  - if: { op: [mom] }
     set:
-      life: { who: { ta: pal } }
-      intro: 爸爸突然进了手术室。住了几天院，医生让他出院养着，先住在你这儿。妈妈跟着来了。弟弟的孩子刚满月，走不开。你要上班，还要跑医院。好在老同学听说了，抱着一床被子来了。
+      life: { who: { sick: mom, kin: dad } }
+      look:
+        people: { sick: '#a5768a', kin: '#7f8f78' }
+        cast: { sick: { age: 56, pronoun: she, hair: black }, kin: { age: 58, pronoun: he, hair: gray } }
+  - if: { old: [come] }
+    set:
+      life: { who: { gran: gran, gpa: gpa } }
+      intro: '{op:爸爸|妈妈}突然进了手术室。住了几天院，医生让{op:他|她}出院养着，先住在你这儿，{op:妈妈|爸爸}也跟着来了。爷爷奶奶一个八十五，一个八十三，留在老家没人看，也一起接了来。他们说是来帮忙的。你要上班，还要跑医院。好在有{mate:丈夫|妻子|}搭把手。'
+      acts: { gran: 奶奶, gpa: 爷爷 }
       people:
-        ta:
-          far: 老同学在楼下给你发消息，说东西放门口了。
-          ask: { 3: 「叔叔下棋还悔棋吗？」 }
-          say: { 1: 他修好了那个一直滴水的龙头，没跟你说。 }
-      help: { label: 请老同学替你陪爸爸走一趟、跑一次医院 }
-      badges: { 2: { text: 妈妈盛饭，多盛了他那一碗 } }
+        gran:
+          name: 奶奶
+          start: 4
+          hold: 0
+          up: 1
+          far: 奶奶坐在床边，怕碍着你们，一上午没出屋。
+          ask: [「我去做饭。」奶奶找不到盐在哪儿。, '奶奶问，{op:你爸|你妈}今天好点没有。她问了第四遍。', 「奶奶不渴，你忙。」她的杯子是空的。]
+          say: [她说，奶奶净给你添乱。, 她给你剥了一个橘子，最大的那瓣。, '她握着{op:你爸|你妈}的手，坐了一下午。']
+        gpa:
+          name: 爷爷
+          start: 3
+          hold: 0
+          up: 1
+          far: 爷爷想下楼，在门口站了一会儿，又回去了。
+          ask: [「这电梯，按哪个？」, 爷爷把助听器放在哪儿，忘了。, 「来，下一盘棋。」他摆错了一个马。]
+          say: [他不大说话，怕问多了烦你。, 他把你的鞋擦亮了，一共擦了四双。, 他说，小时候我驮你，如今劳你扶我。]
+      meters:
+        old:
+          name: 两位老人没人管
+          ask: [奶奶的药，今天还没有分。, 爷爷要去厕所，半天没站起来。, 两位老人坐在桌边，等着开饭。]
+          unit: 回
+          limit: 3
+          type: count
+          from: gran
+          hurt: gran
+          end: { title: 三个病人, text: 奶奶夜里起来，在陌生的走廊里绊了一跤，好在没伤着骨头。叔叔第二天来，把两位老人接了回去。 }
+      net:
+        - { from: ta, to: kin, say: '{mate:他|她|}拉着{op:妈妈|爸爸}下楼，去吃了一碗馄饨。' }
+        - { from: kin, to: sick, say: '{op:妈妈给爸爸剪指甲，一个一个剪。|爸爸给妈妈梳头，梳得歪歪的。}' }
+        - { from: sick, me: 1, min: 4, say: '{op:爸爸|妈妈}把被子往你身上拉了拉，以为你没醒。' }
+        - { from: gran, to: sick, say: '奶奶坐在床边，给{op:爸爸|妈妈}讲你小时候发烧的事。' }
+      weeks: { 0: { need: { old: 2 } }, 1: { need: { old: 2 } } }
       look:
         d3:
-          beds: { bed: mom }
-          night: { mom: sleep, ta: couch }
-        people: { ta: '#5f86a8' }
-        cast: { ta: { age: 30, pronoun: he, hair: brown } }
+          room: { sets: { elder: [elder_two] } }
+          beds: { elderbed: gran, elderbed2: gpa }
+          home: { gran: [elderbed, table, chair], gpa: [elderbed2, window, sofa] }
+          with: { gran: [sit], gpa: [walk, sit] }
+          night: { gran: elderbedlie, gpa: elderbed2lie }
+        people: { gran: '#8d8792', gpa: '#6f8a80' }
+        cast: { gran: { age: 83, pronoun: she, hair: white }, gpa: { age: 85, pronoun: he, hair: white } }

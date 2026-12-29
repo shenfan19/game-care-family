@@ -1,5 +1,5 @@
-version: 1
-# The photos of the album. Every chapter on the road has one for its ending and one for each of its badges.
-# A photo is assets/album/<chapter>_<slot>.webp, slot being `end` or the id of the badge. Until its key is in `ready` a simple drawing stands in for it.
+version: 2
+# The photos of the album: one for each chapter on the road, its ending.
+# A photo is assets/album/<chapter>.webp. Until the chapter is in `ready` a simple drawing stands in for it.
 folder: assets/album
-ready: []   # for example [nest_end, nest_a]
+ready: []   # for example [seven, nest]
