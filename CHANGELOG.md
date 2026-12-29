@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+## 1.22.0, 2026-12-29
+
+- 晚上会回屋躺下，睡到天亮。宝宝哭了、家里有人病着，会把你叫醒；忙完回去接着睡，过一会儿才睡得着。
+- 一家人到点坐下来吃三顿饭。吃饭和睡觉最能回体力，光歇着补不满；抱宝宝、做事都更费力气。
+- 新加「一周日历」：每个人几点在哪、在做什么，串门的人和宝宝也有。过日子时随时能看，结局页上也有。
+- 临时插进来的事和你自己排的事分开写。应一声喊，手上的事先放下，做到哪都记着，回头接着做；也可以选「做完手上的再去」。
+- 没事的时候会自己找事做，活做完了真的算数。可以挑一样，也可以「换着来」。
+- 家里人也有自己的一天：洗漱、上班上学、轮流带孩子；来串门的只在该来的日子和钟点来。
+- 带宝宝的两章换了新的婴儿模型：喂奶和换尿布没那么密了，哄睡要花不少时间，睡沉了能安静两三个小时。两个人各担一半左右，你走不开时，另一个会去。
+- 婴儿床搬进了爸爸妈妈的卧室。
+- 结局多了睡觉的统计：平均每晚睡几小时，夜里起来几次。吃饭按每个人实际吃到的算。
+
+- At night you go to bed and sleep until morning. A crying baby or somebody ill at home wakes you; afterwards you go back to bed, and falling asleep takes a while.
+- The family sits down to three meals a day. Meals and sleep bring back the most strength, rest alone does not fill it up, and carrying a baby or working takes more of it.
+- New: a calendar of the week. It shows where everybody was and what they did, visitors and the baby too, during the week and on the last page.
+- What cuts in and what you planned are listed apart. Answering a call puts down the task in hand, which keeps its progress and goes on later; or choose "Go once this is done".
+- With nothing on, you find something to do, and work that gets done counts. Pick one thing or mix it up.
+- The others have a day of their own: washing up, work and school, taking turns with a small child. Visitors come on their days and at their hours.
+- The two chapters with a baby have a new infant model: feeds and nappies come less often, settling takes time, and a baby deep asleep is quiet for two or three hours. Each parent takes about half, and the other one goes when you cannot.
+- The cot now stands in the parents' bedroom.
+- The last page also counts sleep: hours a night and how often you got up. Meals are counted as each person really had them.
+
 ## 1.21.0, 2026-12-29
 
 - 「怎么玩」只讲一次：第一次打开「一生」有三页简短的介绍，第一次过日子时有四个气泡指着界面说。路边的「怎么玩」可以再看。

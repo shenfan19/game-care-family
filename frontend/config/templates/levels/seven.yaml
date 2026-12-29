@@ -87,9 +87,10 @@ weeks:
           - { label: 跟爷爷下楼放风筝, act: gpa, mins: 60, bond: { gpa: 1 } }
           - { label: 趴在奶奶腿上听完, act: gran, mins: 30, bond: { gran: 1 } }
       - name: 大人的脸
+        hour: [19, 20.5]
         note: 晚上，爸爸妈妈坐在厨房里，谁也没说话，像是累了。
         opts:
-          - { label: 跑过去，一人抱一条腿, bond: { mom: 1, dad: 1 } }
+          - { label: 跑过去，一人抱一条腿, bond: { mom: 1, dad: 1 }, me: 1 }
           - { label: 给他们学爷爷学的猫叫, bond: { mom: 1, dad: 1 }, me: 1 }
 done: { title: 留着一盏灯, text: 你躺下了。大人们一间一间把灯关上，走廊里那一盏，给你留着。 }
 moment:
@@ -99,7 +100,7 @@ moment:
   - { text: 走廊里那一盏，亮着。, dark: 0.3 }
 badges:
   - { id: a, name: 一人一条腿, text: 你抱住了累了的大人, if: { choice: [0, 1, 0] } }
-  - { id: b, name: 人人有份, text: 四个大人，你都去抱过了, if: { person_min: { gran: 4, gpa: 4, mom: 4, dad: 4 } } }
+  - { id: b, name: 人人有份, text: 四个大人，你都去抱过了, if: { acts_each: [gran, gpa, mom, dad] } }
   - { id: c, name: 像鸭子的鸭, text: 生字一行没欠, if: { meter_zero: word } }
 look:
   d3:

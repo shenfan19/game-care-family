@@ -1,0 +1,257 @@
+{
+ "pack_version": 2,
+ "pack_id": "care_infant@1",
+ "kind": "sim",
+ "source": "games/care/care_infant",
+ "description": {
+  "problem": "An infant in the first weeks in Care for You, stepped every five minutes of game time. It tells the game when a feed, a clean nappy or settling is due, whether the infant sleeps and how deeply, and how far neglect has gone.",
+  "method": "- Components are infant_clock for the hour and the age, infant_feed for stomach and hunger, infant_nappy for urine and stool, and infant_sleep for tiredness, settling and depth of sleep.\n- The needs need_feed, need_change and need_settle run from 0, nothing due, to 1, long overdue. The game calls when one passes its threshold. They rise with what is due, the opposite of the levels in care_body.\n- In sleep need_feed and need_change are lowered by quiet_asleep, so that a sleeping infant calls for neither until hunger wakes it or the nappy is very dirty, and need_settle is 0.\n- Feeds, changes and settlings come in rounds because hunger ends the sleep, a stool follows the feed and the time awake is short.\n- The risk infant_neglect approaches what missing milk, a dirty nappy and long distress make of it. At 1 the infant passes little urine, is hard to wake and stays in hospital to be watched.\n",
+  "limitations": "- The risk is an index of the game for how close a stay in hospital is, not a probability. No size was compared with patient data.\n- The model has no chance in it. Differences between infants are parameters, and the game may shift a few of them each week.\n- One infant at term and in good health. Weight, jaundice, fever and twins are left out.\n- The drowsiness of an infant without milk does not act on its sleep or its cry.\n- This is not advice on feeding or sleep.\n"
+ },
+ "step_minutes": 5.0,
+ "start_date": "2026-01-01",
+ "inputs": {
+  "hour": {
+   "unit": "hour",
+   "value": 12,
+   "delivery": "level",
+   "description": "Hour of the day on the clock of the game, 0 to 24."
+  },
+  "relief_feed": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Share of a full feed finished in the step, 1 for a whole one."
+  },
+  "relief_change": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Share of a change finished in the step, 1 for a clean nappy."
+  },
+  "soothing": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "level",
+   "description": "Share of the step in which somebody rocks, walks or sings the infant to sleep."
+  },
+  "held": {
+   "unit": "dimensionless",
+   "value": 0,
+   "delivery": "level",
+   "description": "1 while the infant is in somebody's arms, 0 in the cot."
+  }
+ },
+ "outputs": {
+  "need_feed": {
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "How much a feed is due, 0 not at all and 1 long overdue."
+  },
+  "need_change": {
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "How much a clean nappy is due."
+  },
+  "need_settle": {
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "How much settling to sleep is due, 0 in sleep."
+  },
+  "asleep": {
+   "unit": "dimensionless",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "1 while the infant sleeps, 0 awake."
+  },
+  "sleep_depth": {
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Depth of sleep, 0 awake or just asleep and 1 the deepest."
+  },
+  "settle_progress": {
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "How far the infant is on the way to sleep, 1 asleep."
+  },
+  "crying": {
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "How hard the infant cries, 0 not at all."
+  },
+  "risk": {
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "How far neglect has gone, 1 to be watched in hospital."
+  },
+  "in_milk": {
+   "unit": "feed",
+   "bounds": [
+    0,
+    1.5
+   ],
+   "description": "Milk in the stomach, in full feeds."
+  },
+  "hunger": {
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Hunger, 0 just fed and 1 the most."
+  },
+  "nappy_wet": {
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Urine in the nappy."
+  },
+  "nappy_soil": {
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Stool in the nappy."
+  },
+  "in_tired": {
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Tiredness, 0 rested and 1 the most."
+  },
+  "settle_ease": {
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Pace of settling at this moment, 1 the quickest."
+  },
+  "fed_share": {
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1.5
+   ],
+   "description": "Milk of the last day against the need, 1 enough."
+  },
+  "day_sense": {
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "How much the infant tells night from day."
+  }
+ },
+ "plans": [
+  "default"
+ ],
+ "people": [
+  "infant_newborn",
+  "infant_newborn_hard",
+  "infant_two_months"
+ ],
+ "signature": "bfd1326bd52ddbec",
+ "parity": {
+  "relative": 1e-06,
+  "absolute": 1e-09
+ },
+ "versions": {
+  "package": "lm-sim",
+  "runtime": "0.3.0",
+  "contract": 2
+ },
+ "sources": [
+  {
+   "path": "games/care/care_infant",
+   "sha256": "67291818b69d4351de3af40d05c26207f4ca9aa10b7595a9f4d6bff320862447"
+  },
+  {
+   "path": "games/care/components/infant_clock",
+   "sha256": "e1f897f77b4e1805717383d9a925efcdd7da64de4818e66586ce64f573a7feee"
+  },
+  {
+   "path": "games/care/components/infant_feed",
+   "sha256": "2f5a20b9ac097f4b1fe9c8f74434a59b3106b83753495ccfc5ffc73bbe01a09b"
+  },
+  {
+   "path": "games/care/components/infant_nappy",
+   "sha256": "947b34742da05fed25b3d6332ef63015bbfef5e01250abe3714b519094a72276"
+  },
+  {
+   "path": "games/care/components/infant_sleep",
+   "sha256": "5867f566e80022cee0c7f0994df19ffb89fbc4e784670bc89ddc0e95d391a856"
+  },
+  {
+   "path": "games/care/people/infant_newborn",
+   "sha256": "d73408ca7a512a274b8c8eba25af5572f5ac16059a8943e6a111ec71f2eb95f1"
+  },
+  {
+   "path": "games/care/people/infant_newborn_hard",
+   "sha256": "0bb9f9bb99a6e9b7eff6e8a11dbb63b887a67f20e96cf33912e4eaa9463c2135"
+  },
+  {
+   "path": "games/care/people/infant_two_months",
+   "sha256": "02e97b17d9f64484c4a878b2c98aeefd370903f2ebc0cb813bfebb77c3014976"
+  }
+ ],
+ "built_at": "2026-12-29T08:23:59+00:00",
+ "checks": [
+  {
+   "name": "runs",
+   "result": "pass",
+   "detail": "1440 minutes on lm-sim"
+  },
+  {
+   "name": "parity",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 87 variables, within 1e-06"
+  },
+  {
+   "name": "parity infant_newborn",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 87 variables, within 1e-06"
+  },
+  {
+   "name": "parity infant_newborn_hard",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 87 variables, within 1e-06"
+  },
+  {
+   "name": "parity infant_two_months",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 87 variables, within 1e-06"
+  }
+ ],
+ "status": "draft",
+ "digest": "1fa66b334c6f6937f35d51c285921ae609e9152279b1d7bcc3059a10fc2407d9"
+}

@@ -23,7 +23,7 @@ for (const key of Object.keys(D.houses)) for (const nursery of [false, true]) fo
   for (const id of V.ids()) {
     const L = V.get(id); if (!L || !L.look || !L.look.d3) continue; const d = L.look.d3, say = m => id + '：' + m, P = H.of(L.look);
     const used = [...Object.values(d.home || {}).flat(), ...Object.values(d.night || {}), ...Object.values(d.called || {}), ...Object.values(d.net || {}), ...Object.values(d.do || {}).flat(), ...(d.help_act ? [d.help_act] : [])];
-    ok(used.every(a => P.acts[a]), say('没有这个动作 ' + used.filter(a => !P.acts[a]))); ok(!d.guest || !!P.rooms.guest || d.room.guest === false, say('来客没有客房'));
+    ok(used.every(a => a === 'out' || P.acts[a]), say('没有这个动作 ' + used.filter(a => !P.acts[a]))); ok(!d.guest || !!P.rooms.guest || d.room.guest === false, say('来客没有客房'));
     ok(Object.keys(d.beds || {}).every(k => P.spots[k] || P.items.some(i => i.name === k) || k === 'baby'), say('beds 写了没有的床 ' + Object.keys(d.beds || {})));
     ok((d.room.props || []).every(p => D.props[p] || typeof p === 'string'), say('道具'));
   }

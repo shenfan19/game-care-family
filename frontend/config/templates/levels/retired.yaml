@@ -109,7 +109,7 @@ weeks:
         note: '小家伙发烧了，老大两个晚上没睡。{baby:他|她}退烧的办法，跟你当年的不一样。'
         opts:
           - { label: '照{baby:他|她}的来，你去洗毛巾', bond: { girl: 1 } }
-          - { label: 说「听我的」, miss: { girl: 1 } }
+          - { label: 说「听我的」, me: 0.5, miss: { girl: 1 } }
       - slot: 6
         note: '周六下午：老大在补觉。小家伙退了烧，要你陪{gkid:他|她}折一盏莲花灯，中秋夜里放到河上去。你自己也走不动了。'
         opts:
@@ -132,6 +132,7 @@ look:
     home: { pa: [sofa, chair, window, table], girl: [table, sofa], kid: [play, window] }
     with: { pa: [walk, sit], girl: [sit], kid: [play, sit] }
     out: { girl: visit, kid: visit }
+    visit: { girl: { after: 17.5 } }
     night: { me: night, pa: sleep, girl: couch, kid: bed2lie }
     net: { 2: table }
     help_act: door

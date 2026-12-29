@@ -75,11 +75,13 @@ live:
   chores: [home, cook, pot]   # housework has cards of its own. Everything else is on the card of the person it belongs to, work and the rest on the card of the lead
   # The switch that lets the lead go to the most urgent thing by itself. pick: part of the time of a decision that is left to the player before it answers;
   # me: at or below this state, if the week ended now, the lead looks after herself first; lonely and hungry: levels of company and food that make it go to somebody
-  auto: { pick: 0.5, me: 2.5, lonely: 0.35, hungry: 0.35 }
+  auto: { pick: 0.5, me: 2.5, lonely: 0.35, hungry: 0.35, rest: 12 }
   # The list of what comes next. margin is seconds.
   line: { snap: 1, margin: 0.5 }   # a task put off starts on whole hours; a call is put at least margin before it is gone
-  # With nothing to do the lead makes a start on one thing the player chose. It never finishes: a start only shortens the job once the player asks for it.
-  idle: { after: 2, keep: 0.25, first: [{ until: 13, acts: [play, study] }, { until: 18, acts: [study, play] }, { until: 60, acts: [work, study, home, wash, cook, rest] }, { acts: [rest, self, play] }] }   # quiet seconds before it begins; the most that can be done ahead, as a part of the job; what it is until the player picks something, by the age of the lead: the first of acts the level has
+  # With nothing in hand the lead does the one thing the player chose, at `pace` of the usual speed; done to the end it counts like any other.
+  idle: { after: 0.5, keep: 1, pace: 0.3, due: 0.5, first: [{ until: 13, acts: [play, study] }, { until: 18, acts: [study, home, play] }, { until: 60, acts: [work, study, home, wash, cook, rest] }, { acts: [rest, self, play] }] }   # quiet seconds before it begins; the most that can be done ahead, as a part of the job; work owed from `due` of its limit on comes first; what it is until the player picks something, by the age of the lead: the first of acts the level has
+  first_call: 0.2   # hours after getting up; whoever is up by then may be the first to call
+  help: 24          # hours somebody asked for help also sees to what an illness calls for
   idle_cap: 1       # visits a week that count although nobody called
   extra: 1          # a person calls up to this much more than needed to come closer, in visits
   slow: 0.35        # how fast time runs while a decision is open
@@ -98,12 +100,14 @@ live:
   # Rates are per hour of the level's clock. Set for the game; only the direction with age has a source, see docs/levels.md.
   pep:
     top: { base: 0.7, step: 0.06 }   # the most there can be: base and a step for each point of the lead's state at the start of the week, times top of the age
-    work: 0.036       # a job, a care or a night up
-    visit: 0.018      # being with somebody
-    sit: 0.02         # what comes back with nothing on
-    rest: 0.12        # what comes back during one of the acts in me.gain
-    sleep: 0.085      # what comes back in an hour of sleep, times sleep of the age
-    slow: { from: 0.35, most: 0.5 }   # below from things take longer, at 0 by most
+    work: 0.055        # a job, a care or a night up
+    baby: 0.075        # a baby in the arms, fed, changed or rocked, by day or by night
+    visit: 0.035       # being with somebody
+    sit: 0.025         # being up with nothing on, and the acts in me.gain other than rest
+    rest: 0.05        # what comes back during rest; meals give strength too, see day.yaml
+    rest_top: 0.75    # rest brings strength back to this part of the most there can be; only meals and sleep go further
+    sleep: 0.07       # what comes back in an hour of sleep, times sleep of the age
+    slow: { from: 0.4, most: 0.5 }   # below from things take longer, at 0 by most
     warn: 0.25        # the page tells the player to rest
     worn: { out: 18, back: 0.06 }   # at 0 the lead drops off: seconds without doing anything, and what comes back in an hour of it, less than from resting in time
     watch: 0.2        # part of the sleep lost for each point the night watch costs, in levels without real rates
@@ -116,11 +120,11 @@ live:
       - { age: 85, top: 0.62, sleep: 0.65, work: 2.3, bad: 0.5 }
     bad_night: 0.35   # part of the sleep lost in such a night
   # How long a call waits before it is gone, and how long a decision waits.
-  wait: { task: [17, 30], wish: [15, 34], surprise: [8, 14], card: 11 }
+  wait: { task: [17, 30], wish: [15, 34], surprise: [8, 14], card: 11, card_night: 0.25 }
   # The bar on a call that will be gone. Hours of the level's clock: a full bar, and from when it turns amber and red. What is owed has no bar, only a number.
   countdown: { full: 6, warn: 2.5, late: 1.2 }
   # When things may start, as a part of the waking week; night is a day of the week, Monday is 0.
-  when: { count: [0.02, 0.8], debt: [0.01, 0.7], wish: [0.02, 0.84], surprise: [0.08, 0.85], side: [0.3, 0.7], night: [2, 6], guest: [0.08, 0.25], net: [0.35, 0.9] }
+  when: { count: [0.02, 0.9], debt: [0.01, 0.7], wish: [0.02, 0.94], surprise: [0.08, 0.92], side: [0.3, 0.7], night: [2, 6], guest: [0.08, 0.25], net: [0.35, 0.9] }
   # What a decision left open costs the lead when nobody else is let down by it.
   silent: 1
   surprises: { min: 4, max: 7 }
@@ -129,10 +133,11 @@ live:
 # With `label` it waits for one tap, and says `yes`, or `late` when the tap never comes; a tap before `ready` only says `early`.
 moment: { stay: 3.5, wait: 9, dark: 0.7, beat: 0.42 }   # how long a line stays; how long a tap is waited for; how dark it begins; seconds between two heartbeats
 # Small things that happen in any home. ok when the lead sees to it, miss when not; mins: how long it takes.
+# from: the least age of a lead it happens to; until: the hour after which it does not.
 surprises:
   - { id: rain, icon: "\U0001F327️", mins: 10, miss: -0.15 }
   - { id: soup, icon: "\U0001F372", mins: 5, ok: 0.15 }
-  - { id: leak, icon: "\U0001F4A7", mins: 15, miss: -0.15 }
-  - { id: parcel, icon: "\U0001F4E6", mins: 5, ok: 0.15 }
-  - { id: fuse, icon: "\U0001F4A1", mins: 10, miss: -0.15 }
+  - { id: leak, icon: "\U0001F4A7", mins: 15, from: 13, miss: -0.15 }
+  - { id: parcel, icon: "\U0001F4E6", mins: 5, from: 13, until: 20, ok: 0.15 }
+  - { id: fuse, icon: "\U0001F4A1", mins: 10, from: 16, miss: -0.15 }
   - { id: cat, icon: "\U0001F408", mins: 10, ok: 0.15 }

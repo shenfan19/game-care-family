@@ -1,0 +1,37 @@
+pack_id: care_infant@1
+status: draft
+checks:
+- name: runs
+  result: pass
+  detail: 1440 minutes on lm-sim
+- name: parity
+  result: pass
+  detail: lm-sim against the engine over a day, 87 variables, within 1e-06
+- name: parity infant_newborn
+  result: pass
+  detail: lm-sim against the engine over a day, 87 variables, within 1e-06
+- name: parity infant_newborn_hard
+  result: pass
+  detail: lm-sim against the engine over a day, 87 variables, within 1e-06
+- name: parity infant_two_months
+  result: pass
+  detail: lm-sim against the engine over a day, 87 variables, within 1e-06
+sources:
+- path: games/care/care_infant
+  sha256: 67291818b69d4351de3af40d05c26207f4ca9aa10b7595a9f4d6bff320862447
+- path: games/care/components/infant_clock
+  sha256: e1f897f77b4e1805717383d9a925efcdd7da64de4818e66586ce64f573a7feee
+- path: games/care/components/infant_feed
+  sha256: 2f5a20b9ac097f4b1fe9c8f74434a59b3106b83753495ccfc5ffc73bbe01a09b
+- path: games/care/components/infant_nappy
+  sha256: 947b34742da05fed25b3d6332ef63015bbfef5e01250abe3714b519094a72276
+- path: games/care/components/infant_sleep
+  sha256: 5867f566e80022cee0c7f0994df19ffb89fbc4e784670bc89ddc0e95d391a856
+- path: games/care/people/infant_newborn
+  sha256: d73408ca7a512a274b8c8eba25af5572f5ac16059a8943e6a111ec71f2eb95f1
+- path: games/care/people/infant_newborn_hard
+  sha256: 0bb9f9bb99a6e9b7eff6e8a11dbb63b887a67f20e96cf33912e4eaa9463c2135
+- path: games/care/people/infant_two_months
+  sha256: 02e97b17d9f64484c4a878b2c98aeefd370903f2ebc0cb813bfebb77c3014976
+note: 'draft: made from library files that have not been reviewed; the checks say
+  only that the pack runs as the engine does.'

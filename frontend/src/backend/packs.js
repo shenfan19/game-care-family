@@ -117,8 +117,8 @@
       const p = L.packs[id];
       if (!p || p.pack.kind !== 'sim') continue;
       if (p.pack.versions.contract !== K.CONTRACT) { note(`${id} 是 sim 合同 ${p.pack.versions.contract}，这里说 ${K.CONTRACT}，不用`); continue; }
-      const needs = {};
-      for (const [n, m] of Object.entries(A.needs)) {
+      const needs = {}, daily = Object.values(A.needs).some(m => m.out in p.pack.outputs);   /* 有的槽不管平常日子的需求，比如故事里的宝宝 */
+      for (const [n, m] of daily ? Object.entries(A.needs) : []) {
         if (!(m.out in p.pack.outputs)) { note(`需求 ${n} 对到的 ${m.out} 不是 ${id} 的输出`); continue; }
         if (m.relief && !(m.relief in p.pack.inputs)) { note(`需求 ${n} 的照护输入 ${m.relief} 不是 ${id} 的输入`); continue; }
         needs[n] = m;

@@ -7,7 +7,8 @@
   const DAY = 24;   /* const-ok 一天 24 小时 */
   const px = (i, n) => B.l + (B.w - B.l - B.r) * (n > 1 ? i / (n - 1) : 0), py = v => B.t + (B.h - B.t - B.b) * (1 - v / 100);   /* const-ok 百分数 */
   /* 一周从周一早上到周日夜里，有 per() 个点；下一周从上一周的末点接着 */
-  const per = () => { const T = V.rules().live.day; return Math.floor((6 * DAY + T[1] - T[0]) / W.doc().sample); };   /* const-ok 周日是第七天 */
+  let hours = null;   /* 主角这一章的一天从几点到几点 */
+  const per = () => { const T = hours || V.rules().live.day; return Math.floor((6 * DAY + T[1] - T[0]) / W.doc().sample); };   /* const-ok 周日是第七天 */
   const spot = i => { const wk = Math.floor(i / per()), h = (i - wk * per()) * W.doc().sample + V.rules().live.day[0]; return { wk, d: Math.floor(h / DAY), h: h % DAY }; };
   const dayName = (i, from) => { const q = spot(i); return { week: q.wk + from + 1, day: new Intl.DateTimeFormat(CY.i18n.lang, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + q.d))) }; };   /* const-ok 2024-01-01 是周一 */
   const when = (i, from) => { const q = dayName(i, from); return `${t('week_n', { n: q.week })} · ${q.day}`; };
@@ -23,7 +24,8 @@
       <svg viewBox="0 0 ${B.w} ${B.h}" role="img" aria-label="${name} ${esc(told)}">${ticks}<rect class="cvlow" x="${B.l}" width="${B.w - B.l - B.r}" y="${py(low)}" height="${py(0) - py(low)}"/><line class="cvbase" x1="${B.l}" x2="${B.w - B.r}" y1="${py(0)}" y2="${py(0)}"/>
       ${HUE.map((k, i) => `<path class="cv-${k}" d="${line(i)}"/><circle class="cv-${k}" cx="${px(n - 1, n)}" cy="${py(last[i])}" r="4"/><text class="cvend" x="${B.w - B.r + 8}" y="${ys[i] + 4}">${esc(t(k))} ${last[i]}</text>`).join('')}<line class="cvhair" y1="${B.t}" y2="${B.h - B.b}" hidden/></svg><span class="cvtip" hidden></span></figure>`;   /* const-ok 画布上的小距离 */
   };
-  X.html = ({ curve, from, meals, name, icon }) => {
+  X.html = ({ L, curve, from, meals, name, icon }) => {
+    hours = V.dayOf(L);
     const who = Object.keys(curve).filter(k => curve[k].length > 1); if (!who.length) return '';
     const len = curve[who[0]].length, rows = curve[who[0]].map((_, i) => i).filter(i => i === len - 1 || i + 1 < len && (spot(i).d !== spot(i + 1).d));   /* 每天夜里的数 */
     return `<h2>${esc(t('curve_h'))}</h2><p class="cvkey"><span><i class="cv-body"></i>${esc(t('body'))}</span><span><i class="cv-mind"></i>${esc(t('mind'))}</span><span><i class="cvlow"></i>${esc(t('curve_band'))}</span></p>${meals[0] + meals[1] ? `<p>🍲 ${esc(t('curve_meals', { hot: meals[0], cold: meals[1] }))}</p>` : ''}

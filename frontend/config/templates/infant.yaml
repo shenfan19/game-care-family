@@ -1,0 +1,24 @@
+# A baby in the first months in a story chapter. The model decides when milk, a clean nappy or settling is due, whether the baby sleeps and how
+# deeply; the rules in src/core/level_infant.js turn that into calls. Chapters name the person file under `infant`.
+# When the pack is not loaded the counts under `care` in the chapter are used instead.
+version: 1
+slot: infant
+step_minutes: 5
+# The acts of the chapter. A call comes when the need reaches `at`. along: done together with a feed from this much on, by the same person.
+needs:
+  feed: { out: need_feed, relief: relief_feed, at: 0.5, held: true }
+  nappy: { out: need_change, relief: relief_change, at: 0.5, along: 0.3 }
+  soothe: { out: need_settle, at: 0.6, held: true }
+# Settling goes on until the sleep is this deep, so that the cot does not wake the baby, at most `most` hours at a time. It stops when hunger reaches `hungry`.
+soothe: { act: soothe, depth: 0.55, most: 1.5, hungry: 0.7 }
+risk: risk
+cry: 0.2             # crying above this is heard
+# One round is a time awake: whoever starts it feeds, changes and settles. The other grown-up takes a share of the rounds, by day from `share`
+# of the first act and by night from what was agreed. mix: how much of it is left to chance. again: hours after which a new round begins.
+round: { mix: 0.35, again: 1.25 }
+# A call nobody answers: after this part of its wait the other grown-up goes, as long as they have not done `over` more than their share. After
+# `cried` hours of crying they go in any case. Every round beyond the share costs `tire` of closeness, and what the chapter names under `infant.over`.
+behind: 3            # hours a saved baby may lag behind the week, after days without the pack; beyond that it starts afresh
+step_in: { day: 0.15, night: 0.4, over: 0.15, cried: 0.5, tire: 0.1 }
+# Each week the baby is a little different: these are shifted by up to this much.
+shift: { by: 0.15, of: [hunger_k, wet_k, stool_size, tired_k, sleep_tau_h, settle_h, fuss, deep_tau_h] }

@@ -59,7 +59,8 @@
   I.mask = (L, k) => (I.iso(L, k) || I.iso(L, 'me') ? I.doc().mask : 1);
   /* 这一件谁去做了：叫来帮忙的、够亲近的大人、病着的人自己；都没有就喊你 */
   I.cover = (L, r, q, night, near) => {
-    const S = I.doc().share, n = L.ills.length, more = n > S.busy ? 1 - S.busy / n : 0, who = r.help ? 'help' : !night && near.find(k => k !== q.x.who && L.look.cast[k].age >= S.age && I.fit(L, r, k));
+    const h = V.abs(L, r.t);
+    const S = I.doc().share, n = L.ills.length, more = n > S.busy ? 1 - S.busy / n : 0, who = r.help && h < r.aided ? 'help' : !night && near.find(k => k !== q.x.who && L.look.cast[k].age >= S.age && I.fit(L, r, k));
     if (who && V.rnd() < (who === 'help' ? S.help : 1 - (1 - S.chance) * (1 - more))) return who;
     if (q.x.who === 'me') return more && V.rnd() < more * S.self ? 'me' : null;   /* 病的事一多，自己喝水吃药这些顺手就做了，不单喊一声 */
     return !who && more && L.look.cast[q.x.who].age >= S.own && V.rnd() < more ? q.x.who : null;

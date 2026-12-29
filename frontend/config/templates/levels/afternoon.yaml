@@ -62,7 +62,7 @@ meters:
     ask: [「鸡蛋要煮几分钟？」老大问。, 「这边下雪了，你看！」, 老二打来视频，镜头对着天花板。, 「没事，就是下班路上无聊。」]
     mins: [5, 10, 15, 15]
     unit: 个
-    limit: 3
+    limit: 2
     type: count
     from: ask
     end: { title: 门口的生鸡蛋, text: '你好几天没接电话。老大买了张票，周五晚上出现在门口，手里拎着一袋生鸡蛋，说，正好，你教我煮。' }
@@ -71,7 +71,7 @@ meters:
     ask: [体检单还在抽屉里，三个箭头。, 眼镜推上去，药瓶上的字才看得清。, 楼下的步道，你办了卡，去过一次。]
     mins: [10, 5, 40]
     unit: 次
-    limit: 3
+    limit: 2
     type: count
     from: self
     end: { title: 楼梯上, text: '你上到四楼，胸口发紧，在台阶上坐了下来。医生说，来得及时，往后药要按时吃，路要天天走。{mate:他|她|}把你的手攥了一路。' }
@@ -85,7 +85,7 @@ meters:
     end: { title: 家里停摆了, text: 冰箱空了，衣服堆在椅子上。你们谁也没说谁，周末一起收拾到半夜，点了一锅砂锅粥。 }
 help: { who: man, label: '开口请{mate:他|她|}分担 1 份家务', sup: { pile: 1 } }
 net:
-  - { from: friend, sup: { pile: 1 }, say: 老同学端来一锅汤，今晚不用做饭。 }
+  - { from: friend, pot: 2, say: 老同学端来一锅汤，今晚不用做饭。 }
   - { from: friend, to: man, say: '老同学教{mate:他|她|}打台球，输给了{mate:他|她|}三局。' }
   - { from: man, me: 1, say: '{mate:他|她|}把周末的碗都洗了，叫你坐着。' }
 guest:
@@ -112,7 +112,7 @@ weeks:
         note: 妈妈打来电话，说爸爸出门买盐，两个小时才回来。她八十二了，声音压得很低。
         opts:
           - { label: 晚上开车过去一趟, me: -0.5, add: { pile: 0.5 } }
-          - { label: '跟{mate:他|她|}商量，接他们来住', bond: { man: 1 } }
+          - { label: '跟{mate:他|她|}商量，接他们来住', bond: { man: 1 }, me: -0.5, add: { pile: 1 } }
           - { label: 说没事，先挂了, me: -1 }
 done: { title: 有人等你, text: '周三下午，你锁上门，下楼。老同学在路口按喇叭，按的是那首歌。{me:他|她}说，走快点，今天风好。' }
 moment:

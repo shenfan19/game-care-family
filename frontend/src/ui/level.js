@@ -15,7 +15,9 @@
   const big = (act, text, main, off) => `<button class="lvgo${main ? ' primary' : ''}" data-a="${esc(act)}"${off ? ' disabled' : ''}>${esc(text)}</button>`;
   const near = s => Object.keys(L.people).map(k => `<div class="lvrow"><b>${name(k)}</b><span>${x(`people.${k}.say.${V.band(s.people[k])}`)}</span></div>`).join('') + `<div class="lvrow"><b>${esc(t('you'))}</b><span>${x('me.say.' + V.band(s.me))}</span></div>`;
   /* 按真实次数来的关：周末报一周一共几次、你做了几次 */
-  const tally = r => (r && r.tally ? `<h2>${esc(t('tally_h'))}</h2><div class="card">${Object.keys(r.tally).map(k => { const c = r.tally[k]; return `<div class="lvline"><span>${L.care[k].icon} ${x('acts.' + k)}</span><b>${esc(t('tally', { all: c.you + c.other, you: c.you }))}</b></div>`; }).join('')}<p>${esc(t('tally_night', { n: r.wakes, h: Math.round(r.up) }))}</p></div>` : '');
+  const tally = r => (r && r.tally ? `<h2>${esc(t('tally_h'))}</h2><div class="card">${Object.keys(r.tally).map(k => { const c = r.tally[k]; return `<div class="lvline"><span>${L.care[k].icon} ${x('acts.' + k)}</span><b>${esc(t('tally', { all: c.you + c.other, you: c.you }))}${c.late ? ' · ' + esc(t('tally_late', { n: c.late })) : ''}</b></div>`; }).join('')}</div>` : '');
+  /* 每个人睡得怎样，和这一周的日历 */
+  const week = r => { const w = r.logs[r.logs.length - 1]; if (!w || !w.log) return ''; return `<div class="lvwkin">${U.lifeWeek.html({ L, ...w })}</div>`; };
   const fact = () => `<div class="lvfact"><p>${x('fact.text')}</p><p class="mute">${esc(t('source'))}${L.fact.sources.map((s, i) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${x(`fact.sources.${i}.name`)}</a>`).join(' · ')}</p></div>`;
 
   const { title, picture } = U.album;
@@ -54,7 +56,7 @@
     n.style.left = x + 'px'; n.style.top = (up > 0 ? up : a.bottom - p.top + gap) + P.scrollTop + 'px';
   };
   /* 这一章特别的地方，直接写在纸上：什么到头就失败，一天几次，上了年纪，史实 */
-  const special = () => `<p class="lvtags"><b>${esc(t('limits_h'))}</b>${meters().filter(k => L.meters[k].type !== 'risk').map(k => `<span>${x(`meters.${k}.name`)} · ${amount(k, L.meters[k].limit)}</span>`).join('')}</p>${V.sleepsBadly(L) ? `<p>🔋 ${esc(t('pep_old'))}</p>` : ''}${L.care ? `<p>${esc(t('how_care'))}</p><p class="lvtags">${V.freq(L).map(f => `<span>${L.care[f.k].icon} ${x('acts.' + f.k)}${f.guess ? ' *' : ''} · ${esc(t('freq', { n: f.n, m: f.min }))}</span>`).join('')}</p><p class="mute">${esc(t('freq_note'))}</p>` : ''}${fact()}`;
+  const special = () => `<p class="lvtags"><b>${esc(t('limits_h'))}</b>${meters().filter(k => L.meters[k].type !== 'risk').map(k => `<span>${x(`meters.${k}.name`)}${k === (L.infant || {}).meter && CY.levelInfant.can(L) ? '' : ` · ${amount(k, L.meters[k].limit)}`}</span>`).join('')}</p>${V.sleepsBadly(L) ? `<p>🔋 ${esc(t('pep_old'))}</p>` : ''}${L.care ? `<p>${esc(t('how_care'))}</p><p class="lvtags">${V.freq(L).map(f => `<span>${L.care[f.k].icon} ${x('acts.' + f.k)}${f.guess ? ' *' : ''} · ${esc(t('freq', { n: f.n, m: f.min }))}</span>`).join('')}</p><p class="mute">${esc(t('freq_note'))}</p>` : ''}${fact()}`;
   /* 一定在的和看你选的人。现在不在的淡一点 */
   const castRow = () => {
     const C = V.castOf(L.id), chip = k => { const l = C.of[k], in_ = C.here.includes(k), n = k === 'me' ? t('you') : V.text(l, k in l.people ? `people.${k}.name` : k in l.acts ? `acts.${k}` : 'who') ; return `<span class="lvchip${in_ ? '' : ' off'}"><span class="av">${U.levelRoom.icon(l, k)}</span>${esc(k === 'baby' ? t('baby') : n)}<small>${esc(ageOf(l.look.cast[k].age))}</small></span>`; };
@@ -101,8 +103,8 @@
       const r = last, e = r.ending, on = V.path().includes(L.id), to = V.after(on ? V.nodeOf(L.id) : L.id), at = V.life().at, nx = to.map(n => { if (on) V.visit(n); return [n, V.text(V.get(V.levelOf(n)), 'title')]; }); V.life().at = at;
       return `${on && !r.fail ? `<div class="lvshot">${U.album.photo(L.id, e)}</div>` : picture(e)}<h1>${esc(title(e))}</h1><p>${esc(words(e))}</p>
         ${r.fail ? '' : `<div class="card">${near(r.state)}${meters().filter(k => L.meters[k].type === 'debt').map(k => `<div class="lvrow"><b>${x('acts.' + L.meters[k].from)}</b><span>${r.state.meters[k] ? esc(t('owed', { amount: t('amount', { n: U.lvNum(r.state.meters[k]), unit: V.text(L, `meters.${k}.unit`) }) })) : esc(t('paid'))}</span></div>`).join('')}</div>`}
-        ${U.lifeCurve.html({ curve: r.curve, from: r.from, meals: r.meals, name: k => (k === 'me' ? esc(t('you')) : k === 'baby' ? esc(t('baby')) : x(k in L.people ? `people.${k}.name` : `acts.${k}`)), icon: k => U.levelRoom.icon(L, k) })}
-        ${tally(r)}${r.bonds.length ? `<h2>${esc(t('bonds_h'))}</h2><div class="card">${r.bonds.map(i => `<p>${x(`net.${i}.say`)}</p>`).join('')}</div>` : ''}
+        ${U.lifeCurve.html({ L, curve: r.curve, from: r.from, meals: r.meals, name: k => (k === 'me' ? esc(t('you')) : k === 'baby' ? esc(t('baby')) : x(k in L.people ? `people.${k}.name` : `acts.${k}`)), icon: k => U.levelRoom.icon(L, k) })}
+        ${week(r)}${tally(r)}${r.bonds.length ? `<h2>${esc(t('bonds_h'))}</h2><div class="card">${r.bonds.map(i => `<p>${x(`net.${i}.say`)}</p>`).join('')}</div>` : ''}
         ${r.badges.length ? `<h2>${esc(t('weeks_h'))}</h2><div class="card">${r.badges.map(b => { const i = L.badges.indexOf(b); return `<p><b>${x(`badges.${i}.name`)}</b> ${x(`badges.${i}.text`)}</p>`; }).join('')}</div>` : ''}
         ${fact()}${(L.ills || []).map(q => illFact(L, q)).join('')}${r.fail ? big('resume', t('retry'), true) + (on ? big('carry', t('carry_on')) : '') : ''}${r.fail && on ? '' : `${nx.map(([n, name]) => big('open,' + n, t('next', { title: name }), !r.fail)).join('')}`}${big('home', t('others'))}`;
     },
@@ -116,7 +118,7 @@
   };
   /* 把那张纸铺上或收起；开着时底下的树点不到 */
   const lay = () => {
-    const old = el.querySelector('.lvsheet'), y = old ? old.firstElementChild.scrollTop : 0, open = old && [...old.querySelectorAll('.lvmore')].map(q => q.open); if (old) old.remove(); el.querySelector('.lvwrap').inert = sheet || !!shot || guide >= 0; if (guide >= 0) { el.insertAdjacentHTML('beforeend', U.levelGuide.html(guide)); el.querySelector('.lvsure .primary').focus({ preventScroll: true }); return; } if (shot) { el.insertAdjacentHTML('beforeend', U.album.big(shot)); el.querySelector('.lvsheet .lvx').focus({ preventScroll: true }); return; } if (!sheet) return;
+    const old = el.querySelector('.lvsheet:not(.lvweekbox)'), y = old ? old.firstElementChild.scrollTop : 0, open = old && [...old.querySelectorAll('.lvmore')].map(q => q.open); if (old) old.remove(); el.querySelector('.lvwrap').inert = sheet || !!shot || guide >= 0; if (guide >= 0) { el.insertAdjacentHTML('beforeend', U.levelGuide.html(guide)); el.querySelector('.lvsure .primary').focus({ preventScroll: true }); return; } if (shot) { el.insertAdjacentHTML('beforeend', U.album.big(shot)); el.querySelector('.lvsheet .lvx').focus({ preventScroll: true }); return; } if (!sheet) return;
     el.insertAdjacentHTML('beforeend', paper()); const n = el.querySelector('.lvpaper'); if (open) [...n.querySelectorAll('.lvmore')].forEach((q, i) => { if (open[i]) q.open = true; }); n.scrollTop = y; U.levelRoom.warm(L);
   };
   const shut = () => { if (guide >= 0) return ACTS.guide(U.levelGuide.pages); if (shot) { const b = el.querySelector(`.lvbody [data-a="photo,${shot}"]`); shot = null; lay(); if (b) b.focus({ preventScroll: true }); return; } sheet = false; const n = L && V.path().includes(L.id) ? V.nodeOf(L.id) : L && L.id; L = null; lay(); const b = n && el.querySelector(`.lvbody [data-a="open,${n}"]`); if (b) b.focus({ preventScroll: true }); };
@@ -129,6 +131,8 @@
   };
   const go = v => { U.levelRoom.stop(); U.moment.stop(); U.levelGuide.stop(); if (v !== 'home') { sheet = false; lay(); } view = v; el.dataset.view = v; el.classList.toggle('lvlive', v === 'live'); if (v === 'brief' && L) U.levelRoom.warm(L); draw(); };
   const live = (r, paused) => { go('live'); U.levelGuide.tour(el); U.levelRoom.start(el.querySelector('.lvbody'), L, r, paused, done => { last = Object.assign(V.close(L, done), { level: L.id }); if (last.end && !last.fail && V.moment(L)) { go('moment'); U.moment.start(el.querySelector('.lvbody'), L, () => go('end')); } else go(last.end ? 'end' : 'brief'); }); };
+  /* 结局页上的日历换人换天，只重画它自己 */
+  const week2 = (a, v) => { if (view === 'live') return U.levelRoom.act(a, [v]); U.lifeWeek.act(a, [v]); const n = el.querySelector('.lvwkin'); n.outerHTML = week(last); const b = el.querySelector(`.lvwkin [data-a="${a},${v}"]`); if (b) b.focus({ preventScroll: true }); };
   const ACTS = {
     home: () => { sure = false; sheet = false; shot = null; go('home'); }, shut,
     guide: n => { guide = +n < U.levelGuide.pages ? +n : -1; if (guide < 0) U.levelGuide.read(); lay(); if (guide < 0) { const b = el.querySelector('.lvaside [data-a="guide,0"]'); if (b) b.focus({ preventScroll: true }); } },
@@ -148,6 +152,7 @@
     resume: () => { const u = V.run(L); if (u.now) live(u.now, true); else ACTS.go(); },
     go: () => { const u = V.run(L); live(V.start(L, u.state, u.week), false); },
     def: a => { if (view === 'live') return U.levelRoom.act('def', [a]); V.setDef(L, a); draw(true); const b = el.querySelector(`[data-a="def,${a}"]`); if (b) b.focus({ preventScroll: true }); },
+    wkwho: k => week2('wkwho', k), wkday: d => week2('wkday', d),
     momentTap: () => U.moment.tap(), momentSkip: () => U.moment.skip(),
     settings: () => U.settingsDialog(),
     sound: () => U.soundPopover(el.querySelector('#lvSound'), true),
@@ -172,7 +177,7 @@
     el.innerHTML = `<div class="lvwrap"><div class="lvtop"></div><div class="lvbody"></div></div>`; shell();
     sheet = false; document.body.appendChild(el); document.body.classList.add('lvopen'); U.titleInert(true);
     el.addEventListener('click', ev => {
-      const b = ev.target.closest('button[data-a]'); if (ev.target.classList.contains('lvsheet')) return shut(); if (!b) return U.levelRoom.tap(ev); if (b.disabled) return;
+      const b = ev.target.closest('button[data-a]'); if (ev.target.classList.contains('lvsheet')) return view === 'live' ? U.levelRoom.esc() : shut(); if (!b) return U.levelRoom.tap(ev); if (b.disabled) return;
       const act = b.dataset.a, [a, ...args] = act.split(',');
       if (a === 'exit') return U.closeLevels();
       if (ACTS[a]) ACTS[a](...args); else U.levelRoom.act(a, args);
@@ -189,6 +194,6 @@
     if (e.key === 'Escape') { e.preventDefault(); if (U.levelGuide.touring()) U.levelGuide.end(); else if (sheet || shot || guide >= 0) shut(); else if (!(view === 'live' && U.levelRoom.esc())) U.closeLevels(); }
     else if (view === 'live' && (e.key === 'p' || e.code === 'Space') && !typing()) { e.preventDefault(); if (!e.repeat) U.levelRoom.act('pause', []); }
     else if (e.key === 'v' && view === 'live') U.levelRoom.turn();
-    else if (e.key === 'Tab') { const f = [...(el.querySelector('.lvsheet, .lvtour') || el).querySelectorAll('button:not(:disabled), a[href], input, summary')].filter(q => q.getClientRects().length), i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
+    else if (e.key === 'Tab') { const f = [...(el.querySelector('.lvsheet:not([hidden]), .lvtour') || el).querySelectorAll('button:not(:disabled), a[href], input, summary')].filter(q => q.getClientRects().length), i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
   });
 })(globalThis.CY = globalThis.CY || {});

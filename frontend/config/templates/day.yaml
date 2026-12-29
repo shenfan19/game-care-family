@@ -1,0 +1,25 @@
+# The day of everybody in a story chapter: when they sleep, eat and what they do when nothing is on. The rules are in src/core/level_day.js.
+# The picture, the strength of the lead, the calendar of the week and the numbers at the end all read it from there.
+# Set for the game after an ordinary household; not a recommendation.
+version: 1
+# Going to bed and getting up by age, hours of the day. The first line whose `until` is above the age holds.
+# For the lead the first number ends the day; the day of the lead always begins with live.day in levels.yaml.
+bed: [{ until: 6, hours: [20, 7] }, { until: 13, hours: [21, 7] }, { until: 18, hours: [22.5, 7] }, { until: 60, hours: [23, 7] }, { until: 200, hours: [22, 6.5] }]
+nap: [{ until: 6, hours: [13, 14.5] }, { until: 70 }, { until: 200, hours: [13, 13.75] }]
+# A meal takes minutes. The lead eats as soon as nothing is in hand; after wait hours it is cold and eaten standing.
+# seconds: how long a meal lasts on the screen at the standard speed, so that everybody can be seen at the table.
+# hot, cold and out are the strength a meal gives, 0 to 1.
+meal: { minutes: 25, seconds: 4, wait: 1.5, hot: 0.1, cold: 0.03, out: 0.08 }
+block: 1.5           # hours somebody stays with one thing at home before moving on
+linger: 1            # hours a visitor stays after the last thing done together
+settle: 0.4          # hours before the lights go out when people lie down, and what it takes the lead to fall asleep again after a night call
+leave: 0.4           # hours before the time in `out` when somebody goes to the front door
+wash: 0.3            # hours each person has the bathroom, one after another, after getting up and before bed
+cook: 1              # hours before a meal when somebody may stand at the stove
+# Those who live elsewhere: when they come, on how many days of the week, and from when on a school day by age.
+visit: { hours: [9, 19.5], days: 4, school: { ages: [4, 18], after: 16 } }
+errand: [8, 18]      # hours of the day in which something done away from home, an office or a hospital counter, can be done
+spots: [sofa, chair, window]   # where somebody spends time besides their own places in `home`, when those are fewer than these
+mind: { under: 4, from: 18 }   # a child younger than `under` is minded by one of the grown-ups at home, from this age on, taking turns
+turn: 30             # minutes somebody else at home takes for a thing without minutes of its own
+note: 0.1            # shortest entry of the calendar, hours

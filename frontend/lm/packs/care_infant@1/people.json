@@ -1,0 +1,28 @@
+{
+ "infant_newborn": {
+  "overrides": {},
+  "seed": null,
+  "source": "games/care/people/infant_newborn"
+ },
+ "infant_newborn_hard": {
+  "overrides": {
+   "tired_k": 0.52,
+   "settle_h": 0.28,
+   "fuss": 0.6,
+   "deep_tau_h": 0.28,
+   "wake_hunger": 0.66,
+   "cry_hunger": 0.65
+  },
+  "seed": null,
+  "source": "games/care/people/infant_newborn_hard"
+ },
+ "infant_two_months": {
+  "overrides": {
+   "age_weeks": 10.0,
+   "settle_h": 0.2,
+   "fuss": 0.4
+  },
+  "seed": null,
+  "source": "games/care/people/infant_two_months"
+ }
+}

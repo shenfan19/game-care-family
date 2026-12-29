@@ -13,45 +13,40 @@ porch: 1.5         # the landing outside the front door
 # Which home a level gets when look.d3.room says nothing: `three` from this many people on.
 three_from: 4
 
+# With a baby the main bedroom is this much wider: the cot, the changing table and the chair stand beside the bed of the parents.
+with_baby: { wider: 1.2, sets: { bedroom: [bedroom_baby] } }
+
 houses:
   two:
     size: [8.8, 8.35]
     rooms: { bedroom: [0, 0, 3.6, 3.2], kids: [3.6, 0, 3.2, 3.2], toilet: [6.8, 0, 2.0, 3.2], hall: [0, 3.2, 8.8, 1.25], living: [0, 4.45, 5.3, 3.9], kitchen: [5.3, 4.45, 3.5, 3.9], balcony: [5.3, 8.35, 3.5, 1.15] }
     sets: { toilet: [toilet_north] }
-    nursery: { kids: [nursery, spare] }
   two_guest:
     size: [10.1, 8.35]
     rooms: { bedroom: [0, 0, 3.6, 3.2], kids: [3.6, 0, 3.4, 3.2], guest: [7.0, 0, 3.1, 3.2], hall: [0, 3.2, 10.1, 1.25], toilet: [0, 4.45, 1.9, 3.9], living: [1.9, 4.45, 4.8, 3.9], kitchen: [6.7, 4.45, 3.4, 3.9], balcony: [6.7, 8.35, 3.4, 1.15] }
-    nursery: { kids: [nursery, spare] }
   three:
     size: [10.1, 8.35]
     rooms: { bedroom: [0, 0, 3.6, 3.2], kids: [3.6, 0, 3.4, 3.2], elder: [7.0, 0, 3.1, 3.2], hall: [0, 3.2, 10.1, 1.25], toilet: [0, 4.45, 1.9, 3.9], living: [1.9, 4.45, 4.8, 3.9], kitchen: [6.7, 4.45, 3.4, 3.9], balcony: [6.7, 8.35, 3.4, 1.15] }
-    nursery: { elder: [nursery] }
   three_guest:
     size: [12.6, 8.35]
     rooms: { bedroom: [0, 0, 3.6, 3.2], kids: [3.6, 0, 3.4, 3.2], elder: [7.0, 0, 2.8, 3.2], guest: [9.8, 0, 2.8, 3.2], hall: [0, 3.2, 12.6, 1.25], toilet: [0, 4.45, 2.0, 3.9], living: [2.0, 4.45, 6.2, 3.9], kitchen: [8.2, 4.45, 4.4, 3.9], balcony: [8.2, 8.35, 4.4, 1.15] }
-    nursery: { elder: [nursery] }
   # With a study the desk moves out of the living room.
   two_study:
     size: [10.1, 8.35]
     rooms: { bedroom: [0, 0, 3.6, 3.2], kids: [3.6, 0, 3.4, 3.2], study: [7.0, 0, 3.1, 3.2], hall: [0, 3.2, 10.1, 1.25], toilet: [0, 4.45, 1.9, 3.9], living: [1.9, 4.45, 4.8, 3.9], kitchen: [6.7, 4.45, 3.4, 3.9], balcony: [6.7, 8.35, 3.4, 1.15] }
     sets: { living: [living_open] }
-    nursery: { kids: [nursery, spare] }
   three_study:
     size: [12.6, 8.35]
     rooms: { bedroom: [0, 0, 3.6, 3.2], kids: [3.6, 0, 3.4, 3.2], elder: [7.0, 0, 2.8, 3.2], study: [9.8, 0, 2.8, 3.2], hall: [0, 3.2, 12.6, 1.25], toilet: [0, 4.45, 2.0, 3.9], living: [2.0, 4.45, 6.2, 3.9], kitchen: [8.2, 4.45, 4.4, 3.9], balcony: [8.2, 8.35, 4.4, 1.15] }
     sets: { living: [living_open] }
-    nursery: { elder: [nursery] }
   two_guest_study:
     size: [12.6, 8.35]
     rooms: { bedroom: [0, 0, 3.6, 3.2], kids: [3.6, 0, 3.4, 3.2], guest: [7.0, 0, 2.8, 3.2], study: [9.8, 0, 2.8, 3.2], hall: [0, 3.2, 12.6, 1.25], toilet: [0, 4.45, 2.0, 3.9], living: [2.0, 4.45, 6.2, 3.9], kitchen: [8.2, 4.45, 4.4, 3.9], balcony: [8.2, 8.35, 4.4, 1.15] }
     sets: { living: [living_open] }
-    nursery: { kids: [nursery, spare] }
   three_guest_study:
     size: [15.2, 8.35]
     rooms: { bedroom: [0, 0, 3.6, 3.2], kids: [3.6, 0, 3.4, 3.2], elder: [7.0, 0, 2.8, 3.2], guest: [9.8, 0, 2.8, 3.2], study: [12.6, 0, 2.6, 3.2], hall: [0, 3.2, 15.2, 1.25], toilet: [0, 4.45, 2.0, 3.9], living: [2.0, 4.45, 7.4, 3.9], kitchen: [9.4, 4.45, 5.8, 3.9], balcony: [9.4, 8.35, 4.4, 1.15] }
     sets: { living: [living_open] }
-    nursery: { elder: [nursery] }
 
 # What stands in a room. doors: side of the room, middle along that side, width; hinge 1 is at the far end. A window is made only where the wall looks out.
 # spots are places to stand that belong to no piece of furniture.
@@ -90,14 +85,17 @@ sets:
       - { thing: nightstand, at: [1.36, 0.29] }
       - { thing: shelf, at: [-0.23, 0.75], yaw: 270 }
       - { thing: suitcase, at: [0.45, -0.32] }
-  nursery:
+  bedroom_baby:
     doors: [{ side: s, at: 1.75, w: 0.85, kind: swing, hinge: -1 }]
-    windows: [{ side: n, at: 1.55, w: 1.1, sill: 1.2, h: 1.0, curtain: true }, { side: e, at: 1.9, w: 1.1, sill: 0.95, h: 1.2, curtain: true }]
+    windows: [{ side: n, at: -1.35, w: 0.9, sill: 1.2, h: 1.0, curtain: true }, { side: w, at: 1.75, w: 1.3, sill: 0.9, h: 1.3, curtain: true }]
     items:
-      - { thing: cot, name: baby, at: [0.45, 0.85] }
-      - { thing: changer, name: baby, at: [1.5, 0.37] }
-      - { thing: armchair, name: feed, at: [0.65, 2.3], yaw: 20 }
-    spots: { soothe: { stand: [1.65, 1.6], yaw: 20 } }
+      - { thing: bed, name: bed, at: [1.6, 1.13] }
+      - { thing: nightstand, at: [0.36, 0.29] }
+      - { thing: cot, name: baby, at: [3.3, 0.74] }
+      - { thing: changer, name: baby, at: [-0.55, 0.37] }
+      - { thing: armchair, name: feed, at: [-0.42, 2.45], yaw: 270, side: -1 }
+      - { thing: drawers, at: [0.7, -0.3], yaw: 180 }
+    spots: { soothe: { stand: [3.0, 2.55], yaw: 200 }, crib: { stand: [3.0, 1.75], yaw: 140 } }
   # Rooms where more people sleep. The player's own home uses them, and a chapter with look.d3.room.sets.
   bedroom_cot:
     doors: [{ side: s, at: -0.62, w: 0.85, kind: swing, hinge: 1 }]
@@ -133,8 +131,6 @@ sets:
   balcony_pots:      # room for the household's own pots
     items: [{ thing: rack, name: hang, at: [-0.5, 0.57], yaw: 270 }]
     spots: { balcony: { stand: [1.0, 0.6], yaw: 0 } }
-  spare:
-    items: [{ thing: single, name: kidbed, at: [-0.57, 1.1], side: -1 }]
   toilet:
     doors: [{ side: n, at: 1.2, w: 0.8, kind: swing, hinge: 1 }]
     windows: [{ side: w, at: 2.6, w: 0.7, sill: 1.5, h: 0.6 }]
@@ -213,6 +209,7 @@ sets:
       - { thing: chair, name: table3, at: [2.0, 3.12], yaw: 180, by: [[table4, sit], [table, sit]] }
       - { thing: chair, name: table2, at: [1.3, 1.68], by: [[table, sit], [table4, sit]] }
       - { thing: chair, name: table4, at: [2.0, 1.68], by: [[table3, sit], [table2, sit]] }
+      - { thing: chair, name: table5, at: [0.7, 2.4], yaw: 90 }
     spots:
       east: { stand: [-0.35, 2.2], yaw: 90, by: [[east2, stand]] }
       east2: { stand: [-0.35, 1.6], yaw: 60 }
@@ -369,7 +366,7 @@ acts:
   balcony: { at: [balcony, window], pose: stand }
   hall: { at: [hall], pose: stand }
   bath: { at: [bath], pose: wash }
-  table: { at: [table, table2, table3, table4], pose: sit }
+  table: { at: [table, table2, table3, table4, table5], pose: sit }
   bed: { at: [bed], pose: bed }
   sleep: { at: [bedlie], pose: lie }
   night: { at: [mybed], pose: lie }

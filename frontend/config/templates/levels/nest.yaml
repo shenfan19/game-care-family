@@ -80,7 +80,7 @@ meters:
     name: 攒下的家务
     ask: [水池里泡着五个人的碗。, 衣服洗好了，没有人晾。, 垃圾袋满了，靠在门口。]
     unit: 份
-    limit: 4
+    limit: 1
     type: debt
     from: home
     end: { title: 半夜的洗衣机, text: 十二点了，洗衣机还在响。妈妈坐在小板凳上等它停，睡着了。第二天，你把晾衣服这件事接了过来。 }
@@ -88,7 +88,7 @@ meters:
     name: 欠下的作业
     ask: [数学卷子还有两道大题。, 英语单词抄到一半。, 作文只写了题目。]
     unit: 份
-    limit: 6
+    limit: 1
     type: debt
     from: study
     end: { title: 老师打来电话, text: 妈妈接的。她说，知道了，然后给你热了杯牛奶。 }
@@ -114,7 +114,7 @@ weeks:
       - name: 妈妈的生日
         note: 日历上，周日那天画了一个很小的圈。她自己画的，没跟人说。
         opts:
-          - { label: 那天的饭你来做, bond: { mom: 1 }, add: { work: 0.5 } }
+          - { label: 那天的饭你来做, bond: { mom: 1 }, me: 1, add: { work: 0.5 } }
           - { label: 偷偷去买蛋糕, bond: { mom: 1, dad: 1 } }
 done: { title: 灯是亮的, text: 你下了晚自习回来，走廊的灯亮着，锅里留着汤。你喝完汤，把灯留给了还没回来的爸爸。 }
 moment:

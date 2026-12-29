@@ -95,8 +95,8 @@ meters:
     end: { title: 两张床, text: '你在挂号窗口前倒了下去。这回，{op:爸爸|妈妈}坐在你的床边。' }
 night_name: 夜里谁陪着
 nights:
-  me: { label: 我来, me: 1 }
-  turns: { label: '和{mate:他|她|}轮流', need: ta, who: { ta: 1 } }
+  me: { label: 我来, me: 1, beds: { me: kidbedlie, kin: elderbedlie } }
+  turns: { label: '和{mate:他|她|}轮流', need: ta, beds: { me: kidbedlie, kin: elderbedlie }, who: { ta: 1 } }
   kin: { label: '{op:妈妈|爸爸}陪', who: { kin: 1 } }
 help: { once: true, label: '请{mate:丈夫|妻子|}替你陪{op:爸爸|妈妈}走一趟、跑一次医院', sup: { walk: 1, form: 1 }, who: ta }
 net:
@@ -148,7 +148,7 @@ look:
     called: { sick: bed2 }
     home: { sick: [bed2, bed2, chair], kin: [table, cook, window], ta: [sofa, table] }
     with: { sick: [walk, sit], kin: [sit], ta: [sit] }
-    do: { run: [door] }
+    do: { run: [out] }
     out: { ta: [9, 18] }
     night: { me: night, sick: bed2lie, kin: kidbedlie, ta: sleep }
     net: { 2: bed2 }

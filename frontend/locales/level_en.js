@@ -947,7 +947,7 @@
       },
       title: "The First Month",
       who: "You are thirty-three, and you have just given birth",
-      intro: "It is a {baby:boy|girl}. You came home on the third day after a caesarean. The wound hurts, and you cannot hold the baby for long. You have agreed to ask nobody in this month. It is just the two of you. A baby needs eight to twelve feeds a day and about ten nappies, nights included. This chapter uses the real numbers. One person cannot do it all; it takes two, in turns.",
+      intro: "It is a {baby:boy|girl}. You came home on the third day after a caesarean. The wound hurts, and you cannot hold the baby for long. You have agreed to ask nobody in this month. It is just the two of you. The baby wants seven or eight feeds a day. After each feed comes a clean nappy, then rocking. Getting the baby to sleep is hard, and you can only lay the baby down once the sleep is deep. Then there is peace for two or three hours, nights included. One person cannot do it all; it takes two, in turns.",
       fact: {
         text: "About one birth in five worldwide is a caesarean, and about one new mother in six goes through postnatal depression. It is not because she is not strong enough.",
         sources: [
@@ -1107,7 +1107,7 @@
                 { text: "She used to put your hand on her belly. Now those two little feet push against your palm." },
               ],
             },
-            intro: "It is a {baby:boy|girl}. She came home on the third day after a caesarean. The wound hurts, and she cannot hold the baby for long. You have agreed to ask nobody in this month. It is just the two of you. A baby needs eight to twelve feeds a day and about ten nappies, nights included. This chapter uses the real numbers. One person cannot do it all; it takes two, in turns.",
+            intro: "It is a {baby:boy|girl}. She came home on the third day after a caesarean. The wound hurts, and she cannot hold the baby for long. You have agreed to ask nobody in this month. It is just the two of you. The baby wants seven or eight feeds a day. After each feed comes a clean nappy, then rocking. Getting the baby to sleep is hard, and you can only lay the baby down once the sleep is deep. Then there is peace for two or three hours, nights included. One person cannot do it all; it takes two, in turns.",
             acts: { pill: "Pills", meal: "Cook", ta: "Her", work: "Work" },
             care: {
               pill: { ask: ["Time for her painkillers.", "“Could you get me some warm water?”", "“Help me up a moment. My wound hurts.”"] },

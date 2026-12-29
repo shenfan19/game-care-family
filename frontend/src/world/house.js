@@ -40,8 +40,8 @@
   };
   /* sets：某间改用另一套家具，{ 房间: [套名] }；extra：靠墙另外摆的东西 [{ thing, name, rooms: [先试哪间] }]，一间摆不下试下一间，都摆不下的记在 plan.left 里 */
   H.make = (key, { nursery = false, props = [], sets = {}, extra = [] } = {}) => {
-    const D = H.doc(), src = D.houses[key], [w, d] = src.size, rooms = {}, items = [], spots = {}, anchors = {}, baby = {}, hung = [], doors = [], windows = [];
-    for (const name in src.rooms) { const [x, z, rw, rd] = src.rooms[name]; rooms[name] = { name, x, z, w: rw, d: rd, sets: sets[name] || nursery && src.nursery[name] || (src.sets || {})[name] || [name], open: name === 'balcony' }; }
+    const D = H.doc(), src = D.houses[key], more = nursery ? D.with_baby.wider : 0, [w0, d] = src.size, w = w0 + more, S0 = src.rooms, BIG = ['bedroom', 'hall', 'living'], rooms = {}, items = [], spots = {}, anchors = {}, baby = {}, hung = [], doors = [], windows = [];
+    for (const name in src.rooms) { const [x0, z, w1, rd] = S0[name], x = x0 + (BIG.includes(name) || x0 < (z < S0.hall[1] ? S0.bedroom : S0.living)[0] ? 0 : more), rw = w1 + (BIG.includes(name) ? more : 0); rooms[name] = { name, x, z, w: rw, d: rd, sets: sets[name] || nursery && D.with_baby.sets[name] || (src.sets || {})[name] || [name], open: name === 'balcony' }; }
     const lay = (name, s, it) => { const o = spotOf(it, s); o.use = s.use ? named(s.use, it.name || '') : [name]; o.by = named(it.by || s.by || [], it.name || ''); spots[name] = o; };
     const place = (q, room) => {
       const r = rooms[room], T = D.things[q.thing], [x, z] = inRoom(r, q.at), it = { ...q, name: q.name || null, room, x, z, yaw: q.yaw || 0, side: q.side || 1, size: T.size }, flip = Math.round(it.yaw / 90) % 2; it.w = T.size[flip ? 1 : 0]; it.d = T.size[flip ? 0 : 1]; items.push(it);

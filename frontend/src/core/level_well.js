@@ -7,6 +7,8 @@
   W.doc = () => { const src = G.T()['templates/well.yaml']; if (src === undefined) throw new Error('缺少配置 templates/well.yaml'); return (parsed.src === src ? parsed : (parsed = { src, doc: jsyaml.load(src) })).doc; };
   const unit = x => Math.max(0, Math.min(1, x)), home = L => W.doc().homes[L.id] || {};
   W.cook = L => home(L).act || null;
+  /* 有一条数着没做成的饭的章，喊声也跟着锅走：锅空了、快到饭点才喊，没人应就记一次 */
+  W.meter = L => { const a = home(L).act; return (a && !(L.care && L.care[a]) && Object.keys(L.meters).find(m => L.meters[m].from === a && L.meters[m].ask)) || null; };
   /* 住在这里的人；来串门的、夜里回自己家的，饭在外面吃 */
   const lives = (L, k) => { const o = ((L.look.d3 || {}).out || {})[k]; return o !== 'visit' && !(o && o[0] > o[1]); };
   W.kin = L => Object.keys(L.look.cast);
@@ -20,7 +22,11 @@
   W.owns = path => path === 'acts.pot' || path.startsWith('acts.' + BRING);
   W.text = path => CY.t(path === 'acts.pot' ? 'level.act_pot' : 'level.act_bring');
   W.bringTo = act => (act.startsWith(BRING) ? act.slice(BRING.length) : null);
-  W.canBring = (L, r, act) => { const k = W.bringTo(act); return !!k && r.well.pot >= 1 && !V.isOut(L, k, V.clock(L, r.t)); };
+  W.canBring = (L, r, act) => { const k = W.bringTo(act); return !!k && r.well.pot >= 1 && !V.isOut(L, k, V.clock(L, r.t)) && (abed(L, k) || r.well.p[k].food < W.doc().meals.enough); };
+  /* 下不了床、隔离在客房里的人，自己到不了桌边 */
+  /* 躺着的人那一碗：家里另有大人在就替他端进去，只有你在就等你端，不然只吃到凉的 */
+  const carried = (L, r, k, day, hour) => Object.keys(L.look.cast).some(o => o !== 'me' && o !== k && lives(L, o) && L.look.cast[o].age >= W.doc().kitchen.age && !V.isOut(L, o, { day, hour }) && !abed(L, o) && CY.levelIll.fit(L, r, o));
+  const abed = (L, k) => k !== 'me' && ((L.ills || []).some(q => q.who === k && q.def.bed) || CY.levelIll.iso(L, k));
 
   const topOf = age => { const A = W.doc().top, i = A.findIndex(q => q.age >= age); if (i === 0) return A[0].top; if (i < 0) return A[A.length - 1].top; const a = A[i - 1], b = A[i]; return a.top + (b.top - a.top) * (age - a.age) / (b.age - a.age); };
   const step5 = (list, n) => list[Math.max(0, Math.min(list.length - 1, Math.round(n) - 1))];
@@ -37,6 +43,8 @@
   W.good = (L, w) => !!w && typeof w === 'object' && w.h >= 0 && Number.isFinite(w.pot) && !!w.p && !!w.tr && W.kin(L).every(k => w.p[k] && ['food', 'body', 'mind', 'company'].every(q => Number.isFinite(w.p[k][q])) && Array.isArray(w.tr[k]));
   W.carry = r => ({ well: { p: save(r.well.p), pot: r.well.pot } });
   const cook = (L, r, n) => { const M = W.doc().meals; r.well.pot = Math.min(M.most, r.well.pot + n * (home(L).serves || M.serves)); };
+
+  W.add = (r, n) => { r.well.pot = Math.min(W.doc().meals.most, r.well.pot + n); };
 
   /* 有几条红线算在谁头上：他喊的、伤到他的；自己那几件事算你的 */
   const pulls = (L, r, k) => Object.keys(L.meters).filter(m => { const M = L.meters[m]; return M.type === 'count' && (M.from === k || M.hurt === k || m === k || (k === 'me' && M.from === 'self')); }).reduce((a, m) => Math.max(a, r.meters[m] / L.meters[m].limit), 0);
@@ -57,7 +65,9 @@
   /* 到饭点：在家的从锅里吃，锅空了凑合；出门的在外面吃 */
   const eat = (L, r, day, at, say) => {
     const M = W.doc().meals, hot = r.well.pot >= 1, here = [];
-    for (const k in r.well.p) { if (k === 'baby') continue; const out = !lives(L, k) || (k === 'me' ? V.clock(L, V.at(L, day, at) + 1e-6).away : V.isOut(L, k, { day, hour: at })); if (!out) here.push(k); r.well.p[k].food = unit(r.well.p[k].food + (out ? M.out : hot ? M.hot : M.cold)); }   /* const-ok 浮点误差 */
+    for (const k in r.well.p) { if (k === 'baby') continue; const out = !lives(L, k) || (k === 'me' ? V.clock(L, V.at(L, day, at) + 1e-6).away : V.isOut(L, k, { day, hour: at })); if (!out) here.push(k); if (k === 'me') { if (out) CY.levelDay.eatOut(L, r); else CY.levelDay.serve(r, day * 24 + at, hot); continue; }
+      if (lives(L, k)) CY.levelDay.ate(r, k, out ? 1 : hot ? 0 : 2);   /* const-ok 三格：热的、在外面的、凉的 */
+      r.well.p[k].food = unit(r.well.p[k].food + (out ? M.out : hot && (!abed(L, k) || carried(L, r, k, day, at)) ? M.hot : M.cold)); }   /* const-ok 浮点误差 */
     if (!here.length) return; if (hot) r.well.pot--; r.well[hot ? 'hot' : 'cold']++; say(r, 'meal', { hot, here });
   };
   /* 快到饭点锅还空着：家里别的大人也许就做了，没人做就喊你 */
@@ -65,17 +75,18 @@
     const D = W.doc(), day = Math.floor(h / 24), x = h % 24, i = D.meals.at.findIndex(a => a > x && a - x <= D.kitchen.before), id = day * D.meals.at.length + i; if (i < 0 || r.well.pot >= 1 || r.well.ask === id || x < V.rules().live.day[0]) return;   /* const-ok 一天 24 小时 */
     r.well.ask = id; const by = home(L).by || {}, c = { day, hour: D.meals.at[i] };
     const who = Object.keys(by).find(k => k in L.look.cast && !V.isOut(L, k, c) && CY.levelIll.fit(L, r, k) && V.rnd() < by[k] * (by[k] < 1 && V.band(r.s.people[k]) === 0 ? D.kitchen.far : 1));
-    if (who) { cook(L, r, 1); return tools.say(r, 'cover', { act: 'cook', who }); }
+    if (who) { cook(L, r, 1); CY.levelDay.turn(L, r, who, 'cook'); return tools.say(r, 'cover', { act: 'cook', who }); }
     /* 做饭的人病了，而这一章里做饭不归你：家里别的大人顶上，一个也没有就是邻居送来 */
-    if (!home(L).act) { cook(L, r, 1); const other = W.kin(L).find(k => k !== 'me' && k in L.people && L.look.cast[k].age >= D.kitchen.age && !V.isOut(L, k, c) && CY.levelIll.fit(L, r, k)); if (other) tools.say(r, 'cover', { act: 'cook', who: other }); return; }
-    if (home(L).act === 'pot' && !(r.cur && r.cur.act === 'pot') && !r.open.some(o => o.act === 'pot')) tools.ring(L, r, 'pot', day, D.meals.at[i]);
+    if (!home(L).act) { cook(L, r, 1); const other = W.kin(L).find(k => k !== 'me' && k in L.people && L.look.cast[k].age >= D.kitchen.age && !V.isOut(L, k, c) && CY.levelIll.fit(L, r, k)); if (other) CY.levelDay.turn(L, r, other, 'cook'); if (other) tools.say(r, 'cover', { act: 'cook', who: other }); return; }
+    const act = home(L).act, m = W.meter(L); if ((act === 'pot' || m) && !(r.cur && r.cur.act === act) && !r.open.some(o => o.act === act)) tools.ring(L, r, act, day, D.meals.at[i], m);
   };
   /* 走到第 h 小时。返回撑不住的那个人 */
   W.tick = (L, r, h, tools) => {
     const D = W.doc(), w = r.well;
+    /* 开饭按真实的钟点，不等整点 */
+    const from = w.m >= 0 ? w.m : w.h, today = Math.floor(h / 24); for (const m of D.meals.at) if (today * 24 + m > from && today * 24 + m <= h) eat(L, r, today, m, tools.say); w.m = Math.max(from, h);   /* const-ok 一天 24 小时 */
     while (w.h + 1 <= h) {
       const a = w.h, b = a + 1; kitchen(L, r, a, tools);
-      for (const m of D.meals.at) { const day = Math.floor(b / 24); if (day * 24 + m > a && day * 24 + m <= b) eat(L, r, day, m, tools.say); }   /* const-ok 一天 24 小时 */
       w.h = b; hour(L, r, 1); if ((b - V.rules().live.day[0]) % D.sample === 0) for (const k in w.p) w.tr[k].push(point(w.p[k]));
       const down = Object.keys(w.p).find(k => k !== 'baby' && lives(L, k) && w.p[k].body <= D.out); if (down) { w.tr[down].push(point(w.p[down])); return down; }
     }

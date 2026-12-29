@@ -121,6 +121,7 @@ weeks:
           - { label: 穿两件，包里再带一件, me: -0.5 }
       - name: 膏药的味道
         when: [0.45, 0.65]
+        hour: [21.5, 22.5]
         note: '夜里，你闻见膏药的味道。{side:奶奶|外婆}看见你，把手从腰上放下来了。'
         opts:
           - { label: 明天我请半天假，你躺着, bond: { nai: 1 }, add: { job: 1 } }
@@ -145,11 +146,11 @@ badges:
 look:
   d3:
     room: { walls: ['#f4e6cf', '#eee1cc', '#e4e8d8'], floor: '#efd6b0', bed: '#c58f78', bed2: '#8fb0b4', sofa: '#9fb08a', units: '#dcc7a0', curtain: '#f3cf9c', rug: ['#8fb08a', '#f1d9a0', '#d98a6a'], props: [mat, blocks, ball, flowers] }
-    beds: { bed: ta, elderbed: kid, bed2: nai, kidbed: ye }
+    beds: { bed: ta, kidbed: kid, bed2: nai, elderbed: ye }
     home: { kid: [play, sofa, play], nai: [cook, sofa, table], ye: [chair, window, table], ta: [sofa, table] }
     with: { kid: [play, sit], nai: [sit], ye: [sit], ta: [sit] }
     out: { ta: [8.5, 18] }
-    night: { me: night, ta: sleep, kid: elderbedlie, nai: bed2lie, ye: kidbedlie }
+    night: { me: night, ta: sleep, kid: kidbedlie, nai: bed2lie, ye: elderbedlie }
     net: { 2: play }
     help: { age: 45, pronoun: she, hair: black, top: '#7fa08a', apron: '#efe3d0' }
     help_act: home
@@ -172,6 +173,6 @@ variants:
         - { from: ta, to: nai, say: '{mate:他|她|}给{side:奶奶|外婆}买了一个护腰，说是单位发的。' }
         - { from: kid, to: nai, min: 4, say: '宝宝学{side:奶奶|外婆}的样子，也扶着自己的腰。{side:奶奶|外婆}笑得坐在了地上。' }
       look:
-        d3: { beds: { kidbed: null }, home: { ye: null }, with: { ye: null }, night: { ye: null }, net: { 2: play } }
+        d3: { beds: { elderbed: null }, home: { ye: null }, with: { ye: null }, night: { ye: null }, net: { 2: play } }
         people: { ye: null }
         cast: { ye: null }

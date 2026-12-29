@@ -46,3 +46,9 @@ slots:
   diet:
     opt: games/care/care_body
     for: games/care/care_body
+  infant:
+    sim: games/care/care_infant
+    people:
+    - games/care/people/infant_newborn
+    - games/care/people/infant_newborn_hard
+    - games/care/people/infant_two_months

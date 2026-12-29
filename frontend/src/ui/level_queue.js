@@ -9,15 +9,18 @@
     const { $, put } = room; let g = null;
     const html = () => '<div class="lvqueue" role="group"><div class="qnow"></div><div class="qlist"></div><p class="qdate"></p><span class="qread" aria-live="polite"></span></div>';
     const tell = (...s) => { $('.qread').innerHTML = s.join(' · '); };
+    const urgent = c => !!(c.item || c.sure), held = (L, r, c) => (c.held ? t('q_held', { n: Math.round(V.warmth(L, r, c.act) * 100) }) : '');   /* const-ok 百分比 */
+    /* 手上没事的时候在做什么：吃饭、睡觉、上学 */
+    const still = (L, r) => { const w = CY.levelDay.now(L, r, 'me'); return ['eat', 'wash', 'sleep', 'woken', 'tobed', 'out', 'worn'].includes(w) ? w : null; }, FACE = { eat: '🍚', wash: '🪥', sleep: '😴', woken: '🌙', tobed: '🛏️', out: '🎒', worn: '💤' };
     const row = (L, r, f, i) => {
       const c = r.q[i], why = c.sure ? t('sure_hint') : f.over ? t('over_hint') : f.late ? t('late_hint') : '', at = esc(U.oclock(V.clock(L, f.start).hour)), name = [room.label(c.act, c), at, esc(why)].filter(Boolean).join(' · ');
-      return `<div class="qrow${c.item || c.sure ? ' urgent' : ''}${f.late || f.over ? ' late' : ''}${c.sure ? ' sure' : ''}${g && g.moved && g.k === c.k ? ' held' : ''}" data-k="${c.k}" data-a="row,${c.k}" tabindex="0" role="group" aria-label="${name}" title="${esc(why || t('queue_drag'))}"><span class="qi">${room.icon(c.act)}</span><span class="qn">${room.label(c.act, c)}<small>${f.late || f.over ? '⏰ ' + esc(why) : at}</small></span>${c.sure ? '<i class="qx">🔒</i>' : `<button class="qx" data-a="drop,${c.k}" aria-label="${esc(t('drop'))}${esc(t('comma'))}${room.label(c.act, c)}">×</button>`}</div>`;
+      return `<div class="qrow${c.item || c.sure ? ' urgent' : ''}${f.late || f.over ? ' late' : ''}${c.sure ? ' sure' : ''}${g && g.moved && g.k === c.k ? ' held' : ''}" data-k="${c.k}" data-a="row,${c.k}" tabindex="0" role="group" aria-label="${name}" title="${esc(why || t('queue_drag'))}"><span class="qi">${room.icon(c.act)}</span><span class="qn">${room.label(c.act, c)}<small>${f.late || f.over ? '⏰ ' + esc(why) : esc(held(L, r, c)) || at}</small></span>${c.sure ? '<i class="qx">🔒</i>' : `<button class="qx" data-a="drop,${c.k}" aria-label="${esc(t('drop'))}${esc(t('comma'))}${room.label(c.act, c)}">×</button>`}</div>`;
     };
     const paint = () => {
-      const { L, r } = room.run(), look = g && g.view ? g.view : r, c = r.cur, F = V.forecast(L, look), p = c ? Math.round(Math.max(0, Math.min(1, (r.t - c.from) / (c.until - c.from))) * 100) : 0, lazy = V.idling(L, r);   /* const-ok 百分比 */
+      const { L, r } = room.run(), look = g && g.view ? g.view : r, c = r.cur, F = V.forecast(L, look), p = c ? Math.round((CY.levelInfant.part(r) ?? V.doneOf(L, c, r.t)) * 100) : 0, lazy = V.idling(L, r);   /* const-ok 百分比 */
       put($('.qnow'), c ? `<div class="qrow on${c.item || c.sure ? ' urgent' : ''}" data-a="cur" style="--p:${p}%"><span class="qi">${room.icon(c.act)}</span><span class="qn">${room.label(c.act, c)}<small>${p}%</small></span>${c.sure ? '<i class="qx">🔒</i>' : `<button class="qx" data-a="drop,${c.k}" aria-label="${esc(t('drop'))}${esc(t('comma'))}${room.label(c.act, c)}">×</button>`}</div>`
-        : `<div class="qrow idle" data-a="cur"><span class="qi">${lazy ? room.icon(lazy) : '…'}</span><span class="qn">${lazy ? room.label(lazy) : esc(t('idle_short'))}<small>${esc(t('idle_h'))}</small></span></div>`);
-      put($('.qlist'), F.map((f, i) => row(L, look, f, i)).join('') || (c ? '' : `<p class="qhint">${esc(t(CY.ini.bool(G.cfg, 'ui', 'story_auto') ? 'auto_note' : 'queue_hint'))}</p>`));
+        : still(L, r) ? `<div class="qrow idle" data-a="cur"><span class="qi">${FACE[still(L, r)]}</span><span class="qn">${esc(t('st_' + still(L, r)))}</span></div>` : `<div class="qrow idle" data-a="cur"><span class="qi">${lazy ? room.icon(lazy) : '…'}</span><span class="qn">${lazy ? room.label(lazy) : esc(t('idle_short'))}<small>${esc(t('idle_h'))}</small></span></div>`);
+      put($('.qlist'), F.map((f, i) => (!i || urgent(look.q[i]) !== urgent(look.q[i - 1]) ? `<p class="qh">${esc(t(urgent(look.q[i]) ? 'q_in' : 'q_own'))}</p>` : '') + row(L, look, f, i)).join('') || (c ? '' : `<p class="qhint">${esc(t(CY.ini.bool(G.cfg, 'ui', 'story_auto') ? 'auto_note' : 'queue_hint'))}</p>`));
       /* 日历上本来就知道的下一件约 */
       const d = V.marks(L, r).filter(m => m.kind === 'date' && m.t > r.t).sort((a, b) => a.t - b.t)[0], k = d && V.clock(L, d.t + 1e-6);   /* const-ok 正好在边上时算那一天 */
       put($('.qdate'), d ? `🚩 ${esc(U.lvDay(k.day))} ${esc(U.oclock(k.hour))} ${esc(t('date'))}` : '');
@@ -54,5 +57,5 @@
   };
   U.lvDay = d => new Intl.DateTimeFormat(CY.i18n.lang, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + d)));   /* const-ok 2024-01-01 是周一 */
   /* 没事的时候做什么：一排小图标，周头页和自己的小卡上是同一排 */
-  U.lvIdle = (L, icon) => V.idleActs(L).map(a => `<button data-a="def,${a}" aria-pressed="${a === V.def(L)}" title="${esc(V.text(L, 'acts.' + a))}"><span class="qi">${icon(a)}</span><span class="qn">${esc(V.text(L, 'acts.' + a))}</span></button>`).join('');
+  U.lvIdle = (L, icon) => `<button data-a="def," aria-pressed="${!V.picked(L)}"><span class="qi">🔀</span><span>${esc(t('idle_mix'))}</span></button>` + V.idleActs(L).map(a => `<button data-a="def,${a}" aria-pressed="${a === V.picked(L)}" title="${esc(V.text(L, 'acts.' + a))}"><span class="qi">${icon(a)}</span><span class="qn">${esc(V.text(L, 'acts.' + a))}</span></button>`).join('');
 })(globalThis.CY = globalThis.CY || {});

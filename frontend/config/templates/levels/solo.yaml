@@ -110,10 +110,11 @@ weeks:
         when: [0.1, 0.3]
         note: 「在外面住，习惯吗？」
         opts:
-          - { label: 说挺好的 }
-          - { label: 说有点想家, bond: { mom: 1 }, me: 1 }
+          - { label: 说挺好的, me: 0.5 }
+          - { label: 说有点想家, bond: { mom: 1 } }
       - name: 病了一场
         when: [0.42, 0.55]
+        hour: [25, 28]
         note: 夜里你烧到三十八度五，想喝水，起不来。
         opts:
           - { label: 敲室友的墙, bond: { pal: 1 } }
@@ -142,6 +143,7 @@ look:
     with: { mom: [sit], pal: [sit], ta: [sit] }
     do: { call: [sofa, window], home: [home, hang] }
     out: { mom: visit, pal: [9, 18], ta: visit }
+    visit: { ta: { days: [5, 6] }, mom: { after: 17.5 } }
     night: { me: night, mom: couch, pal: bed2lie, ta: couch }
     guest: { age: 50, pronoun: he, hair: grey, top: '#d3cab4', skin: '#e9c19b', style: up, wear: { top: 0.03, flare: 0.045, sleeve: 0.02, collar: round, trim: '#9d9278', belt: '#2d2a2a', hat: futou, beard: thin, shoe: '#2a2828' } }
   sky: '#cfdde6'

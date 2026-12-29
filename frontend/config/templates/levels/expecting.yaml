@@ -71,7 +71,7 @@ meters:
     name: 攒下的家务
     ask: [厨房里有味道，你进不去。, 垃圾袋立在门口，你憋着气绕过去。, 你的衣服，换了一件又一件。]
     unit: 份
-    limit: 4
+    limit: 3
     type: debt
     from: home
     end: { title: 半夜的油烟机, text: '你闻着油烟味睡不着，半夜起来擦油烟机，擦一会儿，吐一会儿。{mate:他|她|}醒了，接过了抹布。' }

@@ -22,43 +22,44 @@ queue: 5
 slots: [周一傍晚, 周二傍晚, 周三傍晚, 周四傍晚, 周五傍晚, 周六上午, 周六下午, 周日上午, 周日下午]
 acts: { feed: 喂奶, nappy: 换尿布, soothe: 抱着哄, meal: 做饭, wash: 洗涮, kid: 老大, ta: '{mate:丈夫|妻子|}', rest: 补一觉 }
 minutes: { kid: 20, ta: 15, rest: 60 }
-# Times in 24 hours, fewer than in "The First Month": the baby is older and sleeps longer. guess: true marks our estimates.
+# Feeding, changing and settling follow the model named under infant; the counts stand in when it is not loaded, times in 24 hours. guess: true marks our estimates.
+infant: { person: infant_two_months, by: ta, meter: baby }
 care:
   feed:
     on: baby
     icon: "\U0001F37C"
-    per_day: [7, 8]
+    per_day: [6, 7]
     minutes: 30
     guess: true
     wait: 2.5
     night: true
     keep: true
     pull: { nappy: 2 }
-    share: { who: ta, base: 0.1, step: 0.08 }
+    share: { who: ta, base: 0.38, step: 0.04 }
     late: { add: { baby: 0.25 } }
     ask: [小的咂着嘴，到处找奶。, 小的饿哭了。, 小的把拳头塞进了嘴里。]
   nappy:
     on: baby
     icon: "\U0001F9F7"
-    per_day: [7, 8]
+    per_day: [5, 7]
     minutes: 10
     guess: true
     wait: 2.5
     night: true
     keep: true
-    share: { who: ta, base: 0.1, step: 0.06 }
+    share: { who: ta, base: 0.38, step: 0.04 }
     late: { add: { baby: 0.125 } }
     ask: ['「{two:他|她}臭了！」老大捏着鼻子来报告。', 小的尿布鼓起来了。, 刚换的，又湿了。]
   soothe:
     on: baby
     icon: "\U0001F931"
-    per_day: [3, 4]
+    per_day: [6, 7]
     minutes: 30
     guess: true
     wait: 2
     night: true
     keep: true
-    share: { who: ta, base: 0.1, step: 0.07 }
+    share: { who: ta, base: 0.38, step: 0.04 }
     late: { me: 0.05 }
     ask: [喂过了，换过了，还是哭。, 一放下就醒。, '老大给{two:他|她}唱歌，{two:他|她}哭得更响了。']
   meal:
@@ -68,7 +69,7 @@ care:
     minutes: 40
     guess: true
     wait: 3
-    share: { who: ta, base: 0.1, step: 0.08 }
+    share: { who: ta, base: 0.3, step: 0.08 }
     late: { add: { mess: 0.25 } }
     ask: [该做饭了，老大在啃手指。, 锅还是凉的。, 「今天吃什么？不要胡萝卜。」]
   wash:
@@ -78,7 +79,7 @@ care:
     minutes: 30
     guess: true
     wait: 5
-    share: { who: ta, base: 0.1, step: 0.08 }
+    share: { who: ta, base: 0.3, step: 0.08 }
     late: { add: { mess: 0.25 } }
     ask: [干净的奶瓶一个不剩。, 两个孩子的袜子，凑不出一双。, 小衣服泡了一盆。]
 people:
@@ -140,7 +141,7 @@ meters:
 night_name: 这一周，夜里小的醒了谁起？
 nights:
   me: { label: 都是我起, me: 0.5, cover: 0 }
-  turns: { label: 一人一次, cover: 0.5, who: { ta: 0.5 } }
+  turns: { label: 一人一轮, cover: 0.5, who: { ta: 0.5 } }
   ta: { label: '{mate:他|她|}来', cover: 1, who: { ta: 2 }, need: ta }
 help: { label: '请{side:奶奶|外婆}来住一天，做饭洗衣', cover: { items: [meal, wash, soothe], hours: 24 } }
 net:
@@ -165,7 +166,7 @@ weeks:
         note: '老大说：「{two:他|她}住够了，把{two:他|她}送回去吧。」'
         opts:
           - { label: '说今天先不退，请{baby:他|她}给土豆挑双袜子', bond: { kid: 1 } }
-          - { label: '说你是{baby:哥哥|姐姐}，要懂事', miss: { kid: 1 } }
+          - { label: '说你是{baby:哥哥|姐姐}，要懂事', me: 0.5, miss: { kid: 1 } }
 done: { title: 四十分钟, text: '小的抓着老大的手指，抓得很紧。老大不敢动，小声说，别吵，{mate:爸爸|妈妈|}在睡觉。' }
 moment:
   - { text: '下午两点，{mate:丈夫|妻子|}在里屋补觉。小的醒了，没有哭。老大守在床边，借给{two:他|她}一根手指头。', dark: 0.6, stay: 5 }

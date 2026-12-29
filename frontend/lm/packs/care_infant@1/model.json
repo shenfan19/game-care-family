@@ -1,0 +1,1100 @@
+{
+ "metadata": {
+  "name": "care_infant",
+  "version": "1",
+  "lm_format_version": "1.1",
+  "todo": [
+   {
+    "type": "noref",
+    "issue": "Some parameters have no literature source yet.",
+    "evidence": "Marked TODO:SOURCE: quiet_asleep, risk_base, risk_gain, risk_tau_h, risk_fed_from.",
+    "next": "Find a source for each, or keep as hand-picked for the cadence of the game."
+   }
+  ],
+  "description": {
+   "problem": "An infant in the first weeks in Care for You, stepped every five minutes of game time. It tells the game when a feed, a clean nappy or settling is due, whether the infant sleeps and how deeply, and how far neglect has gone.",
+   "method": "- Components are infant_clock for the hour and the age, infant_feed for stomach and hunger, infant_nappy for urine and stool, and infant_sleep for tiredness, settling and depth of sleep.\n- The needs need_feed, need_change and need_settle run from 0, nothing due, to 1, long overdue. The game calls when one passes its threshold. They rise with what is due, the opposite of the levels in care_body.\n- In sleep need_feed and need_change are lowered by quiet_asleep, so that a sleeping infant calls for neither until hunger wakes it or the nappy is very dirty, and need_settle is 0.\n- Feeds, changes and settlings come in rounds because hunger ends the sleep, a stool follows the feed and the time awake is short.\n- The risk infant_neglect approaches what missing milk, a dirty nappy and long distress make of it. At 1 the infant passes little urine, is hard to wake and stays in hospital to be watched.\n",
+   "limitations": "- The risk is an index of the game for how close a stay in hospital is, not a probability. No size was compared with patient data.\n- The model has no chance in it. Differences between infants are parameters, and the game may shift a few of them each week.\n- One infant at term and in good health. Weight, jaundice, fever and twins are left out.\n- The drowsiness of an infant without milk does not act on its sleep or its cry.\n- This is not advice on feeding or sleep.\n"
+  },
+  "ratings": {
+   "importance": "0.5 - feeding, changing and settling fill the first weeks of a family",
+   "variable": "0.25 - directions from the literature, most sizes by hand",
+   "equation": "0.25 - first-order stores and thresholds",
+   "simulation": "0.25 - seven-day runs only",
+   "optimization": "0.0 - no decision target in this file",
+   "confidence": "0.25 - order plausible, magnitude not calibrated"
+  },
+  "generated_by": "lm_pack"
+ },
+ "variables": {
+  "age_weeks": {
+   "type": "parameter",
+   "value": 1.0,
+   "unit": "week",
+   "description": "Age of the infant. A choice of the person."
+  },
+  "hour": {
+   "type": "input",
+   "value": 12,
+   "unit": "hour",
+   "description": "Hour of the day on the clock of the game, 0 to 24."
+  },
+  "night_from": {
+   "type": "parameter",
+   "value": 22.0,
+   "unit": "hour",
+   "description": "Start of the night. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "night_to": {
+   "type": "parameter",
+   "value": 7.0,
+   "unit": "hour",
+   "description": "End of the night. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "eve_from": {
+   "type": "parameter",
+   "value": 17.0,
+   "unit": "hour",
+   "description": "Start of the restless evening. Hand-picked; the diaries place most crying in the evening.",
+   "reference": [
+    "TODO:SOURCE",
+    "alvarez_2004"
+   ]
+  },
+  "eve_to": {
+   "type": "parameter",
+   "value": 22.0,
+   "unit": "hour",
+   "description": "End of the restless evening. Hand-picked.",
+   "reference": [
+    "TODO:SOURCE",
+    "alvarez_2004"
+   ]
+  },
+  "rhythm_from_w": {
+   "type": "parameter",
+   "value": 2.0,
+   "unit": "week",
+   "description": "Age up to which day and night are alike. Hand-picked.",
+   "reference": [
+    "TODO:SOURCE",
+    "nemours_sleep"
+   ]
+  },
+  "rhythm_full_w": {
+   "type": "parameter",
+   "value": 12.0,
+   "unit": "week",
+   "description": "Age from which the sense of day and night is full. Hand-picked, a few weeks after the first rhythms were seen.",
+   "reference": [
+    "TODO:SOURCE",
+    "joseph_2015",
+    "rivkees_2003"
+   ]
+  },
+  "is_night": {
+   "type": "state",
+   "value": 0.0,
+   "unit": "dimensionless",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "1 at night, 0 by day."
+  },
+  "is_evening": {
+   "type": "state",
+   "value": 0.0,
+   "unit": "dimensionless",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "1 in the evening, 0 otherwise."
+  },
+  "day_sense": {
+   "type": "state",
+   "value": 0.0,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "How much the infant tells night from day."
+  },
+  "asleep": {
+   "type": "state",
+   "value": 0.0,
+   "unit": "dimensionless",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "1 while the infant sleeps, 0 awake."
+  },
+  "relief_feed": {
+   "type": "input",
+   "value": 0,
+   "unit": "fraction",
+   "description": "Share of a full feed finished in the step, 1 for a whole one."
+  },
+  "milk_full": {
+   "type": "parameter",
+   "value": 1.2,
+   "unit": "feed",
+   "description": "Most milk the stomach takes, in full feeds. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "milk_tau_h": {
+   "type": "parameter",
+   "value": 0.65,
+   "unit": "hour",
+   "description": "Time constant with which milk leaves the stomach, so that a tenth is left after 1.5 hours.",
+   "reference": "lee_2021"
+  },
+  "hunger_k": {
+   "type": "parameter",
+   "value": 0.39,
+   "unit": "1/hour",
+   "description": "Rise of hunger with an empty stomach. Fitted by hand to feeds about three hours apart.",
+   "reference": [
+    "TODO:SOURCE",
+    "aap_milk",
+    "nemours_sleep"
+   ]
+  },
+  "hunger_eve": {
+   "type": "parameter",
+   "value": 0.6,
+   "unit": "dimensionless",
+   "description": "Extra rise of hunger in the evening as a share. Hand-picked.",
+   "reference": [
+    "TODO:SOURCE",
+    "hse_cluster"
+   ]
+  },
+  "hunger_night": {
+   "type": "parameter",
+   "value": 0.22,
+   "unit": "dimensionless",
+   "description": "Share by which hunger rises more slowly at night at any age. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "hunger_rhythm": {
+   "type": "parameter",
+   "value": 0.3,
+   "unit": "dimensionless",
+   "description": "Further share at a full sense of day and night. Hand-picked.",
+   "reference": [
+    "TODO:SOURCE",
+    "joseph_2015"
+   ]
+  },
+  "hunger_age": {
+   "type": "parameter",
+   "value": 0.008,
+   "unit": "1/week",
+   "description": "Share by which hunger rises more slowly with each week of age. Hand-picked.",
+   "reference": [
+    "TODO:SOURCE",
+    "kent_2013"
+   ]
+  },
+  "need_feeds": {
+   "type": "parameter",
+   "value": 6.5,
+   "unit": "1/day",
+   "description": "Full feeds a day that cover the need. Hand-picked below the usual count.",
+   "reference": "TODO:SOURCE"
+  },
+  "fed_tau_h": {
+   "type": "parameter",
+   "value": 16.0,
+   "unit": "hour",
+   "description": "Time constant of the memory of feeds. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "in_milk": {
+   "type": "state",
+   "value": 0.35,
+   "unit": "feed",
+   "bounds": [
+    0,
+    1.5
+   ],
+   "description": "Milk in the stomach, in full feeds."
+  },
+  "milk_in": {
+   "type": "state",
+   "value": 0.0,
+   "unit": "feed",
+   "bounds": [
+    0,
+    1.5
+   ],
+   "description": "Milk taken in the step."
+  },
+  "hunger": {
+   "type": "state",
+   "value": 0.3,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Hunger, 0 just fed and 1 the most."
+  },
+  "fed_share": {
+   "type": "state",
+   "value": 1.0,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1.5
+   ],
+   "description": "Milk of the last day against the need, 1 enough."
+  },
+  "relief_change": {
+   "type": "input",
+   "value": 0,
+   "unit": "fraction",
+   "description": "Share of a change finished in the step, 1 for a clean nappy."
+  },
+  "wet_k": {
+   "type": "parameter",
+   "value": 0.11,
+   "unit": "1/hour",
+   "description": "Urine gathered per hour, as a share of a nappy that must be changed. Hand-picked for at least six wet nappies a day.",
+   "reference": [
+    "TODO:SOURCE",
+    "nhs_milk"
+   ]
+  },
+  "wet_dry": {
+   "type": "parameter",
+   "value": 0.7,
+   "unit": "dimensionless",
+   "description": "Share of the urine lost when no milk came for days. Hand-picked.",
+   "reference": [
+    "TODO:SOURCE",
+    "hse_dry"
+   ]
+  },
+  "stool_size": {
+   "type": "parameter",
+   "value": 0.38,
+   "unit": "fraction",
+   "description": "What a full feed adds to the bowel, as a share of a nappy that must be changed. Hand-picked.",
+   "reference": [
+    "TODO:SOURCE",
+    "aap_milk"
+   ]
+  },
+  "stool_less_w": {
+   "type": "parameter",
+   "value": 6.0,
+   "unit": "week",
+   "description": "Age from which stools become rarer.",
+   "reference": "nhs_nappy"
+  },
+  "stool_less": {
+   "type": "parameter",
+   "value": 0.5,
+   "unit": "dimensionless",
+   "description": "Share by which the stool is smaller from that age. Hand-picked.",
+   "reference": [
+    "TODO:SOURCE",
+    "nhs_nappy"
+   ]
+  },
+  "reflex_tau_h": {
+   "type": "parameter",
+   "value": 0.3,
+   "unit": "hour",
+   "description": "Time constant with which the reflex after a feed fades. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "reflex_k": {
+   "type": "parameter",
+   "value": 10.0,
+   "unit": "1/hour",
+   "description": "Rate with which the reflex empties the bowel. Hand-picked so that most of the stool comes within the hour.",
+   "reference": "TODO:SOURCE"
+  },
+  "in_bowel": {
+   "type": "state",
+   "value": 0.2,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    2
+   ],
+   "description": "Stool waiting, as a share of a nappy that must be changed."
+  },
+  "bowel_reflex": {
+   "type": "state",
+   "value": 0.0,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "The urge a feed sets off."
+  },
+  "nappy_wet": {
+   "type": "state",
+   "value": 0.1,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Urine in the nappy."
+  },
+  "nappy_soil": {
+   "type": "state",
+   "value": 0.0,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Stool in the nappy."
+  },
+  "nappy_dirt": {
+   "type": "state",
+   "value": 0.1,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Urine and stool together, 1 the fullest."
+  },
+  "soothing": {
+   "type": "input",
+   "value": 0,
+   "unit": "fraction",
+   "description": "Share of the step in which somebody rocks, walks or sings the infant to sleep."
+  },
+  "held": {
+   "type": "input",
+   "value": 0,
+   "unit": "dimensionless",
+   "description": "1 while the infant is in somebody's arms, 0 in the cot."
+  },
+  "tired_k": {
+   "type": "parameter",
+   "value": 0.5,
+   "unit": "1/hour",
+   "description": "Rise of tiredness awake in the first week, so that settling is due after about 45 to 60 minutes. Hand-picked.",
+   "reference": [
+    "TODO:SOURCE",
+    "sf_windows"
+   ]
+  },
+  "tired_age": {
+   "type": "parameter",
+   "value": 0.03,
+   "unit": "1/week",
+   "description": "Share by which tiredness rises more slowly with each week of age. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "sleep_tau_h": {
+   "type": "parameter",
+   "value": 1.3,
+   "unit": "hour",
+   "description": "Time constant with which sleep takes tiredness away. Hand-picked for sleeps of up to about three and a half hours.",
+   "reference": [
+    "TODO:SOURCE",
+    "galland_2012"
+   ]
+  },
+  "sleep_night": {
+   "type": "parameter",
+   "value": 0.15,
+   "unit": "dimensionless",
+   "description": "Share by which that takes longer at night at any age. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "sleep_rhythm": {
+   "type": "parameter",
+   "value": 0.5,
+   "unit": "dimensionless",
+   "description": "Further share at a full sense of day and night. Hand-picked.",
+   "reference": [
+    "TODO:SOURCE",
+    "joseph_2015"
+   ]
+  },
+  "over_from": {
+   "type": "parameter",
+   "value": 0.8,
+   "unit": "fraction",
+   "description": "Tiredness past which the infant is overtired. Hand-picked.",
+   "reference": [
+    "TODO:SOURCE",
+    "sf_windows"
+   ]
+  },
+  "settle_h": {
+   "type": "parameter",
+   "value": 0.22,
+   "unit": "hour",
+   "description": "Time in the arms until asleep when nothing is in the way. Hand-picked.",
+   "reference": [
+    "TODO:SOURCE",
+    "ohmura_2022"
+   ]
+  },
+  "settle_cot": {
+   "type": "parameter",
+   "value": 0.5,
+   "unit": "dimensionless",
+   "description": "Pace of settling in the cot against that in the arms. Hand-picked.",
+   "reference": [
+    "TODO:SOURCE",
+    "ohmura_2022"
+   ]
+  },
+  "ready_at": {
+   "type": "parameter",
+   "value": 0.6,
+   "unit": "fraction",
+   "description": "Tiredness from which the infant is ready to sleep. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "slow_hunger": {
+   "type": "parameter",
+   "value": 0.85,
+   "unit": "dimensionless",
+   "description": "Share of the pace lost when very hungry. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "slow_dirt": {
+   "type": "parameter",
+   "value": 0.5,
+   "unit": "dimensionless",
+   "description": "Share of the pace lost in a very dirty nappy. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "slow_over": {
+   "type": "parameter",
+   "value": 0.45,
+   "unit": "dimensionless",
+   "description": "Share of the pace lost when overtired to the utmost. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "slow_upset": {
+   "type": "parameter",
+   "value": 0.4,
+   "unit": "dimensionless",
+   "description": "Share of the pace lost after a long cry. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "fuss": {
+   "type": "parameter",
+   "value": 0.5,
+   "unit": "dimensionless",
+   "description": "Restlessness of the evening, the share of the pace lost then. A choice of the person. Hand-picked.",
+   "reference": [
+    "TODO:SOURCE",
+    "alvarez_2004",
+    "barr_1989"
+   ]
+  },
+  "settle_fade_h": {
+   "type": "parameter",
+   "value": 0.25,
+   "unit": "hour",
+   "description": "Time constant with which settling fades when the soothing stops. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "exhaust_h": {
+   "type": "parameter",
+   "value": 1.5,
+   "unit": "hour",
+   "description": "Time at the top of the tiredness until an infant nobody soothes falls asleep. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "deep_tau_h": {
+   "type": "parameter",
+   "value": 0.2,
+   "unit": "hour",
+   "description": "Time constant with which sleep deepens. Hand-picked so that laying down holds after some ten minutes.",
+   "reference": [
+    "TODO:SOURCE",
+    "ohmura_2022"
+   ]
+  },
+  "lay_depth": {
+   "type": "parameter",
+   "value": 0.5,
+   "unit": "fraction",
+   "description": "Depth from which laying down no longer wakes the infant. Hand-picked.",
+   "reference": [
+    "TODO:SOURCE",
+    "ohmura_2022",
+    "loy_1998"
+   ]
+  },
+  "lay_keep": {
+   "type": "parameter",
+   "value": 0.35,
+   "unit": "fraction",
+   "description": "Settling kept after waking when laid down. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "stir_depth": {
+   "type": "parameter",
+   "value": 0.6,
+   "unit": "fraction",
+   "description": "Depth from which a feed or a change does not wake the infant. Hand-picked.",
+   "reference": [
+    "TODO:SOURCE",
+    "loy_1998"
+   ]
+  },
+  "stir_lift": {
+   "type": "parameter",
+   "value": 0.3,
+   "unit": "fraction",
+   "description": "Depth lost when fed or changed in deep sleep. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "wake_hunger": {
+   "type": "parameter",
+   "value": 0.7,
+   "unit": "fraction",
+   "description": "Hunger that wakes a rested infant. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "wake_tired": {
+   "type": "parameter",
+   "value": 0.5,
+   "unit": "dimensionless",
+   "description": "How much higher that is per unit of tiredness. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "wake_dirt": {
+   "type": "parameter",
+   "value": 0.95,
+   "unit": "fraction",
+   "description": "Dirt of the nappy that wakes the infant. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "wake_rested": {
+   "type": "parameter",
+   "value": 0.06,
+   "unit": "fraction",
+   "description": "Tiredness at which the infant wakes by itself. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "cry_hunger": {
+   "type": "parameter",
+   "value": 0.75,
+   "unit": "fraction",
+   "description": "Hunger from which an infant awake cries. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "cry_dirt": {
+   "type": "parameter",
+   "value": 0.75,
+   "unit": "fraction",
+   "description": "Dirt of the nappy from which an infant awake cries. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "cry_over": {
+   "type": "parameter",
+   "value": 0.6,
+   "unit": "dimensionless",
+   "description": "How hard an infant cries who is overtired to the utmost. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "cry_eve": {
+   "type": "parameter",
+   "value": 0.5,
+   "unit": "dimensionless",
+   "description": "How hard a tired infant cries in the evening per unit of restlessness. Hand-picked.",
+   "reference": [
+    "TODO:SOURCE",
+    "alvarez_2004"
+   ]
+  },
+  "cry_calm": {
+   "type": "parameter",
+   "value": 0.75,
+   "unit": "dimensionless",
+   "description": "Share of the crying that being held takes away. Hand-picked. In the trial carrying helped and holding alone did not.",
+   "reference": [
+    "TODO:SOURCE",
+    "ohmura_2022"
+   ]
+  },
+  "upset_h": {
+   "type": "parameter",
+   "value": 1.5,
+   "unit": "hour",
+   "description": "Time of full crying that brings the distress to the top. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "upset_tau_h": {
+   "type": "parameter",
+   "value": 1.0,
+   "unit": "hour",
+   "description": "Time constant with which distress fades. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "in_tired": {
+   "type": "state",
+   "value": 0.15,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Tiredness, 0 rested and 1 the most."
+  },
+  "in_over": {
+   "type": "state",
+   "value": 0.0,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "How far the infant is overtired."
+  },
+  "settle_ease": {
+   "type": "state",
+   "value": 1.0,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Pace of settling at this moment, 1 the quickest."
+  },
+  "settle_progress": {
+   "type": "state",
+   "value": 0.0,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "How far the infant is on the way to sleep, 1 asleep."
+  },
+  "sleep_depth": {
+   "type": "state",
+   "value": 0.0,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Depth of sleep, 0 awake or just asleep and 1 the deepest."
+  },
+  "held_before": {
+   "type": "state",
+   "value": 0.0,
+   "unit": "dimensionless",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Whether the infant was in the arms in the step before."
+  },
+  "wakes_now": {
+   "type": "state",
+   "value": 0.0,
+   "unit": "dimensionless",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "1 in the step in which the infant wakes."
+  },
+  "laid_early": {
+   "type": "state",
+   "value": 0.0,
+   "unit": "dimensionless",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "1 in the step in which the infant is laid down too early."
+  },
+  "crying": {
+   "type": "state",
+   "value": 0.0,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "How hard the infant cries, 0 not at all."
+  },
+  "in_upset": {
+   "type": "state",
+   "value": 0.0,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Distress left by crying."
+  },
+  "quiet_asleep": {
+   "type": "parameter",
+   "value": 0.55,
+   "unit": "dimensionless",
+   "description": "Share of hunger and dirt that shows in sleep. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "risk_base": {
+   "type": "parameter",
+   "value": 0.03,
+   "unit": "fraction",
+   "description": "Risk with everything done. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "risk_gain": {
+   "type": "parameter",
+   "value": 1.75,
+   "unit": "fraction",
+   "description": "Risk added when nothing is done. Hand-picked for one and a half to two and a half days until 1.",
+   "reference": "TODO:SOURCE"
+  },
+  "risk_tau_h": {
+   "type": "parameter",
+   "value": 34.0,
+   "unit": "hour",
+   "description": "Time constant of the risk. Hand-picked.",
+   "reference": "TODO:SOURCE"
+  },
+  "risk_fed_from": {
+   "type": "parameter",
+   "value": 0.85,
+   "unit": "fraction",
+   "description": "Milk of the last day against the need below which the risk grows. Hand-picked.",
+   "reference": [
+    "TODO:SOURCE",
+    "hse_dry",
+    "nhs_milk"
+   ]
+  },
+  "need_feed": {
+   "type": "state",
+   "value": 0.3,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "How much a feed is due, 0 not at all and 1 long overdue."
+  },
+  "need_change": {
+   "type": "state",
+   "value": 0.1,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "How much a clean nappy is due."
+  },
+  "need_settle": {
+   "type": "state",
+   "value": 0.15,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "How much settling to sleep is due, 0 in sleep."
+  },
+  "risk": {
+   "type": "state",
+   "value": 0.03,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "How far neglect has gone, 1 to be watched in hospital."
+  }
+ },
+ "equations": {
+  "clock_now": {
+   "description": "The hour tells night and evening, the age how much of it the infant follows.",
+   "reference": [
+    "joseph_2015",
+    "rivkees_2003"
+   ],
+   "priority": 60,
+   "dynamics": {
+    "is_night": "1.0 if (hour >= night_from or hour < night_to) else 0.0",
+    "is_evening": "1.0 if (hour >= eve_from and hour < eve_to) else 0.0",
+    "day_sense": "min(1.0, max(0.0, (age_weeks - rhythm_from_w) / (rhythm_full_w - rhythm_from_w)))"
+   }
+  },
+  "feed_taken": {
+   "description": "A feed fills the stomach as far as it goes and takes the hunger with it.",
+   "priority": 50,
+   "dynamics": {
+    "milk_in": "min(max(0.0, relief_feed), max(0.0, milk_full - in_milk))",
+    "in_milk": "in_milk + milk_in",
+    "hunger": "hunger * (1.0 - min(1.0, max(0.0, relief_feed)))"
+   }
+  },
+  "hunger_back": {
+   "description": "Milk leaves the stomach and hunger comes back.",
+   "reference": [
+    "lee_2021",
+    "hse_cluster",
+    "kent_2013"
+   ],
+   "priority": 49,
+   "step_unit": "hour",
+   "dynamics": {
+    "hunger": "hunger + step * hunger_k * (1.0 - hunger_age * (age_weeks - 1.0)) * max(0.0, 1.0 - in_milk) * (1.0 + hunger_eve * is_evening) * (1.0 - is_night * (hunger_night + hunger_rhythm * day_sense))",
+    "in_milk": "in_milk * exp(-step / milk_tau_h)"
+   }
+  },
+  "fed_memory": {
+   "description": "The milk of the last day against the need.",
+   "priority": 48,
+   "step_unit": "hour",
+   "dynamics": {
+    "fed_share": "fed_share * exp(-step / fed_tau_h) + milk_in * 24.0 / (need_feeds * fed_tau_h)"
+   }
+  },
+  "nappy_changed": {
+   "description": "A change takes the urine and the stool away.",
+   "priority": 45,
+   "dynamics": {
+    "nappy_wet": "nappy_wet * (1.0 - min(1.0, max(0.0, relief_change)))",
+    "nappy_soil": "nappy_soil * (1.0 - min(1.0, max(0.0, relief_change)))"
+   }
+  },
+  "nappy_fills": {
+   "description": "Urine gathers all the time, and a stool follows a feed.",
+   "reference": [
+    "aap_milk",
+    "nhs_nappy"
+   ],
+   "priority": 44,
+   "step_unit": "hour",
+   "dynamics": {
+    "nappy_wet": "nappy_wet + step * wet_k * (1.0 - wet_dry * (1.0 - min(1.0, fed_share)))",
+    "in_bowel": "in_bowel + milk_in * stool_size * (1.0 - (stool_less if age_weeks >= stool_less_w else 0.0))",
+    "bowel_reflex": "max(bowel_reflex * exp(-step / reflex_tau_h), min(1.0, milk_in))",
+    "nappy_soil": "nappy_soil + in_bowel * (1.0 - exp(-step * reflex_k * bowel_reflex))"
+   }
+  },
+  "bowel_empties": {
+   "description": "What went into the nappy has left the bowel.",
+   "priority": 43,
+   "step_unit": "hour",
+   "dynamics": {
+    "in_bowel": "in_bowel * exp(-step * reflex_k * bowel_reflex)",
+    "nappy_dirt": "min(1.0, nappy_wet + nappy_soil)"
+   }
+  },
+  "sleep_goes_on": {
+   "description": "Sleep takes the tiredness away and deepens, and grows lighter toward its end.",
+   "reference": [
+    "galland_2012",
+    "ohmura_2022"
+   ],
+   "priority": 40,
+   "condition": "asleep == 1",
+   "step_unit": "hour",
+   "dynamics": {
+    "in_tired": "in_tired * exp(-step / (sleep_tau_h * (1.0 + is_night * (sleep_night + sleep_rhythm * day_sense))))",
+    "sleep_depth": "sleep_depth + (min(1.0, 0.5 + 2.0 * in_tired) - sleep_depth) * (1.0 - exp(-step / deep_tau_h))"
+   }
+  },
+  "what_wakes": {
+   "description": "What ends the sleep in this step.",
+   "reference": [
+    "ohmura_2022",
+    "loy_1998"
+   ],
+   "priority": 39,
+   "dynamics": {
+    "laid_early": "1.0 if (asleep == 1 and held_before > 0.5 and held < 0.5 and sleep_depth < lay_depth) else 0.0",
+    "wakes_now": "1.0 if (asleep == 1 and (laid_early == 1 or hunger >= wake_hunger + wake_tired * in_tired or nappy_dirt >= wake_dirt or in_tired <= wake_rested or (relief_feed + relief_change > 0.05 and sleep_depth < stir_depth))) else 0.0"
+   }
+  },
+  "stirred": {
+   "description": "A feed or a change in deep sleep makes it lighter.",
+   "priority": 38.5,
+   "condition": "asleep == 1 and wakes_now == 0 and relief_feed + relief_change > 0.05",
+   "dynamics": {
+    "sleep_depth": "max(0.0, sleep_depth - stir_lift)"
+   }
+  },
+  "tires": {
+   "description": "Time awake tires.",
+   "reference": "sf_windows",
+   "priority": 38,
+   "condition": "asleep == 0",
+   "step_unit": "hour",
+   "dynamics": {
+    "in_tired": "in_tired + step * tired_k * (1.0 - tired_age * (age_weeks - 1.0))"
+   }
+  },
+  "overtired": {
+   "description": "Past its window the infant is overtired.",
+   "priority": 37.5,
+   "dynamics": {
+    "in_over": "max(0.0, in_tired - over_from) / (1.0 - over_from)"
+   }
+  },
+  "settling": {
+   "description": "Soothing brings sleep nearer, and what bothers the infant slows it.",
+   "reference": "ohmura_2022",
+   "priority": 37,
+   "condition": "asleep == 0",
+   "step_unit": "hour",
+   "dynamics": {
+    "settle_ease": "min(1.0, in_tired / ready_at) * (1.0 - slow_hunger * min(1.0, max(0.0, hunger - 0.4) / 0.4)) * (1.0 - slow_dirt * min(1.0, max(0.0, nappy_dirt - 0.5) / 0.5)) * (1.0 - slow_over * in_over) * (1.0 - slow_upset * in_upset) * (1.0 - fuss * is_evening)",
+    "settle_progress": "settle_progress * exp(-step * (1.0 - min(1.0, soothing)) / settle_fade_h) + step * min(1.0, soothing) * settle_ease * (settle_cot + (1.0 - settle_cot) * held) / settle_h"
+   }
+  },
+  "exhausted": {
+   "description": "An infant nobody soothes falls asleep in the end from exhaustion.",
+   "priority": 36.5,
+   "condition": "asleep == 0 and in_tired >= 1.0 and soothing <= 0.0",
+   "step_unit": "hour",
+   "dynamics": {
+    "settle_progress": "settle_progress * exp(step / settle_fade_h) + step / exhaust_h"
+   }
+  },
+  "wakes": {
+   "description": "The infant is awake. Laid down too early, it keeps a part of the settling.",
+   "priority": 36,
+   "condition": "wakes_now == 1",
+   "dynamics": {
+    "asleep": "0.0",
+    "sleep_depth": "0.0",
+    "settle_progress": "lay_keep * laid_early"
+   }
+  },
+  "falls_asleep": {
+   "description": "Settled, the infant sleeps, lightly at first.",
+   "priority": 35,
+   "condition": "asleep == 0 and settle_progress >= 0.999",
+   "dynamics": {
+    "asleep": "1.0",
+    "sleep_depth": "0.0",
+    "settle_progress": "1.0"
+   }
+  },
+  "cries": {
+   "description": "Hunger, a dirty nappy and tiredness make an infant awake cry, and arms calm it.",
+   "reference": [
+    "alvarez_2004",
+    "ohmura_2022"
+   ],
+   "priority": 34,
+   "step_unit": "hour",
+   "dynamics": {
+    "crying": "(1.0 - asleep) * min(1.0, max(max(0.0, hunger - cry_hunger) / (1.0 - cry_hunger), max(0.0, nappy_dirt - cry_dirt) / (1.0 - cry_dirt), cry_over * in_over) + cry_eve * fuss * is_evening * min(1.0, in_tired / ready_at)) * (1.0 - cry_calm * min(1.0, max(held, soothing)))",
+    "in_upset": "in_upset * exp(-step / upset_tau_h) + step * crying / upset_h"
+   }
+  },
+  "arms_kept": {
+   "description": "The arms of this step are remembered for the next.",
+   "priority": 33,
+   "dynamics": {
+    "held_before": "1.0 if held > 0.5 else 0.0"
+   }
+  },
+  "neglect": {
+   "description": "The risk approaches what is left undone.",
+   "reference": "hse_dry",
+   "priority": 20,
+   "step_unit": "hour",
+   "dynamics": {
+    "risk": "risk + (risk_base + risk_gain * (0.6 * max(0.0, risk_fed_from - fed_share) / risk_fed_from + 0.2 * max(0.0, nappy_dirt - 0.7) / 0.3 + 0.2 * in_upset) - risk) * (1.0 - exp(-step / risk_tau_h))"
+   }
+  },
+  "needs_now": {
+   "description": "What the game reads at the end of the step.",
+   "priority": -9000,
+   "dynamics": {
+    "need_feed": "hunger * (1.0 - (1.0 - quiet_asleep) * asleep)",
+    "need_change": "nappy_dirt * (1.0 - (1.0 - quiet_asleep) * asleep)",
+    "need_settle": "in_tired * (1.0 - asleep)"
+   }
+  }
+ },
+ "simulation": {
+  "start_date": "2026-01-01",
+  "end_date": "2026-01-08",
+  "step_size": {
+   "value": 5,
+   "unit": "minute"
+  },
+  "output_variables": [
+   "need_feed",
+   "need_change",
+   "need_settle",
+   "asleep",
+   "sleep_depth",
+   "settle_progress",
+   "crying",
+   "risk",
+   "in_milk",
+   "hunger",
+   "nappy_wet",
+   "nappy_soil",
+   "in_tired",
+   "settle_ease",
+   "fed_share",
+   "day_sense"
+  ],
+  "plans": [
+   {
+    "id": "default",
+    "regimens": [
+     {
+      "variable": "hour",
+      "value": 12,
+      "delivery": "level",
+      "label": "Noon unless the simulation supplies the clock"
+     },
+     {
+      "variable": "soothing",
+      "value": 0,
+      "delivery": "level",
+      "label": "Nobody soothes unless the game says so"
+     },
+     {
+      "variable": "held",
+      "value": 0,
+      "delivery": "level",
+      "label": "In the cot unless the game says otherwise"
+     }
+    ]
+   }
+  ]
+ },
+ "references": [
+  {
+   "id": "nhs_milk",
+   "citation": "NHS. Is my baby getting enough milk? https://www.nhs.uk/conditions/baby/breastfeeding-and-bottle-feeding/breastfeeding-problems/enough-milk/. Read 2026-12-29.",
+   "description": "At least 6 heavy, wet nappies every 24 hours from day 5 and at least 2 soft, yellow poos a day for the first few weeks."
+  },
+  {
+   "id": "hse_dry",
+   "citation": "HSE Ireland. Dehydration in babies and children. https://www.hse.ie/conditions/dehydration/babies-children/. Read 2026-12-29.",
+   "description": "Fewer than 3 wet nappies a day, or a child who is drowsy and hard to wake, needs urgent care."
+  }
+ ]
+}

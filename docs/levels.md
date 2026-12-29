@@ -49,14 +49,14 @@ The story levels are what the title screen opens. The everyday household, Free M
 ## The list of tasks
 
 - `level_queue.js` writes the day of the chapter under the clock, seven marks for the week, and the tasks from the first to the last with the time each one starts. They are done from the top, one after another.
-- `V.order` puts an answer to a call before the lead's own tasks, after what was promised and after earlier answers. When the list is full, the last of the lead's own tasks goes back; only a list full of calls and promises refuses.
+- `V.order` puts an answer to a call before the lead's own tasks, after what was promised and after earlier answers. If the lead is at a task of their own, that task is put down, keeps its progress as a part of the job (`begun`) and goes on after the answer. Leaving for school or putting a task down keeps the progress too. With `wait`, the button "Go once this is done" in the panel, the task in hand is finished first. The list shows the two kinds apart: "Called in, goes first" and "Your plan, continues after", and a task put down shows how far it got. When the list is full, the last of the lead's own tasks goes back; only a list full of calls and promises refuses.
 - The switch Auto (`ui.story_auto`, off at first) lets the lead act alone when nothing is in hand or lined up. `V.auto` answers the open call with the least time left; with no call it rests when tired, then sees to work that is owed, to whoever is lonely or hungry and to itself. It never changes what the player lined up, and waits while a panel is open. A decision is left to the player for `live.auto.pick` of its time. At night it only answers calls.
 - Dragging a row, or ↑ and ↓ with the keyboard, changes the order through `V.move`. × or Delete puts a task down. A row with 🔒 was promised and stays first.
 - `V.forecast` walks the list and gives each task its start and end, `late` (the call will be gone by then) and `over` (the week will). The next date in the calendar is written below the list. Surprises are never shown.
 
 ## When nothing is on
 
-With empty hands and nobody calling for `live.idle.after` seconds in the daytime, the lead makes a start on the default task, chosen in the panel of the lead or on the page between two weeks, and kept per level in `defs`. Until the player picks one it goes by the age of the lead, from `live.idle.first`: play or homework for a child, work for an adult, rest for the old. A start fills at most `live.idle.keep` of the task, a quarter. It counts for nothing: no share, no debt paid, no energy. When the player lines the task up, the part already made is taken off its time. A call stops it at once and what was made is kept until the week ends. A person who is out during the day cannot be started on, nor can care with a due time.
+With empty hands and nobody calling for `live.idle.after` seconds in the daytime, the lead finds something to do, at `live.idle.pace` of the usual speed. Work done to the end counts like any other task, and rest brings strength back. Company lifts the mind of the other person a little; it is not a visit and answers no call. The player picks one act for it, kept per level in `defs`, or leaves it on "Mix it up": then it changes every `block` hours between the acts for the age of the lead in `live.idle.first` and the people at home, and work owed from `live.idle.due` of its limit on comes first. A call stops it, and what was done so far is kept. Somebody who is out cannot be chosen by it, nor can care with a due time.
 
 ## Limits on the page
 
@@ -69,16 +69,19 @@ A level with `care` calls things out as often as they really come round. "The Fi
 - Each `care` entry has `per_day` (a range, spread over 24 hours with some jitter) or `at` (fixed hours), `minutes` for how long one takes at the level's clock, and `wait`, the hours before it is late. `night: true` calls at night too.
 - `late` says what being late costs: `add` to a limit, `miss` closeness, `me` the lead's own strength. `keep: true` keeps calling until somebody comes; otherwise the moment is lost.
 - A family member may do it instead: `share` rises with closeness, `cover` on a help or a choice hands over the listed things for some hours, and `nights[].cover` is the part of night calls the other parent takes. The night question comes on Monday evening and holds for the week. `pull` does another thing on the way when it is nearly due at night.
-- At night the clock runs fast only while nobody calls and the lead is not busy. Hours spent up cost `live.care.awake` of strength each. Resting is not offered at night.
+- At night the clock runs fast only while nobody calls and the lead is not busy. The lead lies in bed from the last waking hour to the morning. Only `care` with `night: true` and illness wake somebody; other calls wait until morning. After a night call the lead goes back to bed and needs `settle` hours of `day.yaml` to fall asleep. Hours spent up cost `live.care.awake` of strength each. Nothing of the lead's own can be lined up at night.
 - A care card can only be tapped while that thing is due. `queue` sets how many tasks can be lined up.
 - The dialog of a chapter lists the rate and the minutes; `guess: true` marks rates without a source. The end of a week shows how often each thing was done and how many times by the lead.
+- With `infant: { person, by, meter }` feeding, changing and settling come from the model `care_infant` instead of `per_day`: the pack is `lm/packs/care_infant@1`, `person` a file of the model library, `by` the other grown-up and `meter` the limit that shows the risk of the model. `src/core/level_infant.js` steps it every `step_minutes`, and every number of the game side is in `config/templates/infant.yaml`.
+- One time awake is a round. Whoever starts it feeds, changes and settles, and settling lasts until the sleep is deep enough, so its length differs each time. The other grown-up takes the share of rounds in `share.base`, counted by feeds, and also steps in when the lead does not come, in any case after `step_in.cried` hours of crying. Rounds beyond the share cost closeness and what the chapter names under `infant.over`. A baby settled well sleeps for two to three hours.
+- The state of the model is part of the running week. Without the pack the counts under `care` are used.
 
 ## The home and its two pictures
 
 The 3D and the 2D picture show the same home with the same people in the same places. A level with a `look.d3` section, which all of them have, is drawn in 3D unless the setting `ui.story_view` is `2d`, the page was opened as a local file, or the module fails to load; then the 2D picture is used. Both share the rules, the calls, the names and the task cards.
 
 - `config/templates/house.yaml` is the floor plan, in metres: rooms, doors, windows, furniture, places to stand and sit (`spots`) and what an act looks like (`acts`). There are two bedrooms or three, each with or without a guest room. `sets` in the file holds furniture for rooms where more people sleep; a level picks it with `look.d3.room.sets`, for example `{ elder: [elder_two] }` for two beds in the room of the grandparents.
-- `look.d3.room.size` is `two` or `three`; without it, up to three people in `look.cast` get two bedrooms and more get three. `look.d3.room.guest: true|false` decides about the guest room; without it, a level with a `look.d3.guest` has one. A baby in `look.cast` turns the small room into a nursery.
+- `look.d3.room.size` is `two` or `three`; without it, up to three people in `look.cast` get two bedrooms and more get three. `look.d3.room.guest: true|false` decides about the guest room; without it, a level with a `look.d3.guest` has one. A baby in `look.cast` makes the bedroom of the parents wider and puts the cot, the changing table and the feeding chair there (`with_baby` in `house.yaml`).
 - Rooms: `living`, `study` (with the desk), `kitchen`, `bedroom`, `kids`, `elder`, `guest`, `toilet`, `hall`, `balcony`. In a home with two bedrooms, `kids` is the second one. `room.study: false` leaves the study out, and the desk stands in the living room.
 - `src/world/house.js` turns the file into walls, doors, furniture, spots and paths. `src/world/house_life.js` walks the people and opens the doors: a door opens when somebody is near and means to pass, and closes behind them. It knows no rule. A job shorter than the walk is still shown for a moment, so the picture may trail the rules by a second or two.
 - `src/world3d/room.js` draws the 3D picture and its cameras, `home.js` the home, `figure.js` the people and how they move, `skin.js` their bodies and clothes, each one surface cut from a distance field and bent by the bones, `kit.js` the shapes and painted textures. The walk is driven by the metres walked, so feet do not slide. Nothing is downloaded except `vendor/three.module.min.js` (MIT). `CY.iso.house` in `src/world/iso.js` draws the 2D picture.
@@ -156,6 +159,9 @@ Levels read nothing from the household and write nothing to it: no money, visito
 | `frontend/locales/level_ui.js` | interface text in nine languages |
 | `frontend/src/core/level.js` | rules and saving |
 | `frontend/src/ui/level_room.js` | the room while the week runs |
+| `frontend/src/core/level_day.js` | sleep, meals and places of everybody, the log of the week |
+| `frontend/src/core/level_infant.js` | the baby of a chapter on the model `care_infant` |
+| `frontend/src/ui/level_week.js` | the calendar of the week |
 | `frontend/src/ui/level_queue.js` | the day, the list of tasks and the choice for when nothing is on |
 | `frontend/src/ui/level_album.js`, `frontend/config/templates/album.yaml` | the photos |
 | `frontend/src/ui/face.js` | the portraits |
@@ -179,7 +185,7 @@ After editing YAML run `node tools/build_config.js`.
 
 ## Strength
 
-- `r.pep`, 0 to 1, is the lead's strength within a week; the 1 to 5 state is how the weeks add up. Rates are per hour of the level's clock in `live.pep`: a job, a care or a night up uses `work`, being with somebody `visit`; the acts in `me.gain` bring back `rest`, sleep `sleep`, and an hour with nothing on `sit`.
+- `r.pep`, 0 to 1, is the lead's strength within a week; the 1 to 5 state is how the weeks add up. Rates are per hour of the level's clock in `live.pep`: a job, a care or a night up uses `work`, a baby in the arms `baby`, being with somebody `visit`; the acts in `me.gain` bring back `rest`, sleep `sleep`, and an hour with nothing on `sit`.
 - The most it can reach is `top.base` plus `top.step` for each point of the state at the start of the week, times `top` of the age. A week starts there.
 - Below `slow.from` everything except resting takes longer, up to `slow.most` more at 0. Below `warn` the page says so and the cards for resting light up.
 - At 0 the lead drops off for `worn.out` seconds, gets back `worn.back` an hour, and puts down what is in hand and lined up. Something promised is finished first.
@@ -200,6 +206,17 @@ A stop opens one dialog: the text of the chapter and of its week, who is there (
 - **Body** follows food, the lead's strength, the state of the home, illness and the limits that hang on the person. **Mind** follows company, food, body and the same limits; for the lead it follows the 1 to 5 state.
 - **Effects**: a visit lifts the mind at once and fills company. `bring_<person>` takes one meal to somebody. A hungry lead is slower by `hungry.slow`. A body below `weak` at the end of a week costs one step of closeness or of the lead's state. A body at `out` ends the week with `fail: 'well'`; `over.who` is the person.
 - **Curves**: `r.well.tr` keeps a point every `sample` hours and is saved with the week. `V.close` joins the weeks in `out.curve`; the last page draws one small chart for each person, with a table.
+
+## The day of everybody
+
+`src/core/level_day.js` decides where everybody is and what they do at every hour, with the numbers in `config/templates/day.yaml`. The 3D and the 2D picture, the strength of the lead, the calendar and the numbers at the end all read `D.now`.
+
+- **Sleep**: `bed` gives the hours by age, `nap` the nap of the young and the old. The lead goes to bed at the last waking hour of the chapter.
+- **Meals**: everybody at home sits down at the table for `meal.minutes`. The lead eats as soon as nothing is in hand; after `meal.wait` hours the food is cold. A hot meal, a cold one and one away from home give different strength.
+- **Rest of the day**: washing after getting up and before bed one after another, leaving by the front door for work or school, a place at home for `block` hours, taking turns to mind a child younger than `mind.under`, and what they do for others in the family. People who live elsewhere come only in the hours of `visit`; a chapter may give the days and the weekday hour in `look.d3.visit`. When they leave, or somebody goes to work, what they wanted to say goes with them. A task with somebody who is out or asleep waits until they are there, and errands wait for the hours of `errand`.
+- **Rest**: `live.pep.rest` brings strength back only to `rest_top` of the most there can be. Meals and sleep go further.
+- **Calendar**: `r.day.log` keeps every change for everybody, the visitors and the baby too. `src/ui/level_week.js` draws it: a bar for each day, the whole family on one day, and the list of a day with times. The button under the list of tasks opens it during the week, and it is on the page at the end.
+- **Numbers at the end**: `r.day.slept` has the hours and the times up of each night, a night without sleep included; `r.day.ate` counts the meals of each person: at the table, away, and cold or standing. A night of bad sleep ends before dawn in the calendar too.
 
 ## Calls and people
 
