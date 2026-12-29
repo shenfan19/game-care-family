@@ -683,7 +683,7 @@ body.lvopen { overflow:hidden; }
 @media (max-width:480px) { .room.iso.lvroom.d3 { height:min(94vw, 46vh); } .lvframe.d3 { padding-bottom:8px; } .lvframe.d3 .lvdock { position:relative; bottom:auto; margin-top:4px; padding:0 8px; } .lvframe.d3 .lvcardbox, .lvcardbox { position:sticky; bottom:10px; } .lvviews { top:auto; bottom:8px; } .lvviews span { display:none; } .lvviews button { min-width:38px; } }
 
 /* 启动界面 */
-#title { position:fixed; inset:0; z-index:45; overflow:auto; display:flex; align-items:center; color:#fff4dc; background:#16213c url(../assets/home.svg) 60% center / cover no-repeat; }
+#title { position:fixed; inset:0; z-index:45; overflow:auto; display:flex; align-items:center; color:#fff4dc; background:#16213c url(../assets/home.webp) 94% center / cover no-repeat; }
 body.tiopen { overflow:hidden; }
 .tiart { width:clamp(300px,36vw,560px); margin:auto auto auto 5vw; padding:24px 0; text-align:center; text-shadow:0 1px 10px #0b1226cc; }
 .tiart h1 { margin:0; font:600 clamp(44px,5.4vw,88px)/1.1 Georgia,"Songti SC","SimSun",serif; white-space:nowrap; } .tiart h1 em { font-size:.62em; font-weight:400; color:#ffc37c; }
@@ -698,7 +698,7 @@ body.tiopen { overflow:hidden; }
 #tilang { position:absolute; top:14px; right:16px; color:#fff4dc; background:#1a2340c7; border-color:#ffe2ad55; }
 .tiver { position:absolute; left:18px; bottom:12px; font:12px Georgia,serif; letter-spacing:.1em; color:#fff4dcb8; }
 @media (max-aspect-ratio:1/1) {
-  #title { background-size:auto 62%; background-position:84% 0; background-color:#292537; align-items:flex-end; }
+  #title { background-image:linear-gradient(#16213ce6,transparent 34%),url(../assets/home.webp); background-size:100% 100%,auto 62%; background-position:100% 0; background-color:#292537; align-items:flex-end; }
   #title::before { content:''; position:absolute; inset:48% 0 38%; background:linear-gradient(#29253700,#292537); pointer-events:none; }
   .tiart { position:relative; width:min(88vw,420px); margin:0 auto; min-height:100%; display:flex; flex-direction:column; padding:58px 0 36px; }
   .tiart h1 { font-size:clamp(38px,12vw,60px); } .tiart p { margin:10px 0 auto; } .tiart nav { margin:36vh auto 0; grid-template-columns:repeat(3,1fr); width:min(100%,340px); } .tiart nav button { padding:9px 4px; } .tiart nav button:nth-child(-n+2) { grid-column:1/-1; }
@@ -804,3 +804,15 @@ svg.face { display:block; width:100%; height:100%; } .lvacts .rcard.who { width:
   .lvhead .lvmeters { flex:1 0 100%; order:3; } .lvhead { justify-content:space-between; } .lvside { display:flex; align-items:flex-start; gap:8px; height:auto; width:auto; margin:0 8px 6px; } .lvclock { flex:none; top:0; width:132px; height:132px; margin:0; box-shadow:0 1px 6px #0003; } .ckmid b { font-size:12px; } .ckmid span { font-size:10px; } .ckmid em { display:none; } .lvnext { flex:1; min-width:0; margin:0; padding:4px 6px; box-shadow:none; } .lvwhen { font-size:12px; } .lvwhen b { font-size:15px; } .lvwhen .dots { margin:3px 0 5px; } .qlist { max-height:74px; overflow-y:auto; } .qlist .qrow { touch-action:none; } .qrow { min-height:32px; } #levels .qdate { display:none; } .lvpause kbd { display:none; } .lvacts { flex-wrap:nowrap; overflow-x:auto; padding:6px 4px 4px 0; scrollbar-width:none; } .lvacts .rcard, .lvacts .rcard.who { flex:0 0 62px; width:62px; max-width:none; } .shots { grid-template-columns:1fr 1fr; }
 }
 @media (max-width:480px) and (max-height:820px) { .lvclock { width:108px; height:108px; } .ckmid b { font-size:11px; } .ckmid span { display:none; } .qlist { max-height:38px; } .lvlive .lvframe.d3 .lvroom.d3, .lvlive .room.iso.lvroom:not(.d3) { min-height:180px; } .lvframe .lvhead { row-gap:2px; } }
+
+/* 独有时刻：照片从暗到亮，字压在下面 */
+.lvmoment { position:relative; max-width:900px; margin:0 auto; border-radius:16px; overflow:hidden; background:#16213c; display:flex; flex-direction:column; min-height:min(80vh, 720px); }
+.mpic { position:absolute; inset:0; } .mpic img, .mpic svg { width:100%; height:100%; object-fit:cover; display:block; }
+.mdark { position:absolute; inset:0; background:#0c1226; transition:opacity 2.2s ease; } .mpic.pulse img, .mpic.pulse svg { animation:mbeat var(--beat) ease-in-out infinite; }
+@keyframes mbeat { 0%, 100% { transform:scale(1); } 30% { transform:scale(1.025); } }
+.msay { position:relative; margin-top:auto; padding:90px 24px 26px; text-align:center; color:#fff4dc; background:linear-gradient(#0c122600, #0c1226d9 55%); }
+.msay p { margin:0 auto; max-width:30em; min-height:3.2em; display:grid; place-items:center; font-size:clamp(18px, 2.4vw, 24px); line-height:1.6; text-wrap:balance; } .msay p.in { animation:msay .7s ease; } .mdo { min-height:56px; margin-top:10px; }
+@keyframes msay { from { opacity:0; transform:translateY(6px); } }
+.mskip { position:absolute; top:12px; right:12px; color:#fff4dc; background:#1a2340a6; border-color:#ffe2ad55; }
+@media (max-width:600px) { .lvmoment { min-height:0; margin-top:6vh; } .mpic { position:relative; aspect-ratio:3/2; flex:none; } .msay { margin:0; padding:26px 20px 22px; background:none; } }
+@media (prefers-reduced-motion:reduce) { .mpic.pulse img, .mpic.pulse svg, .msay p.in { animation:none; } .mdark { transition:none; } }

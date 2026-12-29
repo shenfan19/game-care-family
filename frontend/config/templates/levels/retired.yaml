@@ -57,7 +57,7 @@ meters:
     name: 没顾自己身体
     ask: [血压还没量。, 膝盖在提醒你，今天要下雨。, 该去走一圈了。, 体检的单子，还压在杯子下面。]
     unit: 次
-    limit: 3
+    limit: 2
     type: count
     from: self
     end: { title: 换他们来, text: 你头晕，在菜市场坐到了地上。老大抱着孩子赶来，三个人挤在一张病床边上，小家伙给你吹了吹。 }
@@ -65,14 +65,14 @@ meters:
     name: 没做的饭
     ask: [米还没有下锅。, 老伴拿着碗，在厨房门口站着。, 老大说，晚上带孩子来吃饭。]
     unit: 顿
-    limit: 4
+    limit: 2
     type: debt
     from: cook
     end: { title: 冷锅, text: 老伴吃了三天剩饭，胃疼得直不起腰。老大说，往后请个人来做饭吧。 }
   down:
-    name: 你连着累垮
+    name: 你累垮了
     unit: 周
-    limit: 2
+    limit: 1
     type: streak
     of: me
     at: 1
@@ -83,13 +83,13 @@ net:
   - { from: pa, to: kid, say: '老伴趴在地上，给小家伙当大马，起来花了五分钟。' }
   - { from: girl, min: 4, me: 1, say: 老大给你买了一双软底鞋，尺码正好。 }
 guest:
-  week: 1
+  week: 0
   card: basho
   come: 有人推开大门走进来，背着斗笠，说走累了，想看看院子里的花。
   bye: 「慢慢走，路边都有东西看。」
 weeks:
   - title: 退休以后
-    text: 早上七点，你醒了，想起来不用上班。
+    text: 早上七点，你醒了，想起来不用上班。电话响了，是老大，问你这几天有没有空。
     need: { body: 2, meal: 2 }
     events:
       - slot: 3
@@ -97,24 +97,26 @@ weeks:
         opts:
           - { act: kid, bond: { kid: 1, girl: 1 } }
           - { act: pa, bond: { pa: 1 }, miss: { girl: 1 } }
-  - title: 发烧
-    text: 小家伙发烧了。老大两个晚上没睡。
-    need: { body: 2, meal: 2 }
-    events:
       - name: 怎么退烧
-        note: '{baby:他|她}的办法，跟你当年的不一样。'
+        when: [0.6, 0.72]
+        note: '小家伙发烧了，老大两个晚上没睡。{baby:他|她}退烧的办法，跟你当年的不一样。'
         opts:
           - { label: '照{baby:他|她}的来，你去洗毛巾', bond: { girl: 1 } }
           - { label: 说「听我的」, miss: { girl: 1 } }
       - slot: 6
-        note: 周六下午：老大想睡一觉。你自己也走不动了。
+        note: '周六下午：老大在补觉。小家伙退了烧，要你陪{gkid:他|她}折一盏莲花灯，中秋夜里放到河上去。你自己也走不动了。'
         opts:
-          - { act: kid, bond: { kid: 1, girl: 1 }, me: -1 }
-          - { act: rest, miss: { kid: 1 } }
+          - { label: '陪{gkid:他|她}折灯', act: kid, bond: { kid: 1, girl: 1 }, me: -1 }
+          - { label: 你先歇一会儿, act: rest, miss: { kid: 1 } }
 done: { title: 两张票, text: 海边风大，老伴给你系紧了围巾。手机响了一下，是小家伙的照片，门牙上沾着米饭。 }
+moment:
+  - { text: 小家伙睡着了，抓着你的一根手指。, dark: 0.94 }
+  - { text: 水开了，在厨房里响。, label: 把手抽出来, yes: '{gkid:他|她}抓得更紧了。', late: 你没有动。老伴去把火关了。 }
+  - { text: 电话也响了两声，停了。, label: 再试一次, yes: '算了。这只手，先借给{gkid:他|她}。', late: 你一动也没动。手有点麻，挺好的。 }
+  - { text: 窗外的天，慢慢暗下来。, dark: 0.97, stay: 5 }
 badges:
   - { id: a, name: 血压正常, text: 你没有忘了自己, if: { meter_zero: body } }
-  - { id: b, name: '照{baby:他|她}的来', text: '你把主意让给了{baby:他|她}', if: { choice: [1, 0, 0] } }
+  - { id: b, name: '照{baby:他|她}的来', text: '你把主意让给了{baby:他|她}', if: { choice: [0, 1, 0] } }
   - { id: c, name: 抓着手指, text: 小家伙在你手边睡着了, if: { person_min: { kid: 4 } } }
 look:
   d3:

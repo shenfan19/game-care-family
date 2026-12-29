@@ -65,7 +65,7 @@ meters:
     name: 没跑的手续
     ask: [医院打来电话，要补一张表。, 药只剩明天的了。, 报销的单子要补一个章。]
     unit: 趟
-    limit: 3
+    limit: 2
     type: count
     from: run
     end: { title: 药断了一天, text: '药断了一天，{op:他|她}疼得一夜没睡。舅舅开车过来，把后面的事都接了过去。' }
@@ -73,17 +73,17 @@ meters:
     name: 没交的活
     ask: [「不急，不过今天要。」, 同事替你开了个会，记了三页。, 请假条又被问了一遍。]
     unit: 份
-    limit: 6
+    limit: 4
     type: debt
     from: work
     end: { title: 停薪留职, text: 你递了一张长假条。领导说，家里要紧。工资也停在了那天。 }
   down:
-    name: 你连着累垮
+    name: 你累垮了
     unit: 周
-    limit: 2
+    limit: 1
     type: streak
     of: me
-    at: 2
+    at: 1
     end: { title: 两张床, text: '你在挂号窗口前倒了下去。这回，{op:爸爸|妈妈}坐在你的床边。' }
 night_name: 夜里谁陪着
 nights:
@@ -96,13 +96,13 @@ net:
   - { from: kin, to: sick, say: '{op:妈妈给爸爸剪指甲，一个一个剪。|爸爸给妈妈梳头，梳得歪歪的。}' }
   - { from: sick, me: 1, min: 4, say: '{op:爸爸|妈妈}把被子往你身上拉了拉，以为你没醒。' }
 guest:
-  week: 1
+  week: 0
   card: tagore
   come: 有人推开大门走进来，脚步很轻，问病人睡着了没有。
   bye: 「灯留着，天会自己亮。」
 weeks:
-  - title: 出院
-    text: 护士交代了一长串，你都记在手机里。
+  - title: 等结果
+    text: 护士交代了一长串，你都记在手机里。还有一张化验单，要等到周末。谁也不提这件事。
     need: { walk: 4, form: 3, job: 4 }
     events:
       - slot: 3
@@ -110,11 +110,8 @@ weeks:
         opts:
           - { act: sick, bond: { sick: 1 }, add: { job: 1 } }
           - { act: work, miss: { sick: 1 } }
-  - title: 等结果
-    text: 化验单还要等。谁也不提这件事。
-    need: { walk: 4, form: 3, job: 4 }
-    events:
       - name: '{op:他|她}问你'
+        when: [0.6, 0.72]
         note: 「结果是不是不好？你跟我说实话。」
         opts:
           - { label: '说一出来，就先告诉{op:他|她}', bond: { sick: 1 } }
@@ -125,9 +122,15 @@ weeks:
           - { act: ta, bond: { ta: 1 } }
           - { act: sick, miss: { ta: 1 } }
 done: { title: 没有星号, text: '化验单上，一个星号也没有。{op:爸爸|妈妈}把它折好，放进上衣口袋。' }
+moment:
+  - { text: '{op:爸爸|妈妈}说，想去窗边看看。从床到窗，七步。', dark: 0.75 }
+  - { text: '{op:他|她}抓住了你的手臂。', dark: 0.65, ready: 2.5, label: 迈一步, early: '{op:他|她}还没站稳。', yes: 第一步。, late: '{op:他|她}自己先迈了出去。' }
+  - { text: '{op:他|她}停下来，喘口气。', dark: 0.5, ready: 4, label: 再走几步, early: '再等等{op:他|她}。', yes: '第四步。你跟着{op:他|她}的快慢走。', late: '{op:他|她}歇好了，拉着你往前走。' }
+  - { text: 窗就在前面了。, dark: 0.35, ready: 2.5, label: 扶到窗边, early: 不急。, yes: 第七步。, late: '最后几步，是{op:他|她}自己走的。' }
+  - { text: '「你看，」{op:他|她}说，「走到了。」', dark: 0.1 }
 badges:
   - { id: a, name: 一趟不少, text: '你陪{op:他|她}走完了每一趟', if: { meter_zero: walk } }
-  - { id: b, name: 实话, text: '你没有瞒{op:他|她}', if: { choice: [1, 0, 0] } }
+  - { id: b, name: 实话, text: '你没有瞒{op:他|她}', if: { choice: [0, 1, 0] } }
   - { id: c, name: 一家人, text: '{mate:他|她|}和你们站在了一起', if: { person_min: { ta: 4 } } }
   - { id: d, name: 换你睡, text: 你请人搭了把手, if: { helped: true } }
 look:
@@ -170,7 +173,7 @@ variants:
           up: 1
           far: 奶奶坐在床边，怕碍着你们，一上午没出屋。
           ask: [「我去做饭。」奶奶找不到盐在哪儿。, '奶奶问，{op:你爸|你妈}今天好点没有。她问了第四遍。', 「奶奶不渴，你忙。」她的杯子是空的。]
-          say: [她说，奶奶净给你添乱。, 她给你剥了一个橘子，最大的那瓣。, '她握着{op:你爸|你妈}的手，坐了一下午。']
+          say: [她说，奶奶尽给你添乱。, 她给你剥了一个橘子，最大的那瓣。, '她握着{op:你爸|你妈}的手，坐了一下午。']
         gpa:
           name: 爷爷
           start: 3
@@ -184,7 +187,7 @@ variants:
           name: 两位老人没人管
           ask: [奶奶的药，今天还没有分。, 爷爷要去厕所，半天没站起来。, 两位老人坐在桌边，等着开饭。]
           unit: 回
-          limit: 3
+          limit: 2
           type: count
           from: gran
           hurt: gran
@@ -194,7 +197,7 @@ variants:
         - { from: kin, to: sick, say: '{op:妈妈给爸爸剪指甲，一个一个剪。|爸爸给妈妈梳头，梳得歪歪的。}' }
         - { from: sick, me: 1, min: 4, say: '{op:爸爸|妈妈}把被子往你身上拉了拉，以为你没醒。' }
         - { from: gran, to: sick, say: '奶奶坐在床边，给{op:爸爸|妈妈}讲你小时候发烧的事。' }
-      weeks: { 0: { need: { old: 2 } }, 1: { need: { old: 2 } } }
+      weeks: { 0: { need: { old: 2 } } }
       look:
         d3:
           room: { sets: { elder: [elder_two] } }

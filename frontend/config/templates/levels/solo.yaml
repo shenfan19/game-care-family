@@ -26,7 +26,7 @@ people:
     hold: 0
     up: 1
     far: '室友戴着耳机进门，直接回了{flat:他|她|}自己屋。'
-    ask: [「楼下新开了一家面馆。」, 「谁把我的螺丝刀拿去开罐头了？」, 室友抱着一盆养不活的薄荷。, 「洗碗，石头剪刀布。」, 「这集你看过没有？坐下，从头看。」]
+    ask: [「楼下新开了一家肠粉店。」, 「谁把我的螺丝刀拿去开罐头了？」, 室友抱着一盆养不活的薄荷。, 「洗碗，石头剪刀布。」, 「这集你看过没有？坐下，从头看。」]
     say: ['{flat:他|她|}在冰箱上贴了张纸条，落款是「室友」。', '{flat:他|她|}煮面多下了一把，端给你半碗。', '{flat:他|她|}敲你的门，从来不等你应。']
   ta:
     name: '{mate:男朋友|女朋友|}'
@@ -42,8 +42,8 @@ people:
     hold: 0
     up: 1
     far: 妈妈拿起手机，看看钟，又放下了。
-    ask: [妈妈来了，拎着一袋饺子。, 「你这被子多久没晒了？」, 妈妈打开你的冰箱，没说话。, 「瘦了。」]
-    say: [她说「没事，就问问」。, 她给你寄了一箱苹果。, 她说家里都好，你忙你的。]
+    ask: [妈妈来了，拎着一盒刚包的馄饨。, 「你这被子多久没晒了？」, 妈妈打开你的冰箱，没说话。, 「瘦了。」]
+    say: [她说「没事，就问问」。, 她给你寄了一箱砂糖橘。, 她说家里都好，你忙你的。]
 me:
   start: 4
   tire: 1.5
@@ -55,7 +55,7 @@ meters:
     name: 没交的活
     ask: [「方案今天能给吗？」, 邮箱里多了一封标红的。, 会开完了，事情多了两件。, 「就一个小改动。」]
     unit: 份
-    limit: 5
+    limit: 3
     type: debt
     from: work
     end: { title: 组长打来电话, text: 组长说，活先分给别人。你说好。挂了电话，你把电脑合上，睡了十二个小时。 }
@@ -63,15 +63,15 @@ meters:
     name: 将就的饭
     ask: [肚子叫了一声。, 泡面还剩最后一包。, 青菜在袋子里黄了。, 你又打开了外卖。]
     unit: 顿
-    limit: 4
+    limit: 3
     type: count
     from: cook
     end: { title: 胃疼的晚上, text: 你蹲在地上，疼得直不起腰。你自己打车去了医院。妈妈坐最早的一班车来了，带着一锅粥。 }
   home:
     name: 攒下的家务
-    ask: [洗衣机里的衣服，是前天洗的。, 灯泡坏了一个，你摸黑洗了澡。, 水电费的单子贴在门上。]
+    ask: [衣服晾了三天，还是潮的。, 灯泡坏了一个，你摸黑洗了澡。, 水电费的单子贴在门上。]
     unit: 份
-    limit: 4
+    limit: 2
     type: debt
     from: home
     end: { title: 停水停电, text: 单子压了两个星期，水和电一起停了。你点着手机的光，把一屋子的东西收拾到天亮。 }
@@ -79,7 +79,7 @@ meters:
     name: 没接的电话
     ask: [妈妈打来电话，问你被子够不够厚。, '手机响了，是{mate:他|她|}。', 电话响到第六声。, 「没事，就想听听你说话。」]
     unit: 个
-    limit: 4
+    limit: 2
     type: count
     from: call
     end: { title: 门口站着人, text: 你好几天没接电话。周六一早有人敲门，妈妈站在门口，跑得直喘。她说，没事就好，没事就好。 }
@@ -95,29 +95,17 @@ guest:
   bye: 「有空，给家里写封信。」
 weeks:
   - title: 钥匙
-    text: 房东给你们一人一把钥匙。室友抢了朝南的那间，答应倒一年的垃圾。
-    need: { job: 3, meal: 3, home: 1, missed: 1 }
+    text: 房东给你们一人一把钥匙。室友抢了朝南的那间，答应倒一年的垃圾。药箱里只有一卷纱布，你想着，改天再买。
+    need: { job: 3, meal: 3, home: 2, missed: 2 }
     events:
-      - slot: 3
-        note: 周四下午：组长问，晚上能不能多做一会儿。
-        opts:
-          - { act: work, me: -1 }
-          - { act: self }
       - name: 妈妈问
+        when: [0.1, 0.3]
         note: 「在外面住，习惯吗？」
         opts:
           - { label: 说挺好的 }
           - { label: 说有点想家, bond: { mom: 1 }, me: 1 }
-      - slot: 5
-        note: 周六上午：室友和几个朋友要去爬山，问你去不去。你也想睡到中午。
-        opts:
-          - { act: pal, bond: { pal: 1 } }
-          - { act: rest }
-  - title: 三十八度五
-    text: 你开始嗓子疼。水壶是空的，药箱里只有一卷纱布。
-    need: { job: 3, meal: 3, home: 2, missed: 2 }
-    events:
       - name: 病了一场
+        when: [0.42, 0.55]
         note: 夜里你烧到三十八度五，想喝水，起不来。
         opts:
           - { label: 敲室友的墙, bond: { pal: 1 } }
@@ -129,10 +117,15 @@ weeks:
           - { label: 开门，一起做, act: ta, bond: { ta: 1 }, add: { home: 0.5 } }
           - { label: 说改天，先收拾, act: home, miss: { ta: 1 } }
 done: { title: 一菜一汤, text: 你做了一菜一汤，拍了张照片发回家。妈妈回了三个大拇指。 }
+moment:
+  - { text: 青菜下锅，油响了一声。, dark: 0.7 }
+  - { text: 汤也好了。你第一次做成了一菜一汤。, dark: 0.4, label: 拍一张，发回家, yes: 照片发出去了。你举着手机等。, late: 你饿得先吃了一口，才想起来拍。 }
+  - { text: 妈妈正在输入。, dark: 0.3 }
+  - { text: 停了。又在输入。, dark: 0.15 }
 badges:
-  - { id: a, name: 自己做的, text: 两周，没有一顿将就, if: { meter_zero: meal } }
-  - { id: b, name: 有点想家, text: 你跟妈妈说了实话, if: { choice: [0, 1, 1] } }
-  - { id: c, name: 开了口, text: 病的那晚，你没有一个人忍着, if: { choice: [1, 0, [0, 1]] } }
+  - { id: a, name: 自己做的, text: 一周，没有一顿将就, if: { meter_zero: meal } }
+  - { id: b, name: 有点想家, text: 你跟妈妈说了实话, if: { choice: [0, 0, 1] } }
+  - { id: c, name: 开了口, text: 病的那晚，你没有一个人忍着, if: { choice: [0, 1, [0, 1]] } }
 look:
   d3:
     room: { study: false, walls: ['#e9ebe6', '#e1e6e4', '#dbe1e4'], floor: '#e2d3bf', bed: '#5f7d94', bed2: '#c9b48a', sofa: '#8b8f86', units: '#c7cdc8', curtain: '#9fb5a8', rug: ['#6d8a7d', '#d9c48f', '#8aa2b5'], props: [books, radio] }
@@ -157,25 +150,18 @@ variants:
       intro: '你租了一间朝南的小房子，一个人住。{mate:男朋友|女朋友|}在城那头上班，天天打电话，周末才来。没有人喊你起床，也没有人催你吃饭。工作、吃饭、洗衣服、睡觉，头一回都归你自己排。'
       acts: { pal: null }
       people: { pal: null }
-      help: { label: 请楼下面馆送两天饭, who: null }
+      help: { label: 请楼下烧腊店送两天饭, who: null }
       net:
         - { from: mom, sup: { meal: 1 }, say: 妈妈走了以后，你发现冰箱满了。 }
         - { from: ta, me: 1, say: '{mate:他|她|}在电话里给你念了一段书，你听着听着睡着了。' }
       weeks:
         0:
-          text: 房东给你两把钥匙。一把挂在身上，另一把你想了想，寄给了妈妈。
+          text: 房东给你两把钥匙。一把挂在身上，另一把你想了想，寄给了妈妈。药箱里只有一卷纱布，你想着，改天再买。
           events:
-            2:
-              note: 周六上午：天很好，山就在地铁的尽头。你也想睡到中午。
-              opts:
-                - { act: self }
-                - { act: rest }
-        1:
-          events:
-            0:
+            1:
               opts:
                 - { label: 给妈妈打电话, bond: { mom: 1 } }
-                - { label: 给楼下的面馆老板发消息，要一碗热的, me: 0.5 }
+                - { label: 给楼下粥铺的老板发消息，要一碗热的, me: 0.5 }
                 - { label: 忍到天亮, me: -1 }
       look:
         d3: { beds: { bed2: null }, home: { pal: null }, with: { pal: null }, out: { pal: null }, night: { pal: null } }
@@ -192,9 +178,9 @@ variants:
         - { from: mom, sup: { meal: 1 }, say: 妈妈走了以后，你发现冰箱满了。 }
         - { from: pal, me: 1, say: 室友下了班，拉你下楼，绕着小区走了两圈。 }
       weeks:
-        1:
+        0:
           events:
-            1:
+            2:
               note: 周六下午：退了烧，天也晴了。门口还堆着没拆的纸箱。
               opts:
                 - { label: 下楼晒太阳, act: self }

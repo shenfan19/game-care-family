@@ -86,6 +86,11 @@ weeks:
           - { label: 跑过去，一人抱一条腿, bond: { mom: 1, dad: 1 } }
           - { label: 给他们学爷爷学的猫叫, bond: { mom: 1, dad: 1 }, me: 1 }
 done: { title: 留着一盏灯, text: 你躺下了。大人们一间一间把灯关上，走廊里那一盏，给你留着。 }
+moment:
+  - { text: 奶奶把客厅的灯关了。, dark: 0.4 }
+  - { text: 爸爸把厨房的灯关了。爷爷去关走廊里的。, dark: 0.6 }
+  - { text: 走廊也要黑了。, dark: 0.78, label: 喊一声：留一盏, yes: 爷爷的手停在开关上，又放了下来。「好，留一盏。」, late: 你没有出声。奶奶走到一半，又回去把它打开了。 }
+  - { text: 走廊里那一盏，亮着。, dark: 0.3 }
 badges:
   - { id: a, name: 一人一条腿, text: 你抱住了累了的大人, if: { choice: [0, 1, 0] } }
   - { id: b, name: 人人有份, text: 四个大人，你都去抱过了, if: { person_min: { gran: 4, gpa: 4, mom: 4, dad: 4 } } }

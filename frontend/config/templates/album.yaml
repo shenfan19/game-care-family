@@ -2,4 +2,4 @@ version: 2
 # The photos of the album: one for each chapter on the road, its ending.
 # A photo is assets/album/<chapter>.webp. Until the chapter is in `ready` a simple drawing stands in for it.
 folder: assets/album
-ready: []   # for example [seven, nest]
+ready: [seven, nest, solo, ward, expecting, newborn, toddler, second, afternoon, retired, couple]

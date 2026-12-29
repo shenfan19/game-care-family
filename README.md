@@ -140,6 +140,7 @@ Code is released under the [MIT License](LICENSE). Copyright (c) 2026 Fan Shen.
 | --- | --- | --- | --- |
 | Furniture art | [Kenney, Furniture Kit](https://kenney.nl/assets/furniture-kit) | CC0 1.0 | The 3D models are rendered into isometric images by `tools/render_iso`. The license text is kept in `frontend/assets/iso`. |
 | Characters | [Kenney, Mini Characters 1](https://kenney.nl) | CC0 1.0 | Rendered the same way in four directions and four poses. Skin tones are recolored in the game with an SVG filter and a mask. |
+| Title picture and album photos | Generated with OpenAI ImageGen | See [docs/levels.md](docs/levels.md) | `frontend/assets/home.webp` and `frontend/assets/album`. |
 | YAML parsing | [js-yaml](https://github.com/nodeca/js-yaml) | MIT | Shipped in `frontend/vendor`. |
 | Street backdrop | [Kenney, City Kit Commercial](https://kenney.nl) | CC0 1.0 | Small buildings behind the street. |
 | 3D drawing | [three.js](https://threejs.org) | MIT | `frontend/vendor/three.module.min.js`, with its license next to it. The rooms and people in 3D are made in code. The image rendering tool uses three.js too. |

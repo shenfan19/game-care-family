@@ -43,7 +43,7 @@ people:
     hold: 0
     up: 1
     far: '{side:爷爷|外公}一个人推着空的婴儿车，在楼下转。'
-    ask: ['{side:爷爷|外公}趴在地上，学小狗叫。', '「我就喂了一口冰棍，就一口。」', '{side:爷爷|外公}把桌角都包上了旧毛巾。']
+    ask: ['{side:爷爷|外公}趴在地上，学小狗叫。', '「我就喂了一口棒冰，就一口。」', '{side:爷爷|外公}把桌角都包上了旧毛巾。']
     say: [他说老家的菜地，该长草了。, 他教宝宝认车，教错了两种。, 他推着婴儿车，跟全小区的人说，会走了，快了。]
   ta:
     name: '{mate:丈夫|妻子|}'
@@ -64,7 +64,7 @@ meters:
     name: 宝宝找你，你不在
     ask: [宝宝趴在门上，拍门。, 宝宝举着书，等了好一会儿。, 宝宝不肯睡，一直看着门口。]
     unit: 次
-    limit: 3
+    limit: 2
     type: count
     from: kid
     hurt: kid
@@ -73,7 +73,7 @@ meters:
     name: '{side:奶奶|外婆}没歇着'
     ask: ['{side:奶奶|外婆}一边炒菜，一边用脚拦着宝宝。', '「我来我来，你上了一天班。」{side:奶奶|外婆}扶着腰。', '{side:奶奶|外婆}的膏药，换到第三张了。']
     unit: 回
-    limit: 3
+    limit: 2
     type: count
     from: nai
     hurt: nai
@@ -82,14 +82,14 @@ meters:
     name: 没交的活
     ask: [「你先走吧，明早能给我吗？」, 会定在下午五点半。, 邮件标成了红的。]
     unit: 份
-    limit: 5
+    limit: 3
     type: debt
     from: work
     end: { title: 换了个岗位, text: 领导说，先给你换个清闲些的位子。你说好。回家的路上，你在车里坐了一会儿。 }
   down:
-    name: 你连着累垮
+    name: 你累垮了
     unit: 周
-    limit: 2
+    limit: 1
     type: streak
     of: me
     at: 1
@@ -100,41 +100,39 @@ net:
   - { from: ta, to: nai, say: '{mate:他|她|}给{side:奶奶|外婆}买了一个护腰，说是单位发的。' }
   - { from: ye, to: kid, min: 3, say: '{side:爷爷|外公}蹲在三步远的地方，拍着手，说，来，来。' }
 weeks:
-  - title: 交接
-    text: '你写了满满两页纸，几点睡，几点吃。{side:奶奶|外婆}戴上老花镜看完，说，我也带大过一个，知道的。'
+  - title: 还差一步
+    text: '你写了满满两页纸，几点睡，几点吃。{side:奶奶|外婆}戴上老花镜看完，说，我也带大过一个，知道的。宝宝自己站住了，数到五才坐下。全家都不敢出门，怕错过。'
     need: { miss: 3, back: 3, job: 3 }
     events:
-      - slot: 1
-        note: 周二傍晚：公司临时开会。宝宝抱着你的腿，不让你接电话。
-        opts:
-          - { label: 会先不开了，蹲下来抱抱, act: kid, bond: { kid: 1 }, add: { job: 1 } }
-          - { act: work, miss: { kid: 1 } }
       - name: 多穿一件
+        when: [0.15, 0.32]
         note: '{side:奶奶|外婆}说要穿三件，{mate:他|她|}说两件够了。两个人都看着你。'
         opts:
           - { label: '听{side:奶奶|外婆}的', bond: { nai: 1 }, miss: { ta: 1 } }
           - { label: '听{mate:他|她|}的', bond: { ta: 1 }, miss: { nai: 1 } }
           - { label: 穿两件，包里再带一件, me: -0.5 }
-  - title: 还差一步
-    text: '宝宝自己站住了，数到五才坐下。全家都不敢出门，怕错过。{side:奶奶|外婆}夜里翻身的时候，哼了一声。'
-    need: { miss: 3, back: 3, job: 3 }
-    events:
       - name: 膏药的味道
+        when: [0.45, 0.65]
         note: '夜里，你闻见膏药的味道。{side:奶奶|外婆}看见你，把手从腰上放下来了。'
         opts:
           - { label: 明天我请半天假，你躺着, bond: { nai: 1 }, add: { job: 1 } }
           - { label: 坐下来，给她揉一会儿, bond: { nai: 1 }, me: -0.5 }
           - { label: 什么也没说, miss: { nai: 1 } }
       - slot: 6
-        note: '周六下午：周岁。{side:奶奶|外婆}想摆一桌，{mate:他|她|}想就自己家里人，切个蛋糕。'
+        note: '周六下午：周岁。{side:奶奶|外婆}想摆一桌，照老规矩抓周；{mate:他|她|}想就自己家里人，切个蛋糕。'
         opts:
-          - { label: 摆一桌, act: nai, bond: { nai: 1 }, miss: { ta: 1 } }
+          - { label: 摆一桌，抓周, act: nai, bond: { nai: 1 }, miss: { ta: 1 } }
           - { label: 切个蛋糕, act: ta, bond: { ta: 1 }, miss: { nai: 1 } }
 done: { title: 两步, text: '{baby:他|她}松开了沙发，看着你，走了一步，又走了一步，然后坐下了。屋里先是没有声音，后来所有人一起喊了出来。' }
+moment:
+  - { text: 宝宝扶着沙发，看着你。一只手松开了。, dark: 0.6 }
+  - { text: 另一只手，也松开了。, dark: 0.45, label: 蹲下来，伸出手, yes: '一步。又一步。{baby:他|她}扑进了你怀里。', late: '你还没回过神，{baby:他|她}已经走了两步。{mate:他|她|}拍下来了，你们后来看了很多遍。' }
+  - { text: 屋里没有声音。, dark: 0.25, stay: 2 }
+  - { text: 然后所有人一起喊了出来。, dark: 0 }
 badges:
   - { id: a, name: 钥匙响了, text: '{baby:他|她}找你的时候，你都在', if: { meter_zero: miss } }
-  - { id: b, name: 揉一会儿, text: '你看见了{side:奶奶|外婆}的腰', if: { choice: [1, 0, [0, 1]] } }
-  - { id: c, name: 包里那一件, text: 你谁也没得罪, if: { choice: [0, 1, 2] } }
+  - { id: b, name: 揉一会儿, text: '你看见了{side:奶奶|外婆}的腰', if: { choice: [0, 1, [0, 1]] } }
+  - { id: c, name: 包里那一件, text: 你谁也没得罪, if: { choice: [0, 0, 2] } }
   - { id: d, name: 朝着你走, text: 头两步，是走给你的, if: { person_min: { kid: 4 } } }
 look:
   d3:

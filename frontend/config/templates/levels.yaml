@@ -119,6 +119,10 @@ live:
   # What a decision left open costs the lead when nobody else is let down by it.
   silent: 1
   surprises: { min: 4, max: 7 }
+# The one moment of a chapter: after the last week, before the photo, nobody calls and nothing is counted. Real seconds.
+# Each line of `moment` in a level is one beat. dark: how much of the photo behind it is still hidden, 0 to 1.
+# With `label` it waits for one tap, and says `yes`, or `late` when the tap never comes; a tap before `ready` only says `early`.
+moment: { stay: 3.5, wait: 9, dark: 0.7, beat: 0.42 }   # how long a line stays; how long a tap is waited for; how dark it begins; seconds between two heartbeats
 # Small things that happen in any home. ok when the lead sees to it, miss when not.
 surprises:
   - { id: rain, icon: "\U0001F327️", miss: -0.15 }

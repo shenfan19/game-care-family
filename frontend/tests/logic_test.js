@@ -93,6 +93,9 @@ const store_write_cfg = () => CY.store.write('settings.ini', CY.ini.stringify(G.
   const notInPack = refsInHtml.filter(f => !CY.archive.APP_FILES.includes(f)), notOnDisk = CY.archive.APP_FILES.filter(f => !fs.existsSync(path.join(root, f)));
   check('页面引用的文件都在运行包清单里', notInPack.length === 0, notInPack.join());
   check('运行包清单里的文件都存在', notOnDisk.length === 0, notOnDisk.join());
+  const cssPics = [...fs.readFileSync(path.join(root, 'css/style.css'), 'utf8').matchAll(/url\(\.\.\/([^)]+)\)/g)].map(m => m[1]).filter(f => !CY.archive.APP_FILES.includes(f));
+  const albumDoc = ctx.jsyaml.load(CY.seed.files()['templates/album.yaml']), photoGone = albumDoc.ready.map(id => `${albumDoc.folder}/${id}.webp`).filter(f => !fs.existsSync(path.join(root, f)));
+  check('样式里用到的图都在运行包清单里，写着画好的照片都在', cssPics.length === 0 && photoGone.length === 0, cssPics.concat(photoGone).join());
 
   /* 编辑、归档、删除 */
   {

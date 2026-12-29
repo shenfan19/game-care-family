@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 1.19.0, 2026-12-29
+
+- 「一生」每章都是一周，十分钟上下，十一章加起来不到两小时。搬出来住、爸妈手术、月子、一周岁、搭把手、老两口原来是两周，前后两段故事并进了同一周。
+- 每一章结尾多了一小段只属于它的时刻：七岁喊一声「留一盏」，三十岁扶着爸妈一步一步走到窗边，三十二岁关了灯听心跳，七十六岁看着灯一间一间亮起来。没有输赢，不点也会过去，也可以跳过。
+- 故事里加入了一些家常风物：一碗馄饨，楼下的肠粉，砂锅粥，猪脚姜，周岁的抓周，中秋前陪孙辈折一盏放在河里的莲花灯。
+- 相册的十一张照片都画好了，标题页也换了新图。
+
+- Every chapter of "A Whole Life" is now one week of about ten minutes, less than two hours for all eleven. Moving out, the operation, the first month, the first birthday, lending a hand and the old couple used to take two; both halves of each story now share one week.
+- Each chapter ends with a moment of its own. At seven you ask for one light to stay on, at thirty you walk a parent to the window step by step, at thirty-two the lights go off and you listen to a heartbeat, at seventy-six you watch the lights come on, one room after another. Nothing can be lost, it goes on without a tap, and it can be skipped.
+- The stories now have more of the food and customs of home: a bowl of wontons, rice rolls from downstairs, clay pot congee, ginger and pork trotter stew, the tray at a first birthday, and a paper lotus lantern folded with a grandchild to float on the river at Mid-Autumn.
+- All eleven photos of the album are now painted, and the title screen has a new picture.
+
 ## 1.18.0, 2026-12-29
 
 - 「一生」重写，十一章：七岁、十七岁、二十四、三十、三十二、三十三、三十四、三十八、五十六、六十六、七十六岁。七岁和爸爸妈妈、爷爷奶奶住在一起，撒个娇就行；十七岁还是这个家，奶奶忘了吃药，爷爷膝盖疼，该搭把手了。往后是合租、爸妈手术、怀孕、月子、孩子一周岁、老二、孩子都走了、带孙辈、老两口。

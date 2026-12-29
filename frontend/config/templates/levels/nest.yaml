@@ -110,6 +110,11 @@ weeks:
           - { label: 那天的饭你来做, bond: { mom: 1 }, add: { work: 0.5 } }
           - { label: 偷偷去买蛋糕, bond: { mom: 1, dad: 1 } }
 done: { title: 灯是亮的, text: 你下了晚自习回来，走廊的灯亮着，锅里留着汤。你喝完汤，把灯留给了还没回来的爸爸。 }
+moment:
+  - { text: 汤还是热的。你喝完了，把碗洗了。, dark: 0.6 }
+  - { text: 爸爸还没回来。锅里还有一碗。, label: 给他扣上盘子, yes: 盘子扣好了，热气在里面转。, late: 妈妈从屋里出来，轻轻把盘子扣上了。 }
+  - { text: 走廊的灯，你走过去就能关。, dark: 0.45, label: 留着它, yes: 你把手收了回来。, late: 你困得忘了关。也好。 }
+  - { text: 过了很久，门响了一声，很轻。, dark: 0.2 }
 badges:
   - { id: a, name: 小小的圈, text: 你看见了日历上那天, if: { choice: [0, 1, [0, 1]] } }
   - { id: b, name: 下一盘棋, text: 你陪爷爷去换了药，回来下了一盘, if: { choice: [0, 0, 1] } }

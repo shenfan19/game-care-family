@@ -6,6 +6,8 @@
   const t = (k, v) => CY.t('level.' + k, v), esc = U.esc, FILE = 'templates/album.yaml';
   let read = null;
   X.doc = () => { const src = G.T()[FILE]; if (src === undefined) throw new Error('缺少配置 ' + FILE); if (!read || read.src !== src) read = { src, doc: jsyaml.load(src) }; return read.doc; };
+  const file = id => `${X.doc().folder}/${id}.webp`;
+  X.files = () => X.doc().ready.map(file);   /* 画好的照片，离线运行包也要带上 */
   const of = e => V.get(e.level, e.life, e.ill || null);   /* 按画下来时的样子 */
   X.title = e => (e.fail ? V.endText(of(e), e, 'title') : V.text(of(e), 'done.title'));
 
@@ -31,7 +33,7 @@
   const best = id => Object.values(V.data.pics).filter(e => e && e.level === id && good(e) && !e.fail).sort((a, b) => near(b) - near(a))[0], near = e => Object.values(e.people).filter(V.isClose).length + V.isClose(e.me);
   const good = e => V.ids().includes(e.level) && (e.fail ? e.fail === 'well' || of(e).meters[e.fail] : Object.keys(of(e).people).every(k => k in e.people));
   const got = id => best(id) || (V.life().seen[id] === 'done' ? {} : null);
-  X.photo = (id, e) => { const D = X.doc(); if (D.ready.includes(id)) return `<img src="${D.folder}/${id}.webp?v=${CY.meta.version}" alt="" loading="lazy">`; const q = e || best(id); return q && q.level ? X.picture(q) : ''; };
+  X.photo = (id, e) => { const D = X.doc(); if (D.ready.includes(id)) return `<img src="${file(id)}?v=${CY.meta.version}" alt="" loading="lazy">`; const q = e || best(id); return q && q.level ? X.picture(q) : ''; };
   X.count = () => { const all = Object.keys(V.nodes()); return { n: all.filter(got).length, all: all.length }; };
   X.html = () => {
     const T = V.nodes(), C = X.count(), at = V.life().at;

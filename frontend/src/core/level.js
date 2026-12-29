@@ -1,4 +1,4 @@
-/* 故事关：时间自己往前走，家人随时会喊你，点了就去；一关一到四周，每周一段。规则只有这一份，数和中文都在 templates/levels.yaml 与
+/* 故事关：时间自己往前走，家人随时会喊你，点了就去；路上的章一章一周，不在路上的旧章两三周。规则只有这一份，数和中文都在 templates/levels.yaml 与
    templates/levels/<关>.yaml，其他语言在 locales/level_<语言>.js 里按路径覆盖。和「平常日子」互不相通：不读家里的钱和来客，也不写回去。
    正在过的一周 r 是一个普通对象，不含函数和引用，可以原样存档。界面只调 V.tick、V.order、V.move、V.cancel、V.choose、V.askHelp、V.setDef，看 r 和 V.forecast 画图 */
 (function (CY) {
@@ -238,7 +238,7 @@
       const own = Object.keys(W.need).filter(m => L.meters[m].from === p).reduce((a, m) => a + W.need[m], 0), line = deck(L.people[p].ask.length);
       for (const at of scatter(L, Math.max(1, Math.round((L.people[p].up - own + V.rnd() * T.extra) / T.part)), T.when.wish)) put(at, 'wish', { p, line: line() });
     }
-    W.events.forEach((e, i) => put(e.slot === undefined ? once(T.when.side) : V.slotAt(L, e.slot), 'event', { i }));
+    W.events.forEach((e, i) => put(e.slot === undefined ? once(e.when || T.when.side) : V.slotAt(L, e.slot), 'event', { i }));
     if (V.nightOn(L, w)) put(L.care ? V.at(L, 0, T.care.ask_night) : V.at(L, Math.floor(between(T.when.night)), between(T.night)), 'night');   /* 有节律的关，周一晚上先说好这周夜里谁起 */
     if (V.guestOn(L, w)) put(once(T.when.guest), 'guest');
     for (const i of V.net(L, s)) put(once(T.when.net), 'net', { i });
@@ -491,6 +491,19 @@
     for (const o of r.open.splice(0)) gone(L, r, o);
     over(L, r, null); r.over.fail = Object.keys(L.meters).find(m => r.over.state.meters[m] >= L.meters[m].limit) || null;
   };
+  /* ---------- 一章一个的独有时刻 ----------
+     最后一周过完、照片贴上之前的一小段，写在 L.moment，一行一拍；没有输赢，也不进存档。m 是走到哪了：
+     i 第几拍，t 这一拍过了几真实秒，say 是点了之后换上的那句（yes、late、early），at 是换上时的 t */
+  V.moment = L => (L.moment && L.moment.length ? { i: 0, t: 0, say: null, at: 0, over: false } : null);
+  V.momentTick = (L, m, dt) => {
+    if (m.over) return; const D = V.rules().moment, b = L.moment[m.i], stay = b.stay || D.stay; m.t += dt;
+    if (m.say === 'early' && m.t - m.at >= D.stay / 2) m.say = null;   /* const-ok 提醒一句，停一半的时间 */
+    const done = m.say === 'yes' || m.say === 'late' ? m.t - m.at >= stay : !b.label && m.t >= stay;
+    if (done) { if (m.i === L.moment.length - 1) m.over = true; else Object.assign(m, { i: m.i + 1, t: 0, say: null, at: 0 }); }
+    else if (b.label && m.say !== 'yes' && m.say !== 'late' && m.t >= (b.ready || 0) + D.wait) Object.assign(m, { say: 'late', at: m.t });
+  };
+  V.momentTap = (L, m) => { const b = L.moment[m.i]; if (m.over || !b.label || m.say === 'yes' || m.say === 'late') return false; Object.assign(m, { say: m.t < (b.ready || 0) ? 'early' : 'yes', at: m.t }); return m.say === 'yes'; };
+
   /* 做到的小事：条件写在 YAML 的 if 里，几条都满足才算 */
   V.badges = (L, s, days) => L.badges.filter(b => {
     const c = b.if;

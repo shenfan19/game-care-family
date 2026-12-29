@@ -87,6 +87,7 @@
         <div class="card">${meters().map(k => `<div class="lvline"><span>${x(`meters.${k}.name`)}</span><b>${amount(k, U.lvNum(s.meters[k]) + ' / ' + L.meters[k].limit)}</b></div>`).join('')}<p class="mute">${esc(t('limits_note'))}</p></div><h2>${esc(t('idle_h'))}</h2><div class="lvidle" role="group" aria-label="${esc(t('idle_h'))}">${U.lvIdle(L, a => U.levelRoom.icon(L, a))}</div><p class="mute">${esc(t('idle_note'))}</p>${big('go', t('go'), true)}`;
     },
     live: () => U.levelRoom.html(L),
+    moment: () => U.moment.html(U.album.photo(L.id, last.ending)),
     end() {
       const r = last, e = r.ending, on = V.path().includes(L.id), to = V.after(on ? V.nodeOf(L.id) : L.id), at = V.life().at, nx = to.map(n => { if (on) V.visit(n); return [n, V.text(V.get(V.levelOf(n)), 'title')]; }); V.life().at = at;
       return `${on && !r.fail ? `<div class="lvshot">${U.album.photo(L.id, e)}</div>` : picture(e)}<h1>${esc(title(e))}</h1><p>${esc(words(e))}</p>
@@ -117,8 +118,8 @@
     if (still) return; if (sheet && view === 'home') { el.scrollTop = 0; return el.querySelector('.lvsure .primary').focus({ preventScroll: true }); }
     el.scrollTop = 0; if (view === 'home') { const n = body.querySelector('.stop.now') || body.querySelector('.stop'); return n && n.focus({ preventScroll: true }); } const h = body.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
   };
-  const go = v => { U.levelRoom.stop(); if (v !== 'home') { sheet = false; lay(); } view = v; el.dataset.view = v; el.classList.toggle('lvlive', v === 'live'); if (v === 'brief' && L) U.levelRoom.warm(L); draw(); };
-  const live = (r, paused) => { go('live'); U.levelRoom.start(el.querySelector('.lvbody'), L, r, paused, done => { last = Object.assign(V.close(L, done), { level: L.id }); go(last.end ? 'end' : 'brief'); }); };
+  const go = v => { U.levelRoom.stop(); U.moment.stop(); if (v !== 'home') { sheet = false; lay(); } view = v; el.dataset.view = v; el.classList.toggle('lvlive', v === 'live'); if (v === 'brief' && L) U.levelRoom.warm(L); draw(); };
+  const live = (r, paused) => { go('live'); U.levelRoom.start(el.querySelector('.lvbody'), L, r, paused, done => { last = Object.assign(V.close(L, done), { level: L.id }); if (last.end && !last.fail && V.moment(L)) { go('moment'); U.moment.start(el.querySelector('.lvbody'), L, () => go('end')); } else go(last.end ? 'end' : 'brief'); }); };
   const ACTS = {
     home: () => { sure = false; sheet = false; shot = null; go('home'); }, shut,
     answer: (q, o) => { V.answer(q, o, L.id); ill = ill.filter(p => Q.fits(V.get(L.id, undefined, null), p)); again(`[data-a="answer,${q},${o}"]`); },
@@ -135,20 +136,21 @@
     resume: () => { const u = V.run(L); if (u.now) live(u.now, true); else ACTS.go(); },
     go: () => { const u = V.run(L); live(V.start(L, u.state, u.week), false); },
     def: a => { if (view === 'live') return U.levelRoom.act('def', [a]); V.setDef(L, a); draw(true); const b = el.querySelector(`[data-a="def,${a}"]`); if (b) b.focus({ preventScroll: true }); },
+    momentTap: () => U.moment.tap(), momentSkip: () => U.moment.skip(),
     settings: () => U.settingsDialog(),
     sound: () => U.soundPopover(el.querySelector('#lvSound'), true),
   };
   /* 对话框开着时故事关在它下面：时间停住，键盘只在对话框里；关掉以后和打开之前一样，原来就停着的还停着 */
   U.levelsBehind = on => {
-    U.levelRoom.hold(on); if (!el) return;
+    U.levelRoom.hold(on); U.moment.hold(on); if (!el) return;
     const was = el.inert; el.inert = on;
     if (on) { const c = document.querySelector('#modal select, #modal button, #modal input'); if (c) c.focus({ preventScroll: true }); } else if (was) el.querySelector('[data-a=settings]').focus({ preventScroll: true });
   };
   /* 在设置里改了一项：语言换字，时间在走的那一页接着原来的进度 */
-  U.refreshLevels = k => { if (!el) return; if (k === 'language') shell(); if (view === 'live') U.levelRoom.refresh(k); else { const was = L; draw(true); if (sheet) { L = was; lay(); } } };
+  U.refreshLevels = k => { if (!el) return; if (k === 'language') shell(); if (view === 'live') U.levelRoom.refresh(k); else if (view === 'moment') { go('moment'); U.moment.start(el.querySelector('.lvbody'), L, () => go('end')); } else { const was = L; draw(true); if (sheet) { L = was; lay(); } } };
   /* 换了数据文件夹：手上这一周属于原来那份，不能写进新的，回到选人家的一页 */
-  U.reloadLevels = async () => { if (!el) return; U.levelRoom.stop(true); await V.load(); last = null; sheet = false; shot = null; go('home'); };
-  U.closeLevels = () => { if (!el) return; U.closePopover(); U.levelRoom.stop(); el.remove(); el = null; document.body.classList.remove('lvopen'); U.titleInert(false); const b = document.querySelector(`#title [data-ti="${from}"]`) || opener; if (b) b.focus(); };
+  U.reloadLevels = async () => { if (!el) return; U.levelRoom.stop(true); U.moment.stop(); await V.load(); last = null; sheet = false; shot = null; go('home'); };
+  U.closeLevels = () => { if (!el) return; U.closePopover(); U.levelRoom.stop(); U.moment.stop(); el.remove(); el = null; document.body.classList.remove('lvopen'); U.titleInert(false); const b = document.querySelector(`#title [data-ti="${from}"]`) || opener; if (b) b.focus(); };
   U.openLevels = async page => {
     if (el) return;
     from = page === 'album' ? 'album' : 'stories';

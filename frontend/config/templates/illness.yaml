@@ -216,7 +216,7 @@ list:
       oxygen: { out: oxygen_level, relief: relief_oxygen, name: 夹一下血氧, icon: "\U0001F4DF", minutes: 10, wait: 3, gap: 6, at: 0.45, night: 0.2, shows: true, ask: ['{name}隔着门咳了好一阵。', '{name}说没事，声音是哑的。', '小夹子放在床头，{name}今天还没夹。'] }
       drink: { out: thirst_level, relief: relief_thirst, name: 送水送饭, icon: "\U0001F964", minutes: 15, wait: 3, gap: 4, at: 0.55, night: 0, ask: ['「吃什么都没有味道。」', '门口那碗粥，{name}没动。', '{name}嘴唇起皮了。'] }
       comfort: { out: comfort_level, relief: relief_comfort, name: 隔着口罩陪一会儿, icon: "\U0001F637", minutes: 20, wait: 3, gap: 7, at: 0.45, night: 0.15, ask: [「别进来，别传给你。」, '{name}浑身疼，翻来翻去。', '{name}敲了两下墙，问你在不在。'] }
-    end: { title: 住进了隔离病房, text: '{name}喘得厉害，救护车把{he:他|她}接走了，要吸几天氧。你在窗外举着一张纸，写着：回家吃饺子。{he:他|她}在里面点了点头。' }
+    end: { title: 住进了隔离病房, text: '{name}喘得厉害，救护车把{he:他|她}接走了，要吸几天氧。你在窗外举着一张纸，写着：回家喝汤。{he:他|她}在里面点了点头。' }
     signs: [歇着也喘不上气, 胸口一直疼或者闷, 突然糊涂，或者叫不醒, 嘴唇、指甲发灰发紫, 血氧一直偏低]
     sources:
       - { name: 世界卫生组织，新冠, url: 'https://www.who.int/zh/news-room/fact-sheets/detail/coronavirus-disease-(covid-19)' }

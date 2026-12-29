@@ -111,7 +111,7 @@ care:
 people:
   ta:
     name: '{mate:丈夫|妻子|}'
-    start: 2
+    start: 3
     hold: 1
     up: 2
     far: '{mate:丈夫|妻子|}睡在沙发上，手里还攥着一块口水巾。'
@@ -119,7 +119,7 @@ people:
     say: ['{mate:他|她|}问你怎么了，你说没事。', '{mate:他|她|}说有点累，问你几点了。', '{mate:他|她|}抱着宝宝晃，哼了半首歌。']
 me:
   start: 3
-  tire: 1.5
+  tire: 1
   gain: { rest: 3 }
   lost: 你抱着奶瓶睡着了，躺了一天
   say: [你看着宝宝，想，我是不是做不好。, 眼睛是涩的，手没停。, 三个小时整觉，像过年。]
@@ -139,24 +139,24 @@ meters:
   low:
     name: 你一个人闷着
     unit: 周
-    limit: 2
+    limit: 1
     type: streak
     of: ta
-    at: 2
+    at: 1
     end: { title: 你说不想抱了, text: '你哭了一整夜。天亮{mate:他|她|}带你去了医院，医生说，早该来的，但现在也不晚。回来的路上，你们俩在车里坐了很久，谁也没急着下去。' }
   down:
-    name: 你连着累垮
+    name: 你累垮了
     unit: 周
-    limit: 2
+    limit: 1
     type: streak
     of: me
     at: 1
-    end: { title: 你也倒下了, text: 你抱着宝宝，在楼梯上晃了一下。邻居扶住了你们，把你们送回家，留了一锅汤在门口。 }
+    end: { title: 你也倒下了, text: 你抱着宝宝，在楼梯上晃了一下。邻居扶住了你们，把你们送回家，留了一锅猪脚姜在门口。 }
   owed:
     name: 没办的手续
     ask: [出生证明还差一张表。, 报销的单子要补一个章。, 公司来问，产假条什么时候寄。]
     unit: 份
-    limit: 4
+    limit: 3
     type: debt
     from: work
     end: { title: 一桌子的单子, text: 日子过了，报销退了回来。你们坐在一桌子单子里，谁也没说话。后来有一个人先笑了，说，明天再说。 }
@@ -173,38 +173,41 @@ net:
   - { from: ta, min: 3, me: 0.5, say: '{mate:他|她|}把宝宝裹成一个小卷，裹了四遍，终于没散。' }
   - { from: ta, min: 4, me: 1, say: '{mate:他|她|}让你去睡，说这一觉有人守着。' }
 guest:
-  week: 1
+  week: 0
   card: seacole
   come: 有人推开大门走进来，背着一包草药，说想住两天。
   bye: 「哪里有人需要，哪里就是我的地方。」
 weeks:
   - title: 出院
-    text: '宝宝六斤二两，睡着了还皱着眉头。{mate:他|她|}请了一周的陪产假，正在研究安全座椅的扣子。'
-    need: {}
+    text: '宝宝六斤二两，睡着了还皱着眉头。{mate:他|她|}请了一周的陪产假，正在研究安全座椅的扣子。你说你没事。夜里，你开着水龙头，在卫生间里坐了很久。'
+    need: { owed: 2 }
     events:
       - slot: 1
         note: '周二晚：宝宝总算睡着了。碗还泡着，{mate:他|她|}坐在黑着的客厅里，没开灯。'
         opts:
           - { label: 过去挨着坐一会儿, act: ta, bond: { ta: 1 } }
           - { label: 你也撑不住了，先去睡, act: rest, miss: { ta: 1 } }
-  - title: 你哭了
-    text: 你说没事。夜里，你开着水龙头，在卫生间里坐了很久。
-    need: { owed: 2 }
-    events:
       - slot: 2
         note: '周三晚：报销的单子今晚截止。{mate:他|她|}问你能不能坐一会儿，坐下就多欠 1 份。'
         opts:
           - { act: ta, bond: { ta: 1 }, add: { owed: 1 } }
           - { act: work, miss: { ta: 1 } }
       - name: 看医生
+        when: [0.55, 0.7]
         note: 「我陪你去看看，好不好？」去了要半天，多欠 1 份手续。
         opts:
           - { label: 去看看, bond: { ta: 1 }, add: { owed: 1 }, reset: low }
           - { label: 再等等看 }
 done: { title: 满月之前, text: 宝宝睡着之前，第一次盯着你看了很久。这一刻，家里没有声音。 }
+moment:
+  - { text: 凌晨四点，这一晚的最后一顿奶。, dark: 0.75 }
+  - { text: 宝宝吃饱了，没有睡，睁着眼睛看你。, dark: 0.45, stay: 5 }
+  - { text: 看了这么久，还是头一回。, dark: 0.3, label: '也看着{baby:他|她}', yes: 家里没有声音。, late: '你的眼皮在打架，{baby:他|她}还在看你。' }
+  - { text: 眨得慢了。又慢了一点。, dark: 0.4, stay: 5 }
+  - { text: 睡着了。, dark: 0.55 }
 badges:
-  - { id: a, name: 尿布大师, text: 两周，几乎没有让宝宝久等, if: { meter_max: { baby: 0.5 } } }
-  - { id: b, name: 挂了号, text: 你低落的时候，去看了医生, if: { choice: [1, 1, 0] } }
+  - { id: a, name: 尿布大师, text: 一周，几乎没有让宝宝久等, if: { meter_max: { baby: 0.5 } } }
+  - { id: b, name: 挂了号, text: 你低落的时候，去看了医生, if: { choice: [0, 2, 0] } }
   - { id: c, name: 半首歌, text: 家里有人在哼歌, if: { person_min: { ta: 3 } } }
   - { id: d, name: 没有弯腰, text: 重活你几乎没碰, if: { meter_max: { wound: 0.25 } } }
 look:
@@ -259,14 +262,11 @@ variants:
         1: { say: 她让你去睡，说这一觉她守着。 }
       weeks:
         0:
-          text: 宝宝六斤二两，睡着了还皱着眉头。你还有一周陪产假，安全座椅的扣子，你昨晚练了十遍。
-          events: { 0: { note: 周二晚：宝宝总算睡着了。碗还泡着，她坐在黑着的客厅里，没开灯。 } }
-        1:
-          title: 她哭了
-          text: 陪产假休完了。她说没事，夜里你听见她在哭。
+          text: 宝宝六斤二两，睡着了还皱着眉头。你请了一周陪产假，安全座椅的扣子，你昨晚练了十遍。她说她没事，夜里你听见她在哭。
           events:
-            0: { note: 周三晚：当晚要交活。她问你能不能坐一会儿，陪她就多欠 1 份。 }
-            1: { note: 请半天假陪她去，多欠 1 份活。, opts: { 0: { label: 陪她去 } } }
+            0: { note: 周二晚：宝宝总算睡着了。碗还泡着，她坐在黑着的客厅里，没开灯。 }
+            1: { note: 周三晚：公司的活催到了家里，今晚就要。她问你能不能坐一会儿，陪她就多欠 1 份。 }
+            2: { note: 请半天假陪她去，多欠 1 份活。, opts: { 0: { label: 陪她去 } } }
       badges:
         1: { text: 她低落的时候，你陪她去看了医生 }
         2: { text: 她又哼歌了 }

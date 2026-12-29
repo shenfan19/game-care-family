@@ -1,6 +1,6 @@
 # Story levels
 
-The story levels are short levels beside the everyday household. The title screen opens them, and the everyday household from the same page. A level takes one to three weeks, and a week runs by itself in about ten minutes at the standard speed.
+The story levels are short levels beside the everyday household. The title screen opens them, and the everyday household from the same page. A chapter on the road takes one week, a level in `side` up to three, and a week runs by itself in about ten minutes at the standard speed.
 
 ## One life
 
@@ -33,6 +33,7 @@ The story levels are short levels beside the everyday household. The title scree
 - At the start of a week the game draws up who will call, when, and with which line. The draw is new every time. Somebody always calls within the first seconds.
 - A call shows over the person's head and waits for a limited time. Tapping it, the person or the card at the bottom left of the frame sends the lead over. Tasks sit inside the frame as in the everyday home: cards at the bottom left are coloured and counted when someone needs them and grey otherwise. The list under the clock holds what is lined up. A tap on × puts a task down, and the call it answered stays open. A task with 🔒 was promised in a decision and cannot be put down or moved. The lead does one thing at a time and can keep five more in mind (`live.queue`).
 - A call answered counts as time with that person. Visits without a call count for at most one share a week per person. A `count` call left alone adds its part to the limit; a wish left alone just passes. Work of the `debt` kind does not go away: it piles up until it is done.
+- An event with `slot` is a date in the calendar. One with a `name` comes some time in the middle of the week, or within `when`, a part of the waking week such as `[0.1, 0.3]`.
 - Each week has its story decisions, on some weeks a night, and four to seven small surprises. A decision has a time limit, about half a minute by day or night, and time runs slowly while it is open. Left open, everyone who could have been let down is.
 - Asking for help is in the panel of the lead, with what it brings and whether it can be asked once in the chapter or once a week.
 - Space, P or the button stops time and starts it again. While it is stopped people can be tapped, tasks lined up, moved and put down, and decisions made; doing so does not start time. It also stops when the page is hidden.
@@ -162,7 +163,8 @@ Levels read nothing from the household and write nothing to it: no money, visito
 | `frontend/src/world3d/` | the 3D home, people and cameras |
 | `frontend/src/ui/home3d.js` | the everyday home in 3D |
 | `frontend/src/ui/level.js` | the pages |
-| `frontend/src/ui/title.js`, `frontend/assets/home.svg` | the title screen and its picture |
+| `frontend/src/ui/level_moment.js` | the moment at the end of a chapter |
+| `frontend/src/ui/title.js`, `frontend/assets/home.webp` | the title screen and its picture |
 | `frontend/tests/level_test.js` | references, solvability, translations, saves |
 | `frontend/tests/house_test.js` | every plan can be walked, doors, keys, names in the levels |
 
@@ -217,6 +219,19 @@ In the dialog of a chapter the player can pick up to `most` illnesses (2), on on
 
 `life` in the same file holds the answers, which chapters were seen (`done` or `fail`), the closeness carried on and the small things done. A save without it counts the chapters finished in its album as seen.
 
+## The moment of a chapter
+
+After the last week of a chapter that did not fail, and before its photo, comes one short scene. Nobody calls, nothing is counted and nothing is saved.
+
+- `moment` in the level file is a list of beats, one line of text each. `dark`, 0 to 1, is how much of the photo behind the text is still hidden, `stay` how many seconds the line stays, `pulse` lets the photo and a low tone beat like a heart.
+- A beat with a `label` waits for one tap and then says `yes`. Without a tap it says `late` after a while and goes on all the same. A tap before `ready` seconds only says `early`.
+- The defaults are in `moment` in `levels.yaml`, in real seconds; the speed setting does not change them. A moment takes 15 to 55 seconds and can be skipped.
+- `V.moment(L)` gives the state, `V.momentTick` and `V.momentTap` move it on. `level_moment.js` only draws it.
+
 ## Numbers
 
 Counts and times are game rules, not medical standards. The facts shown with each level link to their source.
+
+## Illustration credits
+
+The eleven chapter illustrations in `frontend/assets/album/` and the title screen illustration `frontend/assets/home.webp` were generated with OpenAI ImageGen on 2026-12-28.

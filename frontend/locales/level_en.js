@@ -75,6 +75,17 @@
         title: "One Light Left On",
         text: "You are in bed. The grown-ups turn off the lights, one room after another. The one in the hallway they leave on, for you.",
       },
+      moment: [
+        { text: "Grandma turns off the light in the living room." },
+        { text: "Dad turns off the one in the kitchen. Grandpa goes to see to the hallway." },
+        {
+          text: "Soon the hallway will be dark too.",
+          label: "Call out: leave one on",
+          yes: "Grandpa’s hand stops on the switch and comes down again. “All right. One stays on.”",
+          late: "You say nothing. Halfway back, Grandma turns round and switches it on again.",
+        },
+        { text: "In the hallway, one light is on." },
+      ],
       badges: [
         { name: "A Leg Each", text: "You hugged the tired grown-ups" },
         { name: "Some for Everyone", text: "Four grown-ups, and you went to hug them all" },
@@ -180,6 +191,22 @@
         title: "The Light Is On",
         text: "You come home from evening study. The hallway light is on and there is soup in the pot. You finish the soup and leave the light on for Dad, who is not back yet.",
       },
+      moment: [
+        { text: "The soup is still hot. You finish it and wash the bowl." },
+        {
+          text: "Dad is not home yet. There is one more bowl in the pot.",
+          label: "Put a plate over it for him",
+          yes: "The plate is on. The steam turns round and round underneath.",
+          late: "Mum comes out of her room and quietly puts a plate over it.",
+        },
+        {
+          text: "The hallway light is just within reach.",
+          label: "Leave it on",
+          yes: "You take your hand back.",
+          late: "You are so sleepy you forget to turn it off. That will do too.",
+        },
+        { text: "Much later the door clicks, very softly." },
+      ],
       badges: [
         { name: "A Very Small Circle", text: "You noticed the day on the calendar" },
         { name: "One Game of Chess", text: "You took Grandpa to have his knee dressed, and played a game when you got back" },
@@ -216,7 +243,7 @@
         pal: {
           name: "Flatmate",
           far: "Your flatmate comes in with headphones on and goes straight to {flat:his|her|} room.",
-          ask: ["“There’s a new noodle place downstairs.”", "“Who opened a tin with my screwdriver?”", "Your flatmate is holding a pot of mint that will not live.", "“Dishes. Rock, paper, scissors.”", "“You haven’t seen this one? Sit down. From the beginning.”"],
+          ask: ["“There’s a new rice roll place downstairs.”", "“Who opened a tin with my screwdriver?”", "Your flatmate is holding a pot of mint that will not live.", "“Dishes. Rock, paper, scissors.”", "“You haven’t seen this one? Sit down. From the beginning.”"],
           say: ["{flat:He|She|} left a note on the fridge, signed “Flatmate”.", "{flat:He|She|} put in too many noodles and brought you half a bowl.", "{flat:He|She|} knocks on your door and never waits for an answer."],
         },
         ta: {
@@ -228,8 +255,8 @@
         mom: {
           name: "Mum",
           far: "Mum picks up her phone, looks at the clock, and puts it down.",
-          ask: ["Mum is here with a bag of dumplings.", "“When did you last air this quilt?”", "Mum opens your fridge and says nothing.", "“You’ve lost weight.”"],
-          say: ["“Nothing, just asking,” she said.", "She sent you a box of apples.", "She says all is well at home, get on with your things."],
+          ask: ["Mum is here with a box of wontons, just wrapped.", "“When did you last air this quilt?”", "Mum opens your fridge and says nothing.", "“You’ve lost weight.”"],
+          say: ["“Nothing, just asking,” she said.", "She posted you a whole box of tangerines.", "She says all is well at home, get on with your things."],
         },
       },
       me: {
@@ -257,7 +284,7 @@
         },
         home: {
           name: "Chores piled up",
-          ask: ["The clothes in the machine were washed the day before yesterday.", "A bulb has gone. You showered in the dark.", "The water and electricity bill is stuck to the door."],
+          ask: ["The washing has hung for three days and is still damp.", "A bulb has gone. You showered in the dark.", "The water and electricity bill is stuck to the door."],
           unit: "jobs",
           end: {
             title: "No Water, No Light",
@@ -287,23 +314,13 @@
       weeks: [
         {
           title: "The Key",
-          text: "The landlord gave you a key each. Your flatmate grabbed the room facing south and promised to take the rubbish out for a year.",
+          text: "The landlord hands each of you a key. Your flatmate grabbed the sunny room and promised to take out the rubbish for a year. All there is in the medicine box is a roll of gauze. You will buy some things another day.",
           events: [
-            { note: "Thursday afternoon: your team lead asks if you can stay on for a while tonight." },
             {
               name: "Mum asks",
               note: "“Are you getting used to it there?”",
               opts: [{ label: "Say it’s fine" }, { label: "Say you miss home a little" }],
             },
-            {
-              note: "Saturday morning: your flatmate and some friends are going up a hill and ask if you are coming. You would also like to sleep until noon.",
-            },
-          ],
-        },
-        {
-          title: "Thirty-Eight and a Half",
-          text: "Your throat begins to hurt. The kettle is empty, and there is nothing in the medicine box but a roll of gauze.",
-          events: [
             {
               name: "Ill",
               note: "In the night your temperature is 38.5°C. You want water and cannot get up.",
@@ -317,8 +334,19 @@
         },
       ],
       done: { title: "One Dish, One Soup", text: "You cooked a dish and a soup and sent a photo home. Mum sent back three thumbs up." },
+      moment: [
+        { text: "The greens go into the pan, and the oil hisses." },
+        {
+          text: "The soup is ready too. One dish and one soup, the first you have ever made.",
+          label: "Take a picture and send it home",
+          yes: "Sent. You hold the phone and wait.",
+          late: "You are so hungry that you take a bite first, and only then think of a picture.",
+        },
+        { text: "Mum is typing." },
+        { text: "She stops. She is typing again." },
+      ],
       badges: [
-        { name: "Made It Yourself", text: "Two weeks, and never a makeshift meal" },
+        { name: "Made It Yourself", text: "A week without one makeshift meal" },
         { name: "A Little Homesick", text: "You told Mum the truth" },
         { name: "You Said So", text: "On the night you were ill, you did not hold out alone" },
       ],
@@ -326,30 +354,19 @@
         {
           set: {
             intro: "You rent a small flat facing south and live there alone. Your {mate:boyfriend|girlfriend|} works across town, rings every day, and comes at weekends. Nobody wakes you up, and nobody tells you to eat. Work, meals, washing, sleep: for the first time it is all yours to arrange.",
-            help: { label: "Have the noodle shop downstairs bring meals for two days" },
+            help: { label: "Have the roast meat shop downstairs send up meals for two days" },
             net: [
               { say: "After Mum left, you found the fridge full." },
               { say: "{mate:He|She|} read you something over the phone, and you fell asleep listening." },
             ],
             weeks: [
               {
-                text: "The landlord gave you two keys. One you carry. You thought about the other, and posted it to Mum.",
+                text: "The landlord gives you two keys. One goes on your ring. You think about the other, and post it to Mum. All there is in the medicine box is a roll of gauze. You will buy some things another day.",
                 events: {
-                  2: {
-                    note: "Saturday morning: a fine day, and there are hills at the end of the metro line. You would also like to sleep until noon.",
+                  1: {
+                    opts: [{ label: "Ring Mum" }, { label: "Message the congee shop downstairs for something hot" }, { label: "Hold out until morning" }],
                   },
                 },
-              },
-              {
-                events: [
-                  {
-                    opts: [
-                      { label: "Ring Mum" },
-                      { label: "Message the owner of the noodle shop downstairs for something hot" },
-                      { label: "Hold out until morning" },
-                    ],
-                  },
-                ],
               },
             ],
           },
@@ -362,16 +379,16 @@
               { say: "After Mum left, you found the fridge full." },
               { say: "Your flatmate came home from work and dragged you out for two laps around the estate." },
             ],
-            weeks: {
-              1: {
+            weeks: [
+              {
                 events: {
-                  1: {
+                  2: {
                     note: "Saturday afternoon: the fever is gone and the sky has cleared. There are still unopened boxes by the door.",
                     opts: [{ label: "Go down and sit in the sun" }, { label: "Unpack the boxes" }],
                   },
                 },
               },
-            },
+            ],
           },
         },
         {
@@ -556,7 +573,7 @@
           end: { title: "Unpaid Leave", text: "You asked for a long leave. Family comes first, said your manager. The pay stopped that day." },
         },
         down: {
-          name: "Exhausted in a row",
+          name: "Worn out",
           unit: "weeks",
           end: { title: "Two Beds", text: "You went down in front of the hospital counter. This time it is {op:Dad|Mum} who sits by your bed." },
         },
@@ -575,14 +592,10 @@
       },
       weeks: [
         {
-          title: "Home from Hospital",
-          text: "The nurse gave you a long list. It is all in your phone.",
-          events: [{ note: "Thursday afternoon: {op:Dad|Mum} has the stitches out. The meeting at work is at the same time." }],
-        },
-        {
           title: "Waiting for the Results",
-          text: "The lab report is not out yet. Nobody brings it up.",
+          text: "The nurse gave you a long list, and it is all in your phone. One more test result will not be in until the weekend. Nobody mentions it.",
           events: [
+            { note: "Thursday afternoon: {op:Dad|Mum} has the stitches out. The meeting at work is at the same time." },
             {
               name: "{op:He|She} asks you",
               note: "“It’s bad, isn’t it? Tell me the truth.”",
@@ -596,6 +609,31 @@
         title: "Nothing Marked",
         text: "There is not a single asterisk on the lab report. {op:Dad|Mum} folds it and puts it in {op:his|her} breast pocket.",
       },
+      moment: [
+        { text: "{op:Dad|Mum} would like to see the window. From the bed it is seven steps." },
+        {
+          text: "{op:He|She} takes hold of your arm.",
+          label: "Take a step",
+          early: "{op:He|She} is not steady yet.",
+          yes: "The first step.",
+          late: "{op:He|She} sets off without waiting for you.",
+        },
+        {
+          text: "{op:He|She} stops to catch {op:his|her} breath.",
+          label: "A few more",
+          early: "Give {op:him|her} a moment.",
+          yes: "The fourth step. You go as fast as {op:he|she} goes.",
+          late: "{op:He|She} has rested enough and pulls you along.",
+        },
+        {
+          text: "The window is right there.",
+          label: "Help {op:him|her} to the window",
+          early: "No hurry.",
+          yes: "The seventh step.",
+          late: "{op:He|She} walks the last few steps alone.",
+        },
+        { text: "“See?” {op:he|she} says. “We made it.”" },
+      ],
       badges: [
         { name: "Every Walk", text: "You walked every walk with {op:him|her}" },
         { name: "The Truth", text: "You hid nothing from {op:him|her}" },
@@ -740,6 +778,12 @@
         title: "A Black and White Picture",
         text: "It was dark in the scan room. You both heard the heartbeat, as fast as a little horse running. There is only a very small blur in the picture. You both looked at it all evening.",
       },
+      moment: [
+        { text: "The light goes off in the examination room, and every sound stops." },
+        { text: "Listen." },
+        { text: "As fast as a little horse." },
+        { text: "Neither of you says a word, in case it stops." },
+      ],
       badges: [
         { name: "Half a Bowl", text: "You managed nearly every meal" },
         { name: "The First Check-up", text: "The two of you went together" },
@@ -983,11 +1027,11 @@
           },
         },
         down: {
-          name: "Exhausted in a row",
+          name: "Worn out",
           unit: "weeks",
           end: {
             title: "You Went Down Too",
-            text: "You swayed on the stairs with the baby in your arms. A neighbour caught you both, saw you home, and left a pot of soup at the door.",
+            text: "You swayed on the stairs with the baby in your arms. A neighbour caught you both, took you home, and left a pot of ginger and pork trotter stew at the door.",
           },
         },
         owed: {
@@ -1014,18 +1058,12 @@
       weeks: [
         {
           title: "Home from Hospital",
-          text: "The baby weighs just over three kilos and frowns even when asleep. {mate:He|She|} has a week of leave and is studying the buckle of the car seat.",
+          text: "The baby weighs 3.1 kilos and frowns even when asleep. Your {mate:husband|wife|} has a week of leave and is studying the buckle of the car seat. You say you are fine. At night you turn on the tap and sit in the bathroom for a long time.",
           events: [
             {
               note: "Tuesday evening: the baby is asleep at last. The dishes are soaking, and {mate:he|she|} is sitting in the dark living room.",
               opts: [{ label: "Go and sit close for a while" }, { label: "You cannot go on either; go to bed" }],
             },
-          ],
-        },
-        {
-          title: "You Cried",
-          text: "You say it is nothing. At night you sat in the bathroom for a long time with the tap running.",
-          events: [
             {
               note: "Wednesday evening: the claim closes tonight. {mate:He|She|} asks if you could sit for a while; staying leaves 1 more form owed.",
             },
@@ -1041,8 +1079,20 @@
         title: "Before the First Month Is Out",
         text: "Before falling asleep, the baby looked straight at you for a long time, the first time ever. For this one moment, the house makes no sound.",
       },
+      moment: [
+        { text: "Four in the morning, the last feed of the night." },
+        { text: "The baby is full and does not sleep, but looks at you with open eyes." },
+        {
+          text: "Nobody that small has ever looked at you for so long.",
+          label: "Look back at {baby:him|her}",
+          yes: "There is no sound in the house.",
+          late: "You can hardly keep your eyes open. {baby:He|She} is still looking at you.",
+        },
+        { text: "The blinks grow slower. And slower." },
+        { text: "Asleep." },
+      ],
       badges: [
-        { name: "Nappy Master", text: "Two weeks, and the baby hardly ever had to wait" },
+        { name: "Nappy Master", text: "For a week, the baby hardly ever had to wait" },
         { name: "An Appointment", text: "When you were low, you went to the doctor" },
         { name: "Half a Song", text: "Someone at home is humming" },
         { name: "You Did Not Bend Down", text: "You hardly touched a heavy job" },
@@ -1097,14 +1147,12 @@
             ],
             weeks: [
               {
-                text: "The baby weighs just over three kilos and frowns even when asleep. You have one week of paternity leave left. Last night you practised the buckle of the car seat ten times.",
-                events: [{ note: "Tuesday evening: the baby is asleep at last. The dishes are soaking, and she is sitting in the dark living room." }],
-              },
-              {
-                title: "She Cried",
-                text: "Your leave is over. She says it is nothing, but at night you hear her crying.",
+                text: "The baby weighs 3.1 kilos and frowns even when asleep. You have taken a week of leave, and last night you practised the buckle of the car seat ten times. She says she is fine. At night you hear her crying.",
                 events: [
-                  { note: "Wednesday evening: work is due tonight. She asks if you could sit with her a while; staying leaves 1 more job owed." },
+                  { note: "Tuesday evening: the baby is asleep at last. The dishes are soaking, and she is sitting in the dark living room." },
+                  {
+                    note: "Wednesday night: work has followed you home and is due tonight. She asks if you can sit down for a while. If you do, you will owe 1 more.",
+                  },
                   { note: "Taking half a day off to go with her leaves 1 more job owed.", opts: [{ label: "Go with her" }] },
                 ],
               },
@@ -1281,7 +1329,7 @@
         ye: {
           name: "Grandpa",
           far: "Grandpa is downstairs alone, pushing an empty pram around.",
-          ask: ["Grandpa is on the floor, barking like a puppy.", "“It was one lick of ice lolly. Just one.”", "Grandpa has wrapped every table corner in old towels."],
+          ask: ["Grandpa is on the floor, barking like a puppy.", "“I only gave one lick of the ice lolly. Just one.”", "Grandpa has wrapped every table corner in old towels."],
           say: ["The vegetable patch at home must be all weeds by now, he says.", "He is teaching the baby about cars. He got two of them wrong.", "He pushes the pram and tells the whole estate: walking, any day now."],
         },
         ta: {
@@ -1324,7 +1372,7 @@
           },
         },
         down: {
-          name: "Exhausted in a row",
+          name: "Worn out",
           unit: "weeks",
           end: {
             title: "A Cold for Three",
@@ -1340,32 +1388,22 @@
       ],
       weeks: [
         {
-          title: "The Handover",
-          text: "You wrote two full pages: when to sleep, when to eat. Grandma put on her reading glasses, read it all, and said she had raised one herself, she knew.",
+          title: "One Step Short",
+          text: "You wrote two full pages: when to sleep, when to eat. {side:Grandma|Granny} put on her glasses, read them, and said, I have raised one too, I know. The baby stood up alone and counted as far as five before sitting down. Nobody dares to go out, in case they miss it.",
           events: [
-            {
-              note: "Tuesday evening: a sudden meeting at work. The baby is hanging on to your leg and will not let you take the call.",
-              opts: [{ label: "Skip the meeting, crouch down and hug" }],
-            },
             {
               name: "One more layer",
               note: "Grandma says three layers. {mate:He|She|} says two will do. They are both looking at you.",
               opts: [{ label: "Do as Grandma says" }, { label: "Do as {mate:he|she|} says" }, { label: "Two layers on, and one in the bag" }],
             },
-          ],
-        },
-        {
-          title: "One Step Short",
-          text: "The baby stood up alone and stayed up for a count of five. Nobody dares to go out, for fear of missing it. In the night Grandma groaned as she turned over.",
-          events: [
             {
               name: "The smell of the patch",
               note: "In the night you can smell a pain patch. Grandma sees you and takes her hand off her back.",
               opts: [{ label: "Take half a day off tomorrow, and make her lie down" }, { label: "Sit down and rub it for her" }, { label: "Say nothing" }],
             },
             {
-              note: "Saturday afternoon: the first birthday. Grandma wants a big table of guests. {mate:He|She|} wants a cake, and only the family.",
-              opts: [{ label: "A table of guests" }, { label: "Just a cake" }],
+              note: "Saturday afternoon: the first birthday. {side:Grandma|Granny} wants a big table and the old custom, where the baby picks one thing from a tray. Your {mate:husband|wife|} wants a cake, and only the family.",
+              opts: [{ label: "The big table and the tray" }, { label: "Just a cake" }],
             },
           ],
         },
@@ -1374,6 +1412,17 @@
         title: "Two Steps",
         text: "{baby:He|She} let go of the sofa, looked at you, took one step, then another, and sat down. At first there was no sound in the room. Then everybody shouted at once.",
       },
+      moment: [
+        { text: "The baby is holding on to the sofa and looking at you. One hand lets go." },
+        {
+          text: "The other hand lets go too.",
+          label: "Crouch down and hold out your hands",
+          yes: "A step. Another step. {baby:He|She} falls into your arms.",
+          late: "Before you know it, {baby:he|she} has taken two steps. Your {mate:husband|wife|} filmed it, and you have watched it many times since.",
+        },
+        { text: "Not a sound in the room." },
+        { text: "Then everybody shouts at once." },
+      ],
       badges: [
         { name: "The Sound of Keys", text: "When {baby:he|she} looked for you, you were there" },
         { name: "Rubbing It Better", text: "You noticed Grandma’s back" },
@@ -1510,6 +1559,17 @@
         title: "Forty Minutes",
         text: "The little one has hold of a finger and will not let go. Your eldest does not dare to move. “Shh,” {baby:he|she} whispers. “Potato’s asleep.”",
       },
+      moment: [
+        { text: "Two in the afternoon, and the little one is asleep. Your eldest keeps watch by the bed, with one finger on loan to {two:him|her}." },
+        { text: "Nobody is calling you." },
+        {
+          text: "Really nobody.",
+          label: "Just sit",
+          yes: "You sit and listen to the hum of the fridge.",
+          late: "You are about to get up, but your eldest shakes {baby:his|her} head at you.",
+        },
+        { text: "A whole forty minutes." },
+      ],
       badges: [
         { name: "Rocking with One Foot", text: "The little one hardly ever had to wait" },
         { name: "The Front Row", text: "You went to see the tree" },
@@ -1782,7 +1842,7 @@
         man: {
           name: "{mate:Husband|Wife|}",
           far: "Your {mate:husband|wife|} is still on the phone.",
-          ask: ["“Something happened at work today.”", "{mate:He|She|} is on the sofa, phone face down.", "“Shall we go for a walk?”", "“Where’s my blue shirt?”", "{mate:He|She|} is standing on the balcony with the light off.", "“Just the two of us. Shall we share a bowl of noodles?”"],
+          ask: ["“Something happened at work today.”", "{mate:He|She|} is on the sofa, phone face down.", "“Shall we go for a walk?”", "“Where’s my blue shirt?”", "{mate:He|She|} is standing on the balcony with the light off.", "“Just the two of us. Shall we share a bowl of wonton noodles?”"],
           say: ["{mate:He|She|} came home late and went straight to sleep.", "{mate:He|She|} asked how your day was, and did not wait for the answer.", "{mate:He|She|} did the dishes, then sat down to listen to you."],
         },
         friend: {
@@ -1829,7 +1889,7 @@
           unit: "jobs",
           end: {
             title: "The House Stopped",
-            text: "The fridge was empty and the clothes were piled on a chair. Nobody blamed anybody. You cleaned together until midnight, and ordered a grilled fish.",
+            text: "The fridge was empty and clothes were piled on the chairs. Neither of you blamed the other. At the weekend you cleared up together until midnight and ordered a clay pot of seafood congee.",
           },
         },
       },
@@ -1846,7 +1906,7 @@
       weeks: [
         {
           title: "Three in the Afternoon",
-          text: "You dusted the children’s two rooms, and then you dusted them again. A message from your old classmate: “At home with nothing to do, right?”",
+          text: "You have dusted the two children’s rooms, and then dusted them again. A message from your old classmate: “Home alone? Come out for a bit.”",
           events: [
             {
               note: "Tuesday afternoon: the one who laughed the most in your class is in hospital, and your old classmate wants to visit with you. {mate:He|She|} is bringing people from work home for dinner and is counting on you for two dishes.",
@@ -1870,6 +1930,22 @@
         title: "Someone Is Waiting",
         text: "Wednesday afternoon. You lock the door and go down. At the corner your old classmate is sounding the horn, to the tune of that song. “Come on,” {me:he|she} says. “There’s a good breeze today.”",
       },
+      moment: [
+        { text: "Three o’clock on Wednesday. Down in the street somebody sounds a horn." },
+        {
+          text: "It is that song, with two wrong notes.",
+          label: "Take the keys and lock the door",
+          yes: "The key turns twice.",
+          late: "The horn plays it again, louder. You laugh, and there are the keys.",
+        },
+        {
+          text: "A breeze comes up the stairwell.",
+          label: "Go down",
+          yes: "You walk faster than usual.",
+          late: "Somebody shouts your name from below, and the whole building hears it.",
+        },
+        { text: "The car door is open, and that song is on the radio too." },
+      ],
       badges: [
         { name: "The Usual Place", text: "You and your old classmate see each other again" },
         { name: "By the Hospital Window", text: "The one who laughed most laughed again that day" },
@@ -1941,7 +2017,7 @@
           },
         },
         down: {
-          name: "Exhausted in a row",
+          name: "Worn out",
           unit: "weeks",
           end: {
             title: "You Are Told to Stay at Home",
@@ -1962,23 +2038,20 @@
       weeks: [
         {
           title: "After Work Ends",
-          text: "You wake at seven and remember that you need not go in.",
+          text: "Seven in the morning. You wake up and remember that there is no work today. The phone rings. It is your eldest, asking if you have any time this week.",
           events: [
             {
               note: "Thursday afternoon: nursery finishes early, and the little one’s {baby:dad|mum} cannot get away. Your {mate:husband|wife|} has asked you to go dancing.",
             },
-          ],
-        },
-        {
-          title: "Fever",
-          text: "The little one has a fever. Your eldest has not slept for two nights.",
-          events: [
             {
               name: "Bringing the fever down",
-              note: "{baby:He|She} does it differently from the way you used to.",
+              note: "The little one has a fever, and your eldest has not slept for two nights. {baby:His|Her} way of bringing a fever down is not the way you did it.",
               opts: [{ label: "Do it {baby:his|her} way, and go and rinse the towels" }, { label: "Say “Listen to me”" }],
             },
-            { note: "Saturday afternoon: your eldest would like to sleep. You can hardly walk yourself." },
+            {
+              note: "Saturday afternoon: your eldest is catching up on sleep. The little one’s fever is gone, and {gkid:he|she} wants to fold a paper lotus lantern with you, to float on the river at the Mid-Autumn Festival. You can hardly walk yourself.",
+              opts: [{ label: "Fold the lantern with {gkid:him|her}" }, { label: "Rest for a while first" }],
+            },
           ],
         },
       ],
@@ -1986,6 +2059,22 @@
         title: "Two Tickets",
         text: "It is windy by the sea, and your {mate:husband|wife|} ties your scarf. The phone buzzes. A photo of the little one, with rice on {gkid:his|her} front teeth.",
       },
+      moment: [
+        { text: "The little one is asleep, holding on to one of your fingers." },
+        {
+          text: "The kettle is boiling in the kitchen.",
+          label: "Ease your hand away",
+          yes: "{gkid:He|She} holds on tighter.",
+          late: "You do not move. Your {mate:husband|wife|} goes and turns it off.",
+        },
+        {
+          text: "The phone rings twice, and stops.",
+          label: "Try again",
+          yes: "Never mind. {gkid:He|She} can borrow this hand for now.",
+          late: "You have not moved at all. Your hand has gone a little numb. It feels good.",
+        },
+        { text: "Outside the window the sky slowly grows dark." },
+      ],
       badges: [
         { name: "Normal Reading", text: "You did not forget yourself" },
         { name: "{baby:His|Her} Way", text: "You let {baby:him|her} decide" },
@@ -2020,7 +2109,7 @@
         wife: {
           name: "{mate:Husband|Wife}",
           far: "Your {mate:husband|wife|} sits by the window and does not call you. You could not get up anyway, {mate:he|she|} says.",
-          ask: ["“Arm up. Let me do your buttons.”", "{mate:He|She|} has cut the vegetables and wants you at the stove. The left hand will do, {mate:he|she|} says.", "“Have you taken your pills? Don’t fib.”", "{mate:He|She|} held you up, and you held {mate:him|her|} up, all the way to the window.", "“That tune on the radio. Is it the one from back then?”"],
+          ask: ["“Arm up. Let me do your buttons.”", "{mate:He|She|} has cut the vegetables and wants you at the stove. The left hand will do, {mate:he|she|} says.", "“Have you taken your pills? Don’t fib.”", "{mate:He|She|} held you up, and you held {mate:him|her|} up, all the way to the window.", "“On the radio, isn’t that the opera scene from that year?”"],
           say: ["“If I go down first,” {mate:he|she|} says, “what will you do?”", "{mate:He|She|} tied your shoelaces, in a knot that will not come undone.", "Your left hand is too slow with the chopsticks. {mate:He|She|} put some food in your bowl, and laughed."],
         },
         kid: {
@@ -2093,40 +2182,42 @@
       },
       weeks: [
         {
-          title: "All Fine",
-          text: "Your eldest asks on the phone how things are at home. A little later the younger one rings and asks the same. You said it twice: all fine.",
+          title: "A Night Light",
+          text: "Your eldest calls to ask how things are, and a little later the younger one does too. Neither can get time off, so they send a night light with your {gkid:grandson|granddaughter}, who climbs on a stool and puts it up in the hallway for you.",
           events: [
-            {
-              note: "Thursday afternoon: your hand has a check-up, and your {mate:husband|wife|} is coming with you. At school your {gkid:grandson|granddaughter} is running the last leg of the relay.",
-              opts: [{ label: "Go to the check-up, and ask {gkid:him|her} to come and tell you about it" }, { label: "Go and sit by the track" }],
-            },
             {
               name: "To say or not to say",
               note: "Last night you nearly slipped again. Your eldest happens to ring.",
               opts: [{ label: "Say it’s all fine" }, { label: "Tell the truth" }],
             },
-          ],
-        },
-        {
-          title: "Dumplings",
-          text: "Your eldest could not get time off, and sent a night light with your {gkid:grandson|granddaughter}. {gkid:He|She} stood on a stool and put it up in the hallway for you.",
-          events: [
             {
               name: "Washing your hair",
               note: "You cannot wash your hair with one hand. {mate:He|She|} has brought a stool and the water is just right. You are a little embarrassed.",
               opts: [{ label: "Bend your head and let {mate:him|her|} wash it" }, { label: "Say you can manage" }],
             },
             {
-              note: "Saturday afternoon: your {gkid:grandson|granddaughter} wants to learn to make dumplings. A few old friends of your {mate:husband’s|wife’s|} are waiting in the park and want you both to come.",
-              opts: [{ label: "Make dumplings" }, { label: "Go to the park" }],
+              note: "Saturday afternoon: your {gkid:grandson|granddaughter} wants to learn to wrap wontons, and the skins and the filling are ready. A few old friends of your {mate:husband’s|wife’s|} are waiting in the park and want you both to come.",
+              opts: [{ label: "Wrap wontons" }, { label: "Go to the park" }],
             },
           ],
         },
       ],
       done: {
         title: "All the Lights Are On",
-        text: "Some dumplings are big and some are small, and the one your {gkid:grandson|granddaughter} made looks like a shoe. It gets dark. {gkid:He|She} turns on the lights, one room after another. The one in the hallway, {gkid:he|she} says, is to be left on for you.",
+        text: "Some wontons are big and some are small, and the one your {gkid:grandson|granddaughter} wrapped looks like a shoe. It gets dark. {gkid:He|She} turns on the lights, one room after another. The one in the hallway, {gkid:he|she} says, stays on for you.",
       },
+      moment: [
+        { text: "It is dark. “I’ll do the lights,” says your {gkid:grandson|granddaughter}." },
+        { text: "The light in the kitchen comes on." },
+        { text: "The light in the living room comes on." },
+        {
+          text: "The hallway comes last. On tiptoe, {gkid:he|she} asks: “This one, off or on when you sleep?”",
+          label: "Leave one on",
+          yes: "“All right. One stays on.”",
+          late: "Your {mate:husband|wife|} says to leave it on. You were thinking the same.",
+        },
+        { text: "In the hallway, one light is on." },
+      ],
       badges: [
         { name: "The Call You Made", text: "You asked the children for help" },
         { name: "The Truth", text: "You did not say it was all fine" },

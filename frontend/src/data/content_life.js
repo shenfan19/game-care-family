@@ -39,7 +39,7 @@
   const ASKS = [
     ['ask_x01', ['aunt'], '你最近睡得好吗？看你眼圈有点黑。', ['还行，别担心。', '不太好，老是醒。', '忙完就睡。'], 'Are you sleeping well? You have dark circles lately.', ['Fine, do not worry.', 'Not great, I keep waking up.', 'I will sleep once things are done.']],
     ['ask_x02', ['aunt'], '你吃饭了吗？姑姑给你带了点东西。', ['还没，正好。', '吃过了，谢谢姑姑。', '你放那儿吧。'], 'Have you eaten? I brought you something.', ['Not yet, perfect timing.', 'I have, thank you.', 'Just leave it there.']],
-    ['ask_x03', ['aunt'], '你小时候最爱吃我做的什么，还记得吗？', ['红烧排骨！', '好像是饺子。', '不记得了，你说。'], 'What did you love most from my cooking when you were little?', ['Braised ribs!', 'I think the dumplings.', 'I forget, tell me.']],
+    ['ask_x03', ['aunt'], '你小时候最爱吃我做的什么，还记得吗？', ['红烧排骨！', '好像是馄饨。', '不记得了，你说。'], 'What did you love most from my cooking when you were little?', ['Braised ribs!', 'I think the wontons.', 'I forget, tell me.']],
     ['ask_x04', ['aunt'], '你妈最近还好吗？我有点想她。', ['挺好的，我替你问问。', '有点累，你打个电话吧。', '我也很久没联系了。'], 'How is your mother? I have been missing her.', ['Doing well, I will ask for you.', 'A little tired, give her a call.', 'I have not been in touch for ages either.']],
     ['ask_x05', ['child'], '你今天开心吗？', ['开心，因为有你。', '还好。', '一般般。'], 'Are you happy today?', ['Yes, because you are here.', 'Okay.', 'So-so.']],
     ['ask_x06', ['child'], '你小时候害怕过什么吗？', ['怕黑，现在还有点。', '怕打雷。', '不记得了。'], 'Were you ever scared when you were little?', ['The dark, a bit still.', 'Thunder.', 'I forget.']],

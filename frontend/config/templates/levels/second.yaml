@@ -164,6 +164,11 @@ weeks:
           - { label: '说今天先不退，请{baby:他|她}给土豆挑双袜子', bond: { kid: 1 } }
           - { label: '说你是{baby:哥哥|姐姐}，要懂事', miss: { kid: 1 } }
 done: { title: 四十分钟, text: 小的抓着老大的手指，抓得很紧。老大不敢动，小声说，别吵，土豆在睡觉。 }
+moment:
+  - { text: '下午两点，小的睡着了。老大守在床边，借给{two:他|她}一根手指头。', dark: 0.6, stay: 5 }
+  - { text: 没有人喊你。, dark: 0.45, stay: 4 }
+  - { text: 真的没有人喊你。, dark: 0.3, label: 就这么坐着, yes: 你坐着，听冰箱响。, late: 你刚想站起来，老大冲你摇了摇头。 }
+  - { text: 整整四十分钟。, dark: 0.1, stay: 5 }
 badges:
   - { id: a, name: 一只脚摇床, text: 小的几乎没有久等, if: { meter_max: { baby: 0.5 } } }
   - { id: b, name: 第一排, text: 你去看了那棵树, if: { choice: [0, 0, 0] } }

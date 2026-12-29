@@ -3,7 +3,7 @@ message: >-
   If you use this software, please cite it using the metadata below.
 title: "Care for You"
 type: software
-version: "1.18.0"
+version: "1.19.0"
 date-released: "2026-12-29"
 authors:
   - family-names: Shen

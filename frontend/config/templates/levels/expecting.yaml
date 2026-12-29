@@ -112,6 +112,11 @@ weeks:
           - { act: ta, bond: { ta: 1 }, miss: { po: 1 } }
           - { act: po, bond: { po: 1 }, miss: { ta: 1 } }
 done: { title: 一张黑白照片, text: 检查室里很暗。你们听见了心跳，快得像一匹小马在跑。照片上只有很小的一团，你们看了一个晚上。 }
+moment:
+  - { text: 检查室关了灯。屋里的声音，都停下了。, dark: 0.9 }
+  - { text: 听。, dark: 0.85, pulse: true, stay: 7 }
+  - { text: 快得像一匹小马。, dark: 0.65, pulse: true, stay: 5 }
+  - { text: 你们谁也没说话，怕它停下。, dark: 0.35, pulse: true, stay: 6 }
 badges:
   - { id: a, name: 半碗白粥, text: 你几乎每一顿都吃上了, if: { meter_max: { meal: 0.5 } } }
   - { id: b, name: 第一次产检, text: 两个人一起去的, if: { choice: [0, 0, 0] } }

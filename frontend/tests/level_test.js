@@ -28,7 +28,7 @@ const playOut = (L, how) => {
   return { fail: null, s, days };
 };
 /* 所有给人看的文字路径 */
-const TEXT = /^(title|who|intro|ask|night_name|name|far|say|text|lost|unit|label|note|come|bye|\d+)$/, SKIP = ['look', 'need', 'needs', 'if', 'quirks', 'id', 'hard', 'card', 'gain', 'cover', 'share', 'did', 'fail', 'over', 'facts'];
+const TEXT = /^(title|who|intro|ask|night_name|name|far|say|text|lost|unit|label|note|come|bye|yes|late|early|\d+)$/, SKIP = ['look', 'need', 'needs', 'if', 'quirks', 'id', 'hard', 'card', 'gain', 'cover', 'share', 'did', 'fail', 'over', 'facts'];
 const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; if (SKIP.includes(k) || (k === 'who' && (typeof o[k] !== 'string' || up === 'help' || up === 'life'))) continue; const q = [...p, k]; if (typeof o[k] === 'string') { if (TEXT.test(k) || up === 'acts') out.push(q.join('.')); } else if (o[k] && typeof o[k] === 'object') paths(o[k], q, out); } return out; };
 
 (async () => {
@@ -63,6 +63,11 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
     ok(!X.guest || (X.guest.week < X.weeks.length && CY.visitors.cards[X.guest.card]), say('来客卡不存在'));
     ok(L.weeks.every(w => Object.keys(w.need).every(M) && w.events.every(e => (e.slot !== undefined ? e.slot < L.slots.length : !!e.name) && e.opts.length > 1 && e.opts.every(o => bag(o) && (e.slot === undefined ? !!o.label : A(o.act))))), say('约定引用不对'));
     ok(L.badges.every(b => { const c = b.if, h = c.choice; return Object.keys(c).length && (!c.meter_zero || M(c.meter_zero)) && Object.keys(c.meter_max || {}).every(M) && Object.keys(c.person_min || {}).every(P) && (!c.act_every_week || A(c.act_every_week)) && (!h || [].concat(h[2]).every(q => q < L.weeks[h[0]].events[h[1]].opts.length)); }), say('小成就条件不对'));
+    /* 独有时刻：路上每章一个，一直点和一直不点都走得完，不到一分钟；点早了只提醒一句 */
+    if (V.path().includes(id)) {
+      ok(L.weeks.length === 1, say('路上的章不是一周')); ok(L.moment && L.moment.every(b => b.text && (b.dark === undefined || (b.dark >= 0 && b.dark <= 1)) && !b.label === !(b.yes && b.late) && !b.ready === !b.early), say('独有时刻写得不对'));
+      for (const tap of [true, false]) { const m = V.moment(L), said = new Set(); let sec = 0; while (!m.over && sec < 200) { V.momentTick(L, m, .1); sec += .1; if (tap && !m.over && m.t > .5) V.momentTap(L, m); if (m.say) said.add(m.say); } ok(m.over && sec < 60 && sec > 10, say(`独有时刻走了 ${sec} 秒`)); ok(said.has('late') === !tap && said.has('early') === (tap && L.moment.some(b => b.ready)) || !L.moment.some(b => b.label), say('独有时刻点了和没点不对：' + [...said])); }
+    }
     ok(L.fact.sources.length && L.fact.sources.every(s => /^https:/.test(s.url)), say('事实要有出处'));
     /* 能过，也会失败；每个小成就拿得到 */
     let wins = 0; const got = new Set(), N = nth ? 12 : 40;

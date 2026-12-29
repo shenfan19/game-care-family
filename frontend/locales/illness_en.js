@@ -125,7 +125,7 @@
           drink: { name: 'Bring food and water', ask: ['"Nothing tastes of anything."', 'The porridge by the door is untouched. {name} left it.', "{name}'s lips are dry and cracked."] },
           comfort: { name: 'Keep company, masked', ask: ['"Don\'t come in. You\'ll catch it."', '{name} aches all over and cannot lie still.', '{name} knocks on the wall twice to ask if you are there.'] },
         },
-        end: { title: 'On the Isolation Ward', text: '{name} could hardly breathe, and the ambulance took {he:him|her} to be given oxygen for a few days. Outside the window you held up a sheet of paper: dumplings when you are home. Inside, {he:he|she} nodded.' },
+        end: { title: 'On the Isolation Ward', text: '{name} could hardly breathe, and the ambulance took {he:him|her} to be given oxygen for a few days. Outside the window you held up a sheet of paper: soup when you are home. Inside, {he:he|she} nodded.' },
         signs: ['Breathless even at rest', 'Chest pain or pressure that does not go away', 'Sudden confusion, or hard to wake', 'Lips or nails turning grey or blue', 'Oxygen that stays low'],
         sources: [{"name": "WHO: COVID-19"}, {"name": "CDC: Symptoms of COVID-19"}, {"name": "FDA: Pulse oximeter basics"}],
       },
