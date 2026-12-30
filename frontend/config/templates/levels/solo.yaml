@@ -19,7 +19,7 @@ fact:
 weekday: 15
 week_min: 11
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
-acts: { work: 工作, cook: 做饭, home: 家务, call: 接电话, self: 运动, rest: 睡觉, pal: 室友, ta: '{mate:男朋友|女朋友|}', mom: 妈妈 }
+acts: { work: 工作, cook: 做饭, home: 家务, call: 接电话, self: 运动, rest: 歇着, pal: 室友, ta: '{mate:男朋友|女朋友|}', mom: 妈妈 }
 minutes: { work: 120, cook: 40, home: 30, call: 10, self: 45, rest: 90, pal: 30, ta: 45, mom: 30 }
 phone: { act: call, by: [mom, ta, mom, mom] }   # who is calling in each line of the meter
 people:

@@ -32,6 +32,9 @@
   const step5 = (list, n) => list[Math.max(0, Math.min(list.length - 1, Math.round(n) - 1))];
   const save = p => Object.fromEntries(Object.entries(p).map(([k, q]) => [k, { ...q }]));
   const point = p => [Math.round(p.body * 100), Math.round(p.mind * 100)];   /* const-ok 存成百分数 */
+  /* 你自己多存一个数：那一刻的精力 */
+  const mark = (r, k) => [...point(r.well.p[k]), ...(k === 'me' ? [Math.round(r.pep * 100)] : [])];   /* const-ok 存成百分数 */
+  W.first = r => { r.well.tr.me[0] = mark(r, 'me'); };
   W.start = (L, s) => {
     const D = W.doc(), old = s.well && s.well.p || {}, p = {}, h = V.rules().live.day[0];
     for (const k of W.kin(L)) {
@@ -55,7 +58,7 @@
     const D = W.doc(), S = V.rules().scale, mess = messy(L, r), z = V.settle(L, r).state, gone = Math.min(1, r.t / V.length(L));
     for (const k in r.well.p) {
       const p = r.well.p[k], top = topOf(L.look.cast[k].age), line = unit(pulls(L, r, k)); p.food = unit(p.food - D.meals.empties * dt); p.company = unit(p.company - D.company.empties * dt);
-      const fed = k === 'baby' ? 1 : Math.min(1, p.food / D.meals.enough), slept = k !== 'me' ? 1 : CY.levelStrength.on(r) ? CY.levelStrength.slept(r) : Math.min(1, r.pep / V.pepTop(L, r.s)), B = D.body, M = D.mind;
+      const fed = k === 'baby' ? 1 : Math.min(1, p.food / D.meals.enough), slept = k !== 'me' ? 1 : CY.levelFatigue.on(r) ? CY.levelFatigue.slept(r) : Math.min(1, r.pep / V.pepTop(L, r.s)), B = D.body, M = D.mind;
       const body = top * fed * (1 - B.sleep * (1 - slept)) * (1 - B.tidy * mess) * (1 - B.ill * illOf(L, r, k)) * (1 - B.meter * line);
       const heart = k === 'me' ? unit((z.me + L.me.tire * (1 - gone) - S.min) / (S.max - S.min)) : k === 'baby' ? 1 : p.company;
       const mind = (1 - M.alone * (1 - heart)) * (1 - M.hunger * (1 - fed)) * (1 - M.body * (1 - Math.min(1, p.body / top))) * (1 - M.meter * line);
@@ -88,9 +91,9 @@
     const from = w.m >= 0 ? w.m : w.h, today = Math.floor(h / 24); for (const m of D.meals.at) if (today * 24 + m > from && today * 24 + m <= h) eat(L, r, today, m, tools.say); w.m = Math.max(from, h);   /* const-ok 一天 24 小时 */
     while (w.h + 1 <= h) {
       const a = w.h, b = a + 1; kitchen(L, r, a, tools);
-      w.h = b; hour(L, r, 1); if ((b - V.rules().live.day[0]) % D.sample === 0) for (const k in w.p) w.tr[k].push(point(w.p[k]));
-      /* 你自己的第一条线是体力，在 level.js 里看；这里看家人的身和每个人的心 */
-      for (const k in w.p) if (k !== 'baby' && lives(L, k)) { const of = k !== 'me' && w.p[k].body <= D.out ? 'well' : w.p[k].mind <= D.out_mind ? 'mind' : null; if (of) { w.tr[k].push(point(w.p[k])); return { who: k, of }; } }
+      w.h = b; hour(L, r, 1); if ((b - V.rules().live.day[0]) % D.sample === 0) for (const k in w.p) w.tr[k].push(mark(r, k));
+      /* 你自己的第一条线是精力，在 level.js 里看；这里看家人的身和每个人的心 */
+      for (const k in w.p) if (k !== 'baby' && lives(L, k)) { const of = k !== 'me' && w.p[k].body <= D.out ? 'well' : w.p[k].mind <= D.out_mind ? 'mind' : null; if (of) { w.tr[k].push(mark(r, k)); return { who: k, of }; } }
     }
     return null;
   };
@@ -109,7 +112,7 @@
   W.band = v => { const b = W.doc().bands; return v <= b[0] ? 0 : v <= b[1] ? 1 : 2; };
   W.lack = (L, r, k) => {
     const p = r.well.p[k], D = W.doc(); if (illOf(L, r, k) > D.bands[0]) return 'ill'; if (k !== 'baby' && p.food < D.meals.enough) return 'hungry';
-    if (k === 'me' ? V.tired(r) : false) return 'tired'; if (k !== 'me' && k !== 'baby' && p.company < D.bands[0]) return 'lonely'; if (W.band(p.body) === 0) return 'weak'; return W.band(p.mind) === 0 ? 'down' : 'fine';
+    if (k === 'me' && V.tired(r)) return 'tired'; if (k === 'me' && CY.levelFatigue.drowsy(r)) return 'drowsy'; if (k !== 'me' && k !== 'baby' && p.company < D.bands[0]) return 'lonely'; if (W.band(p.body) === 0) return 'weak'; return W.band(p.mind) === 0 ? 'down' : 'fine';
   };
   /* 几周的曲线接成一条，每周从上一周的末点起 */
   W.join = parts => { const all = {}; parts.filter(Boolean).forEach((t, i) => { for (const k in t) all[k] = (all[k] || []).concat(i ? t[k].slice(1) : t[k]); }); return all; };

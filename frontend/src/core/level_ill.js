@@ -52,6 +52,11 @@
     const q = x || (L.ills || []).find(o => own(o.paths, path)) || (L.ills || [])[0], own_ = path.startsWith('list.') || !q ? path : q.paths[path] || path, mine = q && q.who === 'me' ? own_.replace(/^(list\.[^.]+\.)/, '$1me.') : own_, p = read(mine) === undefined ? own_ : mine, zh = read(p), s = CY.tOr('illness.' + p, zh);
     return typeof s !== 'string' || !q ? s : s.replace(/\{he:([^|{}]*)\|([^{}]*)\}/g, (m, a, b) => (q.she ? b : a)).replace(/\{name\}/g, I.name(L, q.who));
   };
+  /* 百科里的文字：不指哪一个人，称呼用 pedia.yaml 的 who，他和她按条目轮着用 */
+  I.wiki = (id, path) => {
+    const p = `list.${id}.${path}`, who = CY.tOr('pedia.who', CY.levelPedia.doc().who), she = Object.keys(I.doc().list).indexOf(id) % 2 === 1;   /* const-ok 隔一条换一次 */
+    return CY.tOr('illness.' + p, read(p)).replace(/\{he:([^|{}]*)\|([^{}]*)\}/g, (m, a, b) => (she ? b : a)).replace(/\{name\}/g, (m, i, all) => (i && !/[.!?] $/.test(all.slice(0, i)) ? who : who[0].toUpperCase() + who.slice(1)));
+  };
   /* 隔离着的人 */
   I.iso = (L, k) => !!L.iso && L.iso.includes(k);
   /* 此刻还能做平时的多少，0 到 1，身体模型给的；没病是 1 */

@@ -3,7 +3,7 @@
 (function (CY) {
   const G = CY.game, V = CY.level, U = CY.ui = CY.ui || {};
   const t = (k, v) => CY.t('level.' + k, v), esc = U.esc;
-  let el = null, L = null, view = null, last = null, opener = null, from = 'stories';
+  let el = null, L = null, view = null, last = null, opener = null, behind = null, from = 'stories';
 
   const x = p => esc(V.text(L, p));
   const sep = () => t('sep');
@@ -52,7 +52,7 @@
       ${!one ? '' : `<div class="lvpick"><div class="lvrow" role="group" aria-label="${esc(t('way_row'))}"><b>${esc(t('way_row'))}</b><span class="lvopts">${opts.map(w => `<button data-a="way,${one},${w}" aria-pressed="${w === at}">${wayName(base, one, w)}${wayHours(base, one, w) ? `<small>${esc(wayHours(base, one, w))}</small>` : ''}</button>`).join('') || `<span class="mute">${wayName(base, one, at)} · ${esc(t('way_fixed'))}</span>`}</span></div>
       ${opts.length ? `<p class="mute">${esc(t((one === 'me' && at !== 'stay' ? 'way_me.' : 'way_n.') + wayOf(base, one, at)))}</p>` : ''}
       ${!ids.length ? (Q.spared(base).includes(one) ? `<p class="mute">${esc(t('ill_spared'))}</p>` : '') : `<div class="lvrow" role="group" aria-label="${esc(t('ill_row'))}"><b>${esc(t('ill_row'))}</b><span class="lvopts">${ids.map(id => { const on = of(sick).some(q => q.id === id); return `<button data-a="ill,${sick},${id}" data-tip="${sick},${id}" aria-describedby="lvtip" aria-pressed="${on}"${full && !on ? ' aria-disabled="true"' : ''}>${illName(id)}</button>`; }).join('')}</span></div>`}
-      ${of(sick).map(q => `<div class="lvrow lvpicked"><b>${illName(q.id)}</b><span class="lvopts">${D.levels.map(k => `<button data-a="illLevel,${q.who},${q.id},${k}" aria-pressed="${q.level === k}">${esc(t('ill_' + k))}</button>`).join('')}</span><details class="lvmore"><summary>${esc(t('ill_signs'))}</summary>${illFact(now, illOf(now, q.who, q.id))}</details></div>`).join('')}</div>`}</div>`;
+      ${of(sick).map(q => `<div class="lvrow lvpicked"><b>${illName(q.id)}</b><span class="lvopts">${D.levels.map(k => `<button data-a="illLevel,${q.who},${q.id},${k}" aria-pressed="${q.level === k}">${esc(t('ill_' + k))}</button>`).join('')}</span>${U.levelPedia.link('ill:' + q.id)}</div>`).join('')}</div>`}</div>`;
   };
   /* 停在半路的一章：和原来不同的几个人写一行 */
   const waysNow = () => (L.picks ? `<p class="lvtags">${Object.keys(L.picks).map(k => { const base = V.get(L.id, undefined, null, null); return `<span>${esc(Y.name(base, k))} · ${wayName(base, k, L.picks[k])}</span>`; }).join('')}</p>` : '');
@@ -84,7 +84,7 @@
       const half = Object.fromEntries(V.halfway().map(([n, w]) => [n, w])), going = Object.keys(half).find(n => V.nodes()[n]), now = going || V.next(), seen = V.life().seen, C = U.album.count();
       const at = V.life().at, name = now && (V.visit(now), V.text(V.get(now), 'title')); V.life().at = at;
       const side = `<aside class="lvaside"><h1>${esc(t('path_h'))}</h1><p class="mute">${esc(t('path_note'))}</p>${U.lifeTree.count()}${now ? big('open,' + now, t('next', { title: name }), true) : ''}
-        ${V.free() ? `<button class="lvcard" data-a="days"><b>${esc(CY.t('title.days'))}</b><span class="mute">${esc(CY.t('title.days_note'))}</span></button>` : ''}${big('guide,0', t('howto'))}
+        ${V.free() ? `<button class="lvcard" data-a="days"><b>${esc(CY.t('title.days'))}</b><span class="mute">${esc(CY.t('title.days_note'))}</span></button>` : ''}${big('guide,0', t('howto'))}${big('pedia', '📖 ' + t('pedia'))}
         <p class="mute lvcount">📷 ${C.n} / ${C.all}</p>${Object.keys(seen).length ? big('newlife', t(sure ? 'new_life_sure' : 'new_life')) : ''}</aside>`;
       L = null; return `<div class="lvhome">${side}<div class="lvmain">${U.lifeTree.html(now, half)}<p class="mute">${esc(t('note'))}</p></div></div>`;
     },
@@ -161,14 +161,14 @@
     def: a => { if (view === 'live') return U.levelRoom.act('def', [a]); V.setDef(L, a); draw(true); const b = el.querySelector(`[data-a="def,${a}"]`); if (b) b.focus({ preventScroll: true }); },
     wkwho: k => week2('wkwho', k), wkday: d => week2('wkday', d), wkonly: k => week2('wkonly', k),
     momentTap: () => U.moment.tap(), momentSkip: () => U.moment.skip(),
-    settings: () => U.settingsDialog(),
+    settings: () => U.settingsDialog(), pedia: id => U.storyPedia(id),
     sound: () => U.soundPopover(el.querySelector('#lvSound'), true),
   };
   /* 对话框开着时故事关在它下面：时间停住，键盘只在对话框里；关掉以后和打开之前一样，原来就停着的还停着 */
   U.levelsBehind = on => {
     U.levelRoom.hold(on); U.moment.hold(on); if (!el) return;
-    const was = el.inert; el.inert = on;
-    if (on) { const c = document.querySelector('#modal select, #modal button, #modal input'); if (c) c.focus({ preventScroll: true }); } else if (was) el.querySelector('[data-a=settings]').focus({ preventScroll: true });
+    const was = el.inert; if (on && !was) behind = document.activeElement; el.inert = on;
+    if (on) { const c = document.querySelector('#modal select, #modal button, #modal input'); if (c) c.focus({ preventScroll: true }); } else if (was) (behind && behind.isConnected && el.contains(behind) ? behind : el.querySelector('[data-a=settings]')).focus({ preventScroll: true });
   };
   /* 在设置里改了一项：语言换字，时间在走的那一页接着原来的进度 */
   U.refreshLevels = k => { if (!el) return; if (k === 'language') shell(); if (view === 'live') U.levelRoom.refresh(k); else if (view === 'moment') { go('moment'); U.moment.start(el.querySelector('.lvbody'), L, () => go('end')); } else { const was = L; draw(true); if (sheet) { L = was; lay(); } } };

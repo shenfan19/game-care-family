@@ -1,6 +1,40 @@
 # Changelog
 
-## Unreleased
+## 1.25.0, 2026-12-30
+
+- 「体力」改成「精力」：和别的条一样满着是好，越疲劳条越短。它只看歇没歇够，不再算吃没吃饱。没吃饱算在身体和心情里，饿着照样做得慢。
+- 精力按文献重新算过，像真的过日子：下午最足，临睡前最低；夜里没睡的话，清早最难熬。睡一夜能回来大半，白天歇着顶不了夜里的觉。
+- 连着几天睡不够，人还撑得住，做事却越来越慢，越来越容易出岔子。
+- 新增百科：左边是条目，右边是说明。疲劳、睡觉、吃饭、心情，十二样要做的事，还有全部的病，现实里怎样、游戏里怎样、出处在哪都写着。路边、一周日历旁边、病的名字上都点得开，看的时候时间停着。
+- 一周日历改成一天一列，从上往下是零点到二十四点；看全家时一人一列。
+- 小卡里病的长说明搬进了百科。
+- 旧版停在半周的存档：精力从新算法的起点接着走；带宝宝的两章，钟点可能往前跳几个小时。只在第一次接上时有。
+- 带宝宝的两章，晚上十点就能睡下，起夜后也睡回去得快一些，和新父母真实睡的钟点接近。
+- 睡前排好的事，夜里不会再被喊声挤掉。
+- 日历把醒着躺着、宝宝哭单独标出来，「睡觉」的合计和平均每晚睡的钟点对得上。
+- 月子里到时候没护理伤口，「养身子」那一条会少一截。
+- 百科的护理伤口和哭闹两页写了什么时候要找医生。
+- 白天那件「补一觉」改叫「躺一会儿」：它本来就只有打盹的份，替不了夜里的觉。
+- 结局页上，你自己的曲线改画精力，和过日子时的条是同一个数。
+- 「自动」的说明跟着改了，各种语言都有。
+- 修了小意外出岔子时提示里出现「undefined」。
+
+- "Strength" is now "Energy": like every other bar it is best when full, and the more tired you are the shorter it gets. It counts only whether you have rested, no longer whether you have eaten. Missed meals count for body and mind, and hunger still slows you.
+- Energy is worked out anew from published studies and follows real days: highest in the afternoon, lowest just before bed, and after a night without sleep the early morning is the hardest. A night of sleep brings most of it back; resting by day does not stand in for it.
+- After days of short sleep you can still carry on, but you get slower and things go wrong more often.
+- New encyclopedia, entries on the left and details on the right: fatigue, sleep, meals and mood, twelve things to do and every illness, with what is known, how the game treats it and the sources. Open it from the road, beside the week calendar or from the name of an illness. Time stands still while you read.
+- The week calendar has one column for each day, from midnight to midnight; with the whole family, one for each person.
+- A week left half finished in an older version goes on with energy from the new starting point, and in the two chapters with a baby the clock may jump forward a few hours. This happens once.
+- The long text on an illness moved from the card of a person to the encyclopedia.
+- In the two chapters with a baby you can go to bed at ten and fall asleep again sooner after a call, close to what new parents really sleep.
+- What you lined up before bed is no longer pushed out by calls at night.
+- The calendar marks lying awake and a crying baby on their own, and the total for sleep agrees with the average per night.
+- In the weeks after the birth, a wound that is not cared for in time shortens the bar for resting and healing.
+- The pages on wound care and on a crying baby say when to get medical help.
+- "Nap" by day is now "Lie down": it only ever brought a doze and does not stand in for a night of sleep.
+- On the last page your own curve shows energy, the same number as the bar while you play.
+- The notes on Auto say so, in every language.
+- The note about a task that went wrong no longer says "undefined" for a surprise.
 
 ## 1.24.0, 2026-12-29
 

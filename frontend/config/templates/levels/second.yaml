@@ -17,10 +17,10 @@ fact:
   sources:
     - { name: 美国人口普查局，2020, url: 'https://www.census.gov/library/stories/2020/01/more-children-live-with-half-siblings-than-previously-thought.html' }
 weekday: 17
-week_min: 12
+week_min: 10.5
 queue: 5
 slots: [周一傍晚, 周二傍晚, 周三傍晚, 周四傍晚, 周五傍晚, 周六上午, 周六下午, 周日上午, 周日下午]
-acts: { feed: 喂奶, nappy: 换尿布, soothe: 抱着哄, meal: 做饭, wash: 洗涮, kid: 老大, ta: '{mate:丈夫|妻子|}', rest: 补一觉 }
+acts: { feed: 喂奶, nappy: 换尿布, soothe: 抱着哄, meal: 做饭, wash: 洗涮, kid: 老大, ta: '{mate:丈夫|妻子|}', rest: 躺一会儿 }
 minutes: { kid: 20, ta: 15, rest: 60 }
 # Feeding, changing and settling follow the model named under infant; the counts stand in when it is not loaded, times in 24 hours. guess: true marks our estimates.
 infant: { person: infant_two_months, by: ta, meter: baby }

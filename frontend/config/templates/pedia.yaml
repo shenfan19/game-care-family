@@ -1,0 +1,156 @@
+# The encyclopedia of the story chapters. Chinese text here is the source; other languages override it by path in locales/pedia_<lang>.js.
+# real: what is known outside the game, every entry of it from the sources listed. game: how the game treats it. say: lines of locales/level_ui.js that are shown under "in the game".
+# met: the act of fatigue.yaml whose energy cost is shown; at: the chapter it is taken from. see: when to get medical help. The illnesses are not listed here: their pages are made from illness.yaml.
+version: 1
+who: 病人      # what an illness page calls the person
+groups:
+  self: [tired, sleep, food, mind]
+  acts: [rest, cook, home, work, move, visit, help, feed, nappy, soothe, wound, auto]
+list:
+  tired:
+    icon: "\U0001F50B"
+    name: 精力和疲劳
+    real:
+      - 疲劳是该歇了的意思。醒得越久越累，一天里也有起落：午后到傍晚最清醒，后半夜到清早最困。
+      - 觉会越欠越多。实验里每晚只给四小时或六小时，连着十四天，人做事一天比一天差，自己却只觉得比头几天稍微困一点。
+      - 饿和累是两回事。十个男人有一天没吃早饭、午饭照吃，傍晚使劲运动，做的功少了百分之四点五。
+    game: [精力和别的条一样，满着是好，往左减少。越疲劳，条越短；见底就撑不住了。疲劳只算歇没歇够，不算吃没吃饱；吃饭算在身体和心情里。]
+    say: [pep_note]
+    from: [ingre, vandongen, clayton]
+  sleep:
+    icon: "\U0001F634"
+    name: 睡觉
+    real:
+      - 大人一般要睡七到九小时，孩子九到十三小时，刚会走路的和婴儿十二到十七小时。
+      - 刚生完的妈妈，一夜加起来平均睡七小时出头，不算短，可是断成一截一截的。累就累在这里。
+      - 照顾失智家人的人，一周比同龄人少睡两个半到三个半小时。
+    game: [夜里被喊起来，这一夜就断了。平均每晚睡多久、这一周起来几回，日历上都有。]
+    from: [nhs_insomnia, montgomery, gao]
+  food:
+    icon: "\U0001F35A"
+    name: 吃饭
+    real: [想一天都有精神，按时吃饭，隔三四个小时吃一点，比少吃几顿、一顿吃很多要好。]
+    game: [锅里有饭，到点一家人坐下来吃。锅空了就凑合吃，身体会一天天往下掉。饿着，做事也慢。]
+    from: [nhs_energy]
+  mind:
+    icon: "\U0001F49C"
+    name: 心情和陪伴
+    real:
+      - 全世界大约每六个人里有一个觉得孤独。
+      - 孤独的人，得抑郁的可能是别人的两倍。常和人来往，对身体也好。
+    game: [没人陪，心情会往下掉。陪一会儿，马上就好一点。]
+    from: [who_social]
+  rest:
+    icon: "\U0001F6CB️"
+    name: 歇着
+    met: rest
+    real:
+      - 白天睡的也算数。连着十天的实验里，表现跟着一天总共睡了多久走，分成几段睡差别不大。
+      - 照顾人的人也要有人替一替。歇一阵，能让自己不至于累垮。
+    game: [歇着和坐着差不多，主要是手上的重活停了。只有打盹的那一小会儿算睡觉，所以替不了一夜的觉。]
+    from: [mollicone, nhs_respite]
+  cook:
+    icon: "\U0001F372"
+    name: 做饭
+    met: cook
+    real: [站在灶前做饭，费的力气是静坐的两倍上下，手脚不停地做，能到三倍半。洗碗大约两倍。]
+    game: [做一回，锅里能多一到三顿热的。锅快空的时候，厨房会喊你，家里别的大人有时也会去做。]
+    from: [compendium]
+  home:
+    icon: "\U0001F9F9"
+    name: 家务
+    met: home
+    real:
+      - 收拾屋子费的力气大约是静坐的两倍半，拖地要更多一些。
+      - 对六十五岁以上的人，擦灰、吸尘、铺床都算动了一动。
+    game: [家里乱着，每个人的身体都会受一点影响。做重活，精力掉得快一些。]
+    from: [compendium, nhs_older]
+  work:
+    icon: "\U0001F4BC"
+    name: 上班
+    met: work
+    real: [和一周工作三十五到四十小时的人比，一周五十五小时以上的人，中风的风险估计高三成五。]
+    game: [上班的几个钟头里，家里的事听不见。坐着也会累，因为人一直醒着。]
+    from: [who_work]
+  move:
+    icon: "\U0001F6B6"
+    name: 出去动一动
+    met: self
+    at: afternoon
+    real:
+      - 大人一周至少要有一百五十分钟中等强度的活动，走得快一点就算。动一点也比不动强。
+      - 六十五岁以上的人，大约三个里有一个每年至少跌倒一次。练力气、练平衡，脚下会稳一些。
+    game: [顾自己也是正事。有几章里，自己的身体要靠它。]
+    from: [who_activity, nhs_energy, nhs_older, falls]
+  visit:
+    icon: "\U0001F44B"
+    name: 陪人和打电话
+    real: [多和人来往，能防病，也能降低早逝的风险。觉得孤独的时候，跟人说一说，有时就有了办法。]
+    game: [陪一个人，他的心情马上好一点。住得远的，打个电话也算。]
+    from: [who_social, nhs_lonely]
+  help:
+    icon: "\U0001F64B"
+    name: 开口求助
+    real: [替手有很多种：朋友来坐几个小时，上门的护工，日间照料中心，或者短住几天的护理院。]
+    game: [有的章里可以开口叫人。叫来了，眼前的事有人分，能松快一阵，最长一天。]
+    from: [nhs_respite]
+  feed:
+    icon: "\U0001F37C"
+    name: 喂奶
+    met: feed
+    real: [吃母乳的宝宝，头几周一天一夜至少要喂八到十二次。过些天，次数会少下来，一次吃得久一点。]
+    game: [游戏里排得比这少一点，喂的时候尿布脏了，会顺手换掉。拖得太久，宝宝会哭。]
+    from: [nhs_feed]
+  nappy:
+    icon: "\U0001F9F7"
+    name: 换尿布
+    met: nappy
+    real: [刚开始一天要换十到十二次，大一点以后六到八次。在台子上换的时候，人一步也别走开。]
+    game: [游戏里按六到八次排。]
+    from: [nhs_nappy]
+  soothe:
+    icon: "\U0001F476"
+    name: 哭和哄
+    met: soothe
+    real:
+      - 宝宝满两周前后会哭得多起来，到三个月上下慢慢变少。下午和晚上最容易哭，也正是大人最累的时候。
+      - 实在撑不住，又没人替，就把宝宝放进小床，确认安全，关上门，到别的屋里静一静，比如十分钟，再回去看。再急也不能摇晃宝宝。
+      - 头六个月，最安全的是让宝宝仰着睡在自己的小床里，和你同一间屋。别抱着宝宝在沙发或椅子上睡着。
+    game: [抱着哄到睡沉，才放得下。放下以后，多半能安静一到三个小时。]
+    see:
+      - 一直哭、怎么哄都不行，哭声和平时不一样，发烧，或者不肯吃，要找医生。
+      - 抽搐，叫不醒，发软，喘不上气，嘴唇发青发灰，马上叫急救。
+    from: [nhs_cry, nhs_safe]
+  wound:
+    icon: "\U0001FA79"
+    name: 护理伤口
+    real: [剖宫产以后，伤口每天轻轻洗净、擦干，衣服穿宽松的。头几周别提比宝宝更重的东西，有的人要六周左右。]
+    game: [到时候没弄，「养身子」那一条就少一截；空着肚子、衣服堆着没洗、宝宝的事老让一个人扛，也会少。见底了，这一章就失败。]
+    see: [伤口越来越红、肿、疼，流脓或有异味，出血很多，疼得厉害，小腿肿或疼，咳嗽或喘不上气，马上找医生或助产士。]
+    from: [nhs_section]
+  auto:
+    icon: "▶️"
+    name: 自动
+    say: [how_auto]
+sources:
+  ingre: { name: 三过程警觉模型在 136 名飞行员和乘务员里的检验，2014, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4203690' }
+  vandongen: { name: 睡眠不足十四天的实验，2003, url: 'https://pubmed.ncbi.nlm.nih.gov/12683469/' }
+  clayton: { name: 不吃早饭与傍晚运动，2015, url: 'https://irep.ntu.ac.uk/id/eprint/31843' }
+  nhs_insomnia: { name: 英国国民保健署，失眠, url: 'https://www.nhs.uk/conditions/insomnia/' }
+  montgomery: { name: 产后四个月妈妈的睡眠，2010, url: 'https://pubmed.ncbi.nlm.nih.gov/20719289/' }
+  gao: { name: 照顾失智家人的人的睡眠，35 项研究的汇总，2019, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6714015' }
+  nhs_energy: { name: 英国国民保健署，怎样少累一点, url: 'https://www.nhs.uk/live-well/sleep-and-tiredness/self-help-tips-to-fight-fatigue/' }
+  who_social: { name: 世界卫生组织，社会联系，2025, url: 'https://www.who.int/news/item/30-06-2025-social-connection-linked-to-improved-heath-and-reduced-risk-of-early-death' }
+  mollicone: { name: 分段睡眠的实验，2008, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2633932/' }
+  nhs_respite: { name: 英国国民保健署，照顾者的休息, url: 'https://www.nhs.uk/social-care-and-support/support-and-benefits-for-carers/carer-breaks-and-respite-care/' }
+  compendium: { name: 身体活动能量消耗纲要，家务, url: 'https://pacompendium.com/home-activities/' }
+  nhs_older: { name: 英国国民保健署，老人的活动建议, url: 'https://www.nhs.uk/live-well/exercise/physical-activity-guidelines-older-adults/' }
+  who_work: { name: 世界卫生组织和国际劳工组织，长时间工作，2021, url: 'https://www.who.int/news/item/17-05-2021-long-working-hours-increasing-deaths-from-heart-disease-and-stroke-who-ilo' }
+  who_activity: { name: 世界卫生组织，身体活动, url: 'https://www.who.int/news-room/fact-sheets/detail/physical-activity' }
+  falls: { name: 英国政府，跌倒的预防, url: 'https://www.gov.uk/government/publications/falls-applying-all-our-health/falls-applying-all-our-health' }
+  nhs_lonely: { name: 英国国民保健署，孤独, url: 'https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/feeling-lonely/' }
+  nhs_feed: { name: 英国国民保健署，喂奶的头几天, url: 'https://www.nhs.uk/conditions/baby/breastfeeding-and-bottle-feeding/breastfeeding/the-first-few-days/' }
+  nhs_nappy: { name: 英国国民保健署，换尿布, url: 'https://www.nhs.uk/best-start-in-life/baby/baby-basics/caring-for-your-baby/changing-a-nappy/' }
+  nhs_cry: { name: 英国国民保健署，哄哭闹的宝宝, url: 'https://www.nhs.uk/baby/caring-for-a-newborn/soothing-a-crying-baby/' }
+  nhs_safe: { name: 英国国民保健署，宝宝安全睡觉, url: 'https://www.nhs.uk/best-start-in-life/baby/baby-basics/newborn-and-baby-sleeping-advice-for-parents/safe-sleep-advice-for-babies/' }
+  nhs_section: { name: 英国国民保健署，剖宫产后的恢复, url: 'https://www.nhs.uk/tests-and-treatments/caesarean-section/recovery/' }

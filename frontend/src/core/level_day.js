@@ -1,5 +1,5 @@
 /* 故事关里每个人的一天：几点睡、几点吃、谁在上班上学、空下来在哪。此刻每个人在做什么只由 D.now 说了算，
-   画面照它走人，体力照它算，日历照它记，结尾的睡觉统计也从日历里数，几处不会对不上。
+   画面照它走人，精力照它算，日历照它记，结尾的睡觉统计也从日历里数，几处不会对不上。
    数在 config/templates/day.yaml。这一周的都在 r.day：log 是每人一串 [从几点起, 在做什么]，钟点从周一零点数起。
    在做什么是一个短字串：sleep nap woken eat out home here desk call worn bed cry，或 do:事 idle:事 with:事 turn:事 at:地方 */
 (function (CY) {
@@ -8,7 +8,7 @@
   D.doc = () => { const src = G.T()['templates/day.yaml']; if (src === undefined) throw new Error('缺少配置 templates/day.yaml'); return (parsed.src === src ? parsed : (parsed = { src, doc: jsyaml.load(src) })).doc; };
   const byAge = (list, age) => list.find(q => age < q.until).hours;
   /* 主角的一天从几点到几点，年纪小的和上了年纪的睡得早 */
-  D.hours = L => [V.rules().live.day[0], byAge(D.doc().bed, L.look.cast.me.age)[0]];
+  D.hours = L => [V.rules().live.day[0], L.infant ? D.doc().bed_baby : byAge(D.doc().bed, L.look.cast.me.age)[0]];
   const within = (x, [a, b]) => (a > b ? x >= a || x < b : x >= a && x < b);
   const outOf = (L, k) => ((L.look.d3 || {}).out || {})[k];
   const visits = (L, k) => outOf(L, k) === 'visit';
@@ -108,7 +108,7 @@
   D.serve = (r, at, hot) => { r.day.due = { at, hot }; };
   /* 每人吃了几顿：在家热的、在外面的、凉的或者站着扒的 */
   D.ate = (r, k, i) => { const a = r.day.ate[k] = r.day.ate[k] || [0, 0, 0]; a[i]++; };
-  const eatNow = (L, r, kind) => { D.ate(r, 'me', { hot: 0, out: 1, cold: 2 }[kind]); const M = CY.levelWell.doc().meals, p = r.well.p.me; p.food = Math.min(1, p.food + M[kind]); if (CY.levelStrength.on(r)) CY.levelStrength.ate(r, kind); else r.pep = Math.max(r.pep, Math.min(V.pepTop(L, r.s), r.pep + D.doc().meal[kind])); };
+  const eatNow = (L, r, kind) => { D.ate(r, 'me', { hot: 0, out: 1, cold: 2 }[kind]); const M = CY.levelWell.doc().meals, p = r.well.p.me; p.food = Math.min(1, p.food + M[kind]); if (!CY.levelFatigue.on(r)) r.pep = Math.max(r.pep, Math.min(V.pepTop(L, r.s), r.pep + D.doc().meal[kind])); };
   D.eatOut = (L, r) => eatNow(L, r, 'out');
   D.tick = (L, r, say) => {
     const d = r.day, h = V.abs(L, r.t), M = D.doc().meal, night = nightOf(L, r), was = d.h; d.h = h;
@@ -118,7 +118,7 @@
       else if (!r.cur && !r.card && !r.out && !V.clock(L, r.t).away) { eatNow(L, r, d.due.hot ? 'hot' : 'cold'); if (!d.due.hot) say(r, 'atecold', {}); d.eat = { until: h + M.minutes / 60 }; d.due = null; }   /* const-ok 一小时 60 分钟 */
     }
     /* 这一夜睡了几小时、起来几次；天亮了说一声 */
-    if (night) { if (r.cur && !r.cur.sure) d.busy = true; else if (d.busy) { d.busy = false; d.back = h + D.doc().settle; }
+    if (night) { if (r.cur && !r.cur.sure) d.busy = true; else if (d.busy) { d.busy = false; d.back = h + D.doc().again; }
       if (D.asleep(L, r)) { d.z += h - was; d.dozed = true; } else if (d.dozed && r.cur) { d.up++; d.dozed = false; } }
     else if (d.night) { d.slept.push({ h: d.z, up: d.up }); say(r, 'woke', { hours: d.z, times: d.up }); d.z = d.up = 0; d.dozed = d.busy = false; }
     d.night = night;

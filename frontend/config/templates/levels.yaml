@@ -100,7 +100,7 @@ live:
   queue: 5          # how many things can wait in the list
   chores: [home, cook, pot]   # housework has cards of its own. Everything else is on the card of the person it belongs to, work and the rest on the card of the lead
   # The switch that lets the lead go to the most urgent thing by itself. pick: part of the time of a decision that is left to the player before it answers; it does just enough to get through the week:
-  # takes: part of the calls it goes to while nothing presses, spread by stride; edge: part of a limit, and body: a body, from which it does its best; weary: strength below which it rests when nobody calls, spent: below which it rests before anything else; spare: how far above breaking down the lead must be;
+  # takes: part of the calls it goes to while nothing presses, spread by stride; edge: part of a limit, and body: a body, from which it does its best; weary: energy below which it rests when nobody calls, spent: below which it rests before anything else; spare: how far above breaking down the lead must be;
   # me: at or below this state, if the week ended now, the lead looks after herself first; lonely and hungry: levels of company and food that make it go to somebody
   auto: { takes: 0.5, stride: 0.618, edge: 0.5, spent: 0.12, weary: 0.35, body: 0.45, spare: 1, pick: 0.5, me: 2.5, lonely: 0.35, hungry: 0.35, rest: 12 }
   # The list of what comes next. margin is seconds.
@@ -123,7 +123,7 @@ live:
     gap: 0.5                 # least time between two calls for the same thing
     ask_night: 21            # hour on Monday when the family settles who gets up at night
     awake: 0.05              # what one hour awake at night costs the lead
-  # Strength within the week, 0 to 1. The LM model care_carer works it out, see strength.yaml; the rates below are used only when its pack is not loaded.
+  # Energy within the week, 0 to 1. The LM model care_carer works it out, see fatigue.yaml; the rates below are used only when its pack is not loaded.
   # Rates are per hour of the level's clock. Set for the game; only the direction with age has a source, see docs/levels.md.
   pep:
     top: { base: 0.7, step: 0.06 }   # the most there can be: base and a step for each point of the lead's state at the start of the week, times top of the age
@@ -131,12 +131,12 @@ live:
     baby: 0.075        # a baby in the arms, fed, changed or rocked, by day or by night
     visit: 0.03       # being with somebody
     sit: 0.022         # being up with nothing on, and the acts in me.gain other than rest
-    rest: 0.05        # what comes back during rest; meals give strength too, see day.yaml
-    rest_top: 0.75    # rest brings strength back to this part of the most there can be; only meals and sleep go further
+    rest: 0.05        # what comes back during rest; meals give energy too, see day.yaml
+    rest_top: 0.75    # rest brings energy back to this part of the most there can be; only meals and sleep go further
     sleep: 0.07       # what comes back in an hour of sleep, times sleep of the age
     slow: { from: 0.4, most: 0.5 }   # below from things take longer, at 0 by most
     warn: 0.2         # the page tells the player to rest
-    floor: 0.005      # at or below this the strength is gone and the chapter is lost
+    floor: 0.005      # at or below this the energy is gone and the chapter is lost
     worn: { back: 0.06 }   # what comes back in an hour of being down
     watch: 0.2        # part of the sleep lost for each point the night watch costs, in levels without real rates
     # A line per age, straight in between. work multiplies what is used up; bad is the chance of a night that ends before dawn.

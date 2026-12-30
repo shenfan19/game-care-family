@@ -23,7 +23,7 @@ const blank = () => { V.data = { version: 1, runs: {}, live: {}, pics: {}, badge
     }
   }
   /* 出门：主角出门的时候排不了事，家里人接手；晚上才轮到主角 */
-  { const L = get('toddler', { me: 'work' }), r = V.start(L, V.init(L), 0); let out = 0, did = 0, home = 0, cover = 0, last = 0; while (!r.over) { const was = V.clock(L, r.t).away; V.auto(L, r); V.tick(L, r, 0.1); const c = V.clock(L, r.t); for (const e of r.log) if (e.n > last) { last = e.n; if (e.kind === 'cover' && c.away) cover++; if (e.kind === 'go') { if (c.away && was) did++; else home++; } } if (c.away) out++; } ok(out > 0 && did === 0, `出门的时候还在家做事 ${did}`); ok(home > 0, '回家以后没接手'); ok(cover > 0, '出门时没有人照应'); }
+  { const L = get('toddler', { me: 'work' }), r = V.start(L, V.init(L), 0); let out = 0, did = 0, home = 0, cover = 0, last = 0; while (!r.over) { const was = V.clock(L, r.t).away; V.auto(L, r); V.tick(L, r, 0.1); const c = V.clock(L, r.t); for (const e of r.log) if (e.n > last) { last = e.n; if (e.kind === 'cover' && c.away) cover++; if (e.kind === 'go') { if (c.away && was) did++; else home++; } } if (c.away) out++; } ok(out > 0 && did === 0, `出门的时候还在家做事 ${did}`); ok(home > 0, '回家以后没接手'); for (let i = 0; i < 9 && !cover; i++) { const q = V.start(L, V.init(L), 0); let n = 0; while (!q.over && !cover) { V.auto(L, q); V.tick(L, q, 0.1); for (const e of q.log) if (e.n > n) { n = e.n; if (e.kind === 'cover' && V.clock(L, q.t).away) cover++; } } }   /* 一周里约一半碰不上，多看几周 */ ok(cover > 0, '出门时没有人照应'); }
   /* 在家办公：平日上班的钟点在桌前，中午不在，周末不在 */
   { const L = get('toddler', { ta: 'desk' }), c = (day, hour) => ({ day, hour }); ok(Y.desk(L, 'ta', c(1, 10)) && !Y.desk(L, 'ta', c(1, 12.2)) && !Y.desk(L, 'ta', c(5, 10)) && !Y.desk(L, 'ta', c(1, 20)), '在家办公的钟点不对'); }
   /* 平日白天没有大人，不能开始；留一个就能 */

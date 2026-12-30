@@ -13,7 +13,7 @@
   U.partOf = h => PART.find(p => h < p[0])[1];
   U.partIcon = h => FACE[U.partOf(h)];
   /* 十二小时制，十分钟一格；上午下午怎么写照各语言的习惯 */
-  U.oclock = h => { const m = Math.floor((h % DAY) * 6 + 1e-6) * 10; return new Intl.DateTimeFormat(CY.i18n.lang, { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1, 0, m))); };   /* const-ok 十分钟一格 */
+  U.oclock = (h, n = 6) => { const m = Math.floor((h % DAY) * n + 1e-6) * (60 / n); return new Intl.DateTimeFormat(CY.i18n.lang, { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1, 0, m))); };   /* const-ok 十分钟一格 */
   /* 一件事要多久：不到一小时说分，其余说小时，半小时一档 */
   U.lasts = h => (h < 0.96 ? t('mins', { n: Math.max(5, Math.round(h * 12) * 5) }) : t('hours', { n: new Intl.NumberFormat(CY.i18n.lang, { maximumFractionDigits: 1 }).format(Math.round(h * 2) / 2) }));   /* const-ok 五分钟一档 */
 

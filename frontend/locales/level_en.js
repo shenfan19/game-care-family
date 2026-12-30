@@ -240,7 +240,7 @@
         home: "Chores",
         call: "Answer",
         self: "Exercise",
-        rest: "Sleep",
+        rest: "Rest",
         pal: "Flatmate",
         ta: "{mate:Boyfriend|Girlfriend|}",
         mom: "Mum",
@@ -471,7 +471,7 @@
       intro: "Your old classmate has a new job and has moved two stops away. He left you the mint. The place is suddenly large, and you can watch any channel you like. New Year is two weeks off, and of all times, you have a fever.",
       fact: { text: "A century ago, homes with one person were rare in Norway and Sweden. Today they are nearly half of all homes there.", sources: [{ name: "Our World in Data" }] },
       slots: ["Mon p.m.", "Tue p.m.", "Wed p.m.", "Thu p.m.", "Fri p.m.", "Sat a.m.", "Sat p.m.", "Sun a.m.", "Sun p.m."],
-      acts: { pal: "Classmate", mom: "Mum", self: "Mind myself", work: "Work", rest: "Sleep" },
+      acts: { pal: "Classmate", mom: "Mum", self: "Mind myself", work: "Work", rest: "Rest" },
       people: {
         pal: {
           name: "Your old classmate",
@@ -968,7 +968,7 @@
       },
       title: "The First Month",
       who: "You are thirty-three, and you have just given birth",
-      intro: "It is a {baby:boy|girl}. You came home on the third day after a caesarean. The wound hurts, and you cannot hold the baby for long. You have agreed to ask nobody in this month. It is just the two of you. The baby wants seven or eight feeds a day. After each feed comes a clean nappy, then rocking. Getting the baby to sleep is hard, and you can only lay the baby down once the sleep is deep. Then there is peace for two or three hours, nights included. One person cannot do it all; it takes two, in turns.",
+      intro: "It is a {baby:boy|girl}. You came home on the third day after a caesarean. The wound hurts, and you cannot hold the baby for long. You have agreed to ask nobody in this month. It is just the two of you. The baby wants seven or eight feeds a day. After each feed comes a clean nappy, then rocking. Getting the baby to sleep is hard, and you can only lay the baby down once the sleep is deep. Then there is peace for one to three hours, nights included. One person cannot do it all; it takes two, in turns.",
       fact: {
         text: "About one birth in five worldwide is a caesarean, and about one new mother in six goes through postnatal depression. It is not because she is not strong enough.",
         sources: [
@@ -991,7 +991,7 @@
         wash: "Wash",
         ta: "{mate:Husband|Wife|}",
         work: "Paperwork",
-        rest: "Nap",
+        rest: "Lie down",
       },
       care: {
         feed: {
@@ -1131,7 +1131,7 @@
                 { text: "She used to put your hand on her belly. Now those two little feet push against your palm." },
               ],
             },
-            intro: "It is a {baby:boy|girl}. She came home on the third day after a caesarean. The wound hurts, and she cannot hold the baby for long. You have agreed to ask nobody in this month. It is just the two of you. The baby wants seven or eight feeds a day. After each feed comes a clean nappy, then rocking. Getting the baby to sleep is hard, and you can only lay the baby down once the sleep is deep. Then there is peace for two or three hours, nights included. One person cannot do it all; it takes two, in turns.",
+            intro: "It is a {baby:boy|girl}. She came home on the third day after a caesarean. The wound hurts, and she cannot hold the baby for long. You have agreed to ask nobody in this month. It is just the two of you. The baby wants seven or eight feeds a day. After each feed comes a clean nappy, then rocking. Getting the baby to sleep is hard, and you can only lay the baby down once the sleep is deep. Then there is peace for one to three hours, nights included. One person cannot do it all; it takes two, in turns.",
             acts: { pill: "Pills", meal: "Cook", ta: "Her", work: "Work" },
             care: {
               pill: { ask: ["Time for her painkillers.", "“Could you get me some warm water?”", "“Help me up a moment. My wound hurts.”"] },
@@ -1486,7 +1486,7 @@
         sources: [{ name: "US Census Bureau, 2020" }],
       },
       slots: ["Mon eve", "Tue eve", "Wed eve", "Thu eve", "Fri eve", "Sat a.m.", "Sat p.m.", "Sun a.m.", "Sun p.m."],
-      acts: { feed: "Feed", nappy: "Nappy", soothe: "Soothe", meal: "Cook", wash: "Wash", kid: "Eldest", ta: "{mate:Husband|Wife|}", rest: "Nap" },
+      acts: { feed: "Feed", nappy: "Nappy", soothe: "Soothe", meal: "Cook", wash: "Wash", kid: "Eldest", ta: "{mate:Husband|Wife|}", rest: "Lie down" },
       care: {
         feed: {
           ask: ["The little one is smacking {two:his|her} lips, looking for milk.", "The little one is crying with hunger.", "The little one has {two:his|her} whole fist in {two:his|her} mouth."],

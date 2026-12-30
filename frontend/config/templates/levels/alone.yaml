@@ -19,7 +19,7 @@ fact:
     - { name: 用数据看世界, url: 'https://ourworldindata.org/living-alone' }
 weekday: 15
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
-acts: { pal: 老同学, mom: 妈妈, self: 顾自己, work: 工作, rest: 睡觉 }
+acts: { pal: 老同学, mom: 妈妈, self: 顾自己, work: 工作, rest: 歇着 }
 people:
   pal:
     name: 老同学

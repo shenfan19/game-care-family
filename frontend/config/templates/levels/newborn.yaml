@@ -13,7 +13,7 @@ life:
     - { fail: expecting, text: 怀着的时候有一阵，你没撑住过。这回你们把谁几点起，写在了冰箱上。 }
 title: 月子
 who: 你三十三岁，刚生完
-intro: '是个{baby:儿子|女儿}。你剖宫产后第三天出院，伤口疼，抱不久。你们商量好了，这个月谁也不请，就你们两个人。宝宝一天要喂七八回，喂完换好，还得抱着哄。哄睡很难，睡沉了才放得下，放下以后能安静两三个小时，夜里也一样。一个人做不完，得两个人轮着。'
+intro: '是个{baby:儿子|女儿}。你剖宫产后第三天出院，伤口疼，抱不久。你们商量好了，这个月谁也不请，就你们两个人。宝宝一天要喂七八回，喂完换好，还得抱着哄。哄睡很难，睡沉了才放得下，放下以后能安静一到三个小时，夜里也一样。一个人做不完，得两个人轮着。'
 fact:
   text: 全世界约五次分娩里有一次是剖宫产；约六位产妇里，有一位会经历产后抑郁。那不是她不够坚强。
   sources:
@@ -33,7 +33,7 @@ weekday: 19
 week_min: 11.5
 queue: 5
 slots: [周一晚, 周二晚, 周三晚, 周四晚, 周五晚, 周六上午, 周六下午, 周日上午, 周日下午]
-acts: { feed: 喂奶, nappy: 换尿布, soothe: 抱着哄, pill: 吃药, wound: 护理伤口, meal: 吃口热的, wash: 洗涮, ta: '{mate:丈夫|妻子|}', work: 办手续, rest: 补一觉 }
+acts: { feed: 喂奶, nappy: 换尿布, soothe: 抱着哄, pill: 吃药, wound: 护理伤口, meal: 吃口热的, wash: 洗涮, ta: '{mate:丈夫|妻子|}', work: 办手续, rest: 躺一会儿 }
 minutes: { ta: 15, work: 60, rest: 60 }
 # Feeding, changing and settling follow the model named under infant; see infant.yaml. by: the other grown-up who takes rounds.
 # The counts under per_day stand in when the model is not loaded: times in 24 hours; minutes: how long one takes; wait: hours before it is late.
@@ -90,7 +90,7 @@ care:
     at: [10.5]
     minutes: 15
     wait: 6
-    late: { me: 0.1 }
+    late: { me: 0.1, add: { wound: 0.25 } }
     ask: [今天的伤口还没清洁。, 你低头看不见伤口，得找镜子。]
   meal:
     on: cook
@@ -241,7 +241,7 @@ variants:
     set:
       who: 你三十三岁，刚当上爸爸
       life: { recall: { 0: { text: 第一次产检那张黑白照片，还贴在冰箱上。照片里的人，现在趴在你肩上打哈欠。 }, 1: { text: 从前她把你的手放在肚子上。现在那双小脚，蹬在你的手心里。 } } }
-      intro: '是个{baby:儿子|女儿}。她剖宫产后第三天出院，伤口疼，抱不久。你们商量好了，这个月谁也不请，就你们两个人。宝宝一天要喂七八回，喂完换好，还得抱着哄。哄睡很难，睡沉了才放得下，放下以后能安静两三个小时，夜里也一样。一个人做不完，得两个人轮着。'
+      intro: '是个{baby:儿子|女儿}。她剖宫产后第三天出院，伤口疼，抱不久。你们商量好了，这个月谁也不请，就你们两个人。宝宝一天要喂七八回，喂完换好，还得抱着哄。哄睡很难，睡沉了才放得下，放下以后能安静一到三个小时，夜里也一样。一个人做不完，得两个人轮着。'
       acts: { pill: 递药, meal: 做饭, ta: 陪她, work: 赶工 }
       care:
         pill:

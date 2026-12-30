@@ -141,12 +141,12 @@ const FAMILY = ['dad', 'mom', 'baby', 'toddler', 'daughter', 'teen', 'paternal_g
   /* 7 百科和设置新增的界面文字八种语言都有，百科的键是拼出来的，静态扫描查不到，这里逐个查 */
   {
     const langs = ['zh-CN', 'zh-TW', 'en', 'fr', 'ja', 'ko', 'es', 'de'], miss = [];
-    CY.i18n.set('en'); const keys = Object.keys(CY.i18n.packs.en).filter(k => /^pedia\.|^set\.d_/.test(k));
+    CY.i18n.set('en'); const keys = Object.keys(CY.i18n.packs.en).filter(k => /^pedia\.(?!list\.|sources\.|who$)|^set\.d_/.test(k));   /* the encyclopedia of the story has its long text in Chinese and English only, like the chapters */
     for (const l of langs) { CY.i18n.set(l); for (const k of keys) if (!CY.i18n.hasOwn(k)) miss.push(l + ' ' + k); }
     CY.i18n.set('zh-CN');
     check('百科与数据位置文字八语言齐全（' + keys.length + ' 个键）', keys.length >= 40 && miss.length === 0, miss.slice(0, 30).join(' | '));
     check('设置里已没有背景场景与背景颜色的配置项', !CY.ini.SCHEMA.some(([sc, k]) => sc === 'ui' && (k === 'scene' || k === 'background')));
   }
   console.log(fails ? '失败 ' + fails : '全部通过');
-  process.exit(0);
+  process.exit(fails ? 1 : 0);
 })();

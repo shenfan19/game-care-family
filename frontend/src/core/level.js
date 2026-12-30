@@ -205,15 +205,15 @@
   /* 写给玩家看的频率表 */
   V.nightAt = isNight;
   V.freq = L => Object.keys(L.care || {}).map(k => { const K = L.care[k], [a, b] = K.per_day || [K.at.length, K.at.length]; return { k, n: a === b ? String(a) : a + '–' + b, min: K.minutes, guess: !!K.guess }; });
-  /* ---------- 体力 ----------
-     r.pep 从 0 到 1，只管这一周：干活、陪人、夜里起来用掉，歇着和睡觉补回。低了做什么都慢、容易出错，见底这一章就失败。体力由 LM 小包推进，见 level_strength.js；下面按小时算的只在小包没载入时用。
+  /* ---------- 精力 ----------
+     r.pep 从 0 到 1，只管这一周：干活、陪人、夜里起来用掉，歇着和睡觉补回。低了做什么都慢、容易出错，见底这一章就失败。精力由 LM 小包推进，见 level_fatigue.js；下面按小时算的只在小包没载入时用。
      上限看开周时的状态和年纪；上了年纪上限低、睡得浅、干活更费力。r.nap 是今晚睡得怎样，每晚入睡时定一次 */
   const byAge = L => {
     const A = V.rules().live.pep.ages, n = L.look.cast.me.age, i = A.findIndex(q => q.age >= n); if (i === 0) return A[0]; if (i < 0) return A[A.length - 1];
     const a = A[i - 1], b = A[i], k = (n - a.age) / (b.age - a.age), out = {}; for (const q in a) out[q] = a[q] + (b[q] - a[q]) * k; return out;
   };
   V.pepTop = (L, s) => { const P = V.rules().live.pep.top; return Math.min(1, P.base + P.step * s.me) * byAge(L).top; };
-  V.slow = r => { const P = V.rules().live.pep.slow; return 1 + (CY.levelStrength.on(r) ? CY.levelStrength.slower(r) : P.most * Math.max(0, 1 - r.pep / P.from)) + (CY.levelWell.hungry(r) ? CY.levelWell.doc().hungry.slow : 0) + 1 / CY.levelIll.able(r, 'me') - 1; };   /* 你自己病着，做事也慢 */
+  V.slow = r => { const P = V.rules().live.pep.slow; return 1 + (CY.levelFatigue.on(r) ? CY.levelFatigue.slower(r) : P.most * Math.max(0, 1 - r.pep / P.from)) + (CY.levelWell.hungry(r) ? CY.levelWell.doc().hungry.slow : 0) + 1 / CY.levelIll.able(r, 'me') - 1; };   /* 你自己病着，做事也慢 */
   V.sleepsBadly = L => byAge(L).bad > 0;
   V.tired = r => r.pep < V.rules().live.pep.warn;
   V.resting = (L, act) => act in L.me.gain;
@@ -223,7 +223,7 @@
     const P = V.rules().live.pep, h = abs(L, r.t) - h0, A = byAge(L), c = V.clock(L, r.t), night = c.fast && !c.away, top = V.pepTop(L, r.s), day = Math.floor((abs(L, r.t) - V.dayOf(L)[1]) / 24); if (!(h > 0)) return;   /* const-ok 一天 24 小时 */
     if (night && (!r.nap || r.nap.day !== day)) r.nap = { day, bad: V.rnd() < A.bad };
     if (!night && r.nap && r.nap.bad && !r.nap.told) { r.nap.told = true; say(r, 'badnight', {}); }
-    if (CY.levelStrength.on(r)) CY.levelStrength.tick(L, r); else {
+    if (CY.levelFatigue.on(r)) CY.levelFatigue.tick(L, r); else {
     const watch = L.care || !r.watch ? 0 : Math.max(0, L.nights[r.watch].me || 0) * P.watch, act = r.cur && r.cur.act;
     const lazy = act ? null : V.idling(L, r), pace = V.rules().live.idle.pace, ease = r.pep < top * P.rest_top ? P.rest : 0, use = a => (a === 'rest' ? ease : -(V.resting(L, a) ? P.sit : a in L.people ? P.visit : L.care && L.care[a] && L.care[a].on === 'baby' ? P.baby : P.work) * A.work);
     const rate = r.out ? (r.out.text ? P.rest : P.worn.back) : act ? use(act)
@@ -238,7 +238,7 @@
     return L.care && L.care[act] ? L.care[act].minutes : (L.minutes || {})[act];
   };
   V.minutesOf = (L, act, other) => (L.care && L.care[act] ? L.care[act].minutes : (L.minutes || {})[act]) || other;
-  /* 换成多少秒，按钟点算；没有分钟数的按统一的 take。体力低了要更久，歇着不会 */
+  /* 换成多少秒，按钟点算；没有分钟数的按统一的 take。精力低了要更久，歇着不会 */
   const takes = (L, r, act, o, t = r.t, c = null, left = 1) => {
     const T = V.rules().live, min = minsOf(L, act, o, c) || ((o && o.m && L.meters[o.m].take) || T.take) / T.hour * 60;   /* const-ok 一小时 60 分钟；跨过熄灯，占的还是那么多钟点 */
     const slow = easy(L, act) ? 1 : V.slow(r); return tOf(L, abs(L, t) + min * slow / 60 * left) - t;   /* const-ok 一小时 60 分钟 */
@@ -247,6 +247,8 @@
   V.hours = (L, r, act, o) => { const s = takes(L, r, act, o), min = minsOf(L, act, o); return min ? min * (easy(L, act) ? 1 : V.slow(r)) / 60 : s / V.rules().live.hour; };   /* const-ok 一小时 60 分钟 */
   /* 一声喊还剩几个小时，画成条有多长，到了哪一档 */
   V.leftOf = (L, r, o) => { const C = V.rules().live.countdown, h = Math.max(0, abs(L, o.until) - abs(L, r.t)); return { h, part: Math.min(1, h / C.full), tone: h <= C.late ? 'late' : h <= C.warn ? 'warn' : '' }; };
+  /* 占着名额的有几件；夜里等天亮的不占 */
+  const inLine = (L, r) => { const c = V.clock(L, r.t); return c.fast && !c.away ? r.q.filter(q => ready(L, q, r.t) <= r.t).length : r.q.length; };
   V.queueMax = L => L.queue || V.rules().live.queue;
 
   /* 排出这一周会发生什么。什么时候、谁先开口、说哪句，每次都不一样 */
@@ -272,7 +274,7 @@
     if (calls) calls.at = Math.min(calls.at, between(T.first));
     if (L.care) careStart(L, r); if (L.infant) r.infant = CY.levelInfant.start(L);
     r.well = CY.levelWell.start(L, s); if (L.ills) { Object.assign(r, CY.levelIll.start(L, s)); r.up = r.up || 0; CY.levelIll.step(L, r, V.rules().live.day[0]); }
-    r.plan = plan.sort((a, b) => a.at - b.at); r.pep = V.pepTop(L, s); r.day = CY.levelDay.start(L, V.dayOf(L)[0]); CY.levelStrength.start(L, r, V.rules().live.day[0]);
+    r.plan = plan.sort((a, b) => a.at - b.at); r.pep = V.pepTop(L, s); r.day = CY.levelDay.start(L, V.dayOf(L)[0]); CY.levelFatigue.start(L, r, V.rules().live.day[0]); CY.levelWell.first(r);
     return r;
   };
 
@@ -384,7 +386,7 @@
     const c = V.clock(L, r.t); if (id && c.fast && !c.away && !CY.levelDay.wakes(r.open.find(o => o.id === id))) return null;   /* 夜里别的事等天亮 */
     if (CY.levelWell.bringTo(act) && !CY.levelWell.canBring(L, r, act)) return null;
     if (L.me.gain[act] && c.fast) return null;   /* 夜里没人喊本来就在睡，不用再点歇着 */
-    return r.q.length < V.queueMax(L) || (id && r.q.some(own)) ? { id } : null;
+    return inLine(L, r) < V.queueMax(L) || (id && r.q.some(own)) ? { id } : null;
   };
   V.canOrder = (L, r, act, item, who) => !!claim(L, r, act, item, who);
   /* 点了一件事：去陪某人、做一件活、歇着，或去应某一声喊。item 是喊声的编号，不给就应同一类里最急的。
@@ -398,8 +400,8 @@
     const got = claim(L, r, act, item, who); if (!got) return false;
     const call = got.id && r.open.find(o => o.id === got.id), whom = V.isPhone(L, act) ? (call ? call.who : who || V.contacts(L)[0]) : null, c = { k: ++r.uid, act, item: got.id, ...(whom ? { who: whom } : {}), ...(call && !CY.levelDay.wakes(call) ? { hush: true } : {}) };
     if (call && !wait && r.cur && own(r.cur)) putBy(L, r);
-    const i = r.q.findIndex(own);
-    if (c.item) { r.q.splice(i < 0 ? r.q.length : i, 0, c); if (r.q.length > V.queueMax(L)) { const j = r.q.findLastIndex(own); say(r, 'bump', { act: r.q.splice(j, 1)[0].act }); } }
+    const i = r.q.findIndex(q => own(q) || (!c.hush && ready(L, q, r.t) > r.t));   /* 夜里叫醒人的，排在等天亮的前面 */
+    if (c.item) { r.q.splice(i < 0 ? r.q.length : i, 0, c); if (inLine(L, r) > V.queueMax(L)) { const j = r.q.findLastIndex(own); say(r, 'bump', { act: r.q.splice(j, 1)[0].act }); } }
     else {
       const F = V.forecast(L, r); let t = free(r), j = F.findIndex(f => { const s = ready(L, c, t); if (s + takes(L, r, act, null, s) <= f.start) return true; t = f.end; return false; });
       r.q.splice(j < 0 ? r.q.length : j, 0, c);
@@ -472,10 +474,10 @@
     return out;
   };
   /* 一条红线走到哪了。hot 是只剩最后一格；left 是还能漏几次、再欠几件。带 by 的 streak 是某个人的一条线，画在那个人身上，这里不画。
-     V.barsOf 是一个人的两条线：0 就是见底，1 是满；你自己的第一条是体力 */
+     V.barsOf 是一个人的两条线：0 就是见底，1 是满；你自己的第一条是精力 */
   const of = (v, low) => Math.max(0, Math.min(1, (v - low) / (1 - low)));
   /* 曲线上存的一点，换成条上的百分数 */
-  V.barPoint = p => { const D = CY.levelWell.doc(); return [of(p[0] / 100, D.out), of(p[1] / 100, D.out_mind)].map(v => Math.round(v * 100)); };   /* const-ok 百分数 */
+  V.barPoint = p => { const D = CY.levelWell.doc(); return [p[2] === undefined ? of(p[0] / 100, D.out) : of(p[2] / 100, V.rules().live.pep.floor), of(p[1] / 100, D.out_mind)].map(v => Math.round(v * 100)); };   /* const-ok 百分数 */
   /* 失败时是谁的哪条见了底 */
   V.emptied = (L, e) => { const m = L.meters[e.fail], line = m ? m.by : e.fail, who = m ? m.of : e.who; return line ? { who, what: { worn: 'pep', well: 'body', mind: 'mind' }[line] } : { meter: e.fail }; };
   V.barsOf = (L, r, k) => { const p = r.well.p[k], D = CY.levelWell.doc(); return p && [k === 'me' ? of(r.pep, V.rules().live.pep.floor) : of(p.body, D.out), of(p.mind, D.out_mind)]; };
@@ -490,7 +492,7 @@
     x.left = Math.max(0, Math.ceil((M.limit - n) / step - tiny)); return x;
   };
   const finish = (L, r) => {
-    if (CY.levelStrength.slips(L, r, r.cur)) { const c = r.cur; c.slip = true; c.from = r.t; c.until = r.t + takes(L, r, c.act, null, r.t, c, CY.levelStrength.doc().redo); delete c.had; delete c.full; return say(r, 'botch', { act: c.act }); }   /* 累了，做坏了，得补一遍 */
+    if (CY.levelFatigue.slips(L, r, r.cur)) { const c = r.cur; c.slip = true; c.from = r.t; c.until = r.t + takes(L, r, c.act, null, r.t, c, CY.levelFatigue.doc().redo); delete c.had; delete c.full; return say(r, 'botch', { act: c.act }); }   /* 累了，做坏了，得补一遍 */
     const c = r.cur, at = r.open.findIndex(o => o.id === c.item), o = at >= 0 ? r.open.splice(at, 1)[0] : null; r.cur = null;
     if (c.act[0] === '!') { r.me += surprise(c.act.slice(1)).ok || 0; say(r, 'done', { act: c.act }); return; }
     if (r.tally && c.act in r.tally) r.tally[c.act].you++;
@@ -534,7 +536,7 @@
   V.auto = (L, r) => {
     if (r.over) return; const c = r.card;
     if (c && (c.until - r.t) / c.life <= 1 - V.rules().live.auto.pick) { const o = tense(L, r) ? best(L, r) : V.options(L, r).find(q => !q.off); if (o) V.choose(L, r, o.k); }
-    if (r.cur || r.q.length || r.out) return; const hard = tense(L, r); if (V.canHelp(L, r) && Object.keys(L.meters).some(m => V.risk(L, r, m).hot)) V.askHelp(L, r);
+    if (r.cur || r.q.some(q => ready(L, q, r.t) <= r.t) || r.out) return; const hard = tense(L, r); if (V.canHelp(L, r) && Object.keys(L.meters).some(m => V.risk(L, r, m).hot)) V.askHelp(L, r);
     const spent = v => r.pep < v && !V.clock(L, r.t).fast && !CY.levelDay.eating(r) && V.canOrder(L, r, 'rest'); if ('rest' in L.acts && spent(V.rules().live.auto.spent)) { V.order(L, r, 'rest'); return; }   /* 快见底了，喊声也先放一放 */
     const call = [...r.open].sort((a, b) => a.until - b.until).find(o => (hard || takesIt(o)) && V.canOrder(L, r, o.act, o.id)); if (call && CY.levelDay.eating(r) && V.leftOf(L, r, call).h > V.rules().live.countdown.warn) return; if (call) { V.order(L, r, call.act, call.id); return; }
     if ('rest' in L.acts && !atDesk(L, r) && spent(V.rules().live.auto.weary) && !CY.levelDay.bathing(L, r)) { V.order(L, r, 'rest'); return; }
@@ -645,7 +647,7 @@
   const fits = (want, have) => Object.keys(want).every(k => Number.isFinite(obj(have)[k]));
   const goodState = (L, s) => fits(L.people, obj(s).people) && fits(L.meters, obj(s).meters) && Number.isFinite(s.me);
   const goodWeek = (L, r, w) => {
-    try { const q = JSON.parse(JSON.stringify(r)); if (q.v !== 2 || q.w !== w || q.over || !goodState(L, q.s) || !fits(L.acts, q.n) || !fits(L.meters, q.meters) || (L.care && (!Object.keys(L.care).every(k => obj(q.care)[k] && obj(q.tally)[k]) || !Array.isArray(q.cover))) || !CY.levelIll.good(L, q) || !CY.levelWell.good(L, q.well) || !CY.levelDay.good(L, q.day) || !CY.levelInfant.good(L, q) || !CY.levelStrength.good(q)) return false; V.settle(L, q); V.options(L, q); return ['open', 'q', 'plan', 'log', 'did', 'choice', 'reset'].every(k => Array.isArray(q[k])) && q.plan.every(x => SPAWN[x.kind]) && [...q.open, ...q.q].every(o => o.act in L.acts || surprise(o.act.slice(1))); } catch (e) { return false; }
+    try { const q = JSON.parse(JSON.stringify(r)); if (q.v !== 2 || q.w !== w || q.over || !goodState(L, q.s) || !fits(L.acts, q.n) || !fits(L.meters, q.meters) || (L.care && (!Object.keys(L.care).every(k => obj(q.care)[k] && obj(q.tally)[k]) || !Array.isArray(q.cover))) || !CY.levelIll.good(L, q) || !CY.levelWell.good(L, q.well) || !CY.levelDay.good(L, q.day) || !CY.levelInfant.good(L, q) || !CY.levelFatigue.good(q)) return false; V.settle(L, q); V.options(L, q); return ['open', 'q', 'plan', 'log', 'did', 'choice', 'reset'].every(k => Array.isArray(q[k])) && q.plan.every(x => SPAWN[x.kind]) && [...q.open, ...q.q].every(o => o.act in L.acts || surprise(o.act.slice(1))); } catch (e) { return false; }
   };
   /* 后来才加的几个字段，旧的半周没有，坏了也只清掉它自己：编号补上，钟点不对的接着做，开头不认识的丢掉、超过的截住 */
   const mend = (L, r) => {
@@ -660,7 +662,7 @@
     if (r.help && !(r.aided >= 0)) r.aided = 0;
     if (r.day && typeof r.day === 'object') { r.day.ate = obj(r.day.ate); if (!Array.isArray(r.day.slept)) r.day.slept = []; }
     if (!CY.levelDay.good(L, r.day)) r.day = CY.levelDay.start(L, abs(L, r.t));   /* 没有日历的旧半周，从此刻记起 */
-    CY.levelInfant.mend(L, r); if (goodState(L, r.s)) CY.levelStrength.mend(L, r); delete r.warm;   /* 早先按秒记的开头，换成了按几成记的 begun */
+    CY.levelInfant.mend(L, r); if (goodState(L, r.s)) CY.levelFatigue.mend(L, r); delete r.warm;   /* 早先按秒记的开头，换成了按几成记的 begun */
     if (r.begun !== undefined) { const w = r.begun = obj(r.begun); for (const a in w) if (!(w[a] >= 0) || !(a in L.acts)) delete w[a]; else w[a] = Math.min(w[a], V.rules().live.idle.keep); }
   };
   /* 正在玩的一关走到哪了；规则改过、存档对不上时，这一周重来，局面也对不上就整关重来 */

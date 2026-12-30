@@ -1,0 +1,31 @@
+# Fatigue of the lead in a story chapter. Definition: the need for rest, from 0 (alert, muscles rested) to 1 (fighting sleep). Sleep and rest bring it down; hours awake, broken nights, the time of day and heavy work raise it.
+# Food is not part of it: within a week ordinary meals cover the energy of daily life. That this holds in old age too is set for the game and has no source. Missed meals act on body and mood in well.yaml.
+# It is worked out by the LM model care_carer (lm/packs, slot carer); this file says what the game writes to it. The page shows the inverse, 1 - fatigue, as Energy, so that a full bar is good like every other bar.
+# Only the chapters on the road use it: theirs run by the real clock. Without the pack, and in the levels of `side`, the rates in `live.pep` of levels.yaml are used. The rules are in src/core/level_fatigue.js.
+version: 1
+slot: carer
+step_minutes: 5      # the step of the model
+behind: 4            # hours a saved week may lag before the body is made anew
+out: { fatigue: fatigue, debt: sd_smooth, slower: slower, slip: slip }
+# Energy cost of what is in hand in multiples of rest (MET), after the headings of the 2011 Compendium of Physical Activities; rounded for the game.
+met:
+  acts: { work: 1.5, study: 1.4, call: 1.4, rest: 1.1, self: 1.6, play: 3, cook: 2.8, pot: 2.8, meal: 2.8, home: 3.3, wash: 2.3, run: 2.8, feed: 2.2, nappy: 2.8, soothe: 2.5, baby: 3 }
+  levels: { solo: { self: 3.5 }, afternoon: { self: 3.5 } }   # chapters where an act costs something else: there `self` is exercise and a walk
+  person: 2          # being with somebody
+  sick: 2.8          # caring for somebody who is ill
+  bring: 2.3
+  other: 2.5
+  sleep: 1
+  idle: 1.5          # up with nothing on
+  eat: 1.4
+  desk: 1.5
+  out: 1.7           # at work or at school
+doze: 0.1            # share of a rest spent dozing; parents of newborns slept only about ten minutes more in a day than in the night (Insana 2013)
+doze_idle: 0         # the same when resting only because nothing is on
+watch: { from: 25.5, hours: 1.2 }        # in levels without real rates: when the lead who takes the night is up, and hours up for each point the night costs
+debt_full: 0.6       # sleep debt at which the body recovers as if there had been no sleep
+drowsy: 0.15         # extra time from which the page says that the lead is short of sleep
+# Sleep debt the week begins with, by the state of the lead from 1 to 5.
+start: [0.16, 0.1, 0.04, 0, 0]
+# A task finished by somebody tired can go wrong, with the chance the model gives, and then takes this part of its time again. Never twice for one task.
+redo: 0.5

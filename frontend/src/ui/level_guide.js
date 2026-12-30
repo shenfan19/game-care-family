@@ -5,7 +5,7 @@
   const t = (k, v) => CY.t('level.' + k, v), esc = U.esc;
   const PAGES = [['🛤️', 'path_h', 'path_note'], ['🕰️', 'guide_time', 'how'], ['❤️', 'guide_well', 'how_well']];
   /* 指着哪一处，说什么 */
-  const STEPS = [['.lvacts', () => t('tour_people')], ['.lvnext', () => t('how_axis')], ['.lvmeters', () => t('pep_note') + (/[。]$/.test(t('pep_note')) ? '' : ' ') + t('limits_note')], ['.lvauto', () => t('how_auto')]];
+  const STEPS = [['.lvacts', () => t('tour_people')], ['.lvnext', () => t('how_axis')], ['.lvmeters', () => t('pep_tip') + (/[。]$/.test(t('pep_tip')) ? '' : ' ') + t('limits_note')], ['.lvauto', () => t('how_auto')]];
   let box = null, wait = null;
   const said = k => { V.data.said[k] = true; V.save(); };
   const foot = (i, n, act) => `<div class="lvsure"><span class="mute" aria-hidden="true">${i + 1} / ${n}</span><button data-a="${act}" class="lvgo primary">${esc(t(i < n - 1 ? 'next_page' : 'got_it'))}</button></div>`;

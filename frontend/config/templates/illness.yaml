@@ -5,7 +5,7 @@ version: 1
 slot: body
 step_minutes: 5      # the step of the model
 each: 3              # illnesses one person can have in a chapter; everybody at home can be ill, the lead too
-limit: 4             # boxes of the bar that ends in hospital; the model's risk of 1 fills it
+limit: 4             # boxes of the bar that ends in hospital; the model's risk of 1 empties it
 warn: 0.6            # risk from which the signs are written out
 levels: [mild, advanced]   # names of the presets in the pack
 # Chapters without illnesses: the first weeks after a birth, and the first chapter, where nothing can go wrong.

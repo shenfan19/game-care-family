@@ -52,7 +52,7 @@ The dialog of a chapter lists everybody. A tap on a person offers the week they 
 - `need`, `up`, `hold` and `limit` count in shares. One everyday call, visit or job is `live.part` of a share, a quarter. A meter with `whole: true` counts a full share each time, as dialysis three times a week does. Choices, nights, help and the family's own care count in full shares.
 - At the start of a week the game draws up who will call, when, and with which line. The draw is new every time. Somebody always calls within the first seconds.
 - A call shows over the person's head and waits for a limited time. Tapping it, the person or the card at the bottom left of the frame sends the lead over. Tasks sit inside the frame as in the everyday home: cards at the bottom left are coloured and counted when someone needs them and grey otherwise. The list under the clock holds what is lined up. A tap on × puts a task down, and the call it answered stays open. A task with 🔒 was promised in a decision and cannot be put down or moved. The lead does one thing at a time and can keep five more in mind (`live.queue`).
-- Every chapter on the road writes how long things take, in minutes of its own clock: `minutes.<act>` for each act, `mins` beside every `ask` with one number for each line, `mins` on a choice that has an `act`, and `mins` for each entry of `surprises`. A line without a number takes the time of its act. Care, illness and the kitchen have their own `minutes`. The levels in `side` use `live.take`. Low strength makes everything but resting longer.
+- Every chapter on the road writes how long things take, in minutes of its own clock: `minutes.<act>` for each act, `mins` beside every `ask` with one number for each line, `mins` on a choice that has an `act`, and `mins` for each entry of `surprises`. A line without a number takes the time of its act. Care, illness and the kitchen have their own `minutes`. The levels in `side` use `live.take`. Low energy makes everything but resting longer.
 - While something short is in hand the clock runs slower, so that it lasts at least `live.least` real seconds.
 - A call answered counts as time with that person. Visits without a call count for at most one share a week per person. A `count` call left alone adds its part to the limit; a wish left alone just passes, except in a chapter with a limit marked `of: calls`, where each one adds a quarter. Work of the `debt` kind does not go away: it piles up until it is done.
 - An event with `slot` is a date in the calendar. One with a `name` comes some time in the middle of the week, or within `when`, a part of the waking week such as `[0.1, 0.3]`.
@@ -63,38 +63,42 @@ The dialog of a chapter lists everybody. A tap on a person offers the week they 
 
 ## The clock
 
-`level_clock.js` draws a dial of twelve hours. Its ring shows the next twelve hours, coloured like the sky (`U.skyAt`), the arcs are what is lined up, and red ticks are the deadlines of open calls. The middle shows the time, the part of the day and the running task. Every card and every call shows how long the task takes now, from `V.hours`: longer when strength is low. The dial is at the top left of the room, on a narrow screen above it.
+`level_clock.js` draws a dial of twelve hours. Its ring shows the next twelve hours, coloured like the sky (`U.skyAt`), the arcs are what is lined up, and red ticks are the deadlines of open calls. The middle shows the time, the part of the day and the running task. Every card and every call shows how long the task takes now, from `V.hours`: longer when energy is low. The dial is at the top left of the room, on a narrow screen above it.
 
 ## The list of tasks
 
 - `level_queue.js` writes the day of the chapter under the clock, seven marks for the week, and the tasks from the first to the last with the time each one starts. They are done from the top, one after another.
 - `V.order` puts an answer to a call before the lead's own tasks, after what was promised and after earlier answers. If the lead is at a task of their own, that task is put down, keeps its progress as a part of the job (`begun`) and goes on after the answer. Leaving for school or putting a task down keeps the progress too. With `wait`, the button "Go once this is done" in the panel, the task in hand is finished first. The list shows the two kinds apart: "Called in, goes first" and "Your plan, continues after", and a task put down shows how far it got. When the list is full, the last of the lead's own tasks goes back; only a list full of calls and promises refuses.
-- The switch Auto (`ui.story_auto`, off at first) lets the lead act alone when nothing is in hand or lined up. It does just enough to get through the week. While nothing presses it answers `live.auto.takes` of the calls. It rests below `weary` of strength when nobody calls, and before anything else below `spent`. When a limit is at `edge`, a body at `body`, or the lead close to breaking down, `V.auto` does its best: it answers the open call with the least time left; with no call it rests when tired, then sees to work that is owed, to whoever is lonely or hungry and to itself. It never changes what the player lined up, and waits while a panel is open. A decision is left to the player for `live.auto.pick` of its time. At night it only answers calls.
+- The switch Auto (`ui.story_auto`, off at first) lets the lead act alone when nothing is in hand or lined up. It does the least. While nothing presses it answers `live.auto.takes` of the calls. It rests below `weary` of energy when nobody calls, and before anything else below `spent`. When a limit is at `edge`, a body at `body`, or the lead close to breaking down, `V.auto` does its best: it answers the open call with the least time left; with no call it rests when tired, then sees to work that is owed, to whoever is lonely or hungry and to itself. What the player lined up stays first; only when the list is full does a call that cannot wait send its last task back. It waits while a panel is open. A decision is left to the player for `live.auto.pick` of its time. At night it only answers calls.
 - Dragging a row, or ↑ and ↓ with the keyboard, changes the order through `V.move`. × or Delete puts a task down. A row with 🔒 was promised and stays first.
 - `V.forecast` walks the list and gives each task its start and end, `late` (the call will be gone by then) and `over` (the week will). The next date in the calendar is written below the list. Surprises are never shown.
 
 ## When nothing is on
 
-With empty hands and nobody calling for `live.idle.after` seconds in the daytime, the lead finds something to do, at `live.idle.pace` of the usual speed. Work done to the end counts like any other task, and rest brings strength back. Company lifts the mind of the other person a little; it is not a visit and answers no call. The player picks one act for it, kept per level in `defs`, or leaves it on "Mix it up": then it changes every `block` hours between the acts for the age of the lead in `live.idle.first` and the people at home, and work owed from `live.idle.due` of its limit on comes first. A call stops it, and what was done so far is kept. Somebody who is out cannot be chosen by it, nor can care with a due time.
+With empty hands and nobody calling for `live.idle.after` seconds in the daytime, the lead finds something to do, at `live.idle.pace` of the usual speed. Work done to the end counts like any other task, and rest brings energy back. Company lifts the mind of the other person a little; it is not a visit and answers no call. The player picks one act for it, kept per level in `defs`, or leaves it on "Mix it up": then it changes every `block` hours between the acts for the age of the lead in `live.idle.first` and the people at home, and work owed from `live.idle.due` of its limit on comes first. A call stops it, and what was done so far is kept. Somebody who is out cannot be chosen by it, nor can care with a due time.
 
 ## Limits on the page
 
-All bars stand together at the bottom left, above the portraits: strength and mind of the lead, then the limits. Every bar is full when things are well and runs down to the left. A limit has as many cells as it has shares, and a share lost goes from the right (`V.risk`). Below `live.fair` of its length a bar is amber, below `live.hot` red with the number of misses or jobs left.
+All bars stand together at the bottom left, above the portraits: energy and mind of the lead, then the limits. Every bar is full when things are well and runs down to the left. A limit has as many cells as it has shares, and a share lost goes from the right (`V.risk`). Below `live.fair` of its length a bar is amber, below `live.hot` red with the number of misses or jobs left.
 
-- A bar that runs out ends the chapter at once: a `count` or a `debt` at its limit, the strength or the mind of the lead, the body or the mind of somebody at home, or the risk of an illness.
+- A bar that runs out ends the chapter at once: a `count` or a `debt` at its limit, the energy or the mind of the lead, the body or the mind of somebody at home, or the risk of an illness.
 - The name on a bar is `good` in the chapter file, which says what a full bar means; `name` is used in sentences.
-- A limit with `by: worn` or `by: mind` holds the ending a chapter wrote for the strength or the mind of `of`. It has no bar of its own. Where a chapter wrote none, `level.worn_end_*`, `level.well_end_*` and `level.mind_end_*` are used.
+- A limit with `by: worn` or `by: mind` holds the ending a chapter wrote for the energy or the mind of `of`. It has no bar of its own. Where a chapter wrote none, `level.worn_end_*`, `level.well_end_*` and `level.mind_end_*` are used.
 - The page of a failed chapter names the bar that ran out (`V.emptied`), and its curves use the numbers of the bars (`V.barPoint`).
 - In a wide window the list under the clock ends above the bars and scrolls.
 - `V.barsOf` gives the two bars of a person, from 0, the end, to 1. They are the same over the head, under the portrait and in the panel.
 - The meals left in the pot are four dots on the card for cooking. An empty pot ends nothing.
 
-## Strength
+## Fatigue and energy
 
-On the road the strength of the lead comes from the model `care_carer` of the model library, the pack `lm/packs/care_carer@1` in the slot `carer`. `src/core/level_strength.js` steps it every five minutes, and `config/templates/strength.yaml` holds what the game writes to it.
+Fatigue is the need for rest, from 0, alert with rested muscles, to 1, fighting sleep. Sleep and rest bring it down; hours awake, broken nights, the time of day and heavy work raise it. The page shows its inverse as Energy, `r.pep` = 1 − fatigue, so that this bar is full when things are well like every other bar.
 
-- It goes down with the hours awake, with sleep lost or broken over the days, with the weight of the work against what somebody of that age can keep up, and with missed meals. A night of sleep brings back most of it; resting by day counts as dozing for `doze` of the time.
-- Low strength makes everything but resting slower, by up to a half. A tired lead can also botch a task; it then takes `redo` of its time again, once at most. Company, rest, the baby and promises are left out.
+Food is not part of fatigue. Within a week ordinary meals cover the energy of daily life. In ten men who usually ate breakfast, leaving it out but eating lunch took 4.5 percent from hard evening exercise (Clayton 2015). That the same holds in old age is set for the game and has no source. Missed meals act on body and mood in `well.yaml`, and a hungry lead is slower by `hungry.slow`.
+
+On the road the fatigue of the lead comes from the model `care_carer` of the model library, the pack `lm/packs/care_carer@2` in the slot `carer`. `src/core/level_fatigue.js` steps it every five minutes, and `config/templates/fatigue.yaml` holds what the game writes to it.
+
+- It follows alertness after the published three-process model: down with the hours awake, up in sleep, and with the time of day, highest in the afternoon and lowest just before bed; after a night awake the early morning is lowest. Sleep lost or broken over the days takes from attention, which makes the lead slower and mistakes more likely. Work takes up to an eighth of energy, sooner with age. The sources are in the model file. A night of sleep brings back most of it; resting by day counts as dozing for `doze` of the time.
+- Low attention, from days of little sleep or a late hour, makes everything but resting slower, by up to a half. From `drowsy` of `fatigue.yaml` on, the card, the portrait and the note under the bar say so, even while energy looks fine. A tired lead can also botch a task; it then takes `redo` of its time again, once at most. Company, rest, the baby and promises are left out.
 - The snapshot is kept in the running week as `body`. Without the pack, and in the levels of `side`, the hourly rates in `live.pep` are used.
 
 ## Real rates
@@ -102,9 +106,9 @@ On the road the strength of the lead comes from the model `care_carer` of the mo
 A level with `care` calls things out as often as they really come round. "The First Month" and "The Second One" are two of them.
 
 - Each `care` entry has `per_day` (a range, spread over 24 hours with some jitter) or `at` (fixed hours), `minutes` for how long one takes at the level's clock, and `wait`, the hours before it is late. `night: true` calls at night too.
-- `late` says what being late costs: `add` to a limit, `miss` closeness, `me` the lead's own strength. `keep: true` keeps calling until somebody comes; otherwise the moment is lost.
+- `late` says what being late costs: `add` to a limit, `miss` closeness, `me` the lead's own condition, 1 to 5. `keep: true` keeps calling until somebody comes; otherwise the moment is lost.
 - A family member may do it instead: `share` rises with closeness, `cover` on a help or a choice hands over the listed things for some hours, and `nights[].cover` is the part of night calls the other parent takes. The night question comes on Monday evening and holds for the week. `pull` does another thing on the way when it is nearly due at night.
-- At night the clock runs fast only while nobody calls and the lead is not busy. The lead lies in bed from the last waking hour to the morning. Only `care` with `night: true` and illness wake somebody; other calls wait until morning. After a night call the lead goes back to bed and needs `settle` hours of `day.yaml` to fall asleep. Hours spent up cost `live.care.awake` of strength each. Nothing of the lead's own can be lined up at night.
+- At night the clock runs fast only while nobody calls and the lead is not busy. The lead lies in bed from the last waking hour to the morning. Only `care` with `night: true` and illness wake somebody; other calls wait until morning. After a night call the lead goes back to bed and needs `again` hours of `day.yaml` to fall asleep. Hours spent up cost `live.care.awake` of energy each. Nothing of the lead's own can be lined up at night.
 - A care card can only be tapped while that thing is due. `queue` sets how many tasks can be lined up.
 - The dialog of a chapter lists the rate and the minutes; `guess: true` marks rates without a source. The end of a week shows how often each thing was done and how many times by the lead.
 - With `infant: { person, by, meter }` feeding, changing and settling come from the model `care_infant` instead of `per_day`: the pack is `lm/packs/care_infant@1`, `person` a file of the model library, `by` the other grown-up and `meter` the limit that shows the risk of the model. `src/core/level_infant.js` steps it every `step_minutes`, and every number of the game side is in `config/templates/infant.yaml`.
@@ -164,7 +168,7 @@ During a running week the home fills the whole window, at least 240 px high, and
 
 ## State
 
-- Every person has a closeness from 1 to 5, and so has the lead's own strength. The arrow beside a name shows where it is heading if the week ended now.
+- Every person has a closeness from 1 to 5, and the lead's own condition runs from 1 to 5 too; it is how the weeks add up, not the energy of the day. The arrow beside a name shows where it is heading if the week ended now.
 - Limits are always visible. `count` only goes up and ends the level at once; `debt` can be worked off and `streak` counts weeks in a row; `debt` ends the level at its limit too, `streak` is checked when the week ends. After a failure the same week can be tried again.
 - A level has no score and no stars.
 
@@ -195,7 +199,8 @@ Levels read nothing from the household and write nothing to it: no money, visito
 | `frontend/src/core/level.js` | rules and saving |
 | `frontend/src/ui/level_room.js` | the room while the week runs |
 | `frontend/src/core/level_day.js` | sleep, meals and places of everybody, the log of the week |
-| `frontend/src/core/level_strength.js`, `frontend/config/templates/strength.yaml` | the strength of the lead on the model `care_carer` |
+| `frontend/src/core/level_fatigue.js`, `frontend/config/templates/fatigue.yaml` | the fatigue of the lead on the model `care_carer` |
+| `frontend/src/ui/level_pedia.js`, `frontend/config/templates/pedia.yaml`, `frontend/locales/pedia_*.js` | the encyclopedia |
 | `frontend/src/core/level_infant.js` | the baby of a chapter on the model `care_infant` |
 | `frontend/src/ui/level_week.js` | the calendar of the week: a bar for each day, and one line for each kind of thing with its total; `sorts` in `day.yaml` says what counts as work and as rest |
 | `frontend/src/ui/level_queue.js` | the day, the list of tasks and the choice for when nothing is on |
@@ -203,7 +208,7 @@ Levels read nothing from the household and write nothing to it: no money, visito
 | `frontend/src/ui/face.js` | the portraits |
 | `frontend/src/ui/level_clock.js` | the clock, and the colour of the sky at an hour |
 | `frontend/src/ui/level_tree.js` | the road of a life |
-| `frontend/src/ui/level_curve.js` | the curves of body and mind on the last page |
+| `frontend/src/ui/level_curve.js` | the curves on the last page: energy and mind for the lead, body and mind for the others |
 | `frontend/src/core/level_well.js` | body and mind of everybody, meals and the pot |
 | `frontend/config/templates/house.yaml` | the floor plan, places and acts |
 | `frontend/src/world/house.js`, `frontend/src/world/house_life.js` | walls, doors and paths from the plan; where people are |
@@ -219,13 +224,13 @@ Conditions are data. `quirks[].when` takes `from_week`, `person_max` and `helped
 
 After editing YAML run `node tools/build_config.js`.
 
-## Strength
+## Energy without the pack
 
-- `r.pep`, 0 to 1, is the lead's strength within a week; the 1 to 5 state is how the weeks add up. Rates are per hour of the level's clock in `live.pep`: a job, a care or a night up uses `work`, a baby in the arms `baby`, being with somebody `visit`; the acts in `me.gain` bring back `rest`, sleep `sleep`, and an hour with nothing on `sit`.
+- `r.pep`, 0 to 1, is the lead's energy within a week; the 1 to 5 state is how the weeks add up. Rates are per hour of the level's clock in `live.pep`: a job, a care or a night up uses `work`, a baby in the arms `baby`, being with somebody `visit`; the acts in `me.gain` bring back `rest`, sleep `sleep`, and an hour with nothing on `sit`.
 - The most it can reach is `top.base` plus `top.step` for each point of the state at the start of the week, times `top` of the age. A week starts there.
 - Below `slow.from` everything except resting takes longer, up to `slow.most` more at 0. Below `warn` the page says so and the cards for resting light up.
 - At 0 the lead drops off for `worn.out` seconds, gets back `worn.back` an hour, and puts down what is in hand and lined up. Something promised is finished first.
-- `ages` gives, for the age in `look.cast.me`, the most strength, the return of sleep, the cost of work and the chance of a night that ends before dawn, which loses `bad_night` of the sleep. Lines between the ages are straight. In levels without real rates a night watch loses `watch` of the sleep for each point it costs.
+- `ages` gives, for the age in `look.cast.me`, the most energy, the return of sleep, the cost of work and the chance of a night that ends before dawn, which loses `bad_night` of the sleep. Lines between the ages are straight. In levels without real rates a night watch loses `watch` of the sleep for each point it costs.
 - The direction with age follows the National Institute on Aging, [Sleep and Older Adults](https://www.nia.nih.gov/health/sleep/sleep-and-older-adults), on sleep that is shorter, lighter and more often broken, and Fleg et al. 2005, [Circulation](https://pubmed.ncbi.nlm.nih.gov/16043637/), on aerobic capacity that falls faster with every decade. Every size is set for the game.
 - In the everyday home the tiredness of the LM body does this: above `game.vigor.from` care by the lead takes longer and work earns less, at most by `vigor.loss`. The preset `stage_elder` of the body tires sooner and gets less back from sleep.
 
@@ -233,25 +238,33 @@ After editing YAML run `node tools/build_config.js`.
 
 A stop opens one dialog: the text of the chapter and of its week, who is there (`V.castOf(id)`), the illnesses, and what is particular to the chapter: its limits, the facts it rests on with their sources, and in a chapter with real rates how often things happen. Its button starts the week at once. A page between two weeks sums up the week that is over.
 
+## Encyclopedia
+
+`U.storyPedia(id)` opens it in a dialog, and time stands still while it is open. Entries are on the left, the open one on the right; on a narrow screen the list comes first. It opens from the road, from the list of tasks, from an illness picked for a chapter and from the card of somebody who is ill.
+
+- `config/templates/pedia.yaml` holds the entries on the body and on what there is to do. `real` is what is known outside the game and needs `from`, the keys of its sources; `game` says how the game treats it; `say` adds lines of `level_ui.js`; `met` shows the energy cost of an act from `fatigue.yaml`.
+- The pages of the illnesses are made from `illness.yaml`: what it is, how the days change, what there is to do, when to get medical help, sources. An illness added there gets its page by itself.
+- Chinese, traditional Chinese and English are written out; other languages show the English entries. `tests/pedia_test.js` checks sources and translations.
+
 ## Body and mind
 
 `src/core/level_well.js` works out two values from 0 to 1 for everybody in `look.cast`, hour by hour; every number is in `config/templates/well.yaml`. The sizes are set for the game and are not measurements.
 
 - **Meals**: at the hours in `meals.at` everybody at home eats from one pot. One cooking adds `serves` meals, at most `most`. With an empty pot a meal counts as `cold`; people who are out eat out. `homes` says which act fills the pot, who else may cook and how likely. Chapters without a cooking act get `pot`; `act: null` means the player never cooks there.
 - **Calls**: when the pot is empty `kitchen.before` hours ahead of a meal, somebody else may cook; otherwise the kitchen calls until the meal.
-- **Body** follows food, the lead's strength, the state of the home, illness and the limits that hang on the person. **Mind** follows company, food, body and the same limits; for the lead it follows the 1 to 5 state.
+- **Body** follows food, the lead's energy, the state of the home, illness and the limits that hang on the person. **Mind** follows company, food, body and the same limits; for the lead it follows the 1 to 5 state.
 - **Effects**: a visit lifts the mind at once and fills company. `bring_<person>` takes one meal to somebody. A hungry lead is slower by `hungry.slow`. A body below `weak` at the end of a week costs one step of closeness or of the lead's state. A body at `out` ends the week with `fail: 'well'`; `over.who` is the person.
-- **Curves**: `r.well.tr` keeps a point every `sample` hours and is saved with the week. `V.close` joins the weeks in `out.curve`; the last page draws one small chart for each person, with a table.
+- **Curves**: `r.well.tr` keeps a point every `sample` hours and is saved with the week. A point holds body and mind, and for the lead also energy, which is drawn in place of body so that the curve and the bar are the same number. `V.close` joins the weeks in `out.curve`; the last page draws one small chart for each person, with a table.
 
 ## The day of everybody
 
-`src/core/level_day.js` decides where everybody is and what they do at every hour, with the numbers in `config/templates/day.yaml`. The 3D and the 2D picture, the strength of the lead, the calendar and the numbers at the end all read `D.now`.
+`src/core/level_day.js` decides where everybody is and what they do at every hour, with the numbers in `config/templates/day.yaml`. The 3D and the 2D picture, the fatigue of the lead, the calendar and the numbers at the end all read `D.now`.
 
 - **Sleep**: `bed` gives the hours by age, `nap` the nap of the young and the old. The lead goes to bed at the last waking hour of the chapter.
-- **Meals**: everybody at home sits down at the table for `meal.minutes`. The lead eats as soon as nothing is in hand; after `meal.wait` hours the food is cold. A hot meal, a cold one and one away from home give different strength.
+- **Meals**: everybody at home sits down at the table for `meal.minutes`. The lead eats as soon as nothing is in hand; after `meal.wait` hours the food is cold. A hot meal, a cold one and one away from home feed differently.
 - **Rest of the day**: washing after getting up and before bed one after another, leaving by the front door for work or school, a place at home for `block` hours, taking turns to mind a child younger than `mind.under`, and what they do for others in the family. People who live elsewhere come only in the hours of `visit`; a chapter may give the days and the weekday hour in `look.d3.visit`. When they leave, or somebody goes to work, what they wanted to say goes with them. A task with somebody who is out or asleep waits until they are there, and errands wait for the hours of `errand`.
-- **Rest**: `live.pep.rest` brings strength back only to `rest_top` of the most there can be. Meals and sleep go further.
-- **Calendar**: `r.day.log` keeps every change for everybody, the visitors and the baby too. `src/ui/level_week.js` draws it: a bar for each day, the whole family on one day, and the list of a day with times. The button under the list of tasks opens it during the week, and it is on the page at the end.
+- **Rest**: without the pack, `live.pep.rest` brings energy back only to `rest_top` of the most there can be. Meals and sleep go further.
+- **Calendar**: `r.day.log` keeps every change for everybody, the visitors and the baby too. `src/ui/level_week.js` draws it: one column for each day from midnight at the top to midnight at the bottom, or one for each person at home on one day, and the hours of each kind below. The button under the list of tasks opens it during the week, and it is on the page at the end.
 - **Numbers at the end**: `r.day.slept` has the hours and the times up of each night, a night without sleep included; `r.day.ate` counts the meals of each person: at the table, away, and cold or standing. A night of bad sleep ends before dawn in the calendar too.
 
 ## Calls and people
@@ -272,7 +285,7 @@ In the dialog of a chapter the player opens a person and picks illnesses, up to 
 - **Isolation**: somebody with an illness marked `isolate` lives and sleeps in the guest room, which is added to the home with a bed for each, up to three. The lead moves there for the night. Company goes through a mask and lifts the mind by the share `mask`.
 - **Calls**: each entry of `needs` names an output of the model and the input that relieves it. Below `at` (`night` while the home sleeps) somebody calls, at most once per `gap` hours. Answering writes the input; a call nobody answers changes nothing by itself, the model carries the consequence.
 - **Readings**: `read` lists outputs with a unit and bands. They appear in the card of the person after a need marked `shows` has been seen to, and at the top of the page when there is only one illness in the home.
-- **Hospital**: the output named by `risk` fills a bar of `limit` boxes. From `warn` on, the signs are written out; at 1 the chapter ends in hospital.
+- **Hospital**: the output named by `risk` empties a bar of `limit` boxes; at a risk of 1 it is empty. From `warn` on, the signs are written out; at 1 the chapter ends in hospital.
 - **Text**: Chinese in the YAML file, other languages by path in `locales/illness_<lang>.js`. `{name}` is the person, `{he:他|她}` follows the sex of the person. What stands under `me` is said to the lead and replaces the text of the same path when the lead is the one who is ill.
 
 ## Save

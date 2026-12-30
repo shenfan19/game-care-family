@@ -55,7 +55,7 @@
   const look3 = (k, c = L.look.cast[k]) => ({ age: c.age, she: c.pronoun === 'she', hair: c.hair, top: c.top || (k === 'me' ? L.look.me : L.look.people[k] || '#a9b7c4'), apron: c.apron, skin: c.skin, bottom: c.bottom, hairStyle: c.style, wear: c.wear, belly: c.belly, start: k === 'me' ? 'lead' : (plan().home[k] || ['table'])[0] });   /* const-ok 造型 */
   /* 白天上班上学的不在家；喊了你，或你去找他，就在家 */
   const isOut = (k, c) => V.isOut(L, k, c);
-  /* 每个人此刻在做什么只听 level_day.js 的 now，日历和体力也照它；这里把它换成屋里的动作 */
+  /* 每个人此刻在做什么只听 level_day.js 的 now，日历和精力也照它；这里把它换成屋里的动作 */
   const D = CY.levelDay;
   const sync = () => {
     const P = plan(), c = V.clock(L, r.t), night = c.fast && !c.away, asleep = D.asleep(L, r), tasks = {}, now = performance.now(), here = [], cur = r.cur, mine = D.now(L, r, 'me'), lazy = mine.startsWith('idle:') ? mine.slice(5) : null, beds = { ...P.night, ...(r.watch && L.nights[r.watch].beds) }, part = Math.floor(V.abs(L, r.t) / D.doc().block);   /* const-ok 去掉 idle: 五个字 */
@@ -94,7 +94,7 @@
       if (asks) { here.push('guest'); spell.guest = { until: now + 25000 }; tasks.guest = { id: 'g0', act: 'enter' }; }   /* const-ok 毫秒，来客坐一会儿再走 */
       else if (g && (g.until > now || (house.rooms.guest && r.host !== 'none'))) { here.push('guest'); const part = Math.floor(c.hour / 4) + c.day; tasks.guest = g.until > now || !night && part % 2 ? { id: 'g1', act: beside ? 'with' : 'table', face: r.host } : night ? { id: 'g2', act: 'guestbedlie' } : { id: 'g3' + part, act: pick(['guestbed', 'window', 'sofa', 'balcony'], part >> 1) }; }   /* const-ok 几个小时换一处 */
     }
-    const bow = q => (q <= 2 ? -0.6 : 0), moods = { me: V.tired(r) ? bow(0) : 0 }; for (const k in r.well.p) if (W.band(r.well.p[k].mind) === 0) moods[k] = bow(0);   /* const-ok 表情 */
+    const bow = q => (q <= 2 ? -0.6 : 0), moods = { me: V.tired(r) || CY.levelFatigue.drowsy(r) ? bow(0) : 0 }; for (const k in r.well.p) if (W.band(r.well.p[k].mind) === 0) moods[k] = bow(0);   /* const-ok 表情 */
     life.sync({ rate: V.speed(), hour: c.hour % 24, dark: asleep, crying: CY.levelInfant.on(L, r) ? CY.levelInfant.crying(r) && !(cur && on === 'baby') : r.open.some(o => where(o.act) === 'baby'), busy: !!cur || asleep || !!r.out || c.away, meFace: tasks.me ? tasks.me.face : null, tasks, moods, here });   /* const-ok 一天 24 小时 */
   };
   const frame = () => {
@@ -213,11 +213,11 @@
   };
   const fx = (k, act) => { const n = $(`.cx[data-k="${k}"] .fx`); if (n) { n.innerHTML = U.fxMarkup(act, 'human'); clearTimeout(n._t); n._t = setTimeout(() => { n.innerHTML = ''; }, U.fxDuration); } };
 
-  /* 房间铺满整页，别的都浮在它上面：最上一排是返回和快慢；左边是钟、第几天和排着的事；左下是一叠条，体力、心情和各样需求，挨着下面每个人的头像和能做的事。level.js 把每页都有的那排按钮挪进 .lvhud */
+  /* 房间铺满整页，别的都浮在它上面：最上一排是返回和快慢；左边是钟、第几天和排着的事；左下是一叠条，精力、心情和各样需求，挨着下面每个人的头像和能做的事。level.js 把每页都有的那排按钮挪进 .lvhud */
   const html = l => { const deep = want3d(l); return `<div class="lvframe${deep ? ' d3' : ''}">
     <div class="room iso hasscene lvroom${deep ? ' d3' : ''}">${deep ? `<canvas aria-hidden="true"></canvas><p class="lvload">${esc(t('loading'))}</p>` : ''}<div class="scene"></div><div class="stage"></div></div><div class="lvwho" role="dialog" hidden></div>
     <div class="lvover"><div class="lvhud"><div class="lvctl"><button data-a="auto" class="lvauto"></button><div class="lvspeed" role="group"></div><button data-a="pause" class="lvpause"></button></div></div>
-      <div class="lvmid"><div class="lvside">${dial.html()}<div class="lvnext"><div class="lvwhen"></div>${list.html()}<button data-a="week" class="lvwk"></button></div></div>
+      <div class="lvmid"><div class="lvside">${dial.html()}<div class="lvnext"><div class="lvwhen"></div>${list.html()}<div class="lvbooks"><button data-a="week" class="lvwk"></button><button data-a="pedia" class="lvpd"></button></div></div></div>
         <div class="lvsay2"><p class="lvstop" role="status" hidden></p><p class="lvaway" role="status" hidden></p></div>
         <div class="lvright">${deep ? '<div class="lvviews" role="group"></div>' : ''}<p class="lvkeys"></p></div></div></div>
     <div class="lvfeed" role="log" aria-live="polite"></div><div class="lvdock"><div class="lvmeters" role="group"></div><div class="lvacts"></div></div><div class="lvcardbox" aria-live="assertive"></div></div><div class="lvsheet lvweekbox" hidden></div>`; };
@@ -231,7 +231,7 @@
   };
 
   /* 不随时间变的几处字，换语言时重写 */
-  const labels = () => { for (const [s, k] of [['.lvviews', 'level.view'], ['.lvspeed', 'set.story_speed'], ['.lvqueue', 'level.queue'], ['.lvmeters', 'level.bars']]) if ($(s)) $(s).setAttribute('aria-label', CY.t(k)); const w = t('keys'); put($('.lvkeys'), w === 'level.keys' ? '' : esc(w)); put($('.lvwk'), `🗓️ ${esc(t('wk_open'))}`); };
+  const labels = () => { for (const [s, k] of [['.lvviews', 'level.view'], ['.lvspeed', 'set.story_speed'], ['.lvqueue', 'level.queue'], ['.lvmeters', 'level.bars']]) if ($(s)) $(s).setAttribute('aria-label', CY.t(k)); const w = t('keys'); put($('.lvkeys'), w === 'level.keys' ? '' : esc(w)); put($('.lvwk'), `🗓️ ${esc(t('wk_open'))}`); put($('.lvpd'), `📖 ${esc(t('pedia'))}`); };
   /* 快慢：各档的倍数在 YAML 里，选了哪档写进设置 */
   const auto = () => CY.ini.bool(G.cfg, 'ui', 'story_auto');
   const speeds = () => { put($('.lvauto'), esc(t('auto'))); $('.lvauto').setAttribute('aria-pressed', auto()); $('.lvauto').title = t('auto_note'); put($('.lvspeed'), V.speeds().map(k => { const name = CY.t('story_speed.' + k); return `<button data-a="speed,${k}" aria-pressed="${k === V.speedKey()}" aria-label="${esc(name)}" title="${esc(name + ' · ' + V.pace(L, k))}"><b>${U.lvTimes(k)}</b> <span>${esc(name)}</span></button>`; }).join('')); };
@@ -273,7 +273,7 @@
   };
   /* 你头上写着正在做什么、做了多少 */
   const doing = () => { const c = r.cur; if (!c) return ''; const p = Math.round((CY.levelInfant.part(r) ?? V.doneOf(L, c, r.t)) * 100); return `<span class="lvdoing"><span class="qi">${icon(c.act)}</span><span>${label(c.act, c)} ${p}%</span><i><b style="width:${p}%"></b></i></span>`; };   /* const-ok 百分比 */
-  /* 每人两条线：你自己是体力和心情，家人是身体和心情。满是好，见底这一章就失败，三处画的都是它：头上、头像下、点开的小卡里 */
+  /* 每人两条线：你自己是精力和心情，家人是身体和心情。满是好，见底这一章就失败，三处画的都是它：头上、头像下、点开的小卡里 */
   const low = v => v <= T().hot, pct = v => Math.round(v * 100) + '%';   /* const-ok 百分比 */
   const lines = k => (V.barsOf(L, r, k) || []).map((v, i) => ({ v, q: i ? 'mind' : k === 'me' ? 'pep' : 'body' }));
   const bars = k => lines(k).map(({ v, q }) => `<div class="bar wb-${q}${low(v) ? ' low' : ''}"><i style="width:${pct(v)}"></i></div>`).join('');
@@ -288,7 +288,7 @@
   const tone = v => (low(v) ? 'hot' : v <= T().fair ? 'fair' : 'fine');
   const gauge = (cls, name, v, say, inner, word) => `<div class="lvmeter ${cls} ${tone(v)}"><span class="mn">${name}</span><span class="mb" role="img" aria-label="${name}${esc(t('comma') + say)}">${inner}</span>${word ? `<span class="mt">${esc(word)}</span>` : ''}</div>`;
   const mine2 = () => {
-    const [p, m] = V.barsOf(L, r, 'me'), slow = V.slow(r) - 1, word = r.out && !r.out.text ? t('worn') : V.tired(r) ? t('pep_low', { n: pct(slow) }) : pct(slow) !== '0%' ? t('pep_slow', { n: pct(slow) }) : '';
+    const [p, m] = V.barsOf(L, r, 'me'), slow = V.slow(r) - 1, word = r.out && !r.out.text ? t('worn') : CY.levelDay.asleep(L, r) ? '' : W.hungry(r) ? t('pep_hungry', { n: pct(slow) }) : V.tired(r) || CY.levelFatigue.drowsy(r) ? t(V.clock(L, r.t).fast && !V.clock(L, r.t).away ? 'pep_night' : V.tired(r) ? 'pep_low' : 'pep_drowsy', { n: pct(slow) }) : pct(slow) !== '0%' ? t('pep_slow', { n: pct(slow) }) : '';
     return gauge('lvpep', `🔋 ${esc(t('pep'))}`, p, pct(p), `<i><b style="width:${pct(p)}"></b></i>`, word) + gauge('lvpep lvmood', `💜 ${esc(t('mind'))}`, m, pct(m), `<i><b style="width:${pct(m)}"></b></i>`, low(m) ? t('mood_low') : '');
   };
   /* 锅里还够几顿，画在做饭那张卡上。它见底不算失败，只是要做饭了 */
@@ -297,8 +297,8 @@
   /* 一个人几样病只占一条，按离医院最近的那样算。读数在他的小卡里，全家只有一样病时上面也写 */
   const whoOf = m => L.ills.find(o => o.key === m).who, worst = m => L.ills.filter(o => o.who === whoOf(m)).map(o => o.key).sort((a, b) => r.meters[b] - r.meters[a])[0];
   const reads = k => Q.readouts(L, r).filter(q => !k || q.x.who === k).map(q => `<div class="lvmeter lvread rd-${q.tone}${q.v === null ? ' none' : ''}"><span class="mn">${Q.doc().list[q.x.id].icon} ${esc(Q.text(L, q.at + 'label', q.x))}</span><b>${q.v === null ? esc(t('ill_unread')) : `${q.v.toFixed(q.decimals)} ${esc(q.unit)}`}</b>${q.v === null ? '' : `<em>${esc(Q.text(L, `${q.at}bands.${q.band}.word`, q.x))}</em>`}</div>`).join('');
-  /* 小卡里写着他得了什么，日子怎么变 */
-  const ails = k => (L.ills || []).filter(o => o.who === k).map(o => { const life = Q.text(L, `list.${o.id}.life`, o); return `<p class="lvail"><b>${o.def.icon} ${esc(Q.text(L, `list.${o.id}.name`, o))}</b> ${typeof life === 'string' ? esc(life) : ''}</p>`; }).join('');
+  /* 小卡里只写他得了什么，点开是百科里那一页 */
+  const ails = k => (L.ills || []).filter(o => o.who === k).map(o => { return `<p class="lvail">${U.levelPedia.link('ill:' + o.id, Q.text(L, `list.${o.id}.name`, o))}</p>`; }).join('');
   /* 需求：能漏几份就几格，漏一份从右边少一截，刚少的那一截闪一下 */
   const meters = z => {
     const now = performance.now(); let rang = false;
@@ -324,7 +324,7 @@
   const actions = () => {
     const own = mine('me'), who = k => k in L.look.cast || far(k), acts = Object.keys(L.acts);
     put($('.lvacts'), [...cast(), ...V.contacts(L).filter(far), ...acts.filter(a => !who(a) && !V.isPhone(L, a) && V.cardOf(L, a) === a)].map(a => {
-      const calls = callsOf(a), n = calls.length + (a === 'me' ? own.reduce((s, m) => s + owed(m), 0) : owed(a)), left = calls[0] && V.leftOf(L, r, calls[0]), lit = n || (a === 'me' && V.tired(r)) || (a === W.cook(L) && r.well.pot < 1), name = who(a) ? nameOf(a) : label(a);
+      const calls = callsOf(a), n = calls.length + (a === 'me' ? own.reduce((s, m) => s + owed(m), 0) : owed(a)), left = calls[0] && V.leftOf(L, r, calls[0]), lit = n || (a === 'me' && (V.tired(r) || CY.levelFatigue.drowsy(r))) || (a === W.cook(L) && r.well.pot < 1), name = who(a) ? nameOf(a) : label(a);
       return `<button class="rcard ${lit ? 'calling' : 'calm'}${who(a) ? ' who' : ''}${left && left.tone ? ' ' + left.tone : ''}" data-a="${who(a) ? 'who' : 'act'},${a}" title="${name}"${who(a) ? ` aria-expanded="${open === a}"` : V.canOrder(L, r, a) ? '' : ' disabled'}><span class="av">${who(a) ? portrait(a) : icon(a)}</span><span class="rn">${name}</span>${who(a) ? bars(a) : `<span class="rt">⏱ ${esc(U.lasts(V.hours(L, r, a)))}</span>${a === W.cook(L) ? pot() : ''}`}${n ? `<b class="lvn">${n}</b>` : ''}${left ? '<span class="cd"></span>' : ''}</button>`; }).join(''));
     for (const b of $('.lvacts').querySelectorAll('.rcard .cd')) { const o = callsOf(b.parentNode.dataset.a.split(',')[1])[0]; if (o) { const q = V.leftOf(L, r, o); b.style.width = q.part * 100 + '%'; b.dataset.tone = q.tone; } }   /* const-ok 百分比 */
     for (const b of $('.lvacts').querySelectorAll('.rcard[data-a^="act,"]')) b.style.setProperty('--warm', V.warmth(L, r, b.dataset.a.slice(4)) * 100 + '%');   /* const-ok 去掉 act, 四个字；百分比 */
@@ -379,7 +379,7 @@
     late: e => { note('⏰ ' + label(e.act), true); CY.sound.sfx('event'); }, cover: e => { spell[e.who] = { id: 'v' + e.n, act: DO3[e.act] || e.act, until: performance.now() + 2600 }; if (cast().includes(e.who)) fx(e.who, FX[e.act] || 'hand'); },
     slip: e => { const a = L.meters[e.m].from; if (a in L.look.cast) note(esc(t('missed', { name: V.text(L, `acts.${a}`) }))); },
     missed: e => { note(esc(t('missed', { name: V.text(L, `people.${e.p}.name`) }))); }, passed: e => { if (sur(e.s).miss) note(esc(t('passed'))); }, silent: () => note(esc(t('silent')), true),
-    botch: e => { note('💫 ' + esc(t('botch', { name: V.text(L, 'acts.' + e.act) })), true); CY.sound.sfx('event'); },
+    botch: e => { note('💫 ' + t('botch', { name: label(e.act) }), true); CY.sound.sfx('event'); },
     worn: () => { note(esc(t('worn')), true); CY.sound.sfx('event'); }, badnight: () => note('🌙 ' + esc(t('badnight'))),
     lost: e => { note(x(e.text), true); }, help: e => { note(x('help.label')); const P = plan(); if (P.help_act) spell[L.help.who || 'help'] = { id: 'h' + e.n, act: P.help_act, until: performance.now() + 9000 }; },   /* const-ok 毫秒 */
     done: e => { const k = where(e.act), who = cast().includes(k) ? k : 'me'; fx(who, W.bringTo(e.act) ? 'feed' : FX[e.act] || 'hand'); gain(e); CY.sound.sfx('done'); },

@@ -45,7 +45,7 @@ const week = (L, answer, half) => {
   const picked = process.argv.find(a => /^only=/.test(a)), list = picked ? picked.slice(5).split(',') : Object.keys(D.list).filter(Q.can);
   for (const ill of list) {
     const id = V.ids().find(i => Q.who(V.get(i)).some(w => w.ids.includes(ill))), w = Q.who(V.get(id)).find(x => x.ids.includes(ill)), run = (level, a, h) => { blank(); V.begin(V.get(id), [{ who: w.k, id: ill, level }]); return week(V.get(id), a, h); };
-    const good = run('mild', true, true), chance = D.share.chance; D.share.chance = 0; const none = run('advanced', false); D.share.chance = chance;   /* 家里谁都不管 */
+    const good = run('mild', true, true), chance = D.share.chance; D.share.chance = 0; const tire = CY.levelFatigue.tick; CY.levelFatigue.tick = () => {}; const none = run('advanced', false); CY.levelFatigue.tick = tire; D.share.chance = chance;   /* 家里谁都不管；主角整夜被叫醒会先累垮，这里只看病，精力停在开头 */
     check(`${ill} 轻，都照顾到，不进医院`, !(good.r.over && good.r.over.fail === 'ill'), good.top.toFixed(2) + JSON.stringify(good.r.over && good.r.over.fail)); check(`${ill} 重，一直不管，进医院`, none.r.over && none.r.over.fail === 'ill', none.top.toFixed(2));
     check(`${ill} 一天喊不到七次，夜里不到三次`, good.calls / 7 <= 7 && good.night / 7 <= 3, `${good.calls} ${good.night}`); check(`${ill} 量过才有读数`, good.r.ills[0].seen && Object.values(good.r.ills[0].seen.v).every(Number.isFinite));
     if (none.r.over && none.r.over.fail === 'ill') { const L = V.get(id), out = V.close(L, none.r); check(`${ill} 住院的结局进相册，按当时的病还能画出来`, out.ending.ill[0].id === ill && !!V.get(id, out.ending.life, out.ending.ill).meters.ill && V.run(L).week === 0); }
