@@ -106,15 +106,21 @@
     if (window.innerWidth <= 640 && !below) { box.style.top = 'auto'; box.style.bottom = (hb.bottom - ab.top + 6) + 'px'; }
     wire(box); setTimeout(() => document.addEventListener('click', U.popOutside, true), 0);
   };
-  U.soundIcon = b => { const on = CY.sound ? CY.sound.musicVol() > 0 : true; b.textContent = on ? '🎵' : '🔇'; b.classList.toggle('off', !on); b.title = t('corner.music_tip'); b.setAttribute('aria-label', b.title); };
-  /* 声音：总静音，音乐，音效 */
+  U.soundIcon = b => { const on = CY.sound ? CY.sound.musicVol() > 0 || CY.sound.sfxVol() > 0 || CY.sound.voiceVol() > 0 : true; b.textContent = on ? '🎵' : '🔇'; b.classList.toggle('off', !on); b.title = t('corner.music_tip'); b.setAttribute('aria-label', b.title); };
   U.soundPopover = function (anchor, below) {
     const mute = ini.bool(G.cfg, 'audio', 'mute'), val = k => { const v = parseFloat(ini.get(G.cfg, 'audio', k)); return isNaN(v) ? 50 : v; };
+    const channels = [['music', t('pop.music')], ['sfx', t('pop.sfx')], ['voice', CY.tOr('pop.voice', 'Voice')]];
     U.popover(anchor, `<label class="prow2"><input type="checkbox" id="pmute" ${mute ? 'checked' : ''}> ${esc(t('pop.mute'))}</label>
-      <label class="prow2">${esc(t('pop.music'))}<input type="range" id="pmusic" min="0" max="100" value="${val('music_volume')}"></label>
-      <label class="prow2">${esc(t('pop.sfx'))}<input type="range" id="psfx" min="0" max="100" value="${val('sfx_volume')}"></label>`, box => {
-      const save = async () => { G.cfg.audio = G.cfg.audio || {}; G.cfg.audio.mute = box.querySelector('#pmute').checked ? 'true' : 'false'; G.cfg.audio.music_volume = box.querySelector('#pmusic').value; G.cfg.audio.sfx_volume = box.querySelector('#psfx').value; await G.saveCfg(); if (CY.sound) CY.sound.apply(); U.renderClock(); U.soundIcon(anchor); };
-      box.querySelectorAll('input').forEach(i => { i.oninput = save; i.onchange = save; });
+      ${channels.map(([key, label]) => `<div class="prow2"><label><input type="checkbox" data-channel="${key}" ${ini.get(G.cfg, 'audio', key + '_on') === 'false' ? '' : 'checked'}> ${esc(label)}</label><input type="range" aria-label="${esc(label)}" data-volume="${key}" min="0" max="100" value="${val(key + '_volume')}"></div>`).join('')}`, box => {
+      box.oninput = async ({ target }) => {
+        const key = target.dataset.channel ?? target.dataset.volume;
+        const audio = G.cfg.audio ||= {};
+        if (target.id === 'pmute') audio.mute = String(target.checked);
+        else if (target.dataset.channel) audio[key + '_on'] = String(target.checked);
+        else if (key) audio[key + '_volume'] = target.value;
+        else return;
+        CY.sound?.apply(); U.soundIcon(anchor); await G.saveCfg();
+      };
     }, below);
   };
   /* 时间：二十四小时制或十二小时制，工作时段。钟面只到小时，不显示分钟；工作时段只选小时。十二小时制也看得懂，不依赖系统的区域设置 */

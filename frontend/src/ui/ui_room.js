@@ -475,6 +475,9 @@
   /* 操作面板：贴在角色旁边，人本身完全露出来。名字和状态在上，现在的需求在中间，动作图标按急不急排，更多里是编辑、详情、让他离开。
      面板开着时场景里其他人的头顶标记和闲聊都收起，只剩底部的对话卡。窄屏变成贴底的抽屉。 */
   U.openRing = function (pid, anchor) {
+    if ($r('#ringLayer')?.dataset.person !== pid) {
+      if (G.get(pid) !== G.protagonist()) CY.sound?.dialogue(pid);
+    }
     U.closeRing();
     const p = G.get(pid), acts = Object.values(G.actionsOf(p));
     const fig = $r(`.cx[data-id="${pid}"]`);
@@ -484,6 +487,7 @@
     const vw = win().innerWidth, vh = win().innerHeight, narrow = vw < 640, W = narrow ? Math.min(vw - 16, 320) : 244;
     const layer = doc().createElement('div');
     layer.id = 'ringLayer'; layer.className = 'opanel';
+    layer.dataset.person = pid;
     layer.style.width = W + 'px';
     const defs = G.needsOf(p), lit = Object.keys(defs).filter(k => G.need(p, k) > U.NEED_LIT).sort((a, b) => G.need(p, b) - G.need(p, a));
     const conds = (p.person.conditions || []).map(k => CY.tOr('cond.' + k, (G.tpl.conditions[k] || {}).label || k)).join(' ');
