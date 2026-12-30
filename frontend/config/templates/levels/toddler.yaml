@@ -68,6 +68,7 @@ me:
 meters:
   miss:
     name: 宝宝找你，你不在
+    good: 陪着宝宝
     ask: [宝宝趴在门上，拍门。, 宝宝举着书，等了好一会儿。, 宝宝不肯睡，一直看着门口。]
     mins: [10, 15, 30]
     unit: 次
@@ -78,6 +79,7 @@ meters:
     end: { title: 不要你抱, text: '你伸出手，{baby:他|她}扭过头，抱紧了{side:奶奶|外婆}的脖子。那天晚上，你跟公司说，以后五点半一定要走。' }
   back:
     name: '{side:奶奶|外婆}没歇着'
+    good: '{side:奶奶|外婆}歇得着'
     ask: ['{side:奶奶|外婆}一边炒菜，一边用脚拦着宝宝。', '「我来我来，你上了一天班。」{side:奶奶|外婆}扶着腰。', '{side:奶奶|外婆}的膏药，换到第三张了。']
     mins: [15, 15, 10]
     unit: 回
@@ -88,6 +90,7 @@ meters:
     end: { title: 直不起腰, text: '{side:奶奶|外婆}弯腰抱孩子，没能直起来。医生说要躺两周。她躺着还在说，奶在冰箱第二层。' }
   job:
     name: 没交的活
+    good: 手上的活
     ask: [「你先走吧，明早能给我吗？」, 会定在下午五点半。, 邮件标成了红的。]
     unit: 份
     limit: 3
@@ -100,6 +103,7 @@ meters:
     limit: 1
     type: streak
     of: me
+    by: worn
     at: 1
     end: { title: 三个人的感冒, text: '你、宝宝和{side:奶奶|外婆}，一起烧了起来。{mate:他|她|}请了一周的假，家里只剩下粥。' }
 help: { once: true, label: 请钟点工来一天，让老人歇歇, sup: { back: 1 }, bond: { nai: 1 } }

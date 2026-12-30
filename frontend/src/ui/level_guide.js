@@ -24,7 +24,7 @@
       box = document.createElement('div'); box.className = 'lvtour'; box.innerHTML = `<i class="lvspot"></i><div class="lvsay" role="dialog" aria-modal="true" aria-label="${esc(t('howto'))}"><button class="lvx" data-a="tour,${STEPS.length}" aria-label="${esc(t('skip'))}">×</button><p>${esc(say())}</p>${foot(i, STEPS.length, 'tour,' + (i + 1))}</div>`; el.appendChild(box);
       const q = n.getBoundingClientRect(), s = box.querySelector('.lvspot'), b = box.querySelector('.lvsay'), W = window.innerWidth, H = window.innerHeight, pad = 6, gap = 14, top = Math.max(pad, q.top), low = Math.min(H - pad, q.bottom);   /* const-ok 像素 */
       s.style.cssText = `left:${q.left - pad}px;top:${top - pad}px;width:${q.width + pad * 2}px;height:${low - top + pad * 2}px`;   /* const-ok 两边 */
-      const w = b.offsetWidth, h = b.offsetHeight, y = low + gap + h < H ? low + gap : top - gap - h > 0 ? top - gap - h : (H - h) / 2, x = q.left + q.width / 2 - w / 2;   /* const-ok 居中 */
+      const w = b.offsetWidth, h = b.offsetHeight, y = low + gap + h < H ? low + gap : top - gap - h > 0 ? top - gap - h : Math.max(pad, Math.min(H - h - pad, q.top)), beside = low + gap + h >= H && top - gap - h <= 0, x = beside ? q.right + pad + gap : q.left + q.width / 2 - w / 2;   /* 上下都放不下就放右边 */   /* const-ok 居中 */
       b.style.left = Math.max(pad, Math.min(W - w - pad, x)) + 'px'; b.style.top = y + 'px'; b.querySelector('.primary').focus({ preventScroll: true });
     },
     end() { if (box) box.remove(); box = null; said('tour'); U.levelRoom.hold(false); },

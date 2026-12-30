@@ -2,7 +2,7 @@
 # Set for the game: the direction of each effect is ordinary experience, the sizes are not measurements. The rules are in src/core/level_well.js.
 version: 1
 # Where a chapter begins. mind follows the closeness of the person, from 1 to 5; the top of the body follows age, straight in between.
-start: { food: 0.85, mind: [0.3, 0.45, 0.6, 0.74, 0.86], company: [0.25, 0.4, 0.58, 0.74, 0.88], pot: 1 }
+start: { food: 0.85, mind: [0.4, 0.55, 0.65, 0.74, 0.86], company: [0.25, 0.4, 0.58, 0.74, 0.88], pot: 1 }
 top: [{ age: 45, top: 0.95 }, { age: 65, top: 0.88 }, { age: 85, top: 0.76 }]
 # Meals. at: hours of the day. One cooking puts `serves` meals in the pot, never more than `most`; a meal at the table uses one.
 # hot, cold and out are what a meal adds: from the pot, scraped together when it is empty, and eaten away from home. empties: what an hour uses up.
@@ -14,7 +14,8 @@ mind: { hours: 26, alone: 0.7, hunger: 0.35, body: 0.3, meter: 0.25 }
 # One visit fills company by 1 / up of the person times visit and lifts the mind at once by lift; an hour alone empties it. shift is one step of a decision.
 company: { visit: 0.95, lift: 0.16, empties: 0.0036, shift: 0.14, up: 2, bring: 0.12 }
 weak: 0.4            # a body below this at the end of a week costs a step of closeness, or of the player's own state
-out: 0.2             # a body this low ends the week in hospital
+out: 0.2             # a body this low ends the week in hospital; it is the empty end of the bar
+out_mind: 0.22       # the same for the mind
 hungry: { from: 0.2, slow: 0.25 }   # a player this hungry takes this much longer
 sample: 6            # hours between two points of the curves
 bands: [0.4, 0.68]   # up to the first is low, up to the second is so-so

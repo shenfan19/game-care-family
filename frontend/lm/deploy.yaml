@@ -52,3 +52,5 @@ slots:
     - games/care/people/infant_newborn
     - games/care/people/infant_newborn_hard
     - games/care/people/infant_two_months
+  carer:
+    sim: games/care/care_carer

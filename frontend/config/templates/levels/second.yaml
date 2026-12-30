@@ -110,18 +110,21 @@ me:
 meters:
   baby:
     name: 漏喂漏换
+    good: 喂奶换尿布
     unit: 次
     limit: 3
     type: count
     end: { title: 夜里的急诊, text: '小的不肯吃，也不太醒。医生留{two:他|她}观察了两天。{two:他|她}会好的。老大把{baby:他|她}的兔子塞进了住院的包里。' }
   mess:
     name: 冷锅和脏衣服
+    good: 热饭和干净衣服
     unit: 份
     limit: 3
     type: count
     end: { title: 三天饼干, text: '老师打来电话，说老大三天的午饭都是饼干。{baby:他|她}自己觉得挺好的。{side:奶奶|外婆}连夜拎着锅来了。' }
   jealous:
     name: 老大喊了没人应
+    good: 应着老大
     ask: [「我刚才叫你三遍了。」, '老大不肯自己穿鞋，{baby:他|她}昨天还会。', 老大把积木推倒了，又推倒一次。]
     mins: [10, 10, 15]
     unit: 次
@@ -136,6 +139,7 @@ meters:
     limit: 1
     type: streak
     of: me
+    by: worn
     at: 1
     end: { title: 三个人一张床, text: '你发烧了。老大把小毯子盖在你身上，又把土豆的奶嘴递给你，说这个管用。{side:奶奶|外婆}当晚就来了。' }
 night_name: 这一周，夜里小的醒了谁起？

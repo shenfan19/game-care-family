@@ -107,10 +107,11 @@ export function figure({ age = 33, she = false, hair = 'black', hairStyle, top =
   const flat = (p) => ({ hip: p.hip ?? J.hip + 0.0, back: p.back ?? 0, lean: p.lean ?? 0.02, neck: p.neck ?? 0.04, lids: p.lids ?? 0, side: 0, shift: 0, dip: 0, twist: 0, nod: 0, hands: p.hands.map((q) => q.slice()), feet: (p.feet || [R(0.1, 0, 0.02), L(0.1, 0, 0.02)]).map((q) => q.slice()) });
   let name = 'stand', want = POSES.stand, cur = flat(want), t = Math.random() * 9, phase = 0, pace = 0, going = 0, run = 0, blink = 2, first = false;
   const from = V(), to = V(), pole = V(), M = new THREE.Matrix4(), I = new THREE.Matrix4();
+  /* run is how brisk the walk is, 0 to 1. People at home always walk, one foot on the ground; time runs fast, so they get about quickly with longer steps */
   function step(s) {   /* the foot on the ground goes back exactly as far as the body goes forward */
-    const u = ((phase + (s > 0 ? 0.5 : 0)) % 1 + 1) % 1, on = mix(0.6, 0.42, run), A = mix(0.3, 0.46, run);
+    const u = ((phase + (s > 0 ? 0.5 : 0)) % 1 + 1) % 1, on = 0.6, A = mix(0.3, 0.42, run);
     if (u < on) { const k = u / on; return [0, A * (1 - 2 * k), smooth(0.62, 1, k) * 0.55]; }
-    const k = (u - on) / (1 - on), e = k * k * (3 - 2 * k); return [Math.sin(Math.PI * k) * mix(0.07, 0.17, run), A * (2 * e - 1), 0.55 * (1 - smooth(0, 0.6, k)) - 0.28 * smooth(0.6, 1, k)];
+    const k = (u - on) / (1 - on), e = k * k * (3 - 2 * k); return [Math.sin(Math.PI * k) * mix(0.07, 0.09, run), A * (2 * e - 1), 0.55 * (1 - smooth(0, 0.6, k)) - 0.28 * smooth(0.6, 1, k)];
   }
   const api = {
     root, body, head, chest, height: h, scale: S, limbs, get name() { return name; }, get phase() { return phase; }, get feet() { return limbs.map((o) => o.foot); },
@@ -120,15 +121,15 @@ export function figure({ age = 33, she = false, hair = 'black', hairStyle, top =
     /* a mood under 0 bows the head */
     tick(dt, moved = 0, { look = 0, mood = 0, awake = true } = {}) {
       t += dt; const e = 1 - Math.exp(-11 * dt), g = flat(want), m = moved / S;
-      pace = mix(pace, dt > 0 ? m / dt : 0, 1 - Math.exp(-14 * dt)); going = mix(going, pace > 0.15 ? 1 : 0, 1 - Math.exp(-14 * dt)); run = mix(run, smooth(1.9, 3.2, pace), 1 - Math.exp(-9 * dt));
-      phase += m / (2 * mix(0.3, 0.46, run) / mix(0.6, 0.42, run));
+      pace = mix(pace, dt > 0 ? m / dt : 0, 1 - Math.exp(-14 * dt)); going = mix(going, pace > 0.15 ? 1 : 0, 1 - Math.exp(-14 * dt)); run = mix(run, smooth(1.4, 3.4, pace), 1 - Math.exp(-9 * dt));
+      phase += m / (2 * mix(0.3, 0.42, run) / 0.6);
       if (want.wave && going < 0.3) want.wave(t, g);
       for (const k of ['hip', 'back', 'lean', 'neck', 'lids', 'side', 'shift', 'dip', 'twist', 'nod']) cur[k] += (g[k] - cur[k]) * e;
       for (const k of ['hands', 'feet']) for (let i = 0; i < 2; i++) for (let j = 0; j < 3; j++) cur[k][i][j] += (g[k][i][j] - cur[k][i][j]) * e;
       const b = Math.sin(t * 1.7) * 0.004, beat = Math.cos(phase * Math.PI * 4), w = going;
-      hipG.position.set(cur.shift, cur.hip - cur.dip - w * (0.035 + run * 0.045) + w * beat * mix(0.012, 0.035, run), cur.back); hipG.rotation.set(cur.lean * 0.3 + w * run * 0.06, -Math.sin(phase * Math.PI * 2) * 0.1 * w, cur.side * 0.5);
-      chest.rotation.set(lean0 + cur.lean * 0.8 + w * mix(0.05, 0.2, run), cur.twist + Math.sin(phase * Math.PI * 2) * 0.17 * w, cur.side); if (parts) torso.scale.z = 0.68 + b; else chest.scale.set(1 + b * 0.5, 1, 1 + b * 2);
-      head.rotation.set(cur.neck - lean0 * 0.8 - cur.lean * 0.5 + cur.nod + Math.max(0, -mood) * 0.3 - w * run * 0.12, clamp(look, -1.1, 1.1) * (1 - w * 0.6), cur.side * 0.6);
+      hipG.position.set(cur.shift, cur.hip - cur.dip - w * (0.035 + run * 0.02) + w * beat * mix(0.012, 0.016, run), cur.back); hipG.rotation.set(cur.lean * 0.3 + w * run * 0.02, -Math.sin(phase * Math.PI * 2) * 0.1 * w, cur.side * 0.5);
+      chest.rotation.set(lean0 + cur.lean * 0.8 + w * mix(0.05, 0.09, run), cur.twist + Math.sin(phase * Math.PI * 2) * 0.17 * w, cur.side); if (parts) torso.scale.z = 0.68 + b; else chest.scale.set(1 + b * 0.5, 1, 1 + b * 2);
+      head.rotation.set(cur.neck - lean0 * 0.8 - cur.lean * 0.5 + cur.nod + Math.max(0, -mood) * 0.3 - w * run * 0.03, clamp(look, -1.1, 1.1) * (1 - w * 0.6), cur.side * 0.6);
       blink -= dt; if (blink < 0) blink = 2 + Math.random() * 3.4; const shut = !awake || cur.lids > 0.5 ? 0.12 : blink < 0.12 ? 0.12 : 1; for (const q of f.eyes) { q.visible = shut === 1; q.userData.shut.visible = shut !== 1; }
       const low = mood < -0.2; f.smile.visible = !low; f.sad.visible = low; for (let i = 0; i < 2; i++) f.brows[i].rotation.z = (i ? -1 : 1) * (low ? 0.3 : 0);
       root.updateMatrixWorld(true); I.copy(body.matrixWorld).invert();
@@ -138,7 +139,7 @@ export function figure({ age = 33, she = false, hair = 'black', hairStyle, top =
         to.set(mix(foot[0], s * 0.075, w), mix(foot[1], st[0], w) + J.ankle + (w > 0.05 ? Math.max(0, st[2]) * 0.09 * w : 0), mix(foot[2], st[1], w));
         const a = bend(o.thigh, o.shin, from, to, J.thigh, J.shin, pole.set(s * 0.12, 0.05, 1)); o.foot.position.set(a.x, a.y - 0.038, a.z).add(V(0, 0, 0.045)); o.foot.rotation.set(st[2] * w + (name === 'bed' ? -1.2 : 0), s * 0.12, 0);
         from.set(s * (0.155 * wide + 0.008), J.shoulder - (parts ? 0.045 : 0.055), 0).applyMatrix4(M.multiplyMatrices(I, chest.matrixWorld)); const q = cur.hands[i], sw = -st[1] / 0.38;
-        if (free && w > 0) to.set(mix(q[0], s * mix(0.22, 0.17, run), w), mix(q[1], mix(0.86, 1.06, run) + Math.abs(sw) * 0.05, w), mix(q[2], 0.05 + run * 0.13 + sw * mix(0.17, 0.24, run), w)); else to.set(q[0], q[1], q[2]);
+        if (free && w > 0) to.set(mix(q[0], s * mix(0.22, 0.2, run), w), mix(q[1], mix(0.86, 0.9, run) + Math.abs(sw) * 0.05, w), mix(q[2], 0.05 + run * 0.03 + sw * mix(0.17, 0.22, run), w)); else to.set(q[0], q[1], q[2]);
         const c = bend(o.upper, o.fore, from, to, J.upper, J.fore, pole.set(s * 0.45, -0.35, -1)); o.hand.position.copy(c); o.hand.quaternion.copy(o.fore.quaternion);
       }
       if (drapes) drapes();

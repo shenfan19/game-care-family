@@ -65,6 +65,7 @@ me:
 meters:
   word:
     name: 没写的生字
+    good: 写生字
     ask: [「大」字写了三遍，还差两遍。, 生字本翻开着，铅笔滚到了床底下。]
     unit: 行
     limit: 6
@@ -73,6 +74,7 @@ meters:
     end: { title: 一朵小红花, text: 老师说，没写完也不要紧，明天补上。妈妈牵着你的手，一路走回家。 }
   unheard:   # calls of the family that nobody answered; `of: calls` fills it
     name: 喊你，你没应
+    good: 有喊有应
     unit: 声
     limit: 2
     type: count

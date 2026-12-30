@@ -5,7 +5,7 @@ const check = (name, ok, detail = '') => { if (!ok) failed++; if (!ok || process
 let seed = 7; V.rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; V.save = () => {};
 const blank = life => { V.data = { version: 1, runs: {}, live: {}, pics: {}, badges: {}, gifts: {}, defs: {}, said: {}, life: { seen: {}, bonds: {}, did: {}, ...life } }; };
 const week = (L, act, each) => { const r = V.start(L, V.init(L), 0); while (!r.over) { if (act) act(r); V.tick(L, r, 0.1); if (each) each(r); } return r; };
-const empty = (L, day, hour) => { const r = V.start(L, V.init(L), 0); r.plan = []; r.open = []; r.t = V.at(L, day, hour); r.well.h = 9999; r.day.h = V.abs(L, r.t); if (r.infant) r.infant.h = 9999; for (const k in r.care || {}) r.care[k].due = 9999; return r; };
+const empty = (L, day, hour) => { const r = V.start(L, V.init(L), 0); r.plan = []; r.open = []; r.t = V.at(L, day, hour); r.well.h = 9999; r.day.h = V.abs(L, r.t); if (r.infant) r.infant.h = 9999; for (const k in r.care || {}) r.care[k].due = 9999; if (r.body) r.body.h = V.abs(L, r.t); return r; };
 (async () => {
   await G.load(); CY.lmSim = CY.lmSim || await import('../lm/runtime/sim/index.js');
   /* 每一章用自动过一周：日历连得上、每个人都有，夜里大家在睡，一天三顿，主角每晚睡得着 */
@@ -18,7 +18,7 @@ const empty = (L, day, hour) => { const r = V.start(L, V.init(L), 0); r.plan = [
     check(id + ' 一周三顿都记着', (r.day.ate.me || [0]).reduce((a, b) => a + b, 0) >= 19, JSON.stringify(r.day.ate));
     check(id + ' 没有一件事占去四个小时以上', !log.me.some(([a, w], i) => /^(do|idle)/.test(w) && (i + 1 < log.me.length ? log.me[i + 1][0] : end) - a > 5 && !/rest|work|study/.test(w)), JSON.stringify(log.me.filter(([a, w], i) => /^do/.test(w) && !/work|study/.test(w) && (log.me[i + 1] || [end])[0] - a > 5)));
     /* 日历下面每类的合计：一周加起来等于记下的钟点，睡觉跨过半夜也不少算 */
-    for (const k of D.kin(L)) { const all = D.daysOf(log[k], end).flat(), h = CY.ui.lifeWeek.hours(all), sum = Object.values(h).reduce((a, b) => a + b, 0), span = all.reduce((a, q) => a + q.to - q.from, 0); check(`${id} ${k} 日历合计对得上`, Math.abs(sum - span) < .01 && Object.values(h).every(q => q > 0) && (k !== 'me' || heavy || h.sleep > 6 * mean && h.eat > 4), JSON.stringify(h)); }
+    for (const k of D.kin(L)) { const all = D.daysOf(log[k], end).flat(), h = CY.ui.lifeWeek.hours(all), sum = Object.values(h).reduce((a, b) => a + b, 0), span = all.reduce((a, q) => a + q.to - q.from, 0); check(`${id} ${k} 日历合计对得上`, Math.abs(sum - span) < .01 && Object.values(h).every(q => q > 0) && (k !== 'me' || heavy || h.sleep > 6 * mean && h.eat > 3.5), JSON.stringify(h)); }
     const c = V.close(L, r); check(id + ' 结局带着日历', c.logs.length === 1 && c.logs[0].log === log && c.logs[0].end === end);
   }
   /* 排着的和插进来的：应一声喊，手上自己安排的先放下，回头接着做；选了做完再去就不打断 */
@@ -30,8 +30,14 @@ const empty = (L, day, hour) => { const r = V.start(L, V.init(L), 0); r.plan = [
     check('夜里不能新排家务', !V.canOrder(L, r, 'wash')); }
   /* 空闲：真的把事做完，欠着的少下去 */
   { blank(); const L = V.get('solo'), m = Object.keys(L.meters).find(q => L.meters[q].type === 'debt'), r = empty(L, 5, 9); V.data.defs[L.id] = L.meters[m].from; r.meters[m] = 2; const was = r.n[L.meters[m].from]; for (let i = 0; i < 3000 && r.meters[m] > 1; i++) V.tick(L, r, 0.1); check('空着的时候真的在做', r.meters[m] < 2 && r.n[L.meters[m].from] > was, `${m} ${r.meters[m]}`); }
-  /* 体力：不睡、不吃，掉得看得见；睡一夜回来大半 */
-  { blank(); const L = V.get('toddler'), r = empty(L, 1, 23.5); r.pep = 0.3; for (let i = 0; i < 9999 && V.clock(L, r.t).fast; i++) V.tick(L, r, 0.1); check('睡一夜体力回来', r.pep > 0.7, r.pep.toFixed(2)); const s = empty(L, 2, 9); s.pep = 0.3; V.data.defs[L.id] = 'rest'; for (let i = 0; i < 9999 && V.clock(L, s.t).hour < 20; i++) V.tick(L, s, 0.1); check('只歇着补不满', s.pep < V.pepTop(L, s.s) * 0.8, s.pep.toFixed(2)); }
+  /* 体力听 LM 的照护者小包：醒一整天掉下去，睡一夜回来大半，白天只歇着补不回一夜的觉 */
+  { blank(); const L = V.get('toddler'), P = V.rules().live.pep, r = V.start(L, V.init(L), 0), hold = (q, n = 9999) => { q.plan = []; q.open = []; q.well.h = 9999; if (q.infant) q.infant.h = 9999; for (const k in q.care || {}) q.care[k].due = 9999; return n; }; hold(r); V.data.defs[L.id] = 'home'; check('体力由小包推进', CY.levelStrength.on(r) && r.pep > 0.6 && r.pep <= 1, String(r.pep));
+    const am = r.pep; while (!V.clock(L, r.t).fast) V.tick(L, r, 0.1); const pm = r.pep; check('醒一天体力掉下去', pm < am - 0.2 && pm > P.floor, `${am.toFixed(2)} ${pm.toFixed(2)}`); check('累了做事慢', V.slow(r) > 1, String(V.slow(r)));
+    while (V.clock(L, r.t).fast) V.tick(L, r, 0.1); check('睡一夜体力回来', r.pep > pm + 0.2, r.pep.toFixed(2)); const next = r.pep; V.data.defs[L.id] = 'rest'; while (!V.clock(L, r.t).fast) V.tick(L, r, 0.1); check('只歇着补不满', r.pep < next, r.pep.toFixed(2));
+    const saved = JSON.parse(JSON.stringify(r)); V.tick(L, r, 0.5); const back = V.mend ? V.mend(L, saved) || saved : saved; check('体力的快照存得下', CY.levelStrength.good(back) && Number.isFinite(back.pep), String(back.pep)); }
+  /* 累过了头：手上的会出岔子，同一件只一次；见底这一章就失败 */
+  { blank(); const L = V.get('solo'), r = empty(L, 1, 10), keep = V.rnd; V.order(L, r, 'home'); r.body.out.slip = 1; r.body.h = 9999; const was = r.n.home; V.rnd = () => 0; let n = 0; while (r.cur && n++ < 999) V.tick(L, r, 0.1); V.rnd = keep; check('出一次岔子，补完算做好', r.log.filter(e => e.kind === 'botch').length === 1 && r.n.home > was, JSON.stringify(r.log.map(e => e.kind)));
+    const z = empty(L, 1, 10); z.pep = 0; z.body.out.strength = 0; z.body.h = 9999; V.tick(L, z, 0.1); check('体力见底就失败', z.over && z.over.fail === 'worn' && z.over.who === 'me', JSON.stringify(z.over && z.over.fail)); }
   /* 宝宝：一天七八轮，两个人各担一半上下，哄要半小时左右，睡着以后安静；没人理，指标往上走；存一次再接着，后面一样 */
   for (const carry of ['mate', 'me']) {
     blank({ carry, me: carry === 'me' ? 'she' : 'he' }); const L = V.get('newborn'); check('婴儿小包载入了', B.can(L)); let ask = 0; const r = week(L, r => { V.auto(L, r); }), T = r.tally, all = q => T[q].you + T[q].other;

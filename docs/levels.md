@@ -1,6 +1,6 @@
 # Story levels
 
-The story levels are what the title screen opens. The everyday household, Free Mode, is closed while `free` in `levels.yaml` is `false`: no button leads there, its clock stands still and the settings that belong to it are not listed. A chapter on the road takes one week, a level in `side` up to three, and a week runs by itself in about ten minutes at the standard speed.
+The story levels are what the title screen opens. The everyday household, Free Mode, is closed while `free` in `levels.yaml` is `false`: no button leads there, its clock stands still and the settings that belong to it are not listed. A chapter on the road takes one week, a level in `side` up to three, and a week runs by itself in about twenty minutes at the standard speed.
 
 ## One life
 
@@ -13,7 +13,7 @@ The story levels are what the title screen opens. The everyday household, Free M
 - A new life clears the answers and what was carried; the album, the keepsakes and the small things done stay.
 - `hard` is `light`, `mid` or `heavy`.
 - The levels under `side` are not on the page. Their files stay, so that pictures already in an album can still be drawn.
-- `level_tree.js` draws the road as it runs from the feet of the player into the distance: near stops are large, far ones small, and it ends at a house with its lights on. A stop is a badge with the face of the lead at that age and the number of the chapter. A chapter that was passed has a green ring and a green tick in place of the number; one that failed is grey; the next one is the largest and moves. The count of passed chapters stands beside the road.
+- `level_tree.js` draws the road as it runs from the feet of the player into the distance: near stops are large, far ones small, and it ends at a house with its lights on. A stop is a badge with the face of the lead at that age. A chapter that was passed has a green ring and a green tick; one that failed is grey; the next one is the largest and moves. The count of passed chapters stands beside the road.
 - The first visit opens with three short pages on what the game is, how time runs, and body and mind. The first week starts with four bubbles that point at the portraits, the list, the limits and the Auto switch while time stands still. `src/ui/level_guide.js` holds both; `said.intro` and `said.tour` in the save remember them. "How to play" beside the road opens the pages again.
 - "Free Mode", the everyday household, is a card beside the road while `free` is `true`.
 
@@ -47,8 +47,8 @@ The dialog of a chapter lists everybody. A tap on a person offers the week they 
 
 ## A running week
 
-- The clock runs from Monday 7:00 to Sunday 23:00. An hour takes 5 seconds while the home is awake and 1 second at night, 23:00 to 7:00. A level may set `away`, the weekday hours the lead spends at school: they pass at the night pace and nothing can be lined up. Nobody calls at night, except in a level with real rates, or during `away`. The frame shows the day, the part of the day and the time, with ⏩ while time runs fast, and the sky behind the home follows the hour.
-- The player picks a speed in the frame or in the settings: slow, standard or fast (`ui.story_speed`). The factors are `live.speeds`, 0.5, 1 and 2. The page multiplies the real seconds by the factor before it calls `V.tick`; the rules, their seconds and the saves do not know the speed. Calls and decisions therefore wait twice as long in real time at the slow speed and half as long at the fast one. `V.pace` gives the rate at the chosen speed.
+- The clock runs from Monday 7:00 to Sunday 23:00. In the seconds of the rules an hour takes 5 while the home is awake and 1 at night, 23:00 to 7:00; at the standard speed these are 10 and 2 real seconds. A level may set `away`, the weekday hours the lead spends at school: they pass at the night pace and nothing can be lined up. Nobody calls at night, except in a level with real rates, or during `away`. The frame shows the day, the part of the day and the time, with ⏩ while time runs fast, and the sky behind the home follows the hour.
+- The player picks a speed in the frame or in the settings: slow, standard or fast (`ui.story_speed`). The factors are `live.speeds`, 0.25, 0.5 and 1; the buttons show them against the standard speed, 0.5×, 1× and 2× (`V.times`). The page multiplies the real seconds by the factor before it calls `V.tick`; the rules, their seconds and the saves do not know the speed. Calls and decisions therefore wait twice as long in real time at the slow speed and half as long at the fast one. `V.pace` gives the rate at the chosen speed.
 - `need`, `up`, `hold` and `limit` count in shares. One everyday call, visit or job is `live.part` of a share, a quarter. A meter with `whole: true` counts a full share each time, as dialysis three times a week does. Choices, nights, help and the family's own care count in full shares.
 - At the start of a week the game draws up who will call, when, and with which line. The draw is new every time. Somebody always calls within the first seconds.
 - A call shows over the person's head and waits for a limited time. Tapping it, the person or the card at the bottom left of the frame sends the lead over. Tasks sit inside the frame as in the everyday home: cards at the bottom left are coloured and counted when someone needs them and grey otherwise. The list under the clock holds what is lined up. A tap on × puts a task down, and the call it answered stays open. A task with 🔒 was promised in a decision and cannot be put down or moved. The lead does one thing at a time and can keep five more in mind (`live.queue`).
@@ -69,7 +69,7 @@ The dialog of a chapter lists everybody. A tap on a person offers the week they 
 
 - `level_queue.js` writes the day of the chapter under the clock, seven marks for the week, and the tasks from the first to the last with the time each one starts. They are done from the top, one after another.
 - `V.order` puts an answer to a call before the lead's own tasks, after what was promised and after earlier answers. If the lead is at a task of their own, that task is put down, keeps its progress as a part of the job (`begun`) and goes on after the answer. Leaving for school or putting a task down keeps the progress too. With `wait`, the button "Go once this is done" in the panel, the task in hand is finished first. The list shows the two kinds apart: "Called in, goes first" and "Your plan, continues after", and a task put down shows how far it got. When the list is full, the last of the lead's own tasks goes back; only a list full of calls and promises refuses.
-- The switch Auto (`ui.story_auto`, off at first) lets the lead act alone when nothing is in hand or lined up. It does just enough to get through the week. While nothing presses it answers `live.auto.takes` of the calls. When a limit is at `edge`, a body at `body`, or the lead close to breaking down, `V.auto` does its best: it answers the open call with the least time left; with no call it rests when tired, then sees to work that is owed, to whoever is lonely or hungry and to itself. It never changes what the player lined up, and waits while a panel is open. A decision is left to the player for `live.auto.pick` of its time. At night it only answers calls.
+- The switch Auto (`ui.story_auto`, off at first) lets the lead act alone when nothing is in hand or lined up. It does just enough to get through the week. While nothing presses it answers `live.auto.takes` of the calls. It rests below `weary` of strength when nobody calls, and before anything else below `spent`. When a limit is at `edge`, a body at `body`, or the lead close to breaking down, `V.auto` does its best: it answers the open call with the least time left; with no call it rests when tired, then sees to work that is owed, to whoever is lonely or hungry and to itself. It never changes what the player lined up, and waits while a panel is open. A decision is left to the player for `live.auto.pick` of its time. At night it only answers calls.
 - Dragging a row, or ↑ and ↓ with the keyboard, changes the order through `V.move`. × or Delete puts a task down. A row with 🔒 was promised and stays first.
 - `V.forecast` walks the list and gives each task its start and end, `late` (the call will be gone by then) and `over` (the week will). The next date in the calendar is written below the list. Surprises are never shown.
 
@@ -79,7 +79,23 @@ With empty hands and nobody calling for `live.idle.after` seconds in the daytime
 
 ## Limits on the page
 
-Each limit is a bar with as many cells as the limit has shares. `count` cells are solid, `debt` cells hatched, `streak` limits are separate boxes, one per week. Numbers show only in the last cell: how many more misses, how many jobs to do before Sunday ends, or, from the middle of the week, that a week ending like this fails (`V.risk`, `live.streak_warn`).
+All bars stand together at the bottom left, above the portraits: strength and mind of the lead, then the limits. Every bar is full when things are well and runs down to the left. A limit has as many cells as it has shares, and a share lost goes from the right (`V.risk`). Below `live.fair` of its length a bar is amber, below `live.hot` red with the number of misses or jobs left.
+
+- A bar that runs out ends the chapter at once: a `count` or a `debt` at its limit, the strength or the mind of the lead, the body or the mind of somebody at home, or the risk of an illness.
+- The name on a bar is `good` in the chapter file, which says what a full bar means; `name` is used in sentences.
+- A limit with `by: worn` or `by: mind` holds the ending a chapter wrote for the strength or the mind of `of`. It has no bar of its own. Where a chapter wrote none, `level.worn_end_*`, `level.well_end_*` and `level.mind_end_*` are used.
+- The page of a failed chapter names the bar that ran out (`V.emptied`), and its curves use the numbers of the bars (`V.barPoint`).
+- In a wide window the list under the clock ends above the bars and scrolls.
+- `V.barsOf` gives the two bars of a person, from 0, the end, to 1. They are the same over the head, under the portrait and in the panel.
+- The meals left in the pot are four dots on the card for cooking. An empty pot ends nothing.
+
+## Strength
+
+On the road the strength of the lead comes from the model `care_carer` of the model library, the pack `lm/packs/care_carer@1` in the slot `carer`. `src/core/level_strength.js` steps it every five minutes, and `config/templates/strength.yaml` holds what the game writes to it.
+
+- It goes down with the hours awake, with sleep lost or broken over the days, with the weight of the work against what somebody of that age can keep up, and with missed meals. A night of sleep brings back most of it; resting by day counts as dozing for `doze` of the time.
+- Low strength makes everything but resting slower, by up to a half. A tired lead can also botch a task; it then takes `redo` of its time again, once at most. Company, rest, the baby and promises are left out.
+- The snapshot is kept in the running week as `body`. Without the pack, and in the levels of `side`, the hourly rates in `live.pep` are used.
 
 ## Real rates
 
@@ -103,7 +119,7 @@ The 3D and the 2D picture show the same home with the same people in the same pl
 - `look.d3.room.size` is `two` or `three`; without it, up to three people in `look.cast` get two bedrooms and more get three. `look.d3.room.guest: true|false` decides about the guest room; without it, a level with a `look.d3.guest` has one. A baby in `look.cast` makes the bedroom of the parents wider and puts the cot, the changing table and the feeding chair there (`with_baby` in `house.yaml`).
 - Rooms: `living`, `study` (with the desk), `kitchen`, `bedroom`, `kids`, `elder`, `guest`, `toilet`, `hall`, `balcony`. In a home with two bedrooms, `kids` is the second one. `room.study: false` leaves the study out, and the desk stands in the living room.
 - `src/world/house.js` turns the file into walls, doors, furniture, spots and paths. `src/world/house_life.js` walks the people and opens the doors: a door opens when somebody is near and means to pass, and closes behind them. It knows no rule. A job shorter than the walk is still shown for a moment, so the picture may trail the rules by a second or two.
-- `src/world3d/room.js` draws the 3D picture and its cameras, `home.js` the home, `figure.js` the people and how they move, `skin.js` their bodies and clothes, each one surface cut from a distance field and bent by the bones, `kit.js` the shapes and painted textures. The walk is driven by the metres walked, so feet do not slide. Nothing is downloaded except `vendor/three.module.min.js` (MIT). `CY.iso.house` in `src/world/iso.js` draws the 2D picture.
+- `src/world3d/room.js` draws the 3D picture and its cameras, `home.js` the home, `figure.js` the people and how they move, `skin.js` their bodies and clothes, each one surface cut from a distance field and bent by the bones, `kit.js` the shapes and painted textures. The walk is driven by the metres walked, so feet do not slide. People at home walk and never run; in a hurry the steps are longer and quicker. Nothing is downloaded except `vendor/three.module.min.js` (MIT). `CY.iso.house` in `src/world/iso.js` draws the 2D picture.
 - `look.d3` furnishes the home and says where people are: `room` (`size`, `guest`, colours, props), `home` (where each person spends the day), `called` (where they are when they call), `with` (how the player keeps them company: `sit`, `walk`, `play`, `teach`, in turn), `do` (what an act looks like when it is not the default), `out` (weekday hours away from home; hours that run past midnight, such as `[19, 7]`, hold every day; `visit` for somebody who lives elsewhere), `night` (who sleeps where), `beds` (whose bed a tap means), `net`, `help`, `help_act` and `guest`. `tests/level_test.js` and `tests/house_test.js` check the names. Being out is only a picture: the rules do not know about it.
 - The time traveller is left out of the chapters while `travellers` in `levels.yaml` is `false`; what the chapters say about them stays in the files, and `V.raw(id)` reads a file as it is. With `true` they come in by the front door, keep the host company, sleep in the guest room and stay until the week ends. Your Own Home has its visitors either way.
 
@@ -149,7 +165,7 @@ During a running week the home fills the whole window, at least 240 px high, and
 ## State
 
 - Every person has a closeness from 1 to 5, and so has the lead's own strength. The arrow beside a name shows where it is heading if the week ended now.
-- Limits are always visible. `count` only goes up and ends the level at once; `debt` can be worked off and `streak` counts weeks in a row, both are checked when the week ends. After a failure the same week can be tried again.
+- Limits are always visible. `count` only goes up and ends the level at once; `debt` can be worked off and `streak` counts weeks in a row; `debt` ends the level at its limit too, `streak` is checked when the week ends. After a failure the same week can be tried again.
 - A level has no score and no stars.
 
 ## The album
@@ -179,6 +195,7 @@ Levels read nothing from the household and write nothing to it: no money, visito
 | `frontend/src/core/level.js` | rules and saving |
 | `frontend/src/ui/level_room.js` | the room while the week runs |
 | `frontend/src/core/level_day.js` | sleep, meals and places of everybody, the log of the week |
+| `frontend/src/core/level_strength.js`, `frontend/config/templates/strength.yaml` | the strength of the lead on the model `care_carer` |
 | `frontend/src/core/level_infant.js` | the baby of a chapter on the model `care_infant` |
 | `frontend/src/ui/level_week.js` | the calendar of the week: a bar for each day, and one line for each kind of thing with its total; `sorts` in `day.yaml` says what counts as work and as rest |
 | `frontend/src/ui/level_queue.js` | the day, the list of tasks and the choice for when nothing is on |

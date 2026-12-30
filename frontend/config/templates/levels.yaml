@@ -83,24 +83,26 @@ hurt_cap: 2
 host_gain: 1
 # The week runs by itself, from Monday morning to Sunday night. All times are seconds unless noted.
 live:
+  hot: 0.34          # part of a bar left from which it turns red
+  fair: 0.6          # and from which it turns amber
   streak_warn: 0.5   # part of the week gone before a streak limit warns that the week is heading for failure
   hour: 5           # one hour while the home is awake
   fast: 1           # one hour at night, or while the lead is away at school
   watch: 2          # one hour while the lead is out at work, when the player can only look on
-  speeds: { slow: 0.5, standard: 1, fast: 2 }   # what the player can pick: real seconds are multiplied by this before they reach the rules, so every number here stays as written
+  speeds: { slow: 0.25, standard: 0.5, fast: 1 }   # what the player can pick: real seconds are multiplied by this before they reach the rules, so every number here stays as written. The page writes them against standard: 0.5, 1 and 2
   day: [7, 23]      # hours the home is awake
   weekend: [[5, 9], [5, 15], [6, 9], [6, 15]]   # day and hour of calendar slots 5 to 8; slots 0 to 4 are Monday to Friday at the level's weekday hour
   night: [25, 28]   # hour of the night decision, counted on past midnight
   part: 0.25        # one everyday call or visit counts for this much of a visit, job or limit
   take: 10          # one job in the levels of `side`, which have no minutes of their own; every chapter on the road writes `minutes`
-  least: 1.5        # real seconds something takes at least: while a short thing is in hand the clock runs slower, so that it can be seen
+  least: 1          # real seconds something takes at least: while a short thing is in hand the clock runs slower, so that it can be seen
   out: 20           # how long somebody who breaks down can do nothing
   queue: 5          # how many things can wait in the list
   chores: [home, cook, pot]   # housework has cards of its own. Everything else is on the card of the person it belongs to, work and the rest on the card of the lead
   # The switch that lets the lead go to the most urgent thing by itself. pick: part of the time of a decision that is left to the player before it answers; it does just enough to get through the week:
-  # takes: part of the calls it goes to while nothing presses, spread by stride; edge: part of a limit, and body: a body, from which it does its best; spare: how far above breaking down the lead must be;
+  # takes: part of the calls it goes to while nothing presses, spread by stride; edge: part of a limit, and body: a body, from which it does its best; weary: strength below which it rests when nobody calls, spent: below which it rests before anything else; spare: how far above breaking down the lead must be;
   # me: at or below this state, if the week ended now, the lead looks after herself first; lonely and hungry: levels of company and food that make it go to somebody
-  auto: { takes: 0.5, stride: 0.618, edge: 0.6, body: 0.45, spare: 1, pick: 0.5, me: 2.5, lonely: 0.35, hungry: 0.35, rest: 12 }
+  auto: { takes: 0.5, stride: 0.618, edge: 0.5, spent: 0.12, weary: 0.35, body: 0.45, spare: 1, pick: 0.5, me: 2.5, lonely: 0.35, hungry: 0.35, rest: 12 }
   # The list of what comes next. margin is seconds.
   line: { snap: 1, margin: 0.5 }   # a task put off starts on whole hours; a call is put at least margin before it is gone
   # With nothing in hand the lead does the one thing the player chose, at `pace` of the usual speed; done to the end it counts like any other.
@@ -121,20 +123,21 @@ live:
     gap: 0.5                 # least time between two calls for the same thing
     ask_night: 21            # hour on Monday when the family settles who gets up at night
     awake: 0.05              # what one hour awake at night costs the lead
-  # Strength within the week, 0 to 1. Jobs and visits use it up, rest and sleep bring it back; when it is low everything takes longer.
+  # Strength within the week, 0 to 1. The LM model care_carer works it out, see strength.yaml; the rates below are used only when its pack is not loaded.
   # Rates are per hour of the level's clock. Set for the game; only the direction with age has a source, see docs/levels.md.
   pep:
     top: { base: 0.7, step: 0.06 }   # the most there can be: base and a step for each point of the lead's state at the start of the week, times top of the age
-    work: 0.055        # a job, a care or a night up
+    work: 0.045        # a job, a care or a night up
     baby: 0.075        # a baby in the arms, fed, changed or rocked, by day or by night
-    visit: 0.035       # being with somebody
-    sit: 0.025         # being up with nothing on, and the acts in me.gain other than rest
+    visit: 0.03       # being with somebody
+    sit: 0.022         # being up with nothing on, and the acts in me.gain other than rest
     rest: 0.05        # what comes back during rest; meals give strength too, see day.yaml
     rest_top: 0.75    # rest brings strength back to this part of the most there can be; only meals and sleep go further
     sleep: 0.07       # what comes back in an hour of sleep, times sleep of the age
     slow: { from: 0.4, most: 0.5 }   # below from things take longer, at 0 by most
-    warn: 0.25        # the page tells the player to rest
-    worn: { out: 18, back: 0.06 }   # at 0 the lead drops off: seconds without doing anything, and what comes back in an hour of it, less than from resting in time
+    warn: 0.2         # the page tells the player to rest
+    floor: 0.005      # at or below this the strength is gone and the chapter is lost
+    worn: { back: 0.06 }   # what comes back in an hour of being down
     watch: 0.2        # part of the sleep lost for each point the night watch costs, in levels without real rates
     # A line per age, straight in between. work multiplies what is used up; bad is the chance of a night that ends before dawn.
     ages:

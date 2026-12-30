@@ -7,9 +7,9 @@ version: 1
 bed: [{ until: 6, hours: [20, 7] }, { until: 13, hours: [21, 7] }, { until: 18, hours: [22.5, 7] }, { until: 60, hours: [23, 7] }, { until: 200, hours: [22, 6.5] }]
 nap: [{ until: 6, hours: [13, 14.5] }, { until: 70 }, { until: 200, hours: [13, 13.75] }]
 # A meal takes minutes. The lead eats as soon as nothing is in hand; after wait hours it is cold and eaten standing.
-# seconds: how long a meal lasts on the screen at the standard speed, so that everybody can be seen at the table.
+# seconds: how long a meal lasts on the screen at the fast speed, so that everybody can be seen at the table.
 # hot, cold and out are the strength a meal gives, 0 to 1.
-meal: { minutes: 25, seconds: 4, wait: 1.5, hot: 0.1, cold: 0.03, out: 0.08 }
+meal: { minutes: 25, seconds: 2.5, wait: 1.5, hot: 0.1, cold: 0.03, out: 0.08 }
 block: 1.5           # hours somebody stays with one thing at home before moving on
 linger: 1            # hours a visitor stays after the last thing done together
 settle: 0.4          # hours before the lights go out when people lie down, and what it takes the lead to fall asleep again after a night call

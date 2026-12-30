@@ -10,9 +10,11 @@
   /* 小包里有这个病的开关和它要的几样输出，才算能玩 */
   I.can = id => { const S = slot(), D = I.doc().list[id]; return !!S && !!D && own(S.model.variables, D.flag) && [D.risk, ...D.read.map(q => q.out), ...Object.values(D.needs).map(n => n.out)].every(o => o in S.pack.outputs) && Object.values(D.needs).every(n => n.relief in S.pack.inputs); };
   const lives = (L, k) => { const o = ((L.look.d3 || {}).out || {})[k]; return o !== 'visit' && !(o && o[0] > o[1]); };   /* 来串门的、夜里回自己家的不算 */
+  /* 这一章不问的人。写 carry 的是怀着孩子的那位：你，或者你的伴侣 */
+  I.spared = L => ((I.doc().spared || {})[L.id] || []).map(k => (k === 'carry' ? (L.facts && L.facts.carry === 'me' ? 'me' : 'ta') : k));
   /* 这一章里能病的人，和每人能得的病 */
   I.who = L => {
-    const D = I.doc(), spared = (D.spared || {})[L.id] || []; if (D.closed.includes(L.id)) return [];
+    const D = I.doc(), spared = I.spared(L); if (D.closed.includes(L.id)) return [];
     return Object.keys(L.look.cast).filter(k => (k === 'me' || k in L.people) && !spared.includes(k) && lives(L, k)).map(k => { const age = L.look.cast[k].age; return { k, ids: Object.keys(D.list).filter(id => D.list[id].age.some(a => age >= a[0] && age <= a[1]) && I.can(id)) }; }).filter(x => x.ids.length);
   };
   /* 选了哪几样病：每人最多 each 样，你自己也算。旧存档里只有一样，是个对象 */

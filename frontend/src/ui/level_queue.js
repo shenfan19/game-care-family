@@ -32,20 +32,24 @@
       else return a === 'row' || a === 'cur';
       return true;
     };
-    const drop = () => { g = null; };
+    const drop = () => { if (g) clearInterval(g.roll); g = null; };
+    /* 拖到清单的上下沿，清单自己滚 */
+    const EDGE = 18, HOP = 6;   /* const-ok 像素 */
+    const roll = () => { const n = $('.lvqueue .qlist'); if (!g || !g.moved || !n) return; const q = n.getBoundingClientRect(), was = n.scrollTop; n.scrollTop += g.at < q.top + EDGE ? -HOP : g.at > q.bottom - EDGE ? HOP : 0; if (n.scrollTop !== was) drag({ clientY: g.at }); };
+    const rolled = () => { const n = $('.lvqueue .qlist'); return n ? n.scrollTop : 0; };
     /* 手里这件该排第几：看指针越过了哪几件的正中 */
     const drag = ev => {
       const { L, r } = room.run(); if (!r.q.some(c => c.k === g.k)) return drop();
-      const i = g.mid.filter(q => q.k !== g.k && q.y < ev.clientY).length, copy = JSON.parse(JSON.stringify(r)); g.to = i; g.view = V.move(L, copy, g.k, { index: i }) ? copy : null; paint();
+      const i = g.mid.filter(q => q.k !== g.k && q.y < ev.clientY + rolled()).length, copy = JSON.parse(JSON.stringify(r)); g.to = i; g.view = V.move(L, copy, g.k, { index: i }) ? copy : null; paint();
     };
     const wire = () => {
       const f = $('.lvqueue');
       f.addEventListener('pointerdown', ev => {
         const b = ev.target.closest('.qlist .qrow'); if (!b || ev.button || ev.target.closest('button') || b.classList.contains('sure') || !room.ready()) return;
-        g = { id: ev.pointerId, k: +b.dataset.k, y: ev.clientY, mid: [...f.querySelectorAll('.qlist .qrow')].map(n => { const q = n.getBoundingClientRect(); return { k: +n.dataset.k, y: q.top + q.height / 2 }; }) };   /* const-ok 正中 */
+        g = { id: ev.pointerId, k: +b.dataset.k, y: ev.clientY, mid: [...f.querySelectorAll('.qlist .qrow')].map(n => { const q = n.getBoundingClientRect(); return { k: +n.dataset.k, y: q.top + q.height / 2 + rolled() }; }), at: ev.clientY, roll: setInterval(roll, 40) };   /* const-ok 正中 */
         try { f.setPointerCapture(g.id); } catch (e) { /* 指针已经没了 */ }
       });
-      f.addEventListener('pointermove', ev => { if (!g || ev.pointerId !== g.id) return; if (!g.moved && Math.abs(ev.clientY - g.y) < SLIP) return; g.moved = true; drag(ev); });
+      f.addEventListener('pointermove', ev => { if (!g || ev.pointerId !== g.id) return; if (!g.moved && Math.abs(ev.clientY - g.y) < SLIP) return; g.moved = true; g.at = ev.clientY; drag(ev); });
       f.addEventListener('pointerup', ev => { if (!g || ev.pointerId !== g.id) return; const { k, to, moved, view } = g; drop(); if (moved && view) room.act('place', [k, to]); else paint(); });
       f.addEventListener('pointercancel', () => { if (g) { drop(); paint(); } });
       f.addEventListener('keydown', ev => {

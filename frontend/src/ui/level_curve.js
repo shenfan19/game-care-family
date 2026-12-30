@@ -3,7 +3,7 @@
 (function (CY) {
   const V = CY.level, W = CY.levelWell, U = CY.ui = CY.ui || {}, X = U.lifeCurve = {};
   const t = (k, v) => CY.t('level.' + k, v), esc = U.esc;
-  const B = { w: 320, h: 116, l: 6, r: 42, t: 10, b: 22 };   /* const-ok 画布：宽高和四边 */
+  const B = { w: 320, h: 116, l: 6, r: 70, t: 10, b: 22 };   /* const-ok 画布：宽高和四边 */
   const DAY = 24;   /* const-ok 一天 24 小时 */
   const px = (i, n) => B.l + (B.w - B.l - B.r) * (n > 1 ? i / (n - 1) : 0), py = v => B.t + (B.h - B.t - B.b) * (1 - v / 100);   /* const-ok 百分数 */
   /* 一周从周一早上到周日夜里，有 per() 个点；下一周从上一周的末点接着 */
@@ -15,16 +15,17 @@
   const HUE = ['body', 'mind'];
   const one = (list, name, icon, from) => {
     const n = list.length, line = j => list.map((p, i) => `${i ? 'L' : 'M'}${px(i, n).toFixed(1)} ${py(p[j]).toFixed(1)}`).join(''), last = list[n - 1], gap = 13, ys = last.map(py); if (Math.abs(ys[0] - ys[1]) < gap) { const m = (ys[0] + ys[1]) / 2, up = ys[0] <= ys[1] ? 0 : 1; ys[up] = m - gap / 2; ys[1 - up] = m + gap / 2; }   /* const-ok 两个尾数不叠 */
-    const low = W.doc().bands[0] * 100, many = n - 1 > per();   /* const-ok 百分数 */
+    const low = V.rules().live.hot * 100, many = n - 1 > per();   /* const-ok 百分数 */
     /* 一周的图标每一天，几周的只标每周开头 */
     const starts = list.map((_, i) => i).filter(i => i < n - 1 && (many ? i % per() === 0 : i === 0 || spot(i).d !== spot(i - 1).d)), ticks = starts.map(i => `<line class="cvday" x1="${px(i, n)}" x2="${px(i, n)}" y1="${B.t}" y2="${B.h - B.b}"/><text x="${px(i, n) + 2}" y="${B.h - 7}">${esc(many ? t('week_n', { n: spot(i).wk + from + 1 }) : dayName(i, from).day)}</text>`).join('');   /* const-ok 画布上的小距离 */
     const worst = HUE.map((_, j) => list.reduce((a, p, i) => (p[j] < list[a][j] ? i : a), 0)), j = list[worst[0]][0] <= list[worst[1]][1] ? 0 : 1, at = worst[j], v = list[at][j];
-    const told = v <= W.doc().bands[1] * 100 ? t('curve_low', { when: when(at, from), what: t(HUE[j]), n: v }) : t('curve_fine');   /* const-ok 百分数 */
+    const told = v <= V.rules().live.fair * 100 ? t('curve_low', { when: when(at, from), what: t(HUE[j]), n: v }) : t('curve_fine');   /* const-ok 百分数 */
     return `<figure class="cv" data-n="${n}" data-list="${list.map(p => p.join(':')).join(',')}" data-from="${from}"><figcaption><span class="cvface">${icon}</span><b>${name}</b><span class="mute">${esc(told)}</span></figcaption>
       <svg viewBox="0 0 ${B.w} ${B.h}" role="img" aria-label="${name} ${esc(told)}">${ticks}<rect class="cvlow" x="${B.l}" width="${B.w - B.l - B.r}" y="${py(low)}" height="${py(0) - py(low)}"/><line class="cvbase" x1="${B.l}" x2="${B.w - B.r}" y1="${py(0)}" y2="${py(0)}"/>
       ${HUE.map((k, i) => `<path class="cv-${k}" d="${line(i)}"/><circle class="cv-${k}" cx="${px(n - 1, n)}" cy="${py(last[i])}" r="4"/><text class="cvend" x="${B.w - B.r + 8}" y="${ys[i] + 4}">${esc(t(k))} ${last[i]}</text>`).join('')}<line class="cvhair" y1="${B.t}" y2="${B.h - B.b}" hidden/></svg><span class="cvtip" hidden></span></figure>`;   /* const-ok 画布上的小距离 */
   };
-  X.html = ({ L, curve, from, meals, name, icon }) => {
+  X.html = ({ L, curve: raw, from, meals, name, icon }) => {
+    const curve = Object.fromEntries(Object.entries(raw).map(([k, a]) => [k, a.map(V.barPoint)]));   /* 和过日子时的条同一套数，0 就是见底 */
     hours = V.dayOf(L);
     const who = Object.keys(curve).filter(k => curve[k].length > 1); if (!who.length) return '';
     const len = curve[who[0]].length, rows = curve[who[0]].map((_, i) => i).filter(i => i === len - 1 || i + 1 < len && (spot(i).d !== spot(i + 1).d));   /* 每天夜里的数 */

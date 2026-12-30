@@ -42,9 +42,10 @@
         say: ["You push out your lip and wait for somebody to ask.", "You drew all five of you on the wall. Everyone is round.", "You sing your way from one room to the next."],
       },
       meters: {
-        unheard: { name: "Calls you left unanswered", unit: "calls", end: { title: "Under the Quilt", text: "They called you for days, and you never answered. Grandma felt your forehead. Mum took the day off and brought you to the doctor, who found nothing wrong. Dad carried you home, and nobody said a word on the way." } },
+        unheard: { name: "Calls you left unanswered", good: "Answering calls", unit: "calls", end: { title: "Under the Quilt", text: "They called you for days, and you never answered. Grandma felt your forehead. Mum took the day off and brought you to the doctor, who found nothing wrong. Dad carried you home, and nobody said a word on the way." } },
         word: {
           name: "Writing not done",
+          good: "Copying words",
           ask: ["You have written “big” three times. Two more to go.", "The exercise book is open. The pencil has rolled under the bed."],
           unit: "lines",
           end: { title: "A Little Red Flower", text: "The teacher says it is all right, you can finish tomorrow. Mum holds your hand all the way home." },
@@ -140,9 +141,10 @@
         say: ["You fell asleep on the desk, with a crease across your cheek.", "You draw little people in the margin.", "You take the stairs three at a time."],
       },
       meters: {
-        unheard: { name: "Calls you left unanswered", unit: "calls", end: { title: "A Closed Door", text: "Your door had been closed for days, and you answered nobody. In the evening Dad knocked and sat down on the floor with a bowl of noodles. You don’t have to talk, he said. Eat first." } },
+        unheard: { name: "Calls you left unanswered", good: "Answering calls", unit: "calls", end: { title: "A Closed Door", text: "Your door had been closed for days, and you answered nobody. In the evening Dad knocked and sat down on the floor with a bowl of noodles. You don’t have to talk, he said. Eat first." } },
         pill: {
           name: "Pills Grandma forgot",
+          good: "Grandma's pills on time",
           ask: ["Grandma’s pills are still in the box.", "“Have I taken them or not?”", "Grandma has not touched this morning’s pills."],
           unit: "meals",
           end: {
@@ -152,6 +154,7 @@
         },
         home: {
           name: "Chores piled up",
+          good: "A tidy home",
           ask: ["Five people’s dishes are soaking in the sink.", "The washing is done, and nobody has hung it up.", "The rubbish bag is full and leaning by the door."],
           unit: "jobs",
           end: {
@@ -161,6 +164,7 @@
         },
         work: {
           name: "Homework owed",
+          good: "Homework",
           ask: ["Two long maths problems still to go.", "The vocabulary list is half copied.", "The essay has a title and nothing else."],
           unit: "jobs",
           end: { title: "The Teacher Rang", text: "Mum answered. She said she understood, and then she warmed you a glass of milk." },
@@ -268,6 +272,7 @@
       meters: {
         job: {
           name: "Work owed",
+          good: "Work on time",
           ask: ["“Can we have the plan today?”", "One more message marked in red.", "The meeting is over, and there are two more things to do.", "“It’s only a small change.”"],
           unit: "jobs",
           end: {
@@ -277,6 +282,7 @@
         },
         meal: {
           name: "Makeshift meals",
+          good: "Proper meals",
           ask: ["Your stomach rumbles.", "One pack of instant noodles left.", "The greens have gone yellow in the bag.", "You have opened the takeaway app again."],
           unit: "meals",
           end: {
@@ -286,6 +292,7 @@
         },
         home: {
           name: "Chores piled up",
+          good: "A tidy home",
           ask: ["The washing has hung for three days and is still damp.", "A bulb has gone. You showered in the dark.", "The water and electricity bill is stuck to the door."],
           unit: "jobs",
           end: {
@@ -295,6 +302,7 @@
         },
         missed: {
           name: "Calls you missed",
+          good: "Picking up the phone",
           ask: ["Mum is on the phone, asking if your quilt is thick enough.", "The phone is ringing. It is {mate:him|her|}.", "The phone has rung six times.", "“It’s nothing. I just wanted to hear your voice.”"],
           unit: "calls",
           end: {
@@ -552,6 +560,7 @@
       meters: {
         walk: {
           name: "Walks {op:he|she} missed",
+          good: "{op:His|Her} walks",
           ask: ["The doctor said two walks today.", "{op:Dad|Mum} holds the edge of the bed and waits for your hand.", "“All right, all right. Give me your arm.”"],
           unit: "walks",
           end: {
@@ -561,6 +570,7 @@
         },
         form: {
           name: "Errands not run",
+          good: "Hospital errands",
           ask: ["The hospital rang. One more form to fill in.", "Only one day of pills left.", "The claim needs one more stamp."],
           unit: "walks",
           end: {
@@ -570,6 +580,7 @@
         },
         job: {
           name: "Work owed",
+          good: "Work on time",
           ask: ["“No hurry. Today, though.”", "A colleague sat in for you and took three pages of notes.", "They asked about your leave again."],
           unit: "jobs",
           end: { title: "Unpaid Leave", text: "You asked for a long leave. Family comes first, said your manager. The pay stopped that day." },
@@ -664,6 +675,7 @@
             meters: {
               old: {
                 name: "Nobody saw to the old people",
+                good: "The grandparents looked after",
                 ask: ["Nobody has sorted Grandma’s pills today.", "Grandpa needs the toilet and cannot get up from the chair.", "The two of them sit at the table, waiting for the meal."],
                 unit: "times",
                 end: {
@@ -724,9 +736,10 @@
         say: ["You are sitting on the bathroom floor, hugging the bin.", "You are in the corner shop, looking for a biscuit you have never heard of.", "You took a nap and woke up hungry, of all things."],
       },
       meters: {
-        unheard: { name: "Calls you left unanswered", unit: "calls", end: { title: "Three at the Table", text: "For days you had answered nobody. The table was laid for four, and three sat down. {mate:He|She|} opened the door, sat on the edge of the bed and said, let’s stop work for a while, shall we?" } },
+        unheard: { name: "Calls you left unanswered", good: "Answering calls", unit: "calls", end: { title: "Three at the Table", text: "For days you had answered nobody. The table was laid for four, and three sat down. {mate:He|She|} opened the door, sat on the edge of the bed and said, let’s stop work for a while, shall we?" } },
         meal: {
           name: "Meals you missed",
+          good: "Your meals",
           ask: ["You have been sick, and your stomach is empty.", "Everything has a smell. Even water has one.", "The porridge went cold, and now you are hungry.", "All at once you want something icy."],
           unit: "meals",
           end: {
@@ -736,6 +749,7 @@
         },
         home: {
           name: "Chores piled up",
+          good: "A tidy home",
           ask: ["The kitchen smells, and you cannot go in.", "The rubbish bag is by the door. You hold your breath and go round it.", "You have changed your clothes again and again."],
           unit: "jobs",
           end: {
@@ -745,6 +759,7 @@
         },
         job: {
           name: "Work owed",
+          good: "Work on time",
           ask: ["“Can you travel next week?”", "You had to run out of the meeting twice.", "The subject line says “Second reminder”."],
           unit: "jobs",
           end: { title: "No Bonus", text: "The project went to someone else. You sat downstairs for a while before you went up." },
@@ -826,6 +841,7 @@
               unheard: { end: { text: "For days you had answered nobody. The table was laid for four, and three sat down. She opened the door, sat down beside you and said, let’s both stop toughing it out, shall we?" } },
               meal: {
                 name: "Meals she missed",
+                good: "Her meals",
                 ask: ["She has been sick, and her stomach is empty.", "“Is there anything with no smell?”", "The porridge went cold, and now she is hungry.", "All at once she wants something icy."],
                 end: {
                   text: "She could not even keep water down. You sat in the hospital all night beside the drip. “You should have come sooner,” said the nurse.",
@@ -1009,6 +1025,7 @@
       meters: {
         baby: {
           name: "Missed feeds and changes",
+          good: "Feeds and nappies",
           unit: "times",
           end: {
             title: "Emergency at Night",
@@ -1017,6 +1034,7 @@
         },
         wound: {
           name: "Times you pushed through",
+          good: "Your recovery",
           unit: "times",
           end: {
             title: "The Wound",
@@ -1041,6 +1059,7 @@
         },
         owed: {
           name: "Paperwork left",
+          good: "Paperwork",
           ask: ["The birth certificate needs one more form.", "The claim needs one more stamp.", "Work is asking when your leave slip will come."],
           unit: "jobs",
           end: {
@@ -1131,6 +1150,7 @@
             meters: {
               wound: {
                 name: "Chores she forced herself to do",
+                good: "Her recovery",
                 end: { text: "She bent down and lifted a basin of washing. That night she had a fever, and went back to hospital." },
               },
               low: {
@@ -1142,6 +1162,7 @@
               },
               owed: {
                 name: "Work owed",
+                good: "Work on time",
                 ask: ["A colleague asks: can I have it today?", "Three more emails have come in.", "Someone in the group chat has called your name."],
                 end: { title: "The Phone Rang All Night", text: "The company wants you back tomorrow. Only she and the baby are left at home." },
               },
@@ -1351,6 +1372,7 @@
       meters: {
         miss: {
           name: "Times you were not there",
+          good: "Time with the baby",
           ask: ["The baby is at the door, patting it.", "The baby has been holding up a book for quite a while.", "The baby will not sleep, and keeps looking at the door."],
           unit: "times",
           end: {
@@ -1360,6 +1382,7 @@
         },
         back: {
           name: "Grandma got no rest",
+          good: "Rest for Grandma",
           ask: ["Grandma is frying with one hand and holding the baby back with one foot.", "“Let me, let me. You’ve been at work all day.” Grandma has a hand on her back.", "Grandma is on her third pain patch."],
           unit: "times",
           end: {
@@ -1369,6 +1392,7 @@
         },
         job: {
           name: "Work owed",
+          good: "Work on time",
           ask: ["“You go on home. Can I have it first thing tomorrow?”", "The meeting is set for half past five.", "The email is marked in red."],
           unit: "jobs",
           end: {
@@ -1497,6 +1521,7 @@
       meters: {
         baby: {
           name: "Missed feeds and changes",
+          good: "Feeds and nappies",
           unit: "times",
           end: {
             title: "Emergency at Night",
@@ -1505,6 +1530,7 @@
         },
         mess: {
           name: "Cold pots and dirty washing",
+          good: "Warm food, clean clothes",
           unit: "jobs",
           end: {
             title: "Three Days of Biscuits",
@@ -1513,6 +1539,7 @@
         },
         jealous: {
           name: "Your eldest called and nobody came",
+          good: "Answering the elder one",
           ask: ["“I called you three times.”", "Your eldest will not put {baby:his|her} own shoes on. {baby:He|She} could yesterday.", "Your eldest knocked the tower down. Then again."],
           unit: "times",
           end: {
@@ -1873,6 +1900,7 @@
         },
         missed: {
           name: "Calls you missed",
+          good: "Picking up the phone",
           ask: ["“How long do you boil an egg?” asks your eldest.", "“It’s snowing here. Look!”", "The younger one is on a video call, with the camera facing the ceiling.", "“Nothing. I’m just bored on the way home.”"],
           unit: "calls",
           end: {
@@ -1882,6 +1910,7 @@
         },
         body: {
           name: "Own health ignored",
+          good: "Looking after your health",
           ask: ["The medical report is still in the drawer, with its three arrows.", "You have to push your glasses up to read the label on the bottle.", "You joined the walking group downstairs. You have been once."],
           unit: "times",
           end: {
@@ -1891,6 +1920,7 @@
         },
         pile: {
           name: "Chores piled up",
+          good: "A tidy home",
           ask: ["The washing machine beeps. There were three things in it.", "The breakfast bowls are still in the sink.", "There is dust on the floor again."],
           unit: "jobs",
           end: {
@@ -2006,6 +2036,7 @@
       meters: {
         body: {
           name: "Own health ignored",
+          good: "Looking after your health",
           ask: ["You have not taken your blood pressure.", "Your knees say it will rain.", "Time for a walk.", "The check-up form is still under the cup."],
           unit: "times",
           end: {
@@ -2015,6 +2046,7 @@
         },
         meal: {
           name: "Meals not cooked",
+          good: "Family meals",
           ask: ["The rice is not on yet.", "{mate:He|She} stands at the kitchen door with a bowl.", "Your eldest is bringing the little one to dinner tonight."],
           unit: "meals",
           end: {
@@ -2133,6 +2165,7 @@
       meters: {
         meal: {
           name: "Makeshift meals",
+          good: "Proper meals",
           ask: ["It is mealtime and the pot is cold.", "The rice is almost gone.", "Your {gkid:grandson|granddaughter} lifts the lid, looks in, and puts it back."],
           unit: "meals",
           end: {
@@ -2142,6 +2175,7 @@
         },
         body: {
           name: "Own health ignored",
+          good: "Looking after your health",
           ask: ["Your morning pills are still on the table.", "You are supposed to lift the arm twenty times. You are on the seventh.", "You stand up, and it goes dark for a moment."],
           unit: "times",
           end: {
@@ -2151,6 +2185,7 @@
         },
         slip: {
           name: "Nights alone in the dark",
+          good: "A hand at night",
           unit: "times",
           end: {
             title: "Another Fall",
@@ -2159,6 +2194,7 @@
         },
         missed: {
           name: "Calls you missed",
+          good: "Picking up the phone",
           ask: ["Your eldest is in a meeting, and has slipped into the corridor to ring you.", "The phone rang. With your left hand it took you three tries.", "“Nothing, just asking. How’s the hand?”"],
           unit: "calls",
           end: {

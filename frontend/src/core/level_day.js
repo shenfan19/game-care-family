@@ -108,7 +108,7 @@
   D.serve = (r, at, hot) => { r.day.due = { at, hot }; };
   /* 每人吃了几顿：在家热的、在外面的、凉的或者站着扒的 */
   D.ate = (r, k, i) => { const a = r.day.ate[k] = r.day.ate[k] || [0, 0, 0]; a[i]++; };
-  const eatNow = (L, r, kind) => { D.ate(r, 'me', { hot: 0, out: 1, cold: 2 }[kind]); const M = CY.levelWell.doc().meals, p = r.well.p.me; p.food = Math.min(1, p.food + M[kind]); r.pep = Math.max(r.pep, Math.min(V.pepTop(L, r.s), r.pep + D.doc().meal[kind])); };
+  const eatNow = (L, r, kind) => { D.ate(r, 'me', { hot: 0, out: 1, cold: 2 }[kind]); const M = CY.levelWell.doc().meals, p = r.well.p.me; p.food = Math.min(1, p.food + M[kind]); if (CY.levelStrength.on(r)) CY.levelStrength.ate(r, kind); else r.pep = Math.max(r.pep, Math.min(V.pepTop(L, r.s), r.pep + D.doc().meal[kind])); };
   D.eatOut = (L, r) => eatNow(L, r, 'out');
   D.tick = (L, r, say) => {
     const d = r.day, h = V.abs(L, r.t), M = D.doc().meal, night = nightOf(L, r), was = d.h; d.h = h;

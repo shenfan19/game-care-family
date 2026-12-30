@@ -8,9 +8,9 @@ each: 3              # illnesses one person can have in a chapter; everybody at 
 limit: 4             # boxes of the bar that ends in hospital; the model's risk of 1 fills it
 warn: 0.6            # risk from which the signs are written out
 levels: [mild, advanced]   # names of the presets in the pack
-# Chapters without illnesses: a pregnancy, the first weeks after a birth, and the first chapter, where nothing can go wrong.
-closed: [seven, expecting, helpers, newborn]
-spared: { ward: [sick] }   # who is not asked about in a chapter: the one who has just had the operation
+# Chapters without illnesses: the first weeks after a birth, and the first chapter, where nothing can go wrong.
+closed: [seven, helpers, newborn]
+spared: { ward: [sick], expecting: [carry] }   # who is not asked about in a chapter: the one who has just had the operation, and whoever is pregnant
 sleep: [21, 7]       # hours the ill person sleeps
 # Another adult at home who is close enough sometimes goes instead of the player; so does whoever was asked to help.
 # able: what somebody must still be able to do, 0 to 1, to cook or to go. With more than `busy` illnesses in the home the family does more by itself:
@@ -24,7 +24,7 @@ self:
   thirst: { out: thirst_level, relief: relief_thirst, below: 0.6 }
   toilet: { out: toilet_level, relief: relief_toilet, below: 0.4, night: true }
 unit: 格
-meter: 病情
+meter: 稳住病情
 list:
   fever:
     icon: "\U0001F321️"

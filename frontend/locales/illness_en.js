@@ -2,7 +2,7 @@
 (function (CY) {
   CY.i18n.levels('en', {
     unit: 'boxes',
-    meter: 'Illness',
+    meter: 'Keeping the illness in check',
     list: {
       fever: {
         name: 'Fever', about: "The kind that starts after a cold, most often a virus, and goes by itself in three or four days. It runs higher in the evening and at night. What you can do is keep {he:him|her} comfortable, offer drinks and keep watch.",

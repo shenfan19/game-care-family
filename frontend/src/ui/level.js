@@ -10,6 +10,7 @@
   const meters = () => Object.keys(L.meters);
   const name = k => x(`people.${k}.name`);
   /* 一份拆成几小件以后会有零头，留一位小数 */
+  U.lvTimes = k => `${new Intl.NumberFormat(CY.i18n.lang).format(V.times(k))}×`;
   U.lvNum = n => String(Math.round(n * 10) / 10);   /* const-ok 一位小数 */
   const amount = (k, n) => esc(t('amount', { n, unit: V.text(L, `meters.${k}.unit`) }));
   const big = (act, text, main, off) => `<button class="lvgo${main ? ' primary' : ''}" data-a="${esc(act)}"${off ? ' disabled' : ''}>${esc(text)}</button>`;
@@ -46,11 +47,11 @@
   const folkPick = () => {
     const base = V.get(L.id, undefined, null, null), now = V.get(L.id, undefined, null), can = Q.who(now), D = Q.doc(), folk = Object.keys(base.look.cast);
     const of = k => ill.filter(q => q.who === k), one = folk.find(k => k === sick), opts = one ? Y.options(base, one) : [], ids = one ? (can.find(w => w.k === one) || { ids: [] }).ids : [], full = one && of(one).length >= Q.each(), at = one && wayNow(base, now, one);
-    return `<div class="lvq lvill lvways" role="group" aria-label="${esc(t('ways_h'))}"><b>${esc(t('ways_h'))}</b><span class="mute">${esc(t('ways_note', { n: Q.each() }))}</span>
+    return `<div class="lvq lvill lvways" role="group" aria-label="${esc(t('ways_h'))}"><b>${esc(t('ways_h'))}</b><span class="mute">${esc(D.closed.includes(L.id) ? t('ways_only') : t('ways_note', { n: Q.each() }))}</span>
       <div class="lvfolk">${folk.map(k => `<button data-a="sick,${k}" class="${wayNow(base, now, k) === 'none' ? 'off' : ''}" aria-expanded="${sick === k}"><span class="av">${U.levelRoom.icon(base, k)}</span><span><span><b>${esc(Y.name(base, k))}</b> <u>${esc(ageOf(base.look.cast[k].age))}</u></span><small>${wayName(base, k, wayNow(base, now, k))}${of(k).length ? ' · ' + of(k).map(q => illName(q.id)).join(' ') : ''}</small></span></button>`).join('')}</div>
       ${!one ? '' : `<div class="lvpick"><div class="lvrow" role="group" aria-label="${esc(t('way_row'))}"><b>${esc(t('way_row'))}</b><span class="lvopts">${opts.map(w => `<button data-a="way,${one},${w}" aria-pressed="${w === at}">${wayName(base, one, w)}${wayHours(base, one, w) ? `<small>${esc(wayHours(base, one, w))}</small>` : ''}</button>`).join('') || `<span class="mute">${wayName(base, one, at)} · ${esc(t('way_fixed'))}</span>`}</span></div>
       ${opts.length ? `<p class="mute">${esc(t((one === 'me' && at !== 'stay' ? 'way_me.' : 'way_n.') + wayOf(base, one, at)))}</p>` : ''}
-      ${!ids.length ? '' : `<div class="lvrow" role="group" aria-label="${esc(t('ill_row'))}"><b>${esc(t('ill_row'))}</b><span class="lvopts">${ids.map(id => { const on = of(sick).some(q => q.id === id); return `<button data-a="ill,${sick},${id}" data-tip="${sick},${id}" aria-describedby="lvtip" aria-pressed="${on}"${full && !on ? ' aria-disabled="true"' : ''}>${illName(id)}</button>`; }).join('')}</span></div>`}
+      ${!ids.length ? (Q.spared(base).includes(one) ? `<p class="mute">${esc(t('ill_spared'))}</p>` : '') : `<div class="lvrow" role="group" aria-label="${esc(t('ill_row'))}"><b>${esc(t('ill_row'))}</b><span class="lvopts">${ids.map(id => { const on = of(sick).some(q => q.id === id); return `<button data-a="ill,${sick},${id}" data-tip="${sick},${id}" aria-describedby="lvtip" aria-pressed="${on}"${full && !on ? ' aria-disabled="true"' : ''}>${illName(id)}</button>`; }).join('')}</span></div>`}
       ${of(sick).map(q => `<div class="lvrow lvpicked"><b>${illName(q.id)}</b><span class="lvopts">${D.levels.map(k => `<button data-a="illLevel,${q.who},${q.id},${k}" aria-pressed="${q.level === k}">${esc(t('ill_' + k))}</button>`).join('')}</span><details class="lvmore"><summary>${esc(t('ill_signs'))}</summary>${illFact(now, illOf(now, q.who, q.id))}</details></div>`).join('')}</div>`}</div>`;
   };
   /* 停在半路的一章：和原来不同的几个人写一行 */
@@ -64,7 +65,7 @@
     n.style.left = x + 'px'; n.style.top = (up > 0 ? up : a.bottom - p.top + gap) + P.scrollTop + 'px';
   };
   /* 这一章特别的地方，直接写在纸上：什么到头就失败，一天几次，上了年纪，史实 */
-  const special = () => `<p class="lvtags"><b>${esc(t('limits_h'))}</b>${meters().filter(k => L.meters[k].type !== 'risk').map(k => `<span>${x(`meters.${k}.name`)}${k === (L.infant || {}).meter && CY.levelInfant.can(L) ? '' : ` · ${amount(k, L.meters[k].limit)}`}</span>`).join('')}</p>${V.sleepsBadly(L) ? `<p>🔋 ${esc(t('pep_old'))}</p>` : ''}${L.care ? `<p>${esc(t('how_care'))}</p><p class="lvtags">${V.freq(L).map(f => `<span>${L.care[f.k].icon} ${x('acts.' + f.k)}${f.guess ? ' *' : ''} · ${esc(t('freq', { n: f.n, m: f.min }))}</span>`).join('')}</p><p class="mute">${esc(t('freq_note'))}</p>` : ''}${fact()}`;
+  const special = () => `<p class="lvtags"><b>${esc(t('limits_h'))}</b><span>${esc(t('pep'))}</span><span>${esc(t('mind'))}</span>${V.showing(L).filter(k => L.meters[k].type !== 'risk').map(k => `<span>${esc(V.good(L, k))}${k === (L.infant || {}).meter && CY.levelInfant.can(L) ? '' : ` · ${amount(k, L.meters[k].limit)}`}</span>`).join('')}</p>${V.sleepsBadly(L) ? `<p>🔋 ${esc(t('pep_old'))}</p>` : ''}${L.care ? `<p>${esc(t('how_care'))}</p><p class="lvtags">${V.freq(L).map(f => `<span>${L.care[f.k].icon} ${x('acts.' + f.k)}${f.guess ? ' *' : ''} · ${esc(t('freq', { n: f.n, m: f.min }))}</span>`).join('')}</p><p class="mute">${esc(t('freq_note'))}</p>` : ''}${fact()}`;
   const ageOf = n => (n >= 1 ? t('age', { n }) : t('months', { n: Math.max(1, Math.round(n * 12)) }));   /* const-ok 一年十二个月 */
   /* 弹出的那张纸：点开一个结就是它。停在半路的先给接着过 */
   const paper = () => {
@@ -98,13 +99,14 @@
       }
       return `<p class="mute">${x('title')} · ${x('who')}</p>${r ? `<h2>${esc(t('week_done', { n: w }))}</h2><div class="card">${out.map(p => `<p>${esc(p)}</p>`).join('')}</div>${tally(r)}` : ''}
         <h1>${esc(t('week_n', { n: w + 1 }))} · ${x(P + 'title')}</h1><p>${x(P + 'text')}</p>
-        <div class="card">${meters().map(k => `<div class="lvline"><span>${x(`meters.${k}.name`)}</span><b>${amount(k, U.lvNum(s.meters[k]) + ' / ' + L.meters[k].limit)}</b></div>`).join('')}<p class="mute">${esc(t('limits_note'))}</p></div><h2>${esc(t('idle_h'))}</h2><div class="lvidle" role="group" aria-label="${esc(t('idle_h'))}">${U.lvIdle(L, a => U.levelRoom.icon(L, a))}</div><p class="mute">${esc(t('idle_note'))}</p>${big('go', t('go'), true)}`;
+        <div class="card">${V.showing(L).map(k => `<div class="lvline"><span>${esc(V.good(L, k))}</span><b>${amount(k, U.lvNum(Math.max(0, L.meters[k].limit - s.meters[k])) + ' / ' + L.meters[k].limit)}</b></div>`).join('')}<p class="mute">${esc(t('limits_note'))}</p></div><h2>${esc(t('idle_h'))}</h2><div class="lvidle" role="group" aria-label="${esc(t('idle_h'))}">${U.lvIdle(L, a => U.levelRoom.icon(L, a))}</div><p class="mute">${esc(t('idle_note'))}</p>${big('go', t('go'), true)}`;
     },
     live: () => U.levelRoom.html(L),
     moment: () => U.moment.html(U.album.photo(L.id, last.ending)),
     end() {
+      const gone = q => { const o = V.emptied(L, q), ill = (L.ills || []).find(i => i.key === o.meter); return ill ? `${CY.levelWays.name(L, ill.who)} · ${Q.text(L, `list.${ill.id}.name`, ill)}` : o.meter ? V.good(L, o.meter) : `${CY.levelWays.name(L, o.who)} · ${t(o.what)}`; };
       const r = last, e = r.ending, on = V.path().includes(L.id), to = V.after(on ? V.nodeOf(L.id) : L.id), at = V.life().at, nx = to.map(n => { if (on) V.visit(n); return [n, V.text(V.get(V.levelOf(n)), 'title')]; }); V.life().at = at;
-      return `${on && !r.fail ? `<div class="lvshot">${U.album.photo(L.id, e)}</div>` : picture(e)}<h1>${esc(title(e))}</h1><p>${esc(words(e))}</p>
+      return `${on && !r.fail ? `<div class="lvshot">${U.album.photo(L.id, e)}</div>` : picture(e)}<h1>${esc(title(e))}</h1>${r.fail ? `<p class="lvempty">${esc(t('emptied', { name: gone(e) }))}</p>` : ''}<p>${esc(words(e))}</p>
         ${r.fail ? '' : `<div class="card">${near(r.state)}${meters().filter(k => L.meters[k].type === 'debt').map(k => `<div class="lvrow"><b>${x('acts.' + L.meters[k].from)}</b><span>${r.state.meters[k] ? esc(t('owed', { amount: t('amount', { n: U.lvNum(r.state.meters[k]), unit: V.text(L, `meters.${k}.unit`) }) })) : esc(t('paid'))}</span></div>`).join('')}</div>`}
         ${U.lifeCurve.html({ L, curve: r.curve, from: r.from, meals: r.meals, name: k => esc(CY.levelWays.name(L, k)), icon: k => U.levelRoom.icon(L, k) })}
         ${week(r)}${tally(r)}${r.bonds.length ? `<h2>${esc(t('bonds_h'))}</h2><div class="card">${r.bonds.map(i => `<p>${x(`net.${i}.say`)}</p>`).join('')}</div>` : ''}

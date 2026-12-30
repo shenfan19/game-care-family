@@ -68,6 +68,7 @@ me:
 meters:
   pill:
     name: 奶奶忘了的药
+    good: 奶奶按时吃药
     ask: [奶奶的药还在盒子里。, 「我吃过了没有？」, 早上那格药，奶奶没动。]
     mins: [5, 5, 5]
     unit: 顿
@@ -78,6 +79,7 @@ meters:
     end: { title: 奶奶头晕, text: 奶奶在厨房里晃了一下，扶住了桌子。爸爸背她去的医院，住两天就回来。你把药盒重新分好，贴上了大字。 }
   home:
     name: 攒下的家务
+    good: 家里整齐
     ask: [水池里泡着五个人的碗。, 衣服洗好了，没有人晾。, 垃圾袋满了，靠在门口。]
     unit: 份
     limit: 1
@@ -86,6 +88,7 @@ meters:
     end: { title: 半夜的洗衣机, text: 十二点了，洗衣机还在响。妈妈坐在小板凳上等它停，睡着了。第二天，你把晾衣服这件事接了过来。 }
   work:
     name: 欠下的作业
+    good: 作业
     ask: [数学卷子还有两道大题。, 英语单词抄到一半。, 作文只写了题目。]
     unit: 份
     limit: 1
@@ -94,6 +97,7 @@ meters:
     end: { title: 老师打来电话, text: 妈妈接的。她说，知道了，然后给你热了杯牛奶。 }
   unheard:   # calls of the family that nobody answered; `of: calls` fills it
     name: 喊你，你没应
+    good: 有喊有应
     unit: 声
     limit: 2
     type: count

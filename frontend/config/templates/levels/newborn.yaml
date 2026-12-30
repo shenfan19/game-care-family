@@ -131,12 +131,14 @@ me:
 meters:
   baby:
     name: 漏喂漏换
+    good: 喂奶换尿布
     unit: 次
     limit: 4
     type: count
     end: { title: 夜里的急诊, text: '宝宝尿得很少，一直睡，叫不醒。医生留{baby:他|她}住院观察。{baby:他|她}会好的，你们坐在走廊里等。' }
   wound:
     name: 你硬撑着的时候
+    good: 你在养身子
     unit: 次
     limit: 4
     type: count
@@ -147,6 +149,7 @@ meters:
     limit: 1
     type: streak
     of: ta
+    by: mind
     at: 1
     end: { title: 你说不想抱了, text: '你哭了一整夜。天亮{mate:他|她|}带你去了医院，医生说，早该来的，但现在也不晚。回来的路上，你们俩在车里坐了很久，谁也没急着下去。' }
   down:
@@ -155,10 +158,12 @@ meters:
     limit: 1
     type: streak
     of: me
+    by: worn
     at: 1
     end: { title: 你也倒下了, text: 你抱着宝宝，在楼梯上晃了一下。邻居扶住了你们，把你们送回家，留了一锅猪脚姜在门口。 }
   owed:
     name: 没办的手续
+    good: 宝宝的手续
     ask: [出生证明还差一张表。, 报销的单子要补一个章。, 公司来问，产假条什么时候寄。]
     unit: 份
     limit: 3
@@ -258,10 +263,11 @@ variants:
           say: [她看着宝宝，说：「我是不是做不好。」, 她说有点累，问你几点了。, 她抱着宝宝晃，哼了半首歌。]
       me: { say: { 0: 奶粉放了几勺，你数到一半忘了。 } }
       meters:
-        wound: { name: 她硬撑着干活, end: { text: 她弯腰端了一盆衣服。晚上发烧，回了医院。 } }
+        wound: { name: 她硬撑着干活, good: 她在养身子, end: { text: 她弯腰端了一盆衣服。晚上发烧，回了医院。 } }
         low: { name: 她一直低落, end: { title: 她说不想抱了, text: 她哭了一整夜。天亮你带她去了医院，医生说，早该来的，但现在也不晚。回来的路上，你们俩在车里坐了很久，谁也没急着下去。 } }
         owed:
           name: 欠活
+          good: 手上的活
           ask: [同事问：那份东西今天能给吗？, 邮箱里又多了三封信。, 群里有人点了你的名字。]
           end: { title: 电话响了一夜, text: 公司让你明天就回来。家里只剩她和宝宝。 }
       net:

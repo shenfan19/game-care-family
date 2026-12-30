@@ -60,6 +60,7 @@ me:
 meters:
   body:
     name: 没顾自己身体
+    good: 顾着身体
     ask: [血压还没量。, 膝盖在提醒你，今天要下雨。, 该去走一圈了。, 体检的单子，还压在杯子下面。]
     mins: [10, 15, 30, 10]
     unit: 次
@@ -69,6 +70,7 @@ meters:
     end: { title: 换他们来, text: 你头晕，在菜市场坐到了地上。老大抱着孩子赶来，三个人挤在一张病床边上，小家伙给你吹了吹。 }
   meal:
     name: 没做的饭
+    good: 一家人的饭
     ask: [米还没有下锅。, 老伴拿着碗，在厨房门口站着。, 老大说，晚上带孩子来吃饭。]
     mins: [45, 45, 75]
     unit: 顿
@@ -82,6 +84,7 @@ meters:
     limit: 1
     type: streak
     of: me
+    by: worn
     at: 1
     end: { title: '{baby:他|她}不让你来了', text: '{baby:他|她}说，{me:爸|妈}，你歇着。你坐在家里，听着钟响。周末，{baby:他|她}带着孩子和菜，来你家歇着。' }
 help: { once: true, label: '叫老伴去接孩子，顺路带两个菜回来', sup: { meal: 1 }, bond: { kid: 1 }, who: pa }

@@ -94,7 +94,7 @@
       if (asks) { here.push('guest'); spell.guest = { until: now + 25000 }; tasks.guest = { id: 'g0', act: 'enter' }; }   /* const-ok 毫秒，来客坐一会儿再走 */
       else if (g && (g.until > now || (house.rooms.guest && r.host !== 'none'))) { here.push('guest'); const part = Math.floor(c.hour / 4) + c.day; tasks.guest = g.until > now || !night && part % 2 ? { id: 'g1', act: beside ? 'with' : 'table', face: r.host } : night ? { id: 'g2', act: 'guestbedlie' } : { id: 'g3' + part, act: pick(['guestbed', 'window', 'sofa', 'balcony'], part >> 1) }; }   /* const-ok 几个小时换一处 */
     }
-    const low = q => (q <= 2 ? -0.6 : 0), moods = { me: V.tired(r) ? low(0) : 0 }; for (const k in r.well.p) if (W.band(r.well.p[k].mind) === 0) moods[k] = low(0);   /* const-ok 表情 */
+    const bow = q => (q <= 2 ? -0.6 : 0), moods = { me: V.tired(r) ? bow(0) : 0 }; for (const k in r.well.p) if (W.band(r.well.p[k].mind) === 0) moods[k] = bow(0);   /* const-ok 表情 */
     life.sync({ rate: V.speed(), hour: c.hour % 24, dark: asleep, crying: CY.levelInfant.on(L, r) ? CY.levelInfant.crying(r) && !(cur && on === 'baby') : r.open.some(o => where(o.act) === 'baby'), busy: !!cur || asleep || !!r.out || c.away, meFace: tasks.me ? tasks.me.face : null, tasks, moods, here });   /* const-ok 一天 24 小时 */
   };
   const frame = () => {
@@ -115,7 +115,7 @@
     for (const [b, dx, dy] of out) if (Math.abs(dx) > 1 || Math.abs(dy) > 1) { const [x, y] = (b.style.translate || '0 0').split(' ').map(v => parseFloat(v) || 0); b.style.translate = `${x + dx}px ${(y || 0) + dy}px`; }
   };
   /* 点开的那张小卡靠着人，出不了框 */
-  const place = box => { const n = $('.lvwho'); if (!n || n.hidden) return; const foot = Math.max(0, box.bottom - $('.lvdock').getBoundingClientRect().top); n.style.setProperty('--dock', foot + 'px'); if (small()) return;   /* 底下那排卡盖住房间多少，小卡就让开多少 */
+  const place = box => { const n = $('.lvwho'); if (!n || n.hidden) return; const foot = Math.max(0, box.bottom - $(small() ? '.lvdock' : '.lvacts').getBoundingClientRect().top); n.style.setProperty('--dock', foot + 'px'); if (small()) return;   /* 底下那排卡盖住房间多少，小卡就让开多少 */
     const w = n.offsetWidth, h = n.offsetHeight, b = $(`.lvacts [data-a="who,${open}"]`), q = b && b.getBoundingClientRect(), p = open !== 'baby' && (far(open) || life.gone(open)) && q ? { x: q.left - box.left - 46, y: box.height } : pic.at(open), right = p.x + 46 + w < box.width - 8; n.style.left = Math.max(8, right ? p.x + 46 : p.x - 46 - w) + 'px'; n.style.top = Math.max(head + 8, Math.min(box.height - foot - h - 8, p.y - 20)) + 'px'; };   /* const-ok 像素 */
   /* 点了人或东西算什么：有人在喊就去应，没人喊就是自己想去，都不是就没有 */
   const target = ({ who, at: spot }) => {
@@ -213,26 +213,28 @@
   };
   const fx = (k, act) => { const n = $(`.cx[data-k="${k}"] .fx`); if (n) { n.innerHTML = U.fxMarkup(act, 'human'); clearTimeout(n._t); n._t = setTimeout(() => { n.innerHTML = ''; }, U.fxDuration); } };
 
-  /* 房间铺满整页，别的都浮在它上面：最上一排是返回、体力和红线、快慢；左边是钟、第几天和排着的事；下面是能做的事。level.js 把每页都有的那排按钮挪进 .lvhud */
+  /* 房间铺满整页，别的都浮在它上面：最上一排是返回和快慢；左边是钟、第几天和排着的事；左下是一叠条，体力、心情和各样需求，挨着下面每个人的头像和能做的事。level.js 把每页都有的那排按钮挪进 .lvhud */
   const html = l => { const deep = want3d(l); return `<div class="lvframe${deep ? ' d3' : ''}">
     <div class="room iso hasscene lvroom${deep ? ' d3' : ''}">${deep ? `<canvas aria-hidden="true"></canvas><p class="lvload">${esc(t('loading'))}</p>` : ''}<div class="scene"></div><div class="stage"></div></div><div class="lvwho" role="dialog" hidden></div>
-    <div class="lvover"><div class="lvhud"><div class="lvmeters"></div><div class="lvctl"><button data-a="auto" class="lvauto"></button><div class="lvspeed" role="group"></div><button data-a="pause" class="lvpause"></button></div></div>
+    <div class="lvover"><div class="lvhud"><div class="lvctl"><button data-a="auto" class="lvauto"></button><div class="lvspeed" role="group"></div><button data-a="pause" class="lvpause"></button></div></div>
       <div class="lvmid"><div class="lvside">${dial.html()}<div class="lvnext"><div class="lvwhen"></div>${list.html()}<button data-a="week" class="lvwk"></button></div></div>
         <div class="lvsay2"><p class="lvstop" role="status" hidden></p><p class="lvaway" role="status" hidden></p></div>
         <div class="lvright">${deep ? '<div class="lvviews" role="group"></div>' : ''}<p class="lvkeys"></p></div></div></div>
-    <div class="lvfeed" role="log" aria-live="polite"></div><div class="lvdock"><div class="lvacts"></div></div><div class="lvcardbox" aria-live="assertive"></div></div><div class="lvsheet lvweekbox" hidden></div>`; };
+    <div class="lvfeed" role="log" aria-live="polite"></div><div class="lvdock"><div class="lvmeters" role="group"></div><div class="lvacts"></div></div><div class="lvcardbox" aria-live="assertive"></div></div><div class="lvsheet lvweekbox" hidden></div>`; };
   /* 浮在上下两头的东西盖住多少，房子就在剩下的地方摆正。手机上左边一栏也算在上头 */
   let head = 0, foot = 0;
   const room_for = () => {
-    const STEP = 8, box = $('.lvroom').getBoundingClientRect(), top = $(small() ? '.lvmid' : '.lvhud').getBoundingClientRect().bottom - box.top, low = box.bottom - $('.lvdock').getBoundingClientRect().top, up = v => Math.ceil(v / STEP) * STEP; if (up(top) === head && up(low) === foot) return;   /* const-ok 像素，差一点点不动 */
+    /* 电脑上左边一栏只能伸到那叠条的上面；太挤时收起提示和约的日子，清单自己滚 */
+    { const n = $('.lvnext'), v = small() ? '' : Math.floor($('.lvmeters').getBoundingClientRect().top - n.getBoundingClientRect().top - 8) + 'px'; if (n._room !== v) { n._room = v; n.style.maxHeight = v; n.classList.toggle('tight', !!v && parseFloat(v) < 230); } }   /* const-ok 像素 */
+    const STEP = 8, box = $('.lvroom').getBoundingClientRect(), top = $(small() ? '.lvmid' : '.lvhud').getBoundingClientRect().bottom - box.top, low = box.bottom - $(small() ? '.lvdock' : '.lvacts').getBoundingClientRect().top, up = v => Math.ceil(v / STEP) * STEP; if (up(top) === head && up(low) === foot) return;   /* const-ok 像素，差一点点不动 */
     head = up(top); foot = up(low); $('.lvframe').style.setProperty('--head', head + 'px'); $('.lvframe').style.setProperty('--foot', foot + 'px'); const c = $('canvas'); if (c) { c.dataset.head = head; c.dataset.foot = foot; }
   };
 
   /* 不随时间变的几处字，换语言时重写 */
-  const labels = () => { for (const [s, k] of [['.lvviews', 'level.view'], ['.lvspeed', 'set.story_speed'], ['.lvqueue', 'level.queue']]) if ($(s)) $(s).setAttribute('aria-label', CY.t(k)); const w = t('keys'); put($('.lvkeys'), w === 'level.keys' ? '' : esc(w)); put($('.lvwk'), `🗓️ ${esc(t('wk_open'))}`); };
+  const labels = () => { for (const [s, k] of [['.lvviews', 'level.view'], ['.lvspeed', 'set.story_speed'], ['.lvqueue', 'level.queue'], ['.lvmeters', 'level.bars']]) if ($(s)) $(s).setAttribute('aria-label', CY.t(k)); const w = t('keys'); put($('.lvkeys'), w === 'level.keys' ? '' : esc(w)); put($('.lvwk'), `🗓️ ${esc(t('wk_open'))}`); };
   /* 快慢：各档的倍数在 YAML 里，选了哪档写进设置 */
   const auto = () => CY.ini.bool(G.cfg, 'ui', 'story_auto');
-  const speeds = () => { put($('.lvauto'), esc(t('auto'))); $('.lvauto').setAttribute('aria-pressed', auto()); $('.lvauto').title = t('auto_note'); put($('.lvspeed'), V.speeds().map(k => { const name = CY.t('story_speed.' + k); return `<button data-a="speed,${k}" aria-pressed="${k === V.speedKey()}" aria-label="${esc(name)}" title="${esc(name + ' · ' + V.pace(L, k))}"><b>${V.speed(k)}×</b> <span>${esc(name)}</span></button>`; }).join('')); };
+  const speeds = () => { put($('.lvauto'), esc(t('auto'))); $('.lvauto').setAttribute('aria-pressed', auto()); $('.lvauto').title = t('auto_note'); put($('.lvspeed'), V.speeds().map(k => { const name = CY.t('story_speed.' + k); return `<button data-a="speed,${k}" aria-pressed="${k === V.speedKey()}" aria-label="${esc(name)}" title="${esc(name + ' · ' + V.pace(L, k))}"><b>${U.lvTimes(k)}</b> <span>${esc(name)}</span></button>`; }).join('')); };
 
   /* 气泡：每人头上只留最急的一件，其余收成数字；几个人同时喊，最急的展开成话，会叠住它的收成小标，点了一样过去 */
   const bubbles = () => {
@@ -253,7 +255,7 @@
   };
   /* 压回框里以后仍叠着的再让一次：展开的话先占位，小标往旁边最近的空处挪 */
   const spread = () => {
-    const box = $('.lvroom').getBoundingClientRect(), gap = 3, dialAt = $('.lvside').getBoundingClientRect(), seen = dialAt.bottom > box.top + gap ? [dialAt] : [];   /* const-ok 像素；钟盖在屋子上时气泡让开它 */
+    const box = $('.lvroom').getBoundingClientRect(), gap = 3, dialAt = $('.lvside').getBoundingClientRect(), seen = [...(dialAt.bottom > box.top + gap ? [dialAt] : []), ...(small() ? [] : [$('.lvmeters').getBoundingClientRect()])];   /* const-ok 像素；钟和左下那叠条盖在屋子上，气泡让开 */
     const hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
     const by = (a, x, y) => ({ left: a.left + x, right: a.right + x, top: a.top + y, bottom: a.bottom + y });
     const bs = [...host.querySelectorAll('.cx .bubble')].sort((a, b) => a.classList.contains('chip') - b.classList.contains('chip'));
@@ -271,8 +273,10 @@
   };
   /* 你头上写着正在做什么、做了多少 */
   const doing = () => { const c = r.cur; if (!c) return ''; const p = Math.round((CY.levelInfant.part(r) ?? V.doneOf(L, c, r.t)) * 100); return `<span class="lvdoing"><span class="qi">${icon(c.act)}</span><span>${label(c.act, c)} ${p}%</span><i><b style="width:${p}%"></b></i></span>`; };   /* const-ok 百分比 */
-  /* 身和心两条细线。颜色和结局的曲线一样 */
-  const bars = k => { const p = r.well.p[k]; return p ? ['body', 'mind'].map(q => `<div class="bar wb-${q}${W.band(p[q]) ? '' : ' low'}"><i style="width:${Math.round(p[q] * 100)}%"></i></div>`).join('') : ''; };   /* const-ok 百分比 */
+  /* 每人两条线：你自己是体力和心情，家人是身体和心情。满是好，见底这一章就失败，三处画的都是它：头上、头像下、点开的小卡里 */
+  const low = v => v <= T().hot, pct = v => Math.round(v * 100) + '%';   /* const-ok 百分比 */
+  const lines = k => (V.barsOf(L, r, k) || []).map((v, i) => ({ v, q: i ? 'mind' : k === 'me' ? 'pep' : 'body' }));
+  const bars = k => lines(k).map(({ v, q }) => `<div class="bar wb-${q}${low(v) ? ' low' : ''}"><i style="width:${pct(v)}"></i></div>`).join('');
   const names = z => {
     for (const k of cast()) {
       const n = $(`.cx[data-k="${k}"] .nm`), known = k === 'me' || k in L.people; if (!known) { put(n, `<b>${nameOf(k)}</b>${bars(k)}`); continue; }
@@ -280,29 +284,30 @@
       put(n, `<b>${nameOf(k)}</b> <span class="lvto ${to > now ? 'up' : to < now ? 'down' : ''}" title="${k === 'me' ? '' : esc(t(word, { name: V.text(L, `people.${k}.name`) }))}">${to > now ? '↑' : to < now ? '↓' : '·'}</span>${bars(k)}${k === 'me' ? doing() : ''}`); n.half = pic.deep ? n.offsetWidth / 2 : 0;
     }
   };
-  /* 体力：一条连着的，竖线是今天最多能回到哪；做事慢了写慢多少，快见底时提醒歇一歇 */
-  const pct = v => Math.round(v * 100) + '%';   /* const-ok 百分比 */
-  const strength = () => {
-    const slow = V.slow(r) - 1, tired = V.tired(r), word = r.out && !r.out.text ? t('worn') : tired ? t('pep_low', { n: pct(slow) }) : slow > 0 ? t('pep_slow', { n: pct(slow) }) : '';
-    return `<div class="lvmeter lvpep${tired ? ' hot' : ''}"><span class="mn">🔋 ${esc(t('pep'))}</span><span class="mb" role="img" aria-label="${esc(t('pep') + t('comma') + pct(r.pep))}"><i><b style="width:${pct(r.pep)}"></b><u style="left:${pct(V.pepTop(L, r.s))}"></u></i></span>${word ? `<span class="mt">${esc(word)}</span>` : ''}</div>`;
+  /* 左下那一叠条，都往左减少：满是好，见底就失败。快见底的变红，写出还剩多少 */
+  const tone = v => (low(v) ? 'hot' : v <= T().fair ? 'fair' : 'fine');
+  const gauge = (cls, name, v, say, inner, word) => `<div class="lvmeter ${cls} ${tone(v)}"><span class="mn">${name}</span><span class="mb" role="img" aria-label="${name}${esc(t('comma') + say)}">${inner}</span>${word ? `<span class="mt">${esc(word)}</span>` : ''}</div>`;
+  const mine2 = () => {
+    const [p, m] = V.barsOf(L, r, 'me'), slow = V.slow(r) - 1, word = r.out && !r.out.text ? t('worn') : V.tired(r) ? t('pep_low', { n: pct(slow) }) : pct(slow) !== '0%' ? t('pep_slow', { n: pct(slow) }) : '';
+    return gauge('lvpep', `🔋 ${esc(t('pep'))}`, p, pct(p), `<i><b style="width:${pct(p)}"></b></i>`, word) + gauge('lvpep lvmood', `💜 ${esc(t('mind'))}`, m, pct(m), `<i><b style="width:${pct(m)}"></b></i>`, low(m) ? t('mood_low') : '');
   };
-  /* 锅里还够几顿；谁的身子虚了 */
-  const pot = () => { if (!W.cook(L)) return ''; const most = W.doc().meals.most, n = Math.min(most, Math.floor(r.well.pot)); return `<div class="lvmeter lvpot${n ? '' : ' hot'}"><span class="mn">🍲 ${esc(t('pot'))}</span><span class="mb" role="img" aria-label="${esc(t('pot_left', { n }))}">${Array.from({ length: most }, (_, i) => `<i><b style="width:${i < n ? 100 : 0}%"></b></i>`).join('')}</span>${n ? '' : `<span class="mt">${esc(t('pot_none'))}</span>`}</div>`; };   /* const-ok 百分比 */
-  const frail = () => { const a = W.weak(L, r); return a.length ? `<div class="lvmeter hot"><span class="mn">⚠ ${a.map(nameOf).join(' · ')}</span><span class="mt">${esc(t('lack_weak'))}</span></div>` : ''; };
+  /* 锅里还够几顿，画在做饭那张卡上。它见底不算失败，只是要做饭了 */
+  const pot = () => { const most = W.doc().meals.most, n = Math.min(most, Math.floor(r.well.pot)); return `<span class="lvpot" role="img" aria-label="${esc(t('pot_left', { n }))}" title="${esc(t('pot_left', { n }))}">${Array.from({ length: most }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`; };
+  const frail = () => { const a = W.weak(L, r); return a.length ? `<div class="lvmeter lvweak hot"><span class="mn">⚠ ${a.map(nameOf).join(' · ')}</span><span class="mt">${esc(t('lack_weak'))}</span></div>` : ''; };
   /* 一个人几样病只占一条，按离医院最近的那样算。读数在他的小卡里，全家只有一样病时上面也写 */
   const whoOf = m => L.ills.find(o => o.key === m).who, worst = m => L.ills.filter(o => o.who === whoOf(m)).map(o => o.key).sort((a, b) => r.meters[b] - r.meters[a])[0];
   const reads = k => Q.readouts(L, r).filter(q => !k || q.x.who === k).map(q => `<div class="lvmeter lvread rd-${q.tone}${q.v === null ? ' none' : ''}"><span class="mn">${Q.doc().list[q.x.id].icon} ${esc(Q.text(L, q.at + 'label', q.x))}</span><b>${q.v === null ? esc(t('ill_unread')) : `${q.v.toFixed(q.decimals)} ${esc(q.unit)}`}</b>${q.v === null ? '' : `<em>${esc(Q.text(L, `${q.at}bands.${q.band}.word`, q.x))}</em>`}</div>`).join('');
   /* 小卡里写着他得了什么，日子怎么变 */
   const ails = k => (L.ills || []).filter(o => o.who === k).map(o => { const life = Q.text(L, `list.${o.id}.life`, o); return `<p class="lvail"><b>${o.def.icon} ${esc(Q.text(L, `list.${o.id}.name`, o))}</b> ${typeof life === 'string' ? esc(life) : ''}</p>`; }).join('');
-  /* 红线：上限几份就几格，按份连着填。平时不写数字，只剩最后一格时才写还能漏几次；刚涨的那一截闪一下 */
+  /* 需求：能漏几份就几格，漏一份从右边少一截，刚少的那一截闪一下 */
   const meters = z => {
     const now = performance.now(); let rang = false;
-    put($('.lvmeters'), strength() + Object.keys(L.meters).filter(m => L.meters[m].type !== 'risk' || worst(m) === m).map(m => {
-      const q = V.risk(L, r, m, z), n = Math.min(q.limit, q.n), old = last[m]; if (old && n > old.n) Object.assign(old, { from: old.n, up: now }); if (old && q.hot && !old.hot) rang = true;
-      const o = last[m] = Object.assign(old || {}, { n, hot: q.hot }), up = o.up && now - o.up < 600, who = q.type === 'risk' && whoOf(m), name = who ? `${nameOf(who)} ${L.ills.filter(o => o.who === who).map(o => o.def.icon).join('')}` : x(`meters.${m}.name`), cut = (v, i) => Math.max(0, Math.min(1, v - i)) * 100;   /* const-ok 毫秒，百分比 */
-      const word = !q.hot ? '' : q.type === 'risk' ? (o => Q.text(L, `list.${o.id}.sign`, o))(L.ills.find(o => o.key === m)) : q.type === 'streak' ? t('left_streak') : m === (L.infant || {}).meter && CY.levelInfant.on(L, r) ? t('baby_low') : q.pay ? t('left_pay', { n: q.pay }) : t(q.type === 'debt' ? 'left_debt' : 'left_count', { n: q.left });
-      return `<div class="lvmeter ${q.type}${q.hot ? ' hot' : ''}${up ? ' up' : ''}"><span class="mn">${q.hot ? '⚠ ' : ''}${name}</span><span class="mb" role="img" aria-label="${name}${esc(t('comma'))}${U.lvNum(n)} / ${q.limit}">${Array.from({ length: q.limit }, (_, i) => `<i><b style="width:${cut(n, i)}%"></b>${up && cut(n, i) > cut(o.from, i) ? `<u style="left:${cut(o.from, i)}%;width:${cut(n, i) - cut(o.from, i)}%"></u>` : ''}</i>`).join('')}${q.type === 'streak' ? `<em>${esc(t('week_unit'))}</em>` : ''}</span>${word ? `<span class="mt">${esc(word)}</span>` : ''}</div>`;
-    }).join('') + pot() + frail() + (L.ills && L.ills.length === 1 ? reads() : ''));
+    put($('.lvmeters'), mine2() + V.showing(L, r).filter(m => L.meters[m].type !== 'risk' || worst(m) === m).map(m => {
+      const q = V.risk(L, r, m, z), n = Math.max(0, q.limit - q.n), old = last[m]; if (old && n < old.n) Object.assign(old, { from: old.n, up: now }); if (old && q.hot && !old.hot) rang = true;
+      const o = last[m] = Object.assign(old || {}, { n, hot: q.hot }), up = o.up && now - o.up < 600, who = q.type === 'risk' && whoOf(m), name = who ? `${nameOf(who)} ${L.ills.filter(o => o.who === who).map(o => o.def.icon).join('')}` : esc(V.good(L, m)), cut = (v, i) => Math.max(0, Math.min(1, v - i)) * 100;   /* const-ok 毫秒，百分比 */
+      const word = !q.hot ? '' : q.type === 'risk' ? (o => Q.text(L, `list.${o.id}.sign`, o))(L.ills.find(o => o.key === m)) : q.type === 'streak' ? t('left_streak') : m === (L.infant || {}).meter && CY.levelInfant.on(L, r) ? t('baby_low') : t(q.type === 'debt' ? 'left_debt' : 'left_count', { n: q.left });
+      return gauge(q.type + (up ? ' up' : ''), name, q.hot ? 0 : n / q.limit, `${U.lvNum(n)} / ${q.limit}`, Array.from({ length: q.limit }, (_, i) => `<i><b style="width:${cut(n, i)}%"></b>${up && cut(o.from, i) > cut(n, i) ? `<u style="left:${cut(n, i)}%;width:${cut(o.from, i) - cut(n, i)}%"></u>` : ''}</i>`).join(''), word);
+    }).join('') + frail() + (L.ills && L.ills.length === 1 ? reads() : ''));
     if (rang) { const f = $('.lvframe'); f.classList.remove('ring'); void f.offsetWidth; f.classList.add('ring'); }
   };
   /* 攒着没做的有几件 */
@@ -319,8 +324,8 @@
   const actions = () => {
     const own = mine('me'), who = k => k in L.look.cast || far(k), acts = Object.keys(L.acts);
     put($('.lvacts'), [...cast(), ...V.contacts(L).filter(far), ...acts.filter(a => !who(a) && !V.isPhone(L, a) && V.cardOf(L, a) === a)].map(a => {
-      const calls = callsOf(a), n = calls.length + (a === 'me' ? own.reduce((s, m) => s + owed(m), 0) : owed(a)), left = calls[0] && V.leftOf(L, r, calls[0]), lit = n || (a === 'me' && V.tired(r)) || (a === 'pot' && r.well.pot < 1), name = who(a) ? nameOf(a) : label(a);
-      return `<button class="rcard ${lit ? 'calling' : 'calm'}${who(a) ? ' who' : ''}${left && left.tone ? ' ' + left.tone : ''}" data-a="${who(a) ? 'who' : 'act'},${a}" title="${name}"${who(a) ? ` aria-expanded="${open === a}"` : V.canOrder(L, r, a) ? '' : ' disabled'}><span class="av">${who(a) ? portrait(a) : icon(a)}</span><span class="rn">${name}</span>${who(a) ? bars(a) : `<span class="rt">⏱ ${esc(U.lasts(V.hours(L, r, a)))}</span>`}${n ? `<b class="lvn">${n}</b>` : ''}${left ? '<span class="cd"></span>' : ''}</button>`; }).join(''));
+      const calls = callsOf(a), n = calls.length + (a === 'me' ? own.reduce((s, m) => s + owed(m), 0) : owed(a)), left = calls[0] && V.leftOf(L, r, calls[0]), lit = n || (a === 'me' && V.tired(r)) || (a === W.cook(L) && r.well.pot < 1), name = who(a) ? nameOf(a) : label(a);
+      return `<button class="rcard ${lit ? 'calling' : 'calm'}${who(a) ? ' who' : ''}${left && left.tone ? ' ' + left.tone : ''}" data-a="${who(a) ? 'who' : 'act'},${a}" title="${name}"${who(a) ? ` aria-expanded="${open === a}"` : V.canOrder(L, r, a) ? '' : ' disabled'}><span class="av">${who(a) ? portrait(a) : icon(a)}</span><span class="rn">${name}</span>${who(a) ? bars(a) : `<span class="rt">⏱ ${esc(U.lasts(V.hours(L, r, a)))}</span>${a === W.cook(L) ? pot() : ''}`}${n ? `<b class="lvn">${n}</b>` : ''}${left ? '<span class="cd"></span>' : ''}</button>`; }).join(''));
     for (const b of $('.lvacts').querySelectorAll('.rcard .cd')) { const o = callsOf(b.parentNode.dataset.a.split(',')[1])[0]; if (o) { const q = V.leftOf(L, r, o); b.style.width = q.part * 100 + '%'; b.dataset.tone = q.tone; } }   /* const-ok 百分比 */
     for (const b of $('.lvacts').querySelectorAll('.rcard[data-a^="act,"]')) b.style.setProperty('--warm', V.warmth(L, r, b.dataset.a.slice(4)) * 100 + '%');   /* const-ok 去掉 act, 四个字；百分比 */
   };
@@ -338,7 +343,7 @@
     if (k === 'me' && L.help && r.w >= (L.help.from || 0)) rows.push(`<button class="lvdo help" data-a="ask"${V.canHelp(L, r) ? '' : ' disabled'}><span class="qi">🙋</span><span>${x('help.label')}<small>${esc(helps())}</small></span></button>`);
     if (k === 'me') rows.push(`<div class="lvdef"><small>${esc(t('idle_h'))}</small><div class="lvidle" role="group" aria-label="${esc(t('idle_h'))}">${U.lvIdle(L, icon)}</div></div>`);
     n.setAttribute('aria-label', nameOf(k)); const was = n.hidden; n.hidden = false;
-    put(n, `<div class="lvwh"><b>${nameOf(k)}</b><button class="lvx" data-a="who," aria-label="${esc(t('shut'))}">×</button></div>${!p || (ails(k) && W.lack(L, r, k) === 'fine') ? '' : `<p>${esc(t('lack_' + W.lack(L, r, k)))}</p>`}${ails(k)}${L.ills ? reads(k) : ''}${(p ? ['body', 'mind'] : []).map(q => `<div class="lvwb"><span>${esc(t(q))}</span><div class="bar wb-${q}${W.band(p[q]) ? '' : ' low'}"><i style="width:${Math.round(p[q] * 100)}%"></i></div><em>${esc(t(`${q}_${W.band(p[q])}`))}</em></div>`).join('')}<div class="lvdos">${rows.join('')}</div>`);   /* const-ok 百分比 */
+    put(n, `<div class="lvwh"><b>${nameOf(k)}</b><button class="lvx" data-a="who," aria-label="${esc(t('shut'))}">×</button></div>${!p || (ails(k) && W.lack(L, r, k) === 'fine') ? '' : `<p>${esc(t('lack_' + W.lack(L, r, k)))}</p>`}${ails(k)}${L.ills ? reads(k) : ''}${(p ? lines(k) : []).map(({ v, q }) => `<div class="lvwb"><span>${esc(t(q))}</span><div class="bar wb-${q}${low(v) ? ' low' : ''}"><i style="width:${pct(v)}"></i></div><em>${esc(t(`${q === 'mind' ? q : 'body'}_${low(v) ? 0 : v <= T().fair ? 1 : 2}`))}</em></div>`).join('')}<div class="lvdos">${rows.join('')}</div>`);   /* const-ok 百分比 */
     n.querySelectorAll('.lvdo.calling').forEach((b, i) => { const q = V.leftOf(L, r, calls[i]), cd = b.querySelector('.cd'); cd.style.width = q.part * 100 + '%'; cd.dataset.tone = q.tone; });   /* const-ok 百分比 */
     if (was) { const b = n.querySelector('.lvdo:not(:disabled)'); if (b) b.focus({ preventScroll: true }); if (pic) place($('.lvroom').getBoundingClientRect()); }
   };
@@ -374,6 +379,7 @@
     late: e => { note('⏰ ' + label(e.act), true); CY.sound.sfx('event'); }, cover: e => { spell[e.who] = { id: 'v' + e.n, act: DO3[e.act] || e.act, until: performance.now() + 2600 }; if (cast().includes(e.who)) fx(e.who, FX[e.act] || 'hand'); },
     slip: e => { const a = L.meters[e.m].from; if (a in L.look.cast) note(esc(t('missed', { name: V.text(L, `acts.${a}`) }))); },
     missed: e => { note(esc(t('missed', { name: V.text(L, `people.${e.p}.name`) }))); }, passed: e => { if (sur(e.s).miss) note(esc(t('passed'))); }, silent: () => note(esc(t('silent')), true),
+    botch: e => { note('💫 ' + esc(t('botch', { name: V.text(L, 'acts.' + e.act) })), true); CY.sound.sfx('event'); },
     worn: () => { note(esc(t('worn')), true); CY.sound.sfx('event'); }, badnight: () => note('🌙 ' + esc(t('badnight'))),
     lost: e => { note(x(e.text), true); }, help: e => { note(x('help.label')); const P = plan(); if (P.help_act) spell[L.help.who || 'help'] = { id: 'h' + e.n, act: P.help_act, until: performance.now() + 9000 }; },   /* const-ok 毫秒 */
     done: e => { const k = where(e.act), who = cast().includes(k) ? k : 'me'; fx(who, W.bringTo(e.act) ? 'feed' : FX[e.act] || 'hand'); gain(e); CY.sound.sfx('done'); },

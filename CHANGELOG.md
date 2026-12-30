@@ -2,17 +2,29 @@
 
 ## Unreleased
 
+## 1.24.0, 2026-12-29
+
 - 每一章开始前，可以定每个人这一周怎么过：一直在家、在家办公、上下班或上学、偶尔来坐坐，或者这一周不在。
 - 你自己也可以白天出门上班或上学。那几个钟点只能看着家里人照应，晚上回来接手。
 - 你的名字写成「爸爸（你）」这样，一眼看得出是谁。
-- 路线图上每一章换成了关卡章，有这个岁数的你和第几关；过了的打上绿色的勾，旁边写已通过几关。
-- 过日子的时候房间铺满整个窗口，按钮、体力、红线、快慢和钟都浮在画面上。
+- 路线图上每一章换成了关卡章，有这个岁数的你；过了的打上绿色的勾，旁边写已通过几关。
+- 过日子的时候房间铺满整个窗口，按钮、条、快慢和钟都浮在画面上。
+- 时间整体慢了一档：原来的标准速度现在是 2 倍速，留出想一想的工夫。
+- 所有的条都是满着好，往左减少；哪条见底这一章就失败，你的体力和心情、家里人的身体和心情也算。这些条都放在左下，挨着头像。
+- 体力重做：醒得越久越低，夜里被叫醒、连着几天睡不够会拖下来，上了年纪干活更吃力。累了做事慢，还会出岔子，要多花时间补。夜里睡足最管用。
+- 家里的人都是走路，不再跑。
+- 「两条杠」也可以选谁生病了，怀着孩子的那位除外。
 
 - Before a chapter you can set how everybody spends the week: at home, working from home, out at work or school, dropping in, or away.
 - You can go out to work or school as well. In those hours you look on while the others manage, and you take over in the evening.
 - You are named by your place in the family, such as "Dad (you)".
-- Every chapter on the road is a badge with you at that age and its number. A chapter you passed has a green tick, and the count stands beside the road.
-- During the week the home fills the whole window. Buttons, strength, limits, speed and the clock float over it.
+- Every chapter on the road is a badge with you at that age. A chapter you passed has a green tick, and the count stands beside the road.
+- During the week the home fills the whole window. Buttons, bars, speed and the clock float over it.
+- Time runs one step slower: the old standard speed is now 2×, which leaves room to think.
+- Every bar is good when full and runs down to the left. When one is empty the chapter fails, your strength and mind and the body and mind of the family included. The bars stand at the bottom left, beside the portraits.
+- Strength works in a new way. It falls the longer you are up, broken nights and days of short sleep drag it down, and work weighs more with age. When you are tired you are slower and things go wrong and need more time. A full night of sleep helps most.
+- People at home walk; nobody runs any more.
+- In "Two Lines" you can also choose who is ill, except the one who is expecting.
 
 ## 1.23.0, 2026-12-29
 

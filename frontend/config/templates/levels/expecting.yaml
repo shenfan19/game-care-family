@@ -60,6 +60,7 @@ me:
 meters:
   meal:
     name: 你没吃上
+    good: 你吃得下饭
     ask: [你吐完了，肚子是空的。, 什么都有味道，连白开水也有。, 粥凉了，你又饿了。, 你忽然想吃冰的。]
     mins: [15, 10, 10, 10]
     unit: 顿
@@ -69,6 +70,7 @@ meters:
     end: { title: 输液室, text: '你连水也喝不进去了。{mate:他|她|}陪你在输液室坐了一夜。护士说，早该来的。' }
   home:
     name: 攒下的家务
+    good: 家里整齐
     ask: [厨房里有味道，你进不去。, 垃圾袋立在门口，你憋着气绕过去。, 你的衣服，换了一件又一件。]
     unit: 份
     limit: 3
@@ -77,6 +79,7 @@ meters:
     end: { title: 半夜的油烟机, text: '你闻着油烟味睡不着，半夜起来擦油烟机，擦一会儿，吐一会儿。{mate:他|她|}醒了，接过了抹布。' }
   job:
     name: 没交的活
+    good: 手上的活
     ask: [「下周能出差吗？」, 会开到一半，你跑出去了两次。, 邮件标题里写着「再次提醒」。]
     unit: 份
     limit: 4
@@ -85,6 +88,7 @@ meters:
     end: { title: 奖金没有了, text: 项目给了别人。你在楼下坐了一会儿，才上去。 }
   unheard:   # calls of the family that nobody answered; `of: calls` fills it
     name: 喊你，你没应
+    good: 有喊有应
     unit: 声
     limit: 3
     type: count
@@ -171,6 +175,7 @@ variants:
       meters:
         meal:
           name: 她没吃上
+          good: 她吃得下饭
           ask: [她吐完了，肚子是空的。, 「有没有不带味道的？」, 粥凉了，她又饿了。, 她忽然想吃冰的。]
           mins: [20, 15, 10, 20]
           hurt: ta

@@ -2,7 +2,7 @@
 (function (CY) {
   CY.i18n.levels('zh-TW', {
     unit: "格",
-    meter: "病情",
+    meter: "穩住病情",
     list: {
       fever: {
         name: "發燒",

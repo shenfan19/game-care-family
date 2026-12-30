@@ -39,7 +39,7 @@
       if (task.act === 'escort') { key = 'by'; pose = 'stand'; p.spot = { stand: [p.x, p.z], yaw: null }; }
       p.key = key; p.pose = pose; lift(p); p.hold = A.baby || null; p.arrived = false; p.since = 0; p.free = false;
       const to = task.to || p.spot.stand; p.path = far(to, [p.x, p.z]) < 0.05 ? [] : ways.path([p.x, p.z], to); const l = length(p);
-      p.speed = task.act === 'stroll' ? 0.62 : task.hurry ? clamp(l * rate / 1.2, 1.6, 4.8) : clamp(l / 3, 1.15, 2.6);
+      p.speed = task.act === 'stroll' ? 0.62 : task.hurry ? clamp(l * rate / 0.8, 2, 3.8) : clamp(l / 2.4, 1.5, 3);
       if (task.to) { p.spot = { stand: to, yaw: task.yaw ?? null }; p.key = 'to'; if (task.pose) p.pose = task.pose; }
     }
     /* 新的一件马上接；上一件刚到手的先让人看见 */
@@ -73,7 +73,7 @@
     /* 挽着走：走在另一个人的南边，步子跟着他 */
     function alongside(p, dt) {
       const o = people[p.task.face]; if (!o || o.gone) return; const x = o.x, z = ways.free(o.x, o.z + 0.44) ? o.z + 0.44 : o.z - 0.44, l = Math.hypot(x - p.x, z - p.z); p.turn = (p.turn || 0) - dt;
-      if (l > 0.5) { if (p.turn <= 0) { p.turn = 0.3; p.path = ways.path([p.x, p.z], [x, z]); p.speed = clamp(length(p) / 0.7, 1.5, 4.8); } return; }
+      if (l > 0.5) { if (p.turn <= 0) { p.turn = 0.3; p.path = ways.path([p.x, p.z], [x, z]); p.speed = clamp(length(p) / 0.7, 1.5, 3.8); } return; }
       p.path = []; if (p.settle < 0.01) { const m = Math.min(l, 1.4 * dt); if (l > 1e-4) { p.x += (x - p.x) / l * m; p.z += (z - p.z) / l * m; } }
       p.spot = { stand: [p.x, p.z], yaw: o.yaw }; p.seat = null; p.pose = Math.sin(o.yaw) > 0 === z > o.z ? 'armL' : 'armR';
     }
@@ -110,11 +110,11 @@
       step(dt) { now += dt; for (const p of all()) step1(p, dt); swing(dt); },
       /* 自己走到点的地方；手上有事时不走 */
       get idle() { const p = people.me; return !!p && !p.gone && !(S && S.busy); },
-      stroll(to) { if (!life.idle) return; begin(people.me, { id: 'walk' + now, act: 'lead', to: ways.nearest(...to) }); const p = people.me; p.strolled = now + 20; p.speed = clamp(p.speed, 1.7, 2.6); },
+      stroll(to) { if (!life.idle) return; begin(people.me, { id: 'walk' + now, act: 'lead', to: ways.nearest(...to) }); const p = people.me; p.strolled = now + 20; p.speed = clamp(p.speed, 2, 3); },
       /* 按着方向键走：dx dz 是方向，碰到墙和家具贴着滑过去；大门外只有门口那一小块，出得去也回得来 */
       walk(dx, dz, dt) {
         const p = people.me, l = Math.hypot(dx, dz); if (!l || !life.idle) return false;
-        if (!p.free) { p.task = { id: 'free', act: 'lead' }; p.wait = null; p.key = 'free'; p.pose = 'stand'; p.hold = null; p.path = []; p.free = true; p.arrived = true; p.step = false; p.speed = 1.9; }
+        if (!p.free) { p.task = { id: 'free', act: 'lead' }; p.wait = null; p.key = 'free'; p.pose = 'stand'; p.hold = null; p.path = []; p.free = true; p.arrived = true; p.step = false; p.speed = 2.4; }
         p.strolled = now + 20; p.spot = { stand: [p.x, p.z], yaw: null }; if (p.settle > 0.001) return true;
         p.seat = null; p.lie = false; const m = p.speed * dt, ux = dx / l, uz = dz / l, go = (x, z) => { if (Math.hypot(x - p.x, z - p.z) < m * 0.2) return false; /* 没挪动不算走成，不然轮不到往门中间让 */ if (!ways.free(x, z) && ways.free(p.x, p.z)) return false; const q = doors.find(o => o.open < 0.75 && ((n, a, b) => Math.abs(b) < o.w / 2 && n * a <= 0)(...(o.dir === 'x' ? [p.z - o.z, z - o.z, x - o.x] : [p.x - o.x, x - o.x, z - o.z]))); if (q) return false; const w = Math.hypot(x - p.x, z - p.z); p.x = x; p.z = z; p.gait += w; p.pushed = (p.pushed || 0) + w; return true; };
         p.yaw = turnTo(p.yaw, Math.atan2(ux, uz), Math.min(1, dt * 14));

@@ -55,7 +55,7 @@
     const D = W.doc(), S = V.rules().scale, mess = messy(L, r), z = V.settle(L, r).state, gone = Math.min(1, r.t / V.length(L));
     for (const k in r.well.p) {
       const p = r.well.p[k], top = topOf(L.look.cast[k].age), line = unit(pulls(L, r, k)); p.food = unit(p.food - D.meals.empties * dt); p.company = unit(p.company - D.company.empties * dt);
-      const fed = k === 'baby' ? 1 : Math.min(1, p.food / D.meals.enough), slept = k === 'me' ? Math.min(1, r.pep / V.pepTop(L, r.s)) : 1, B = D.body, M = D.mind;
+      const fed = k === 'baby' ? 1 : Math.min(1, p.food / D.meals.enough), slept = k !== 'me' ? 1 : CY.levelStrength.on(r) ? CY.levelStrength.slept(r) : Math.min(1, r.pep / V.pepTop(L, r.s)), B = D.body, M = D.mind;
       const body = top * fed * (1 - B.sleep * (1 - slept)) * (1 - B.tidy * mess) * (1 - B.ill * illOf(L, r, k)) * (1 - B.meter * line);
       const heart = k === 'me' ? unit((z.me + L.me.tire * (1 - gone) - S.min) / (S.max - S.min)) : k === 'baby' ? 1 : p.company;
       const mind = (1 - M.alone * (1 - heart)) * (1 - M.hunger * (1 - fed)) * (1 - M.body * (1 - Math.min(1, p.body / top))) * (1 - M.meter * line);
@@ -81,7 +81,7 @@
     if (!home(L).act) { cook(L, r, 1); const other = W.kin(L).find(k => k !== 'me' && k in L.people && L.look.cast[k].age >= D.kitchen.age && !V.isOut(L, k, c) && CY.levelIll.fit(L, r, k)); if (other) CY.levelDay.turn(L, r, other, 'cook'); if (other) tools.say(r, 'cover', { act: 'cook', who: other }); return; }
     const act = home(L).act, m = W.meter(L); if ((act === 'pot' || m) && !(r.cur && r.cur.act === act) && !r.open.some(o => o.act === act)) tools.ring(L, r, act, day, D.meals.at[i], m);
   };
-  /* 走到第 h 小时。返回撑不住的那个人 */
+  /* 走到第 h 小时。返回撑不住的那个人和他见底的是哪条线 */
   W.tick = (L, r, h, tools) => {
     const D = W.doc(), w = r.well;
     /* 开饭按真实的钟点，不等整点 */
@@ -89,7 +89,8 @@
     while (w.h + 1 <= h) {
       const a = w.h, b = a + 1; kitchen(L, r, a, tools);
       w.h = b; hour(L, r, 1); if ((b - V.rules().live.day[0]) % D.sample === 0) for (const k in w.p) w.tr[k].push(point(w.p[k]));
-      const down = Object.keys(w.p).find(k => k !== 'baby' && lives(L, k) && w.p[k].body <= D.out); if (down) { w.tr[down].push(point(w.p[down])); return down; }
+      /* 你自己的第一条线是体力，在 level.js 里看；这里看家人的身和每个人的心 */
+      for (const k in w.p) if (k !== 'baby' && lives(L, k)) { const of = k !== 'me' && w.p[k].body <= D.out ? 'well' : w.p[k].mind <= D.out_mind ? 'mind' : null; if (of) { w.tr[k].push(point(w.p[k])); return { who: k, of }; } }
     }
     return null;
   };
