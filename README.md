@@ -21,7 +21,7 @@ One person's life in eleven chapters, from a boy or a girl of seven in a home of
 - Everybody has a body and a mind that follow food, sleep, company and illness. A visible limit reached ends the chapter; Space stops time while you plan, and an Auto switch does the most urgent thing for you.
 - Seventeen illnesses can be added to a chapter, up to three for each person, you included. Health models from Life Matters drive them.
 - Every chapter ends with a short moment of its own and leaves a photo in the album.
-- Nine interface languages: English, 简体中文, 繁體中文, Français, 日本語, 한국어, Español, Deutsch and Русский. The chapters themselves are written in Simplified and Traditional Chinese and English; the other languages read them in English.
+- Nine interface languages: English, 简体中文, 繁體中文, Français, 日本語, 한국어, Español, Deutsch and Русский. Full chapters are built in for Simplified Chinese, Traditional Chinese and English. The other six languages include titles, short introductions and weekly story summaries. Other untranslated lines fall back to English.
 - Chapters, rules and lines are plain files you can open and edit, and so are the saves.
 
 How the chapters work: [docs/levels.md](docs/levels.md). Free Mode, the everyday household with visitors, a shop and a calendar, is closed in this version; `free` in `frontend/config/templates/levels.yaml` opens it.

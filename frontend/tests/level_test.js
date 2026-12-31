@@ -91,7 +91,7 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
       }
       ok(![...want].some(k => /[\u4e00-\u9fff]/.test(I.packs.en[k])), say('英文里有中文'));
     }
-    const now = { ...L }; delete now.variants; for (const lang of ['zh-CN', 'zh-TW', 'en']) { I.set(lang); const odd = paths(now, [], []).filter(p => { const x = V.text(L, p); return !x || /[{}|]/.test(x); }); ok(!odd.length, say(lang + ' 有空的或没换掉的字：' + odd.slice(0, 3))); } I.set('zh-CN');
+    const now = { ...L }; delete now.variants; for (const lang of Object.keys(I.names)) { I.set(lang); const odd = paths(now, [], []).filter(p => { const x = V.text(L, p); return !x || /[{}|]/.test(x); }); ok(!odd.length, say(lang + ' 有空的或没换掉的字：' + odd.slice(0, 3))); } I.set('zh-CN');
   }
   /* 一生：一条路，一站一章，站站打得开；问的几件事改了就算数，不改路，也不改别的回答 */
   const road = V.path(), side = V.rules().side, keptData = V.data, qs = LF.questions, Q = Object.fromEntries(qs.map(q => [q.id, q])), T0 = V.nodes(), knots = Object.keys(T0), fresh = a => { V.data = { version: 1, runs: {}, live: {}, pics: {}, badges: {}, gifts: {}, defs: {}, said: {}, life: { seen: {}, bonds: {}, did: {}, ...a } }; };
@@ -104,7 +104,7 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
     ok(Object.keys(a).every(k => f[k] === a[k]) && f.love === mate && f.kid && (f.carry === 'me') === (a.me === 'she'), at + ' 回答没有用上');
     ok(L.look.cast.me.age === T0[n].age && L.look.cast.me.pronoun === a.me && Object.values(L.look.cast).every(c => c.pronoun === 'he' || c.pronoun === 'she'), at + ' 家里的人不对'); ok(!L.look.d3.help || ['he', 'she'].includes(L.look.d3.help.pronoun), at + ' 来帮忙的人不对');
     ok(JSON.stringify(V.nodes()) === shape && V.asks(id).map(q => q.id).join() === T0[n].ask.join() && V.asks(id).every(q => V.chosen(q, id) === a[q.id]), at + ' 看一眼就改了路或回答');
-    const now = { ...L }; delete now.variants; for (const lang of ['zh-CN', 'zh-TW', 'en']) { I.set(lang); const odd = paths(now, [], []).filter(p => { const x = V.text(L, p); return !x || /[{}|]|undefined/.test(x); }); ok(!odd.length, `${at} ${lang} 有空的或没换掉的字：${odd.slice(0, 3)}`); } I.set('zh-CN');
+    const now = { ...L }; delete now.variants; for (const lang of Object.keys(I.names)) { I.set(lang); const odd = paths(now, [], []).filter(p => { const x = V.text(L, p); return !x || /[{}|]|undefined/.test(x); }); ok(!odd.length, `${at} ${lang} 有空的或没换掉的字：${odd.slice(0, 3)}`); } I.set('zh-CN');
     const c = V.castOf(id); ok(c.must.includes('me') && [...c.must, ...c.maybe].every(k => c.of[k]) && c.here.every(k => c.of[k]), at + ' 写不出家里有谁');
   }
   /* 旧存档里留着的单身、没有孩子，在路上的章里不管用 */
@@ -137,7 +137,7 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
   /* 界面文字九种语言都有 */
   const ui = Object.keys(I.packs['zh-CN']).filter(k => /^level\./.test(k));
   for (const l in I.names) ok(ui.length > 50 && ui.every(k => typeof I.packs[l][k] === 'string'), l + ' 缺故事关的界面文字');
-  I.set('fr'); ok(V.text(V.get('teen'), 'title') === 'After School', '没有译文的语言要先回退到英文'); I.set('zh-CN'); ok(V.text(V.get('teen'), 'title') === '放学以后', '中文以 YAML 为准');
+  I.set('fr'); ok(V.text(V.get('teen'), 'title') === 'Après les cours', '法语章名'); ok(CY.tOr('level.teen.fact.text', '') === I.packs.en['level.teen.fact.text'], '缺译回退到英文'); I.set('zh-CN'); ok(V.text(V.get('teen'), 'title') === '放学以后', '中文以 YAML 为准');
 
   /* 每次开局不一样：同一周两次，喊你的时刻和次序不同；一开头很快就有人喊 */
   ok(V.rules().live.queue === 5, '能排的件数变了'); V.rules().live.queue = 3;   /* 下面查满了以后的规矩，用三件来量 */
