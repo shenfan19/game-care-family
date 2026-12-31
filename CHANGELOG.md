@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.28.0, 2026-12-31
+
+- 日语、韩语、法语、西班牙语、德语、俄语也能读故事了：每一章的标题、开头的介绍和每周的一小段都有译文，百科几乎全部译好，疾病译了一部分。
+- 还有不少没译，仍显示英文：一些事情的名字、不能见底的几条、出处，和家里人说的一部分话。译文没有经过母语者校对，欢迎指正。
+- 玩法、规则和存档没有变。
+
+- The stories can be read in Japanese, Korean, French, Spanish, German and Russian too: every chapter has its title, its introduction and the short text of each week, nearly all of the encyclopedia is translated, and part of the illnesses.
+- A good part is not translated yet and is shown in English: the names of some tasks and limits, the sources, and some of what people at home say. The translations have not been read by native speakers; corrections are welcome.
+- Play, rules and saves are unchanged.
+
 ## 1.27.1, 2026-12-31
 
 - 说明文档按现在的游戏更新：README 的速度、作息、精力、家务与夜里起来，各语言 README 的时长与网址，架构、小包和自由模式几页。截图换成现在的样子。

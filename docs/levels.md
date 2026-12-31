@@ -254,7 +254,7 @@ A stop opens one dialog: the text of the chapter and of its week, who is there (
 
 - `config/templates/pedia.yaml` holds the entries on the body and on what there is to do. `real` is what is known outside the game and needs `from`, the keys of its sources; `game` says how the game treats it; `say` adds lines of `level_ui.js`; `met` shows the energy cost of an act from `fatigue.yaml`.
 - The pages of the illnesses are made from `illness.yaml`: what it is, how the days change, what there is to do, when to get medical help, sources. An illness added there gets its page by itself.
-- Chinese, traditional Chinese and English are written out; other languages show the English entries. `tests/pedia_test.js` checks sources and translations.
+- Chinese, traditional Chinese and English are written out in full; the other six languages have nearly all entries and show English for the rest. `tests/pedia_test.js` checks sources and translations.
 
 ## Body and mind
 
