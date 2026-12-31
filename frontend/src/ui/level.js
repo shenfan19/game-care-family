@@ -17,6 +17,8 @@
   const near = s => Object.keys(L.people).map(k => `<div class="lvrow"><b>${name(k)}</b><span>${x(`people.${k}.say.${V.band(s.people[k])}`)}</span></div>`).join('') + `<div class="lvrow"><b>${esc(CY.levelWays.me(L))}</b><span>${x('me.say.' + V.band(s.me))}</span></div>`;
   /* 按真实次数来的关：周末报一周一共几次、你做了几次 */
   const tally = r => (r && r.tally ? `<h2>${esc(t('tally_h'))}</h2><div class="card">${Object.keys(r.tally).map(k => { const c = r.tally[k]; return `<div class="lvline"><span>${L.care[k].icon} ${x('acts.' + k)}</span><b>${esc(t('tally', { all: c.you + c.other, you: c.you }))}${c.late ? ' · ' + esc(t('tally_late', { n: c.late })) : ''}</b></div>`; }).join('')}</div>` : '');
+  /* 细账收在一处，想看再点开；没撑住的那一周直接摊开，好看出是哪一条先见底 */
+  const books = (r, html) => (html ? `<details class="lvbooks"${r.fail ? ' open' : ''}><summary>${esc(t('books'))}</summary>${html}</details>` : '');
   /* 每个人睡得怎样，和这一周的日历 */
   const week = r => { const w = r.logs[r.logs.length - 1]; if (!w || !w.log) return ''; return `<div class="lvwkin">${U.lifeWeek.html({ L, ...w })}</div>`; };
   const fact = () => `<div class="lvfact"><p>${x('fact.text')}</p><p class="mute">${esc(t('source'))}${L.fact.sources.map((s, i) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${x(`fact.sources.${i}.name`)}</a>`).join(' · ')}</p></div>`;
@@ -92,11 +94,12 @@
       const half = Object.fromEntries(V.halfway().map(([n, w]) => [n, w])), going = Object.keys(half).find(n => V.nodes()[n]), now = going || V.next(), seen = V.life().seen, C = U.album.count();
       const at = V.life().at, name = now && (V.visit(now), V.text(V.get(now), 'title')); V.life().at = at;
       const side = `<aside class="lvaside"><h1>${esc(t('path_h'))}</h1><p class="mute">${esc(t('path_note'))}</p>${U.lifeTree.count()}${now ? big('open,' + now, t('next', { title: name }), true) : ''}
-        ${V.free() ? `<button class="lvcard" data-a="days"><b>${esc(CY.t('title.days'))}</b><span class="mute">${esc(CY.t('title.days_note'))}</span></button>` : ''}${big('guide,0', t('howto'))}${big('pedia', '📖 ' + t('pedia'))}
+        ${V.free() ? `<button class="lvcard" data-a="days"><b>${esc(CY.t('title.days'))}</b><span class="mute">${esc(CY.t('title.days_note'))}</span></button>` : ''}${big('life', t('life_btn'))}${big('guide,0', t('howto'))}${big('pedia', '📖 ' + t('pedia'))}
         <p class="mute lvcount">📷 ${C.n} / ${C.all}</p>${Object.keys(seen).length ? big('newlife', t(sure ? 'new_life_sure' : 'new_life')) : ''}</aside>`;
       L = null; return `<div class="lvhome">${side}<div class="lvmain">${U.lifeTree.html(now, half)}<p class="mute">${esc(t('note'))}</p></div></div>`;
     },
     album: () => U.album.html(),
+    life: () => U.lifeStory.html(),
     /* 一周的开头：上一周怎么样，这一周是什么事。点了才开始走时间 */
     brief() {
       const { state: s, week: w } = V.run(L), P = `weeks.${w}.`, r = last && last.level === L.id && last.week === w - 1 ? last : null, out = [];
@@ -114,12 +117,11 @@
     end() {
       const gone = q => { const o = V.emptied(L, q), ill = (L.ills || []).find(i => i.key === o.meter); return ill ? `${CY.levelWays.name(L, ill.who)} · ${Q.text(L, `list.${ill.id}.name`, ill)}` : o.meter ? V.good(L, o.meter) : `${CY.levelWays.name(L, o.who)} · ${t(o.what)}`; };
       const r = last, e = r.ending, on = V.path().includes(L.id), to = V.after(on ? V.nodeOf(L.id) : L.id), at = V.life().at, nx = to.map(n => { if (on) V.visit(n); return [n, V.text(V.get(V.levelOf(n)), 'title')]; }); V.life().at = at;
-      return `${on && !r.fail ? `<div class="lvshot">${U.album.photo(L.id, e)}</div>` : picture(e)}<h1>${esc(title(e))}</h1>${r.fail ? `<p class="lvempty">${esc(t('emptied', { name: gone(e) }))}</p>` : ''}<p>${esc(words(e))}</p>
+      return `${on && !r.fail ? `<div class="lvshot">${U.album.photo(L.id, e)}</div>` : picture(e)}<h1>${esc(title(e))}</h1>${r.fail ? `<p class="lvempty">${esc(t('emptied', { name: gone(e) }))}</p>` : ''}<p>${esc(words(e))}</p>${r.told ? U.lifeStory.told(L.id, r.told) : ''}
         ${r.fail ? '' : `<div class="card">${near(r.state)}${meters().filter(k => L.meters[k].type === 'debt').map(k => `<div class="lvrow"><b>${x('acts.' + L.meters[k].from)}</b><span>${r.state.meters[k] ? esc(t('owed', { amount: t('amount', { n: U.lvNum(r.state.meters[k]), unit: V.text(L, `meters.${k}.unit`) }) })) : esc(t('paid'))}</span></div>`).join('')}</div>`}
-        ${U.lifeCurve.html({ L, curve: r.curve, from: r.from, meals: r.meals, name: k => esc(CY.levelWays.name(L, k)), icon: k => U.levelRoom.icon(L, k) })}
-        ${week(r)}${tally(r)}${r.bonds.length ? `<h2>${esc(t('bonds_h'))}</h2><div class="card">${r.bonds.map(i => `<p>${x(`net.${i}.say`)}</p>`).join('')}</div>` : ''}
+        ${books(r, U.lifeCurve.html({ L, curve: r.curve, from: r.from, meals: r.meals, name: k => esc(CY.levelWays.name(L, k)), icon: k => U.levelRoom.icon(L, k) }) + week(r) + tally(r))}${r.bonds.length ? `<h2>${esc(t('bonds_h'))}</h2><div class="card">${r.bonds.map(i => `<p>${x(`net.${i}.say`)}</p>`).join('')}</div>` : ''}
         ${r.badges.length ? `<h2>${esc(t('weeks_h'))}</h2><div class="card">${r.badges.map(b => { const i = L.badges.indexOf(b); return `<p><b>${x(`badges.${i}.name`)}</b> ${x(`badges.${i}.text`)}</p>`; }).join('')}</div>` : ''}
-        ${fact()}${(L.ills || []).map(q => illFact(L, q)).join('')}${r.fail ? big('resume', t('retry'), true) + (on ? big('carry', t('carry_on')) : '') : ''}${r.fail && on ? '' : `${nx.map(([n, name]) => big('open,' + n, t('next', { title: name }), !r.fail)).join('')}`}${big('home', t('others'))}`;
+        ${fact()}${(L.ills || []).map(q => illFact(L, q)).join('')}${r.fail ? big('resume', t('retry'), true) + (on ? big('carry', t('carry_on')) : '') : ''}${r.fail && on ? '' : `${nx.map(([n, name]) => big('open,' + n, t('next', { title: name }), !r.fail)).join('')}${on && !nx.length ? big('life', t('life_btn'), true) : ''}`}${big('home', t('others'))}`;
     },
   };
 
@@ -145,16 +147,20 @@
     if (still) return; if (sheet && view === 'home') { el.scrollTop = 0; return (el.querySelector('.lvsure .primary:not(:disabled)') || el.querySelector('.lvpaper .lvx')).focus({ preventScroll: true }); }
     el.scrollTop = 0; if (view === 'home') { const n = body.querySelector('.stop.now') || body.querySelector('.stop'); return n && n.focus({ preventScroll: true }); } const h = body.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
   };
-  const go = v => { U.levelRoom.stop(); U.moment.stop(); U.levelGuide.stop(); if (v !== 'home') { sheet = false; lay(); } view = v; el.dataset.view = v; el.classList.toggle('lvlive', v === 'live'); if (v === 'brief' && L) U.levelRoom.warm(L); draw(); };
+  const go = v => { U.levelRoom.stop(); U.moment.stop(); U.lifeStory.stop(); U.levelGuide.stop(); if (v !== 'home') { sheet = false; lay(); } view = v; el.dataset.view = v; el.classList.toggle('lvlive', v === 'live'); if (v === 'brief' && L) U.levelRoom.warm(L); draw(); };
   const live = (r, paused) => { go('live'); U.levelGuide.tour(el); U.levelRoom.start(el.querySelector('.lvbody'), L, r, paused, done => { last = Object.assign(V.close(L, done), { level: L.id }); if (last.end && !last.fail && V.moment(L)) { go('moment'); U.moment.start(el.querySelector('.lvbody'), L, () => go('end')); } else go(last.end ? 'end' : 'brief'); }); };
   /* 结局页上的日历换人换天，只重画它自己 */
   const week2 = (a, v) => { if (view === 'live') return U.levelRoom.act(a, [v]); U.lifeWeek.act(a, [v]); const n = el.querySelector('.lvwkin'); n.outerHTML = week(last); const b = el.querySelector(`.lvwkin [data-a="${a},${v}"]`); if (b) b.focus({ preventScroll: true }); };
+  const atEnd = () => { const n = last && last.end && !last.shown && V.path().includes(last.level) && V.nodes()[last.level]; return !!n && !n.to.length && !!V.life().seen[last.level]; };
   const ACTS = {
-    home: () => { sure = false; sheet = false; shot = null; go('home'); }, shut,
+    /* 走到头的那一章，离开时先把这一生放一遍 */
+    home: () => { if (view === 'end' && atEnd()) return ACTS.life(); sure = false; sheet = false; shot = null; go('home'); }, shut,
     guide: n => { guide = +n < U.levelGuide.pages ? +n : -1; if (guide < 0) U.levelGuide.read(); lay(); if (guide < 0) { const b = el.querySelector('.lvaside [data-a="guide,0"]'); if (b) b.focus({ preventScroll: true }); } },
     tour: n => U.levelGuide.step(el, +n),
     answer: (q, o) => { V.answer(q, o, L.id); ill = ill.filter(p => Q.fits(V.get(L.id, undefined, null), p)); again(`[data-a="answer,${q},${o}"]`); },
-    carry: () => { V.carryOn(L, last.ending); const to = V.after(V.nodeOf(L.id)); if (to.length === 1) ACTS.open(to[0]); else go('home'); },
+    life: () => { if (last) last.shown = true; U.lifeStory.open(); go('life'); U.lifeStory.start(el.querySelector('.lvbody')); },
+    lifeAt: n => U.lifeStory.at(+n), lifePlay: () => U.lifeStory.play(), lifeGive: () => U.lifeStory.give(), lifeSave: () => U.lifeStory.save(), lifeNew: () => { if (!U.lifeStory.renew()) return; V.newLife(); last = null; go('home'); },
+    carry: () => { V.carryOn(L, last.ending, last.told); const to = V.after(V.nodeOf(L.id)); if (to.length === 1) ACTS.open(to[0]); else if (atEnd()) ACTS.life(); else go('home'); },
     /* 清空前再问一次：同一个按钮换成说明，再按才算 */
     newlife: () => { if (sure) { V.newLife(); last = null; sure = false; return go('home'); } sure = true; const y = el.scrollTop; draw(true); el.scrollTop = y; el.querySelector('[data-a=newlife]').focus({ preventScroll: true }); },
     days: () => { if (V.free()) { U.closeLevels(); U.enterDays(); } },
@@ -176,15 +182,15 @@
   };
   /* 对话框开着时故事关在它下面：时间停住，键盘只在对话框里；关掉以后和打开之前一样，原来就停着的还停着 */
   U.levelsBehind = on => {
-    U.levelRoom.hold(on); U.moment.hold(on); if (!el) return;
+    U.levelRoom.hold(on); U.moment.hold(on); U.lifeStory.hold(on); if (!el) return;
     const was = el.inert; if (on && !was) behind = document.activeElement; el.inert = on;
     if (on) { const c = document.querySelector('#modal select, #modal button, #modal input'); if (c) c.focus({ preventScroll: true }); } else if (was) (behind && behind.isConnected && el.contains(behind) ? behind : el.querySelector('[data-a=settings]')).focus({ preventScroll: true });
   };
   /* 在设置里改了一项：语言换字，时间在走的那一页接着原来的进度 */
   U.refreshLevels = k => { if (!el) return; if (k === 'language') shell(); if (view === 'live') U.levelRoom.refresh(k); else if (view === 'moment') { go('moment'); U.moment.start(el.querySelector('.lvbody'), L, () => go('end')); } else { const was = L; draw(true); if (sheet) { L = was; lay(); } } };
   /* 换了数据文件夹：手上这一周属于原来那份，不能写进新的，回到选人家的一页 */
-  U.reloadLevels = async () => { if (!el) return; U.levelRoom.stop(true); U.moment.stop(); await V.load(); last = null; sheet = false; shot = null; go('home'); };
-  U.closeLevels = () => { if (!el) return; U.closePopover(); U.levelRoom.stop(); U.moment.stop(); U.levelGuide.stop(); guide = -1; el.remove(); el = null; document.body.classList.remove('lvopen'); U.titleInert(false); const b = document.querySelector(`#title [data-ti="${from}"]`) || opener; if (b) b.focus(); };
+  U.reloadLevels = async () => { if (!el) return; U.levelRoom.stop(true); U.moment.stop(); U.lifeStory.stop(); await V.load(); last = null; sheet = false; shot = null; go('home'); };
+  U.closeLevels = () => { if (!el) return; U.closePopover(); U.levelRoom.stop(); U.moment.stop(); U.lifeStory.stop(); U.levelGuide.stop(); guide = -1; el.remove(); el = null; document.body.classList.remove('lvopen'); U.titleInert(false); const b = document.querySelector(`#title [data-ti="${from}"]`) || opener; if (b) b.focus(); };
   U.openLevels = async page => {
     if (el) return;
     from = page === 'album' ? 'album' : 'stories';

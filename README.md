@@ -26,6 +26,7 @@ One person's life in eleven chapters, from a boy or a girl of seven in a home of
 - An encyclopedia explains the illnesses, the body and the daily tasks: what is known, with sources, and how the game treats it.
 - Seventeen illnesses can be added to most chapters, up to three for each person, you included. Health models from Life Matters drive them.
 - Every chapter ends with a short moment of its own and leaves a photo in the album.
+- “This life” goes through the chapters you have lived, from seven to seventy-six, with what really happened in those weeks.
 - Nine interface languages: English, 简体中文, 繁體中文, Français, 日本語, 한국어, Español, Deutsch and Русский. Full chapters are built in for Simplified Chinese, Traditional Chinese and English. The other six languages include titles, short introductions and weekly story summaries. Other untranslated lines fall back to English.
 - Chapters, rules and lines are plain files you can open and edit, and so are the saves.
 
@@ -115,6 +116,7 @@ node tests/logic_test.js
 node tests/level_test.js
 node tests/ways_test.js
 node tests/day_test.js
+node tests/life_test.js
 node tests/well_test.js
 node tests/chores_test.js
 node tests/ill_test.js

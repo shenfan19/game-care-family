@@ -706,9 +706,12 @@
      live 里每关记到了第几周、开周时的局面、过完的每周做了什么，还有正在过的这一周；defs 是每关没事的时候做什么；said 是只说一次的话说过没有 */
   const file = () => G.wpath('levels.yaml');
   const obj = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+  /* 每一站那一周留下的几件事，坏了的只丢那一条 */
+  const pairOf = x => (Array.isArray(x) && typeof x[0] === 'string' && x[1] > 0 ? [x[0], x[1]] : undefined);
+  const goodTold = x => { const out = {}; for (const n in obj(x)) { const q = obj(x[n]); if (V.nodes()[n] && ['up', 'sleep', 'cold', 'meals', 'near'].every(k => q[k] >= 0)) out[n] = { ...q, whom: pairOf(q.whom), with: pairOf(q.with), life: obj(q.life) }; } return out; };
   /* 没有 life 的旧存档：相册里过完的算过完了 */
   const goodLife = (x, pics) => {
-    const o = obj(x), out = { seen: obj(o.seen), bonds: {}, did: obj(o.did) }; for (const q of qsOf()) if (q.options.includes(o[q.id])) out[q.id] = o[q.id];
+    const o = obj(x), out = { seen: obj(o.seen), bonds: {}, did: obj(o.did), told: goodTold(o.told) }; for (const q of qsOf()) if (q.options.includes(o[q.id])) out[q.id] = o[q.id];
     out.ways = {}; for (const id in obj(o.ways)) if (V.path().includes(id)) out.ways[id] = { ...obj(o.ways[id]) };
     for (const p in obj(o.bonds)) if (Number.isFinite(o.bonds[p])) out.bonds[p] = o.bonds[p];
     const T = V.nodes();
@@ -753,6 +756,12 @@
   /* 重来用现在的回答，不用上次停下时的；这一章问过的就此记下，后面的章接着用 */
   V.begin = (l, ill) => { delete V.data.live[l.id]; const L = V.get(l.id, undefined, ill || null); for (const q of V.asks(l.id)) V.life()[q.id] = L.facts[q.id]; V.data.live[L.id] = { week: 0, state: V.init(L), days: [], now: null, ...(L.life ? { life: V.answers(), node: V.nodeOf(L.id) } : {}), ...(L.picks ? { ways: L.picks } : {}), ...(L.ills ? { ill: CY.levelIll.list(ill) } : {}) }; return V.save(); };
   V.keep = (L, r) => { const d = V.data.live[L.id]; if (d) d.now = r; return V.save(); };
+  /* 这一周留下的几件真事：夜里起来几次、多半为了谁，睡多久，哪天的饭是凉的，和谁在一起最久。「这一生」和结局页拿它写成话 */
+  V.tell = (L, r, life) => {
+    const d = r.day, end = abs(L, r.t), sum = (list, on) => (list || []).reduce((a, [h, what], i) => a + (on.test(what) ? (i + 1 < list.length ? list[i + 1][0] : end) - h : 0), 0), tenth = x => Math.round(x * 10) / 10;   /* const-ok 一位小数 */
+    const top = o => { const a = Object.entries(o).filter(q => q[1] > 0).sort((x, y) => y[1] - x[1])[0]; return a ? [a[0], tenth(a[1])] : undefined; }, near = Object.fromEntries(Object.keys(d.log).filter(k => k !== 'me').map(k => [k, sum(d.log[k], /^(with:|call)/)])), ate = d.ate.me || [0, 0, 0], n = d.slept.length;
+    return { up: d.slept.reduce((a, q) => a + q.up, 0), whom: top(d.whom || {}), sleep: n ? tenth(d.slept.reduce((a, q) => a + q.h, 0) / n) : 0, cold: ate[2], day: (d.chill || [])[0], meals: ate[0] + ate[1] + ate[2], with: top(near), near: tenth(Object.values(near).reduce((a, b) => a + b, 0)), ...(r.over.fail ? { fail: 1 } : {}), life: life || {} };
+  };
   /* 这一周过完了，记下来。失败时回到这一周的开头，可以再来一次；结局进相册 */
   V.close = (L, r) => {
     const d = V.data.live[L.id], { state, delta, fail, who } = r.over, last = r.w === L.weeks.length - 1;
@@ -762,25 +771,26 @@
     if (L.guest && r.w >= L.guest.week && !(fail && r.w === L.guest.week)) V.data.gifts[L.id] = true;
     out.curve = CY.levelWell.join([...d.days.map(x => x.tr), r.well.tr]); out.from = Math.max(0, d.days.findIndex(x => x.tr)); out.meals = [...d.days.map(x => x.ate), r.day.ate].map(x => (x && x.me) || [0, 0, 0]).reduce((a, x) => [a[0] + x[0] + x[1], a[1] + x[2]], [0, 0]);   /* 你自己吃的：热的和在外面的，凉的 */
     out.logs = [...d.days, r.day].map(({ log, ate, slept }, i, a) => ({ log, ate, slept, end: i < a.length - 1 ? abs(L, V.length(L)) : abs(L, r.t) }));
+    if (out.end) out.told = V.tell(L, r, d.life);
     d.now = null;
     if (!out.end) Object.assign(d, { week: r.w + 1, state, days });
     else {
       const e = { level: L.id, fail, ...(who ? { who } : {}), people: state.people, me: state.me, ...(L.life ? { life: d.life || V.answers() } : {}), ...(d.ill ? { ill: d.ill } : {}), ...(d.ways ? { ways: d.ways } : {}) };
       out.ending = e; V.data.pics[V.picKey(e)] = e;
-      if (!fail) { delete V.data.live[L.id]; out.badges = V.badges(L, state, days); V.data.badges[L.id] = [...new Set([...(V.data.badges[L.id] || []), ...out.badges.map(b => b.id)])]; V.mark(L, state, 'done', out.badges.map(b => b.id)); }
+      if (!fail) { delete V.data.live[L.id]; out.badges = V.badges(L, state, days); V.data.badges[L.id] = [...new Set([...(V.data.badges[L.id] || []), ...out.badges.map(b => b.id)])]; V.mark(L, state, 'done', out.badges.map(b => b.id), out.told); }
     }
     V.save();
     return out;
   };
   /* 一章过去了：记下是过完了还是没撑住、家人处得怎样、做到了哪些小事，后面的章节会用到 */
-  V.mark = (L, state, how, did) => {
-    if (!L.life) return; const f = V.life(), n = V.nodeOf(L.id); f.seen[n] = how; f.last = n; f.did[L.id] = did || [];
+  V.mark = (L, state, how, did, told) => {
+    if (!L.life) return; const f = V.life(), n = V.nodeOf(L.id); f.seen[n] = how; f.last = n; f.did[L.id] = did || []; f.told = f.told || {}; if (told) f.told[n] = told; else delete f.told[n];
     for (const k in L.people) if ((L.life.who || {})[k]) f.bonds[L.life.who[k]] = state.people[k];
   };
   /* 没撑住，也可以带着这件事往下过 */
-  V.carryOn = (L, e) => { V.mark(L, e, 'fail'); delete V.data.live[L.id]; return V.save(); };
+  V.carryOn = (L, e, told) => { V.mark(L, e, 'fail', [], told); delete V.data.live[L.id]; return V.save(); };
   /* 从头再过一生：回答和一路的事清空，相册、纪念品和小成就留着 */
-  V.newLife = () => { for (const id of V.path()) delete V.data.live[id]; V.data.life = { seen: {}, bonds: {}, did: {} }; return V.save(); };
+  V.newLife = () => { for (const id of V.path()) delete V.data.live[id]; V.data.life = { seen: {}, bonds: {}, did: {}, told: {} }; return V.save(); };
   /* 这一章要问的几件事，写在路上那一站的 ask 里；不在路上的不问 */
   V.asks = id => { const n = V.nodes()[V.nodeOf(id)]; return n ? (n.ask || []).map(k => qsOf().find(q => q.id === k)) : []; };
   /* 这一章里谁一定在，谁看你选。of 是有这个人的一种样子，拿来写名字和画像 */

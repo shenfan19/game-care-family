@@ -226,8 +226,10 @@ Levels read nothing from the household and write nothing to it: no money, visito
 | `frontend/src/ui/home3d.js` | the everyday home in 3D |
 | `frontend/src/ui/level.js` | the pages |
 | `frontend/src/ui/level_moment.js` | the moment at the end of a chapter |
+| `frontend/src/ui/level_life.js` | the page of a whole life, and the sentences about one week |
 | `frontend/src/ui/title.js`, `frontend/assets/home.webp` | the title screen and its picture |
 | `frontend/tests/level_test.js` | references, solvability, translations, saves |
+| `frontend/tests/life_test.js` | the facts a week leaves behind, and old or damaged saves |
 | `frontend/tests/house_test.js` | every plan can be walked, doors, keys, names in the levels |
 
 Conditions are data. `quirks[].when` takes `from_week`, `person_max` and `helped`. `badges[].if` takes `meter_zero`, `meter_max`, `me_min`, `person_min`, `helped`, `act_every_week` and `choice: [week, event, option]`, counted from 0, where `option` may be a list. All conditions given must hold.
@@ -307,7 +309,17 @@ In the dialog of a chapter the player opens a person and picks illnesses, up to 
 
 `world/<world id>/levels.yaml` keeps, for each level in progress, the week, the state at its start, what was done in the finished weeks and the running week itself; also the endings seen, the small things done and the visitors' keepsakes. A running week that no longer fits the rules is dropped and the week starts again.
 
-`life` in the same file holds the answers, which chapters were seen (`done` or `fail`), the closeness carried on and the small things done. A save without it counts the chapters finished in its album as seen.
+`life` in the same file holds the answers, which chapters were seen (`done` or `fail`), the closeness carried on, the small things done and, in `told`, a few facts of the week each chapter ended with. A save without it counts the chapters finished in its album as seen.
+
+## This life
+
+A page beside the road goes through the whole life from the age of seven, one stop on each screen. It opens by itself once, when the last chapter has been finished and its last page is left.
+
+- A chapter that was lived shows its photo and up to four short sentences about that week: how often the lead got up at night and mostly for whom, or how short the nights were, whether a meal went cold and on which day, and who was given the most time. The same sentences are on the last page of the chapter; everything else there is folded.
+- Chapters in a row that were not lived share one screen. Each shows its age and one question, and opens the chapter.
+- The last screen adds up what is known. With all eleven chapters behind the player it has an ending of its own, and can be saved as a picture. A chapter that did not work out and was carried on counts as lived, and the page says so.
+- The page moves on by itself: `story.stay` seconds for a chapter, `story.gap` for years not lived yet. A tap on a stop or an arrow stops that. With reduced motion it does not move by itself.
+- `V.tell(L, r, answers)` in `core/level.js` works the facts out from the log of the week; `life.told` keeps them per chapter. Chapters finished before 1.29.0 have none, and the page says that nothing was written down. `level_life.js` only draws.
 
 ## The moment of a chapter
 

@@ -68,6 +68,9 @@ life:
     - { id: gkid, options: [he, she] }            # the grandchild
   # Closeness at the end of a chapter moves the start of the next one with the same person by step, kept between min and max.
   carry: { close: 4, far: 2, step: 1, min: 2, max: 4 }
+# The page that goes through the whole life: real seconds a chapter stays, and a stretch of years not lived yet; up to `few` chapters it only says that
+# there are many years between; nights shorter than `short` hours are told.
+story: { stay: 7, gap: 9, few: 3, short: 6 }
 # Closeness of a person and the state of the lead both run from min to max.
 scale: { min: 1, max: 5 }
 # Which of the three sentences a person shows: up to low the first, up to mid the second, above that the third.

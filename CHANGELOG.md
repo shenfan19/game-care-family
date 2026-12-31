@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.29.0, 2026-12-31
+
+- 新增「这一生」：在路的旁边点开，从七岁往后一站一站放，每一站是那一章的照片和那一周的几件真事，比如夜里起来几次、为了谁，哪天的饭是凉的，陪谁的时间最多。自己往下放，也能点着走。
+- 还没过的年纪留着一个问题，点一下就去那一章。
+- 过完最后一章会自动放一遍。十一章都经历过，有一个完整的结尾，能存成一张图，也能从头再过一生。没撑住、带着往下过的章也算经历过。
+- 每章最后一页先说这几件事，曲线、日历和统计收进「这一周的细账」，点开再看。
+- 早先过完的章没有这些记录，会照实写没有记下来，重玩一次就有。
+
+- New: “This life”, beside the road. It goes through the chapters from the age of seven, each with its photo and what really happened that week: how often you got up at night and for whom, which meal went cold, who was given the most time. It moves on by itself, or at your pace.
+- Years not lived yet leave one question; a tap opens the chapter.
+- It plays by itself after the last chapter. With all eleven chapters lived it has an ending of its own, can be saved as a picture, and a new life can begin from there. Chapters that did not work out and were carried on count too.
+- The last page of a chapter now begins with these few facts. The curves, the calendar and the counts are folded under “This week in detail”.
+- Chapters finished earlier have no such record, and the page says so. Playing one again fills it in.
+
 ## 1.28.0, 2026-12-31
 
 - 日语、韩语、法语、西班牙语、德语、俄语也能读故事了：每一章的标题、开头的介绍和每周的一小段都有译文，百科几乎全部译好，疾病译了一部分。
