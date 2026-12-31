@@ -350,6 +350,7 @@ acts:
   cook: { at: [cook, wash], pose: cook }
   home: { at: [wash, cook], pose: wash }
   hang: { at: [hang, balcony], pose: hang }
+  sweep: { at: [lead, window], pose: wash }
   work: { at: [work, table, table2], pose: type }
   study: { at: [work, table2, table], pose: type }
   rest: { at: [rest, chair, table4] }

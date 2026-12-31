@@ -111,7 +111,7 @@
   D.now = (L, r, k) => {
     const h = V.abs(L, r.t), x = h % DAY, c = V.clock(L, r.t), d = r.day;
     if (k === 'me') {
-      if (r.out) return 'worn'; if (r.cur) return 'do:' + r.cur.act; if (c.away) return 'out'; if (D.asleep(L, r)) return 'sleep'; if (D.inBed(L, r) || (r.card && nightOf(L, r))) return 'woken'; if (d.eat) return 'eat';
+      if (r.out) return 'worn'; if (r.cur) return 'do:' + (r.cur.job || r.cur.act); if (c.away) return 'out'; if (D.asleep(L, r)) return 'sleep'; if (D.inBed(L, r) || (r.card && nightOf(L, r))) return 'woken'; if (d.eat) return 'eat';
       if (D.bathing(L, r)) return 'wash'; if (D.late(L, r)) return 'tobed'; if (CY.levelWays.desk(L, 'me', c)) return 'desk'; const a = V.idling(L, r); return a && !(a in L.people && V.isOut(L, a, c)) ? 'idle:' + a : 'at:lead';
     }
     const mine = onWhom(L, r) === k, phone = r.cur && (V.isPhone(L, r.cur.act) || (visits(L, k) && !CY.levelVisit.here(r, k))), eats = (d.sit[k] || 0) > h;

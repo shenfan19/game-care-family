@@ -23,8 +23,8 @@ const empty = (L, day, hour) => { const r = V.start(L, V.init(L), 0); r.plan = [
   }
   /* 排着的和插进来的：应一声喊，手上自己安排的先放下，回头接着做；选了做完再去就不打断 */
   { blank(); const L = V.get('expecting'), P = Object.keys(L.people)[0], shout = r => { r.open.push({ kind: 'wish', p: P, line: 0, act: P, id: ++r.uid, life: 40, until: r.t + 40 }); return r.uid; };
-    for (const wait of [false, true]) { const r = empty(L, 5, 10); V.order(L, r, 'home'); for (let i = 0; i < 4; i++) V.tick(L, r, 0.1); const id = shout(r); V.order(L, r, P, id, null, null, wait);
-      check(wait ? '做完手上的再去' : '应喊插进来', wait ? r.cur.act === 'home' && r.q[0].item === id : r.cur.item === id && r.q[0].act === 'home' && r.q[0].held && r.begun.home > 0, JSON.stringify([r.cur, r.q])); } }
+    for (const wait of [false, true]) { const r = empty(L, 5, 10); V.order(L, r, 'work'); for (let i = 0; i < 4; i++) V.tick(L, r, 0.1); const id = shout(r); V.order(L, r, P, id, null, null, wait);
+      check(wait ? '做完手上的再去' : '应喊插进来', wait ? r.cur.act === 'work' && r.q[0].item === id : r.cur.item === id && r.q[0].act === 'work' && r.q[0].held && r.begun.work > 0, JSON.stringify([r.cur, r.q])); } }
   /* 夜里：平常的喊声等天亮，病和宝宝叫得醒；应完还要一会儿才睡着 */
   { blank({ carry: 'mate', me: 'he' }); const L = V.get('newborn'), r = empty(L, 1, 26); V.tick(L, r, 0.1); check('夜里躺在床上睡着', D.asleep(L, r) && D.now(L, r, 'me') === 'sleep'); r.open.push({ kind: 'care', act: 'feed', line: 0, id: ++r.uid, life: 99, until: r.t + 99 }); check('宝宝哭了就醒', D.now(L, r, 'me') === 'woken'); V.order(L, r, 'feed'); check('起来喂', D.now(L, r, 'me') === 'do:feed'); let n = 0; while (r.cur && n++ < 999) V.tick(L, r, 0.1); V.tick(L, r, 0.1); check('喂完回去躺下', D.settling(L, r) && !D.asleep(L, r)); while (!D.asleep(L, r) && n++ < 1999) V.tick(L, r, 0.1); check('又睡着了', D.asleep(L, r) && r.day.up >= 1);
     check('夜里不能新排家务', !V.canOrder(L, r, 'wash')); }
@@ -41,7 +41,7 @@ const empty = (L, day, hour) => { const r = V.start(L, V.init(L), 0); r.plan = [
     while (V.clock(L, r.t).fast) V.tick(L, r, 0.1); check('睡一夜精力回来', r.pep > pm + 0.2, r.pep.toFixed(2)); const next = r.pep; V.data.defs[L.id] = 'rest'; while (!V.clock(L, r.t).fast) V.tick(L, r, 0.1); check('只歇着补不满', r.pep < next, r.pep.toFixed(2));
     const saved = JSON.parse(JSON.stringify(r)); V.tick(L, r, 0.5); const back = V.mend ? V.mend(L, saved) || saved : saved; check('精力的快照存得下', CY.levelFatigue.good(back) && Number.isFinite(back.pep), String(back.pep)); }
   /* 累过了头：手上的会出岔子，同一件只一次；见底这一章就失败 */
-  { blank(); const L = V.get('solo'), r = empty(L, 1, 10), keep = V.rnd; V.order(L, r, 'home'); r.body.out.slip = 1; r.body.h = 9999; const was = r.n.home; V.rnd = () => 0; let n = 0; while (r.cur && n++ < 999) V.tick(L, r, 0.1); V.rnd = keep; check('出一次岔子，补完算做好', r.log.filter(e => e.kind === 'botch').length === 1 && r.n.home > was, JSON.stringify(r.log.map(e => e.kind)));
+  { blank(); const L = V.get('solo'), r = empty(L, 1, 10), keep = V.rnd; V.order(L, r, 'work'); r.body.out.slip = 1; r.body.h = 9999; const was = r.n.work; V.rnd = () => 0; let n = 0; while (r.cur && n++ < 999) V.tick(L, r, 0.1); V.rnd = keep; check('出一次岔子，补完算做好', r.log.filter(e => e.kind === 'botch').length === 1 && r.n.work > was, JSON.stringify(r.log.map(e => e.kind)));
     const z = empty(L, 1, 10); z.pep = 0; z.body.out.fatigue = 1; z.body.h = 9999; V.tick(L, z, 0.1); check('精力见底就失败', z.over && z.over.fail === 'worn' && z.over.who === 'me', JSON.stringify(z.over && z.over.fail)); }
   /* 宝宝：一天七八轮，两个人各担一半上下，哄要半小时左右，睡着以后安静；没人理，指标往上走；存一次再接着，后面一样 */
   for (const carry of ['mate', 'me']) {
