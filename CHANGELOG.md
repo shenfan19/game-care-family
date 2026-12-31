@@ -1,5 +1,59 @@
 # Changelog
 
+## Unreleased
+
+- 早饭赶在出门前做好：谁做饭，提前动手，到点就能一起吃，做饭的人也坐下来。
+- 每一章都写清了饭归谁做、谁接手。先归的人不在、睡着、病着、手上有急事，就由下一位来。你病了，别人先动手。
+- 快到饭点，不急的事等吃完再去；早应了的做饭，到钟点才下锅。
+- 来串门的人整组来、整组走。小家伙由大人接来、大人带走，在你家时一直有人看着；赶上饭点的客人一起吃。
+- 不住在一起的人，有些话改在电话里说。
+- 吃饭的时候，不急的喊声停着，吃完再去。抱着孩子没做成的那顿饭，不算你没应。
+- 老两口：右手吊着，做饭是给老伴搭手，锅由老伴掌着。
+- 带宝宝的两章：宝宝哭了一阵还没人去，另一位会放下手上的活。宝宝喂好睡下了，两个人就早一点吃饭。谁带了多久按钟点算，夜里多起的那位白天少带。
+- 一岁的宝宝这一章，你默认在家上班；半天班那一章，平日上午你出门。两章照样可以在开始前改作息。
+- 家里少一个人，他的活和他要你做的事由在家的人接着，不跟着他一起消失；一次有几个人不在也一样。
+- 你没点他、空着自己过去坐坐，不再算应了他喊的那一声：他喊你，要你自己点。
+- 老两口：老伴病倒了，你也不用一只手独自掌勺，孙辈放学、老大周末送一锅热的来，剩的热着吃。
+- 刚下班进门的人先坐一会儿再做饭，开饭不耽误。锅里有剩的，早饭也有人起来热好。
+- 老大在幼儿园的演出改到放学后，晚饭前就回来。开饭晚了，小的先吃一口再睡。
+- 一岁的宝宝这一章，几句话改了，在家上班和出门上班都说得通。
+- 旧版停在半周的存档接着走，客人从现在起重新约；只上半天班的那一章，停在半周的照原来「一直在家」的过法过完，钟点和精力都不变。
+- 家里人病在床上，锅里给 TA 留了饭，会喊你端进去；端到了，就算 TA 吃了热的。
+- 排着的事写明在等什么：到几点下锅，或者吃完就去；清单放不下时，写下面还有几件。吃饭时停着的喊声变淡，夜里叫不醒人的收起来。
+- 你就坐在喊你的人旁边时，那句话会写「点一下，应 TA」；没应，也写明你在旁边。
+- 话里写到谁，谁就在眼前：不在家或躺着的，换一句说。来送饭的人进门就把锅送到。
+- 做饭按钮灰着时写明在等谁搭手。欠着的活写明已经欠了几件。
+- 改作息时写明家里跟着变什么：晚饭归谁，午饭有没有人做，出门跑的事会不会挤到周末。点开一个人，选项自己滚到眼前。
+- 几分钟就做完的事，人走到了才开始计时；被照料的人在原地等你。
+- 停在半周再打开，人和天色一开始就摆对；按钮写从星期几几点接着过。只有一周的章，曲线不再写成第 2 周。
+- 百科的「做饭」「吃饭」照现在的规则重写。
+
+- Breakfast is ready before people leave: whoever cooks starts early enough, the food is there on the hour, and the cook sits down too.
+- Every chapter now says who cooks and who takes over. If that person is away, asleep, ill or busy with something urgent, the next one does it. When you are ill the others go first.
+- Near a meal, things that can wait are done after it. Cooking you agreed to early starts when it is time.
+- Visitors come and go together. The little one is brought and taken home by a grown-up and always has somebody watching; a guest who is there at a meal eats along.
+- People who live elsewhere now say some things on the phone.
+- Calls that can wait stand still while you eat. A meal you could not cook because the baby was in your arms does not count as left alone.
+- In the chapter of the old couple your right arm is in a sling, so you lend a hand and your partner holds the pan.
+- In the two chapters with a baby, the other parent puts down what they are doing when nobody has come to the crying for a while. Once the baby sleeps, the two of you eat a little earlier. Who does how much is counted in hours, and whoever is up more at night does less by day.
+- In the chapter with the one-year-old you work from home by default; in the half-day chapter you are out on weekday mornings. Both can still be changed before you start.
+- When somebody is away for the week, their jobs and what they would ask of you go to those at home instead of vanishing with them, also with several people away.
+- Drifting over to somebody because you have nothing to do no longer answers their call. When they call, you have to go yourself.
+- In the chapter of the old couple, when your partner is ill in bed you are not left to cook with one arm: the grandchild after school, or your eldest at the weekend, brings a pot of hot food, and the rest is warmed up.
+- Whoever comes home from work sits down for a while before cooking, and dinner is still on time. With leftovers in the pot, somebody gets up and warms them for breakfast.
+- The nursery play of your eldest is now after school and over before dinner. When dinner is late, a child eats something first and then goes to bed.
+- In the chapter with the one-year-old some lines were rewritten, so that they fit working from home and going out to work.
+- A week left half finished in an older version goes on, with the visits arranged anew from that moment. In the half-day chapter a week that was under way is finished at home, as it began, with the clock and the energy unchanged.
+- When somebody at home is ill in bed, a portion stays in the pot and you are called to take it in. Once it is there, it counts as a hot meal.
+- Things in the list say what they wait for: the hour cooking starts, or the end of the meal. When the list is too long, it says how many are below. Calls that stand still during a meal are faded, and those that wake nobody are put away at night.
+- When you sit beside the person who calls, the words say "Tap to answer"; if you do not, the note says that you were right there.
+- Whoever a line shows is really there: when that person is out or lying down, another line is used. Whoever brings food delivers it on arrival.
+- A cooking card that cannot be used says whose help it needs. Work owed says how much is owed already.
+- Choosing how somebody spends the week says what changes at home: who cooks dinner, whether anybody cooks lunch, whether errands pile up at the weekend. The choices scroll into view.
+- For things that take a few minutes, the clock starts when you have walked there, and the person you look after waits for you.
+- A week opened again half finished shows people and light in place at once, and the button names the day and the hour. The curve of a chapter of one week no longer says week 2.
+- The encyclopedia pages on cooking and meals follow the present rules.
+
 ## 1.25.0, 2026-12-30
 
 - 「体力」改成「精力」：和别的条一样满着是好，越疲劳条越短。它只看歇没歇够，不再算吃没吃饱。没吃饱算在身体和心情里，饿着照样做得慢。

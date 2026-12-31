@@ -184,7 +184,7 @@
           title: "After the Mid-terms",
           text: "There is a sheet of paper on the fridge, saying which pills Grandma takes on which day. It is in Mum’s writing. One box is empty.",
           events: [
-            { note: "Wednesday evening: the classmate behind you wants you for basketball. Grandpa’s knee needs a new dressing today." },
+            { note: "Wednesday, after school: the classmate behind you wants you for basketball. Grandpa’s knee needs a new dressing today." },
             {
               name: "Mum’s birthday",
               note: "There is a very small circle around Sunday on the calendar. She drew it herself and told nobody.",
@@ -195,7 +195,7 @@
       ],
       done: {
         title: "The Light Is On",
-        text: "You come home from evening study. The hallway light is on and there is soup in the pot. You finish the soup and leave the light on for Dad, who is not back yet.",
+        text: "You come home in the evening. The hallway light is on and there is soup in the pot. You finish the soup and leave the light on for Dad, who is not back yet.",
       },
       moment: [
         { text: "The soup is still hot. You finish it and wash the bowl." },
@@ -1332,7 +1332,7 @@
       },
       title: "First Birthday",
       who: "You are thirty-four",
-      intro: "The baby is one, and walks along the sofa but will not let go of it. You and your {mate:husband|wife|} are both back at work, and {side:his parents have|her parents have} moved in to look after the baby. More people, more hands, and more opinions.",
+      intro: "The baby is one, and walks along the sofa but will not let go of it. You have a job too, your {mate:husband|wife|} leaves in the morning and is back in the evening, and {side:his parents have|her parents have} moved in to look after the baby. More people, more hands, and more opinions.",
       fact: {
         text: "Healthy children start walking on their own at very different ages. Some do it at just over eight months, some at over seventeen, and neither is out of the ordinary.",
         sources: [{ name: "World Health Organization, motor development study, 2006" }],
@@ -1343,14 +1343,14 @@
         kid: {
           name: "Baby",
           far: "The baby fell over and held out both arms, to Grandma.",
-          ask: ["The baby holds the sofa with one hand and reaches for you with the other.", "The baby pushes a biscuit into your mouth.", "The baby hangs on to your leg and will not let you change your shoes.", "The baby points at the lamp and waits for you to say the word.", "The baby climbs on to your lap with a book, upside down."],
-          say: ["You came home from work. {baby:He|She} looked at you once and went back to Grandma.", "{baby:He|She} called out. Perhaps it was for you, perhaps for the cat.", "When {baby:he|she} hears the keys, {baby:he|she} crawls to the door."],
+          ask: ["The baby holds the sofa with one hand and reaches for you with the other.", "The baby pushes a biscuit into your mouth.", "The baby hangs on to your leg and will not let you walk away.", "The baby points at the lamp and waits for you to say the word.", "The baby climbs on to your lap with a book, upside down."],
+          say: ["You finished work and came over. {baby:He|She} looked at you once and went back to Grandma.", "{baby:He|She} called out. Perhaps it was for you, perhaps for the cat.", "When {baby:he|she} hears your footsteps, {baby:he|she} crawls towards you."],
         },
         nai: {
           name: "Grandma",
           far: "Grandma has got the baby to sleep and sits by the cot alone.",
           ask: ["“Such cold hands. One more layer.”", "Grandma picks bricks up off the floor, one hand on her back.", "“Half a bowl today. The egg yolk came back up.”", "“That book of yours, what does it actually say?”", "Grandma has been carrying the baby all morning."],
-          say: ["“If you don’t like the way I do it, just say so,” she said.", "The lullaby she hums is older than the two of you together.", "“My back is much better,” she says. “Off to work, and don’t worry.”"],
+          say: ["“If you don’t like the way I do it, just say so,” she said.", "The lullaby she hums is older than the two of you together.", "“My back is much better,” she says. “You two get on with your work, and don’t worry.”"],
         },
         ye: {
           name: "Grandpa",
@@ -1367,7 +1367,7 @@
       },
       me: {
         lost: "You were telling the baby a story, and fell asleep first",
-        say: ["You watched the home camera for ten minutes in the toilets at work.", "There is a tiny sock in your bag.", "You left the meeting early. Nobody said a word."],
+        say: ["During work you watched the video of the baby standing up, three times.", "There is a tiny sock in your pocket.", "You dropped out of the meeting before it was over. Nobody said a word."],
       },
       meters: {
         miss: {
@@ -1377,7 +1377,7 @@
           unit: "times",
           end: {
             title: "Not You",
-            text: "You held out your arms. {baby:He|She} turned away and held on tight to Grandma’s neck. That evening you told the office that from now on you leave at half past five.",
+            text: "You held out your arms. {baby:He|She} turned away and held on tight to Grandma’s neck. That evening you told the office that from now on you stop at half past five.",
           },
         },
         back: {
@@ -1393,11 +1393,11 @@
         job: {
           name: "Work owed",
           good: "Work on time",
-          ask: ["“You go on home. Can I have it first thing tomorrow?”", "The meeting is set for half past five.", "The email is marked in red."],
+          ask: ["“You go and see to the baby. Can I have it first thing tomorrow?”", "The meeting is set for half past five.", "The email is marked in red."],
           unit: "jobs",
           end: {
             title: "A Different Post",
-            text: "Your manager is moving you to something quieter for a while. You said all right. On the way home you sat in the car for a bit.",
+            text: "Your manager is moving you to something quieter for a while. You said all right. You shut the laptop and sat in the chair for a bit.",
           },
         },
         down: {
@@ -1453,7 +1453,7 @@
         { text: "Then everybody shouts at once." },
       ],
       badges: [
-        { name: "The Sound of Keys", text: "When {baby:he|she} looked for you, you were there" },
+        { name: "The Sound of Footsteps", text: "When {baby:he|she} looked for you, you were there" },
         { name: "Rubbing It Better", text: "You noticed Grandma’s back" },
         { name: "The One in the Bag", text: "You upset nobody" },
         { name: "Walking towards You", text: "The first two steps were for you" },
@@ -1461,7 +1461,7 @@
       variants: [
         {
           set: {
-            intro: "The baby is one, and walks along the sofa but will not let go of it. You and your {mate:husband|wife|} are both back at work, and {side:his mother has|her mother has} moved in on her own to look after the baby. One more pair of hands, and one more opinion.",
+            intro: "The baby is one, and walks along the sofa but will not let go of it. You have a job too, your {mate:husband|wife|} leaves in the morning and is back in the evening, and {side:his mother has|her mother has} moved in on her own to look after the baby. One more pair of hands, and one more opinion.",
             net: [
               { say: "Grandma got the baby to sleep with a very, very old song." },
               { say: "{mate:He|She|} bought Grandma a back support, and said it was a free one from work." },
@@ -1480,7 +1480,7 @@
       },
       title: "The Second One",
       who: "You are thirty-eight",
-      intro: "There is a new one at home, two months old and very loud. Your eldest is five, and says the baby looks like a potato. Feeds and nappies still come by the clock, only now there are two people calling you at once.",
+      intro: "There is a new one at home, two months old and very loud. Your eldest is five, and says the baby looks like a potato. This month you and your {mate:husband|wife|} are both at home, one on maternity leave and one on paternity leave. Feeds and nappies still come by the clock, only now there are two people calling you at once.",
       fact: {
         text: "In the United States, about 85% of children living with two parents also live with a brother or sister. Whoever came first was an only child for a while.",
         sources: [{ name: "US Census Bureau, 2020" }],
@@ -1573,7 +1573,7 @@
           text: "What {baby:he|she} had ordered, says your eldest, was a dog.",
           events: [
             {
-              note: "Wednesday evening: your eldest is a tree in the nursery play, one night only. It is also the little one’s worst hour. Staying in would make for a calmer evening.",
+              note: "Wednesday, after nursery: your eldest is a tree in the nursery play, one time only. It is also the little one’s worst hour. Staying in would make for a calmer afternoon.",
               opts: [{ label: "Go, and watch the tree from the front row" }, { label: "Stay home, and ask someone to film it" }],
             },
             {
@@ -2139,7 +2139,7 @@
       acts: {
         wife: "{mate:Husband|Wife}",
         kid: "{gkid:Grandson|Granddaughter}",
-        cook: "Cook",
+        cook: "Lend a hand cooking",
         self: "Pills and exercise",
         call: "Answer the children",
         rest: "Rest",
@@ -2148,7 +2148,7 @@
         wife: {
           name: "{mate:Husband|Wife}",
           far: "Your {mate:husband|wife|} sits by the window and does not call you. You could not get up anyway, {mate:he|she|} says.",
-          ask: ["“Arm up. Let me do your buttons.”", "{mate:He|She|} has cut the vegetables and wants you at the stove. The left hand will do, {mate:he|she|} says.", "“Have you taken your pills? Don’t fib.”", "{mate:He|She|} held you up, and you held {mate:him|her|} up, all the way to the window.", "“On the radio, isn’t that the opera scene from that year?”"],
+          ask: ["“Arm up. Let me do your buttons.”", "{mate:He|She|} has the pan on and asks you to lend a hand. The left one will do, {mate:he|she|} says.", "“Have you taken your pills? Don’t fib.”", "{mate:He|She|} held you up, and you held {mate:him|her|} up, all the way to the window.", "“On the radio, isn’t that the opera scene from that year?”"],
           say: ["“If I go down first,” {mate:he|she|} says, “what will you do?”", "{mate:He|She|} tied your shoelaces, in a knot that will not come undone.", "Your left hand is too slow with the chopsticks. {mate:He|She|} put some food in your bowl, and laughed."],
         },
         kid: {

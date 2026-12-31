@@ -18,7 +18,9 @@ fact:
   sources:
     - { name: 世界卫生组织，2025, url: 'https://www.who.int/news/item/30-06-2025-social-connection-linked-to-improved-heath-and-reduced-risk-of-early-death' }
 weekday: 15
-week_min: 11
+week_min: 10
+away: [8.5, 12]
+awayPace: 2          # one hour in seconds while the lead is at work
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
 acts: { home: 家务, ask: 接孩子电话, man: '{mate:丈夫|妻子|}', friend: 老同学, self: 出去动一动, rest: 歇着 }
 minutes: { home: 40, ask: 10, man: 20, friend: 45, self: 45, rest: 60 }
@@ -41,6 +43,7 @@ people:
     far: 老同学没有来。
     ask: [老同学发来语音，有五十八秒，前五十秒都在笑。, '「我路过你家楼下。」{me:他|她}家在城那头。', 「你还记得那首歌吗？」, 老同学发来一张菜市场的照片，问你这是什么菜。, 「有空吗？就想跟你说说话。」]
     mins: [5, 40, 10, 5, 30]
+    remote: [0, 3, 4]   # lines of ask that come as a message or a call
     say: [上一条消息，还是过年时候的。, '{me:他|她}发来一张旧照片，你们俩都瘦。', 「周三老地方，别迟到。」]
 me:
   start: 2
@@ -105,7 +108,7 @@ weeks:
       - slot: 1
         note: '周二下午：当年班上最爱笑的那个人住院了，老同学约你去看看。{mate:他|她|}晚上要带同事回来吃饭，指望你做两个菜。'
         opts:
-          - { act: friend, mins: 150, bond: { friend: 1 }, add: { pile: 0.5 } }
+          - { act: friend, mins: 150, out: true, bond: { friend: 1 }, add: { pile: 0.5 } }
           - { act: home, mins: 90, bond: { man: 1 }, miss: { friend: 1 } }
       - slot: 3
         note: '周四下午：社区合唱团第一次排练，给你留了一个位置。{mate:他|她|}难得早下班，想和你去河边走走。'
@@ -137,6 +140,8 @@ look:
     with: { man: [sit], friend: [sit] }
     do: { home: [home, hang, cook], ask: [sofa, window] }
     out: { man: [8, 18.5], friend: visit }
+    visit:
+      - { who: { friend: 14.5 }, days: [0, 2, 4], times: 1, to: 17 }
     night: { me: night, man: sleep, friend: table }
     net: { 0: cook, 2: home }
     help_act: home

@@ -7,19 +7,21 @@ const ok = (c, m) => { if (!c) { bad++; console.error('不通过：' + m); } };
 let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648), one = a => a[Math.floor(rnd() * a.length)];
 V.rnd = rnd;
 /* 替玩家过一周。plan 是玩法：careful 每 0.8 秒看一眼，先应急事；idle 什么也不点 */
+/* 开局，第一天的饭当吃过了：早饭提前到七点一刻（逻辑表 R5），快开饭时不急的事要等（R8），会插进只量一件事的检查里 */
+const fedStart = (L, s, w) => { const r = V.start(L, s, w); r.well.sat = 23; return r; };   /* const-ok 第一天夜里十一点 */
 const think = (L, r, how) => {
   if (r.card) {
     const o = V.options(L, r).filter(x => !x.off);
     if (how.silent && L.id === 'child' && r.card.kind === 'event' && r.w === 1) V.choose(L, r, '0'); else V.choose(L, r, one(o).k);
   }
   if (!how.silent && V.canHelp(L, r) && rnd() < .04) V.askHelp(L, r);
-  if (r.cur || r.q.length) return;
+  if (r.cur) return; const lined = r.q.length > 0;   /* 早应了的做饭等到钟点才下锅（逻辑表 R5），等的时候照样能做别的 */
   /* 没人喊的时候，慢下来了就歇；快见底了，只有照护和红线在喊才不歇 */
-  if (V.tired(r) ? !r.open.some(o => ['care', 'task', 'meal'].includes(o.kind)) : V.slow(r) > 1 && !r.open.length) { const a = Object.keys(L.me.gain).find(k => V.canOrder(L, r, k)); if (a) { V.order(L, r, a); return; } }
+  if (lined) { } else if (V.tired(r) ? !r.open.some(o => ['care', 'task', 'meal'].includes(o.kind)) : V.slow(r) > 1 && !r.open.length) { const a = Object.keys(L.me.gain).find(k => V.canOrder(L, r, k)); if (a) { V.order(L, r, a); return; } }
   const list = r.open.map(o => [(o.kind === 'care' ? ({ feed: 9, nappy: 8, meal: 8, wash: 6, pill: 6, wound: 5 }[o.act] || 4) : o.kind === 'task' ? 8 : o.kind === 'meal' ? 7 : o.kind === 'wish' ? (r.n[o.p] < L.people[o.p].up ? 4 : .5) : 1) - (o.until - r.t) * .05, o.act, o.id]);
   for (const m in L.meters) if (L.meters[m].type === 'debt' && r.meters[m] > 0) list.push([(how.lean === m ? 7 : 2) + 7 * r.meters[m] / L.meters[m].limit, L.meters[m].from]);
   const me = V.settle(L, r).state.me; for (const a in L.me.gain) if (r.n[a] < L.me.gain[a]) list.push([L.care ? (V.clock(L, r.t).fast ? 0 : me < 2 ? 8.2 : me < 3 ? 5.5 : 3) : me < 2 ? 6.5 : me < 3 ? 4.2 : 1, a]);
-  list.sort((a, b) => b[0] - a[0]); if (list[0]) V.order(L, r, list[0][1], list[0][2]);
+  list.sort((a, b) => b[0] - a[0]); const top = list.find(q => !lined || (q[2] && V.canOrder(L, r, q[1], q[2]))); if (top) V.order(L, r, top[1], top[2]);
 };
 const week = (L, r, how) => { let k = 0, n = 0; while (!r.over) { if (n++ > 14000) throw new Error(L.id + ' 这一周不结束'); V.tick(L, r, .1); k += .1; if (how && !r.over && k >= .8) { k = 0; think(L, r, how); } } return r; };
 const playOut = (L, how) => {
@@ -28,7 +30,7 @@ const playOut = (L, how) => {
   return { fail: null, s, days };
 };
 /* 所有给人看的文字路径 */
-const TEXT = /^(title|who|intro|ask|night_name|name|far|say|text|lost|unit|label|note|come|bye|yes|late|early|good|\d+)$/, SKIP = ['look', 'need', 'needs', 'if', 'quirks', 'id', 'hard', 'card', 'gain', 'cover', 'share', 'did', 'fail', 'over', 'facts', 'by'];
+const TEXT = /^(title|who|intro|ask|night_name|name|far|say|text|lost|unit|label|note|come|bye|yes|late|early|good|\d+)$/, SKIP = ['look', 'need', 'needs', 'if', 'quirks', 'id', 'hard', 'card', 'gain', 'cover', 'share', 'did', 'fail', 'over', 'facts', 'by', 'see'];
 const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; if (SKIP.includes(k) || (k === 'who' && (typeof o[k] !== 'string' || up === 'help' || up === 'life'))) continue; const q = [...p, k]; if (typeof o[k] === 'string') { if (TEXT.test(k) || up === 'acts') out.push(q.join('.')); } else if (o[k] && typeof o[k] === 'object') paths(o[k], q, out); } return out; };
 
 (async () => {
@@ -163,9 +165,9 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
   const cl = Object.fromEntries(['slow', 'fast'].map(k => [k, realCall(k)])); ok(cl.slow[0] > cl.fast[0] * 2.5 && !cl.slow[2], '喊声等的时间没有跟着快慢变：' + JSON.stringify(cl));
   for (const l in I.names) { I.set(l); setSpeed('slow'); const slow = V.pace(L); setSpeed('fast'); const fast = V.pace(L); ok(slow.includes('20') && slow.includes('4') && fast.includes('5') && fast.includes('10') && V.pace(L, 'slow') === slow, l + ' 速率没有跟着档位：' + slow + ' / ' + fast); } I.set('zh-CN');
   setSpeed('没有这一档'); ok(V.times(V.speedKey()) === 1 && V.speedKey() === dflt, '写错的档位没有回到默认'); const back = CY.ini.parse(CY.ini.stringify({ ui: { story_speed: 'slow' } })); ok(back.ui.story_speed === 'slow', '选的快慢没有存进设置'); G.cfg.ui = keptUi;
-  /* 精力：干活掉、歇着和睡觉回；低了一件事更久，歇着不变；见底这一章就失败；年纪大的上限低、回得慢、掉得快；半周存档带着走，坏的补回来 */
+  /* 这一节只量精力，饭都当吃过了（早饭提前到七点一刻，逻辑表 R5，会打断开头这一小时）。精力：干活掉、歇着和睡觉回；低了一件事更久，歇着不变；见底这一章就失败；年纪大的上限低、回得慢、掉得快；半周存档带着走，坏的补回来 */
   {
-    await V.load(); const P = T.pep, bare = (X, pep) => { const r = V.start(X, V.init(X), 0); r.plan = []; r.pep = pep; return r; }, run = (X, r, sec) => { for (let i = 0; i < sec * 10; i++) V.tick(X, r, .1); return r.pep; }, long = (X, r, a) => { V.order(X, r, a); return r.cur.until - r.cur.from; };
+    await V.load(); const P = T.pep, bare = (X, pep) => { const r = V.start(X, V.init(X), 0); r.plan = []; r.pep = pep; r.well.sat = Infinity; return r; }, run = (X, r, sec) => { for (let i = 0; i < sec * 10; i++) V.tick(X, r, .1); return r.pep; }, long = (X, r, a) => { V.order(X, r, a); return r.cur.until - r.cur.from; };
     ok(run(L, (r => { V.order(L, r, 'son'); return r; })(bare(L, .6)), 5) < .6 && run(L, (r => { V.order(L, r, 'rest'); return r; })(bare(L, .4)), 5) > .4 + P.rest * .9, '干活不掉精力，或者歇着不回');
     ok(near1(long(L, bare(L, .9), 'son'), T.take) && near1(long(L, bare(L, 0.0001), 'son') / T.take, 1 + P.slow.most * (1 - .0001 / P.slow.from)) && near1(long(L, bare(L, .1), 'rest'), T.take), '累了做事没有变慢，或者歇着也变慢了');
     const w = bare(L, P.floor + .001); V.order(L, w, 'son'); run(L, w, .5); ok(w.over && w.over.fail === 'worn' && w.over.who === 'me' && V.endText(L, w.over, 'title') && V.endText(L, w.over, 'text'), '精力见底了还没有失败'); ok(V.emptied(L, w.over).what === 'pep' && V.emptied(L, { fail: 'owed' }).meter === 'owed' && V.barPoint([20, 22]).join() === '0,0' && V.barPoint([100, 100]).join() === '100,100', '失败页说不出是哪条，或者曲线和条不是一套数');
@@ -176,10 +178,11 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
     await V.begin(L); const h = V.start(L, V.init(L), 0); run(L, h, 30); await V.keep(L, h); const kept = h.pep; await V.load(); ok(near1(V.run(L).now.pep, kept), '精力没有存住'); V.data.live[L.id].now.pep = 'x'; ok(near1(V.run(L).now.pep, V.pepTop(L, V.init(L))), '坏的精力没有补回'); delete V.data.live[L.id].now.pep; ok(V.run(L).now && V.run(L).now.pep > 0, '没有精力的旧存档打不开'); delete V.data.live[L.id]; await V.save();
   }
   /* 取消：手上的和排着的都能放下，后面的顶上来；放下的喊声还在，还能再应；答应了的放不下 */
-  const dr = V.start(L, base, 1); dr.plan = []; dr.open = [{ kind: 'wish', p: 'son', line: 0, act: 'son', id: 900, life: 20, until: 20 }];
+  const dr = V.start(L, base, 1); dr.plan = []; dr.well.sat = Infinity;   /* 开头那顿早饭当吃过了，免得它插进来 */
+  dr.open = [{ kind: 'wish', p: 'son', line: 0, act: 'son', id: 900, life: 20, until: 20 }];
   V.order(L, dr, 'son', 900); V.order(L, dr, 'rest'); V.order(L, dr, 'wife'); const second = dr.q[1]; V.cancel(L, dr, dr.q[0].k); ok(dr.q.length === 1 && dr.q[0] === second && dr.cur.act === 'son', '排着的放不下'); V.cancel(L, dr, dr.cur.k);
   ok(dr.cur === second && !dr.q.length && dr.open.length === 1 && V.order(L, dr, 'son', 900), '放下手上的以后，后面的没有顶上，或者那声喊没了');
-  const pr = V.start(L, base, 1); pr.plan = [{ at: 0, kind: 'event', i: 0 }]; V.tick(L, pr, .1); V.choose(L, pr, '0'); V.cancel(L, pr, pr.cur.k); ok(pr.cur && pr.cur.sure, '答应了的事能放下');
+  const pr = V.start(L, base, 1); pr.well.sat = Infinity; pr.plan = [{ at: 0, kind: 'event', i: 0 }]; V.tick(L, pr, .1); V.choose(L, pr, '0'); V.cancel(L, pr, pr.cur.k); ok(pr.cur && pr.cur.sure, '答应了的事能放下');
   /* 按真实次数来的关：喊的次数落在写好的范围里，夜里喊了钟就慢下来，没到点的事不用做，坏存档挡得住 */
   for (const N of V.ids().map(V.get).filter(X => X.care)) {
     ok(Object.keys(N.care).every(k => { const K = N.care[k]; return k in N.acts && N.acts[k] && (K.per_day || K.at) && K.minutes > 0 && K.wait > 0 && K.ask.length > 1 && (K.on in N.look.cast || ['cook', 'home'].includes(K.on)) && Object.keys((K.late || {}).add || {}).every(m => m in N.meters) && Object.keys((K.late || {}).miss || {}).every(p => p in N.people); }), N.id + '：照护节律写得不对');
@@ -193,7 +196,7 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
   }
   /* 一声喊：应了就算数，不应就错过；家务攒着不消失 */
   const until = (r, f) => { for (let i = 0; i < 9000 && !r.over && !f(); i++) { V.tick(L, r, .1); if (r.card && !f()) V.choose(L, r, V.options(L, r)[0].k); } return f(); };
-  const a = V.start(L, base, 1); a.plan = [{ at: 1, kind: 'task', m: 'walk' }, { at: 1, kind: 'wish', p: 'son', line: 0 }, { at: 1, kind: 'task', m: 'owed' }];
+  const a = V.start(L, base, 1); a.well.sat = Infinity; a.plan = [{ at: 1, kind: 'task', m: 'walk' }, { at: 1, kind: 'wish', p: 'son', line: 0 }, { at: 1, kind: 'task', m: 'owed' }];
   until(a, () => a.open.length === 2); const walk = a.open.find(o => o.kind === 'task'), son = a.open.find(o => o.kind === 'wish');
   ok(V.order(L, a, 'elder', walk.id) && a.cur.item === walk.id && !V.order(L, a, 'elder', walk.id), '同一声喊能应两次');
   until(a, () => !a.cur); ok(a.n.elder === T.part && a.meters.walk === 0 && a.meters.owed === T.part, '应了的事没算数');
@@ -201,9 +204,9 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
   V.order(L, a, 'work'); until(a, () => a.meters.owed === 0 && !a.cur); ok(a.meters.owed === 0, '做了活没有少欠');
   for (let i = 0; i < 6; i++) { V.order(L, a, 'wife'); until(a, () => !a.cur && !a.q.length); } ok(a.n.wife === T.idle_cap, '没人喊也一直去，不该都算数');
   const b = V.start(L, base, 1); b.plan = [{ at: 0, kind: 'task', m: 'walk' }]; week(L, b, null); ok(b.meters.walk === T.part && b.over.state.people.elder < base.people.elder, '漏了的事没有后果');
-  const q = V.start(L, base, 1); q.plan = []; for (let i = 0; i < 9; i++) V.order(L, q, 'rest'); ok(q.cur && q.q.length === T.queue, '手上能排的事没有上限'); V.cancel(L, q, q.q[0].k); V.cancel(L, q, q.cur.k); ok(q.q.length === T.queue - 2 && q.cur, '放不下手上的事');
+  const q = V.start(L, base, 1); q.well.sat = Infinity; q.plan = []; for (let i = 0; i < 9; i++) V.order(L, q, 'rest'); ok(q.cur && q.q.length === T.queue, '手上能排的事没有上限'); V.cancel(L, q, q.q[0].k); V.cancel(L, q, q.cur.k); ok(q.q.length === T.queue - 2 && q.cur, '放不下手上的事');
   /* 时间轴：喊声插到自己安排的前面，满了让最后一件自己安排的退回去，全是喊声才点不进 */
-  const line = (X = L, w = 1) => { const r = V.start(X, V.init(X), w); r.plan = []; r.open = []; r.well.h = 9999; delete r.infant; if (X.care) for (const k in r.care) r.care[k].due = 9999; return r; };   /* 不开饭，不喊照护，只量排事 */
+  const line = (X = L, w = 1) => { const r = V.start(X, V.init(X), w); r.plan = []; r.open = []; r.well.h = 9999; r.well.sat = Infinity; delete r.infant; if (X.care) for (const k in r.care) r.care[k].due = 9999; return r; };   /* 不开饭，不喊照护，只量排事 */
   const shout = (r, p, life = 20) => { r.open.push({ kind: 'wish', p, line: 0, act: p, id: ++r.uid, life, until: r.t + life }); return r.uid; }, seq = r => r.q.map(c => c.act + (c.item ? '!' : '')).join(' ');
   const keptOut = L.look.d3.out; L.look.d3.out = {};   /* 只量排事，先当大家都在家 */
   const l1 = line(); for (const x of ['rest', 'work', 'wife', 'elder']) V.order(L, l1, x); ok(seq(l1) === 'work wife elder' && !V.order(L, l1, 'rest') && !V.canOrder(L, l1, 'rest'), '满了还能排自己的事');
@@ -237,32 +240,32 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
   /* 没挑过时按年纪给：孩子玩或写作业，大人干活，老了歇着 */
   for (const [id, a] of [['nest', 'study'], ['solo', 'work'], ['house', 'work'], ['retired', 'rest'], ['cared', 'rest']]) ok(V.def(V.get(id)) === a, id + ' 默认做的不对：' + V.def(V.get(id)));
   const defs = V.data; V.data = { ...(defs || {}), defs: { ...((defs || {}).defs || {}), grandpa: 'rest' } };   /* 下面几条用歇着来量 */
-  const lone = after => { const keptAfter = T.idle.after; T.idle.after = after; seed = 99; const r = V.start(L, base, 1); week(L, r, null); T.idle.after = keptAfter; const { begun, quiet, ...rest } = r; return [JSON.stringify(rest), begun]; }, [on9, wm] = lone(T.idle.after), [off9] = lone(1e9);
+  const lone = after => { const keptAfter = T.idle.after; T.idle.after = after; seed = 99; const r = fedStart(L, base, 1); week(L, r, null); T.idle.after = keptAfter; const { begun, quiet, ...rest } = r; return [JSON.stringify(rest), begun]; }, [on9, wm] = lone(T.idle.after), [off9] = lone(1e9);
   ok(on9 !== off9 && JSON.parse(on9).n.rest > JSON.parse(off9).n.rest, '没事的时候没有真的去做');
-  const l8 = line(); for (let i = 0; i < 60; i++) V.tick(L, l8, .1); { let n = 0; while (!(V.idling(L, l8) === 'rest' && l8.begun && l8.begun.rest > .2) && n++ < 999) V.tick(L, l8, .1); } const ahead = l8.begun.rest, full = V.start(L, base, 1); full.plan = []; full.open = []; full.t = l8.t; V.order(L, full, 'rest'); V.order(L, l8, 'rest'); ok(near1(l8.cur.until - l8.t, (full.cur.until - full.t) * (1 - ahead)) && !l8.begun.rest && l8.log.some(e => e.kind === 'warm'), '开了头却没有变快'); V.cancel(L, l8, l8.cur.k);
+  const l8 = line(); for (let i = 0; i < 60; i++) V.tick(L, l8, .1); { let n = 0; while (!(V.idling(L, l8) === 'rest' && l8.begun && l8.begun.rest > .2) && n++ < 999) V.tick(L, l8, .1); } const ahead = l8.begun.rest, full = fedStart(L, base, 1); full.plan = []; full.open = []; full.t = l8.t; V.order(L, full, 'rest'); V.order(L, l8, 'rest'); ok(near1(l8.cur.until - l8.t, (full.cur.until - full.t) * (1 - ahead)) && !l8.begun.rest && l8.log.some(e => e.kind === 'warm'), '开了头却没有变快'); V.cancel(L, l8, l8.cur.k);
   delete l8.begun.rest; { let n = 0; while (!(l8.begun.rest > .1) && n++ < 999) V.tick(L, l8, .1); } shout(l8, 'son'); V.tick(L, l8, .1); ok(l8.begun.rest > 0, '有人喊，开的头丢了'); V.order(L, l8, 'son'); ok(l8.begun.rest > 0, '应喊声也变快了'); const l9 = line(); l9.t = V.at(L, 0, 25); for (let i = 0; i < 40; i++) V.tick(L, l9, .1); ok(!l9.begun, '夜里也在开头'); V.data = defs;
   /* 电话跟着打来的人；打给谁算陪了谁；早先存下的没写是谁，补上 */
-  const Y = V.get('solo'), ph = Y.phone.act, p1 = V.start(Y, V.init(Y), 0); p1.plan = []; p1.open = []; p1.t = V.at(Y, 0, 20); p1.open.push({ id: ++p1.uid, kind: 'task', m: Object.keys(Y.meters).find(m => Y.meters[m].from === ph), line: 1, act: ph, who: 'ta', at: p1.t, until: p1.t + 20, life: 20 });
+  const Y = V.get('solo'), ph = Y.phone.act, p1 = fedStart(Y, V.init(Y), 0); p1.plan = []; p1.open = []; p1.t = V.at(Y, 0, 20); p1.open.push({ id: ++p1.uid, kind: 'task', m: Object.keys(Y.meters).find(m => Y.meters[m].from === ph), line: 1, act: ph, who: 'ta', at: p1.t, until: p1.t + 20, life: 20 });
   ok(V.cardOf(Y, ph, 'ta') === 'ta' && !V.canOrder(Y, p1, ph, null, 'pal') && V.order(Y, p1, ph, null, null, 'mom') && p1.cur.who === 'mom' && p1.cur.item === null && V.order(Y, p1, ph, p1.open[0].id) && p1.cur.who === 'ta' && p1.q[0].who === 'mom' && p1.q[0].held, '电话没有记住是谁'); { let n = 0; while (p1.cur && p1.cur.who === 'ta' && n++ < 200) V.tick(Y, p1, .1); }
   const n0 = p1.well.p.mom.mind; for (let i = 0; i < 200 && p1.cur && p1.cur.who === 'mom'; i++) V.tick(Y, p1, .1); ok(p1.well.p.mom.mind > n0, '打了电话，对方的心没有好一点'); ok(V.cardOf(Y, 'work') === 'me' && V.cardOf(Y, 'home') === 'home', '工作或家务放错了卡');
   /* 短的事也看得见：钟走慢，做完时过去的钟点还是那么多 */
-  const lr = V.start(Y, V.init(Y), 0); lr.plan = []; lr.open = []; lr.t = V.at(Y, 0, 19); V.order(Y, lr, ph, null, null, 'mom'); const long = V.hours(Y, lr, ph), h0 = V.clock(Y, lr.t).hour; let wait = 0; while (lr.cur && wait < 20) { V.tick(Y, lr, .1); wait += .1; } ok(wait >= T.least - .11 && Math.abs(V.clock(Y, lr.t).hour - h0 - long) < .1, '短的事一闪就过，或者走掉的钟点不对');
+  const lr = fedStart(Y, V.init(Y), 0); lr.plan = []; lr.open = []; lr.t = V.at(Y, 0, 19); V.order(Y, lr, ph, null, null, 'mom'); const long = V.hours(Y, lr, ph), h0 = V.clock(Y, lr.t).hour; let wait = 0; while (lr.cur && wait < 20) { V.tick(Y, lr, .1); wait += .1; } ok(wait >= T.least - .11 && Math.abs(V.clock(Y, lr.t).hour - h0 - long) < .1, '短的事一闪就过，或者走掉的钟点不对');
   /* 自动：最急的先做；玩家排的不碰；要拿主意的先等玩家，过了一半才替 TA 定；开着能走完一周 */
   const au = line(); const late1 = shout(au, 'son', 30), soon1 = shout(au, 'elder', 8); V.auto(L, au); ok(au.cur && au.cur.item === soon1 && late1 !== soon1, '自动没有先做最急的'); const before = JSON.stringify(au.q); V.auto(L, au); ok(JSON.stringify(au.q) === before, '自动动了排着的事');
-  const ac = V.start(L, base, 1); ac.plan = [{ at: 0, kind: 'event', i: 0 }]; V.tick(L, ac, .1); V.auto(L, ac); ok(ac.card, '自动抢着替玩家拿了主意'); let held = 0; while (ac.card && held++ < 999) { V.tick(L, ac, .1); V.auto(L, ac); } ok(ac.choice[0] !== null && ac.choice[0] !== undefined, '自动到了时候没有替玩家定');
-  { const la = V.start(V.get('seven'), V.init(V.get('seven')), 0); la.plan = []; la.open = []; la.uid = 0; la.t = V.at(V.get('seven'), 5, 10); la.well.h = 9999; la.day.h = V.abs(V.get('seven'), la.t); const T_ = V.rules().live; let went = 0; for (let k = 1; k <= 20; k++) { la.uid = k - 1; la.cur = null; la.q = []; la.open = []; la.open.push({ kind: 'wish', p: 'gran', line: 0, act: 'gran', id: ++la.uid, life: 30, until: la.t + 30 }); V.auto(V.get('seven'), la); if (la.cur) went++; } ok(went > 20 * T_.auto.takes - 4 && went < 20 * T_.auto.takes + 4, '自动松着的时候该只应一部分：' + went); }
+  const ac = fedStart(L, base, 1); ac.plan = [{ at: 0, kind: 'event', i: 0 }]; V.tick(L, ac, .1); V.auto(L, ac); ok(ac.card, '自动抢着替玩家拿了主意'); let held = 0; while (ac.card && held++ < 999) { V.tick(L, ac, .1); V.auto(L, ac); } ok(ac.choice[0] !== null && ac.choice[0] !== undefined, '自动到了时候没有替玩家定');
+  { const la = fedStart(V.get('seven'), V.init(V.get('seven')), 0); la.plan = []; la.open = []; la.uid = 0; la.t = V.at(V.get('seven'), 5, 10); la.well.h = 9999; la.day.h = V.abs(V.get('seven'), la.t); const T_ = V.rules().live; let went = 0; for (let k = 1; k <= 20; k++) { la.uid = k - 1; la.cur = null; la.q = []; la.open = []; la.open.push({ kind: 'wish', p: 'gran', line: 0, act: 'gran', id: ++la.uid, life: 30, until: la.t + 30 }); V.auto(V.get('seven'), la); if (la.cur) went++; } ok(went > 20 * T_.auto.takes - 4 && went < 20 * T_.auto.takes + 4, '自动松着的时候该只应一部分：' + went); }
   /* 自动刚好能过：每章走得完，多数章里有红线走到上限的一半以上 */
-  { let near_ = 0; const some = ['seven', 'nest', 'solo', 'couple']; for (const id of some) { const X = V.get(id), ra = V.start(X, V.init(X), 0); let n = 0, top = 0; while (!ra.over && n++ < 14000) { V.auto(X, ra); V.tick(X, ra, .1); for (const m in X.meters) if (X.meters[m].type !== 'streak') top = Math.max(top, ra.meters[m] / X.meters[m].limit); } ok(ra.over && !ra.over.fail, id + ' 开着自动没有走完这一周'); if (top >= .5) near_++; } ok(near_ >= some.length - 1, '自动过得太轻松'); }
+  { let near_ = 0; const some = ['seven', 'nest', 'solo', 'couple']; for (const id of some) { const X = V.get(id), ra = fedStart(X, V.init(X), 0); let n = 0, top = 0; while (!ra.over && n++ < 14000) { V.auto(X, ra); V.tick(X, ra, .1); for (const m in X.meters) if (X.meters[m].type !== 'streak') top = Math.max(top, ra.meters[m] / X.meters[m].limit); } ok(ra.over && !ra.over.fail, id + ' 开着自动没有走完这一周'); if (top >= .5) near_++; } ok(near_ >= some.length - 1, '自动过得太轻松'); }
   /* 没应的喊声记进红线；旧的半周没有这一条，补上从零记 */
-  { const X = V.get('seven'), r = V.start(X, V.init(X), 0), p = Object.keys(X.people)[0]; r.plan = []; r.open = [{ kind: 'wish', p, line: 0, act: p, id: ++r.uid, life: 1, until: r.t + .05 }]; V.tick(X, r, .1); ok(r.meters.unheard === V.rules().live.part && V.risk(X, r, 'unheard').left === (X.meters.unheard.limit - V.rules().live.part) / V.rules().live.part, '没应的喊声没有记下'); }
+  { const X = V.get('seven'), r = fedStart(X, V.init(X), 0), p = Object.keys(X.people)[0]; r.plan = []; r.open = [{ kind: 'wish', p, line: 0, act: p, id: ++r.uid, life: 1, until: r.t + .05 }]; V.tick(X, r, .1); ok(r.meters.unheard === V.rules().live.part && V.risk(X, r, 'unheard').left === (X.meters.unheard.limit - V.rules().live.part) / V.rules().live.part, '没应的喊声没有记下'); }
   /* 有事等你决定时走得慢；不决定也会过去；答应了去就一定去 */
-  const e = V.start(L, base, 1); e.plan = [{ at: 0, kind: 'event', i: 0 }]; V.tick(L, e, .1); const t0 = e.t; V.tick(L, e, 1); ok(e.card && Math.abs(e.t - t0 - T.slow) < 1e-9, '做决定时时间没有慢下来');
+  const e = fedStart(L, base, 1); e.plan = [{ at: 0, kind: 'event', i: 0 }]; V.tick(L, e, .1); const t0 = e.t; V.tick(L, e, 1); ok(e.card && Math.abs(e.t - t0 - T.slow) < 1e-9, '做决定时时间没有慢下来');
   ok(!V.choose(L, e, '7') && V.choose(L, e, '0') && e.cur.act === 'wife' && e.bond.wife === 1 && e.meters.owed === 1, '选了没有照做');
-  const f = V.start(L, base, 1); f.plan = [{ at: 0, kind: 'event', i: 0 }]; for (let i = 0; i < 999 && !f.near.wife; i++) V.tick(L, f, .1); ok(!f.card && f.near.wife === -1 && f.choice[0] === null, '一直不决定也没事');
+  const f = fedStart(L, base, 1); f.plan = [{ at: 0, kind: 'event', i: 0 }]; for (let i = 0; i < 999 && !f.near.wife; i++) V.tick(L, f, .1); ok(!f.card && f.near.wife === -1 && f.choice[0] === null, '一直不决定也没事');
   /* 家人互相照顾：够亲近才会动手，自己发生；招呼客人的那位这周腾不出手 */
   const near = { ...base, people: { elder: 4, son: 4, wife: 4 } };
   ok(V.net(L, base).length === 0 && V.net(L, near).length === 3, '互相照顾的条件不对');
-  const LG = { ...L, guest: V.raw(L.id).guest }, g = V.start(LG, near, 1), nets = g.plan.filter(x => x.kind === 'net'); ok(nets.length === L.net.length && g.plan.some(x => x.kind === 'guest'), '家人互相照顾没有排进这一周');
+  const LG = { ...L, guest: V.raw(L.id).guest }, g = fedStart(LG, near, 1), nets = g.plan.filter(x => x.kind === 'net'); ok(nets.length === L.net.length && g.plan.some(x => x.kind === 'guest'), '家人互相照顾没有排进这一周');
   g.t = V.at(L, 5, 10); g.well.h = g.day.h = V.abs(L, g.t); g.plan = [{ at: g.t, kind: 'guest' }, ...nets.map(x => ({ ...x, at: g.t + 2 }))]; V.tick(LG, g, .1); V.choose(LG, g, 'son'); for (let i = 0; i < 30; i++) V.tick(LG, g, .1);
   ok(g.did.length === 2 && !g.did.some(i => L.net[i].from === 'son') && g.near.son === V.rules().host_gain + 1, '招呼客人的得失不对');
   /* 孩子当家：一直不告诉大人，多半过不了 */
@@ -271,17 +274,17 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
 
   /* 存档：停在半周能接着过；坏数据挡得住；失败从这一周重来；过关进相册 */
   await V.load(); const world = JSON.stringify([G.world.money, G.world.met, G.world.souvenirs]);
-  V.begin(L); const r1 = V.start(L, V.run(L).state, 0); for (let i = 0; i < 300; i++) V.tick(L, r1, .1); await V.keep(L, r1); const half = JSON.stringify(r1);
+  V.begin(L); const r1 = fedStart(L, V.run(L).state, 0); for (let i = 0; i < 300; i++) V.tick(L, r1, .1); await V.keep(L, r1); const half = JSON.stringify(r1);
   await V.load(); ok(V.run(L).now && JSON.stringify(V.run(L).now) === half, '停在半周，重新载入后接不上');
   /* 早先存下的半周没有编号和开头；新字段坏了只清掉它自己 */
-  const oldWeek = V.start(L, V.run(L).state, 0); V.order(L, oldWeek, 'rest'); V.order(L, oldWeek, 'work'); V.order(L, oldWeek, 'wife', null, { at: 20 }); const plain = JSON.parse(JSON.stringify(oldWeek)); for (const c of [plain.cur, ...plain.q]) { delete c.k; delete c.at; } delete plain.begun; delete plain.quiet;
+  const oldWeek = fedStart(L, V.run(L).state, 0); V.order(L, oldWeek, 'rest'); V.order(L, oldWeek, 'work'); V.order(L, oldWeek, 'wife', null, { at: 20 }); const plain = JSON.parse(JSON.stringify(oldWeek)); for (const c of [plain.cur, ...plain.q]) { delete c.k; delete c.at; } delete plain.begun; delete plain.quiet;
   V.data.live.grandpa.now = plain; const r2 = V.run(L).now; ok(r2 && r2.v === 2 && new Set([r2.cur, ...r2.q].map(c => c.k)).size === 3 && V.cancel(L, r2, r2.q[0].k) && week(L, r2, {}).over, '早先的半周接不上');
-  { const st = V.init(Y), w0 = V.start(Y, st, 0); w0.plan = []; w0.open = []; w0.t = V.at(Y, 0, 20); V.order(Y, w0, ph, null, null, 'mom'); const old = JSON.parse(JSON.stringify(w0)); delete old.cur.who; V.begin(Y); V.data.live.solo.now = old; const back = V.run(Y).now; ok(back && back.cur && back.cur.who === V.contacts(Y)[0], '早先存下的电话没有补上是谁'); delete V.data.live.solo; }
+  { const st = V.init(Y), w0 = fedStart(Y, st, 0); w0.plan = []; w0.open = []; w0.t = V.at(Y, 0, 20); V.order(Y, w0, ph, null, null, 'mom'); const old = JSON.parse(JSON.stringify(w0)); delete old.cur.who; V.begin(Y); V.data.live.solo.now = old; const back = V.run(Y).now; ok(back && back.cur && back.cur.who === V.contacts(Y)[0], '早先存下的电话没有补上是谁'); delete V.data.live.solo; }
   const odd = JSON.parse(JSON.stringify(oldWeek)); odd.q[0].at = 'x'; odd.q[1].at = 999; odd.begun = { rest: 1e6, nobody: 3, work: -2 }; odd.quiet = 'z'; V.data.live.grandpa.now = odd; const r3 = V.run(L).now; ok(r3 && !r3.q.some(c => 'at' in c) && near1(r3.begun.rest, T.idle.keep) && Object.keys(r3.begun).length === 1 && r3.quiet === undefined, '坏字段没有只清自己');
   await V.setDef(L, 'son'); V.begin(L); await V.load(); ok(V.def(L) === 'son', '选的默认任务没有留下'); V.data.defs.grandpa = 'nobody'; ok(V.def(L) === 'work', '坏的默认任务没有回到照年纪给的'); V.data.defs = {};
   V.data.live.grandpa.now = { v: 1, w: 0 }; ok(V.run(L).now === null && !V.run(L).fresh, '坏掉的半周没有挡住');
-  const lose = week(L, V.start(L, V.run(L).state, 0), null); lose.over.fail = 'owed'; const o1 = V.close(L, lose); ok(o1.end && V.run(L).week === 0 && !V.run(L).fresh && Object.values(V.data.pics).some(e => e.level === 'grandpa' && e.fail === 'owed'), '失败以后不能从这一周重来');
-  let out; for (let i = 0; i < 60 && !(out && out.end && !out.fail); i++) { const u = V.run(L); out = V.close(L, week(L, V.start(L, u.state, u.week), {})); }
+  const lose = week(L, fedStart(L, V.run(L).state, 0), null); lose.over.fail = 'owed'; const o1 = V.close(L, lose); ok(o1.end && V.run(L).week === 0 && !V.run(L).fresh && Object.values(V.data.pics).some(e => e.level === 'grandpa' && e.fail === 'owed'), '失败以后不能从这一周重来');
+  let out; for (let i = 0; i < 60 && !(out && out.end && !out.fail); i++) { const u = V.run(L); out = V.close(L, week(L, fedStart(L, u.state, u.week), {})); }
   ok(out.end && !out.fail && !V.data.live.grandpa && V.data.pics[V.picKey(out.ending)] && !!V.data.gifts.grandpa === !!L.guest, '过关以后没有收进相册');
   V.data.live.teen = { week: 1, state: {}, days: [] }; V.data.live.child = null; V.data.runs.child = [{ slots: 'x' }]; ok(V.run(V.get('teen')).fresh && V.run(C).fresh, '坏存档没有挡住');
   ok(JSON.stringify([G.world.money, G.world.met, G.world.souvenirs]) === world, '故事关动了平常日子的钱或来客');

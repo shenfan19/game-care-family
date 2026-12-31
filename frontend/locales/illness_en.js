@@ -31,7 +31,7 @@
       },
       flu: {
         name: "Flu", about: "It comes on fast: fine in the morning, and by the afternoon a fever, aches all over and no strength. Most people are better after about a week. While the fever lasts, drink plenty and sleep plenty.",
-        life: "{name} is flat in bed and everything else has stopped. It means the guest room, alone, with meals left at the door. Anyone who goes in wears a mask and washes their hands on the way out.",
+        life: "{name} is flat in bed and everything else has stopped. It means the guest room, alone. A portion stays in the pot and somebody has to take it in. Anyone who goes in wears a mask and washes their hands on the way out.",
         sign: "{name} is out of breath after two sentences and sways on standing up.",
         read: [{ label: "Temperature", bands: [{ word: "no fever" }, { word: "a little warm" }, { word: "high" }] }],
         needs: {
@@ -370,7 +370,7 @@
       },
       covid: {
         name: 'COVID-19', about: 'Fever, cough and no strength in the first days. Most people recover at home. Around the second week keep a closer watch, all the more with somebody old.',
-        life: "{name} has to move into the guest room alone. Meals are left at the door, and anyone who goes in wears a mask. For the first days even the window is a long walk, and the whole house hears the cough.",
+        life: "{name} has to move into the guest room alone. A portion stays in the pot, somebody has to take it in, and anyone who goes in wears a mask. For the first days even the window is a long walk, and the whole house hears the cough.",
         sign: '{name} is breathless sitting still, and the number on the finger clip keeps falling.',
         read: [{ label: 'Oxygen', bands: [{ word: 'too low' }, { word: 'on the low side' }, { word: 'normal' }] }, { label: 'Temperature', bands: [{ word: 'no fever' }, { word: 'a little warm' }, { word: 'high' }] }],
         needs: {

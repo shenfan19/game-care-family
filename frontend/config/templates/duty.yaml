@@ -1,0 +1,44 @@
+# Who does what at home in a story chapter: the first one it falls to, then who takes over when that one is out, asleep, ill or busy with something urgent.
+# The rules are in src/core/level_ways.js (order), level_well.js (kitchen) and level_day.js (minder). After the names written here come the other grown-ups at home.
+version: 1
+# Each job is a list; the first line that fits the day (on: weekday or weekend) and the hour (before) holds. Somebody who is away this week is skipped.
+# cook: the meal of that hour. mind: a child younger than mind.under in day.yaml while awake. apart: grown-ups who keep to their own things.
+# send: when nobody at home can stand at the stove (ill, or the one who holds the pan is out or ill), who brings something cooked from outside, one cooking at a time; the rest is warmed up. after: from this hour on.
+off_kitchen: [newborn, expecting]   # the one who is pregnant or has just given birth does not cook
+homes:
+  seven:
+    cook: [{ on: weekend, who: [mom, gran] }, { who: [gran, mom] }]
+  nest:
+    cook: [{ before: 16, who: [gran, mom] }, { who: [mom, dad, gran] }]
+  solo: { cook: [{ who: [me] }], apart: [pal] }
+  ward:
+    cook: [{ on: weekend, who: [ta, kin, me] }, { who: [kin, ta, me] }]
+  expecting: { cook: [{ who: [po, me, gong] }] }
+  newborn: { cook: [{ who: [me] }] }
+  toddler:
+    cook: [{ before: 16, who: [nai, ye, ta, me] }, { who: [nai, ta, me] }]
+    mind: [{ before: 12, who: [nai, ye] }, { on: weekday, before: 17.5, who: [ye, nai] }, { who: [me, ta, ye, nai] }]
+  second:
+    cook: [{ who: [me, ta] }]
+    mind: [{ who: [me, ta] }]
+  afternoon:
+    cook: [{ before: 10, who: [man, me] }, { on: weekday, who: [me, man] }, { who: [man, me] }]
+  retired:
+    cook: [{ before: 10, who: [pa, me] }, { who: [me, pa] }]
+    mind: [{ who: [me, pa, girl] }]
+  couple:
+    cook: [{ before: 10, who: [wife] }, { who: [me, wife] }]
+    send: [{ on: weekday, after: 16, who: [kid, big] }, { on: weekend, who: [big, kid] }]   # the grandchild after school, the eldest at the weekend
+  # Chapters on no page
+  pair: { cook: [{ who: [me] }], apart: [ta, mom] }
+  alone: { cook: [{ who: [me] }] }
+  helpers: { cook: [{ who: [mom] }] }
+  adopt: { cook: [{ who: [me] }], apart: [ta] }
+  niece: { cook: [{ who: [me] }], apart: [ta] }
+  grandpa: { cook: [{ who: [me] }], apart: [mom, wife] }
+  house: { cook: [{ who: [gran, me] }] }
+  cared: { cook: [{ who: [ta] }] }
+  granny: { cook: [{ who: [me] }], apart: [pa, girl] }
+  teen: { cook: [{ who: [me] }], apart: [mom] }
+  child: { cook: [{ who: [gran] }] }
+  summer: { cook: [{ who: [gpa] }] }

@@ -9,7 +9,8 @@
   /* 一周从周一早上到周日夜里，有 per() 个点；下一周从上一周的末点接着 */
   let hours = null;   /* 主角这一章的一天从几点到几点 */
   const per = () => { const T = hours || V.rules().live.day; return Math.floor((6 * DAY + T[1] - T[0]) / W.doc().sample); };   /* const-ok 周日是第七天 */
-  const spot = i => { const wk = Math.floor(i / per()), h = (i - wk * per()) * W.doc().sample + V.rules().live.day[0]; return { wk, d: Math.floor(h / DAY), h: h % DAY }; };
+  /* 一周的末点是周日夜里，不算下一周的周一 */
+  const spot = i => { const wk = Math.max(0, Math.ceil(i / per()) - 1), h = (i - wk * per()) * W.doc().sample + V.rules().live.day[0]; return { wk, d: Math.floor(h / DAY), h: h % DAY }; };
   const dayName = (i, from) => { const q = spot(i); return { week: q.wk + from + 1, day: new Intl.DateTimeFormat(CY.i18n.lang, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + q.d))) }; };   /* const-ok 2024-01-01 是周一 */
   const when = (i, from) => { const q = dayName(i, from); return `${t('week_n', { n: q.week })} · ${q.day}`; };
   const hue = own => [own ? 'pep' : 'body', 'mind'];   /* 你自己的第一条是精力；早先存下的没有它，还画身体 */
@@ -18,7 +19,7 @@
     const n = list.length, line = j => list.map((p, i) => `${i ? 'L' : 'M'}${px(i, n).toFixed(1)} ${py(p[j]).toFixed(1)}`).join(''), last = list[n - 1], gap = 13, ys = last.map(py); if (Math.abs(ys[0] - ys[1]) < gap) { const m = (ys[0] + ys[1]) / 2, up = ys[0] <= ys[1] ? 0 : 1; ys[up] = m - gap / 2; ys[1 - up] = m + gap / 2; }   /* const-ok 两个尾数不叠 */
     const low = V.rules().live.hot * 100, many = n - 1 > per();   /* const-ok 百分数 */
     /* 一周的图标每一天，几周的只标每周开头 */
-    const starts = list.map((_, i) => i).filter(i => i < n - 1 && (many ? i % per() === 0 : i === 0 || spot(i).d !== spot(i - 1).d)), ticks = starts.map(i => `<line class="cvday" x1="${px(i, n)}" x2="${px(i, n)}" y1="${B.t}" y2="${B.h - B.b}"/><text x="${px(i, n) + 2}" y="${B.h - 7}">${esc(many ? t('week_n', { n: spot(i).wk + from + 1 }) : dayName(i, from).day)}</text>`).join('');   /* const-ok 画布上的小距离 */
+    const starts = list.map((_, i) => i).filter(i => i < n - 1 && (many ? i % per() === 0 : i === 0 || spot(i).d !== spot(i - 1).d)), ticks = starts.map(i => `<line class="cvday" x1="${px(i, n)}" x2="${px(i, n)}" y1="${B.t}" y2="${B.h - B.b}"/><text x="${px(i, n) + 2}" y="${B.h - 7}">${esc(many ? t('week_n', { n: Math.floor(i / per()) + from + 1 }) : dayName(i, from).day)}</text>`).join('');   /* const-ok 画布上的小距离 */
     const worst = HUE.map((_, j) => list.reduce((a, p, i) => (p[j] < list[a][j] ? i : a), 0)), j = list[worst[0]][0] <= list[worst[1]][1] ? 0 : 1, at = worst[j], v = list[at][j];
     const told = v <= V.rules().live.fair * 100 ? t('curve_low', { when: when(at, from), what: t(HUE[j]), n: v }) : t('curve_fine');   /* const-ok 百分数 */
     return `<figure class="cv" data-n="${n}" data-list="${list.map(p => p.join(':')).join(',')}" data-from="${from}" data-own="${own ? 1 : ''}"><figcaption><span class="cvface">${icon}</span><b>${name}</b><span class="mute">${esc(told)}</span></figcaption>

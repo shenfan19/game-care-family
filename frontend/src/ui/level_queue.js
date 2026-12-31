@@ -7,24 +7,28 @@
 
   U.levelQueue = room => {
     const { $, put } = room; let g = null;
-    const html = () => '<div class="lvqueue" role="group"><div class="qnow"></div><div class="qlist"></div><p class="qdate"></p><span class="qread" aria-live="polite"></span></div>';
+    const html = () => '<div class="lvqueue" role="group"><div class="qnow"></div><div class="qlist"></div><p class="qmore" hidden></p><p class="qdate"></p><span class="qread" aria-live="polite"></span></div>';
     const tell = (...s) => { $('.qread').innerHTML = s.join(' · '); };
     const urgent = c => !!(c.item || c.sure), held = (L, r, c) => (c.held ? t('q_held', { n: Math.round(V.warmth(L, r, c.act) * 100) }) : '');   /* const-ok 百分比 */
     /* 手上没事的时候在做什么：吃饭、睡觉、上学 */
     const still = (L, r) => { const w = CY.levelDay.now(L, r, 'me'); return ['eat', 'wash', 'sleep', 'woken', 'tobed', 'out', 'worn'].includes(w) ? w : null; }, FACE = { eat: '🍚', wash: '🪥', sleep: '😴', woken: '🌙', tobed: '🛏️', out: '🎒', worn: '💤' };
+    /* 排着却还不动手的：早应了的做饭等到钟点下锅，不急的等吃完饭 */
+    const waits = (L, r, c) => (c.meal && c.at > V.abs(L, r.t) ? t('wait_pan', { at: U.oclock(c.at % 24) }) : V.waits(L, r, c) ? t('wait_meal') : ''), group = (L, r, c) => (waits(L, r, c) ? 'q_wait' : urgent(c) ? 'q_in' : 'q_own');   /* const-ok 一天 24 小时 */
     const row = (L, r, f, i) => {
-      const c = r.q[i], why = c.sure ? t('sure_hint') : f.over ? t('over_hint') : f.late ? t('late_hint') : '', at = esc(U.oclock(V.clock(L, f.start).hour)), name = [room.label(c.act, c), at, esc(why)].filter(Boolean).join(' · ');
+      const c = r.q[i], why = c.sure ? t('sure_hint') : f.over ? t('over_hint') : f.late ? t('late_hint') : '', at = esc(waits(L, r, c) || U.oclock(V.clock(L, f.start).hour)), name = [room.label(c.act, c), at, esc(why)].filter(Boolean).join(' · ');
       return `<div class="qrow${c.item || c.sure ? ' urgent' : ''}${f.late || f.over ? ' late' : ''}${c.sure ? ' sure' : ''}${g && g.moved && g.k === c.k ? ' held' : ''}" data-k="${c.k}" data-a="row,${c.k}" tabindex="0" role="group" aria-label="${name}" title="${esc(why || t('queue_drag'))}"><span class="qi">${room.icon(c.act)}</span><span class="qn">${room.label(c.act, c)}<small>${f.late || f.over ? '⏰ ' + esc(why) : esc(held(L, r, c)) || at}</small></span>${c.sure ? '<i class="qx">🔒</i>' : `<button class="qx" data-a="drop,${c.k}" aria-label="${esc(t('drop'))}${esc(t('comma'))}${room.label(c.act, c)}">×</button>`}</div>`;
     };
     const paint = () => {
       const { L, r } = room.run(), look = g && g.view ? g.view : r, c = r.cur, F = V.forecast(L, look), p = c ? Math.round((CY.levelInfant.part(r) ?? V.doneOf(L, c, r.t)) * 100) : 0, lazy = V.idling(L, r);   /* const-ok 百分比 */
       put($('.qnow'), c ? `<div class="qrow on${c.item || c.sure ? ' urgent' : ''}" data-a="cur" style="--p:${p}%"><span class="qi">${room.icon(c.act)}</span><span class="qn">${room.label(c.act, c)}<small>${p}%</small></span>${c.sure ? '<i class="qx">🔒</i>' : `<button class="qx" data-a="drop,${c.k}" aria-label="${esc(t('drop'))}${esc(t('comma'))}${room.label(c.act, c)}">×</button>`}</div>`
         : still(L, r) ? `<div class="qrow idle" data-a="cur"><span class="qi">${FACE[still(L, r)]}</span><span class="qn">${esc(t('st_' + still(L, r)))}</span></div>` : `<div class="qrow idle" data-a="cur"><span class="qi">${lazy ? room.icon(lazy) : '…'}</span><span class="qn">${lazy ? room.label(lazy) : esc(t('idle_short'))}<small>${esc(t('idle_h'))}</small></span></div>`);
-      put($('.qlist'), F.map((f, i) => (!i || urgent(look.q[i]) !== urgent(look.q[i - 1]) ? `<p class="qh">${esc(t(urgent(look.q[i]) ? 'q_in' : 'q_own'))}</p>` : '') + row(L, look, f, i)).join('') || (c ? '' : `<p class="qhint">${esc(t(CY.ini.bool(G.cfg, 'ui', 'story_auto') ? 'auto_note' : 'queue_hint'))}</p>`));
+      put($('.qlist'), F.map((f, i) => (!i || group(L, look, look.q[i]) !== group(L, look, look.q[i - 1]) ? `<p class="qh">${esc(t(group(L, look, look.q[i])))}</p>` : '') + row(L, look, f, i)).join('') || (c ? '' : `<p class="qhint">${esc(t(CY.ini.bool(G.cfg, 'ui', 'story_auto') ? 'auto_note' : 'queue_hint'))}</p>`));
       /* 日历上本来就知道的下一件约 */
       const d = V.marks(L, r).filter(m => m.kind === 'date' && m.t > r.t).sort((a, b) => a.t - b.t)[0], k = d && V.clock(L, d.t + 1e-6);   /* const-ok 正好在边上时算那一天 */
       put($('.qdate'), d ? `🚩 ${esc(U.lvDay(k.day))} ${esc(U.oclock(k.hour))} ${esc(t('date'))}` : '');
     };
+    /* 清单放不下时，写还有几件没露出来 */
+    const more = () => { const n = $('.lvqueue .qlist'), m = $('.qmore'); if (!n || !m) return; const low = n.getBoundingClientRect().bottom, k = [...n.querySelectorAll('.qrow')].filter(b => { const q = b.getBoundingClientRect(); return (q.top + q.bottom) / 2 > low; }).length; m.hidden = !k; put(m, k ? esc(t('q_more', { n: k })) : ''); };   /* const-ok 露出一半就算看得见 */
     const act = (a, args) => {
       const { L, r } = room.run(), k = +args[0];
       if (a === 'drop') { const c = [r.cur, ...r.q].find(q => q && q.k === k); if (c && V.cancel(L, r, k)) tell(room.label(c.act, c), esc(t('put_down'))); }
@@ -43,7 +47,7 @@
       const i = g.mid.filter(q => q.k !== g.k && q.y < ev.clientY + rolled()).length, copy = JSON.parse(JSON.stringify(r)); g.to = i; g.view = V.move(L, copy, g.k, { index: i }) ? copy : null; paint();
     };
     const wire = () => {
-      const f = $('.lvqueue');
+      const f = $('.lvqueue'); f.querySelector('.qlist').addEventListener('scroll', more, { passive: true });
       f.addEventListener('pointerdown', ev => {
         const b = ev.target.closest('.qlist .qrow'); if (!b || ev.button || ev.target.closest('button') || b.classList.contains('sure') || !room.ready()) return;
         g = { id: ev.pointerId, k: +b.dataset.k, y: ev.clientY, mid: [...f.querySelectorAll('.qlist .qrow')].map(n => { const q = n.getBoundingClientRect(); return { k: +n.dataset.k, y: q.top + q.height / 2 + rolled() }; }), at: ev.clientY, roll: setInterval(roll, 40) };   /* const-ok 正中 */
@@ -57,7 +61,7 @@
         ev.preventDefault(); const k = +b.dataset.k, i = room.run().r.q.findIndex(c => c.k === k); if (!to) room.act('drop', [k]); else if (i + to >= 0) room.act('place', [k, i + to]);
       });
     };
-    return { html, wire, paint, act, stop: drop, esc() { if (g && g.moved) { drop(); paint(); return true; } return false; } };
+    return { html, wire, paint, more, act, stop: drop, esc() { if (g && g.moved) { drop(); paint(); return true; } return false; } };
   };
   U.lvDay = d => new Intl.DateTimeFormat(CY.i18n.lang, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + d)));   /* const-ok 2024-01-01 是周一 */
   /* 没事的时候做什么：一排小图标，周头页和自己的小卡上是同一排 */

@@ -11,7 +11,7 @@ export function open(canvas, { plan, life, view = 'top', child = '', rest = null
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; gl.toneMapping = THREE.LinearToneMapping; gl.toneMappingExposure = 1.0;
   const scene = new THREE.Scene(), H = home(scene, plan), cam = new THREE.PerspectiveCamera(30, 1, 0.05, 80), people = {}, v = new THREE.Vector3(), w = new THREE.Vector3(), q3 = new THREE.Vector3(), q = new THREE.Quaternion(), e = new THREE.Euler();
   const bottle = new THREE.Group(); { const m = (g, c) => { const x = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c, roughness: 0.3 })); x.castShadow = true; return x; }, a = m(new THREE.CylinderGeometry(0.022, 0.022, 0.1, 14), '#fbf7ec'), b = m(new THREE.CylinderGeometry(0.009, 0.024, 0.035, 14), '#e4b65c'); b.position.y = 0.065; bottle.add(a, b); scene.add(bottle); bottle.visible = false; }
-  const baby = swaddle({ big: child === 'big' }); scene.add(baby.root); baby.root.visible = !!child; let holder = null, frozen = false, dead = false, hour = 7;
+  const baby = swaddle({ big: child === 'big' }); scene.add(baby.root); baby.root.visible = !!child; let holder = null, frozen = false, once = false, dead = false, hour = 7;
   /* the people of the house as they come and go; somebody who changed clothes is made anew */
   const cot = (look) => { const b = swaddle({ big: true, skin: look.skin }), a = new THREE.Object3D(); a.position.set(0, 0.1, 0); b.root.add(a); return { root: b.root, chest: a, height: 0.24, scale: 1, pose() {}, firstPerson() {}, tick: (dt, crying) => b.tick(dt, crying), headAt: (v) => v.set(0.16, 0.2, 0).applyMatrix4(b.root.matrixWorld) }; };
   const cast = () => {
@@ -113,10 +113,11 @@ export function open(canvas, { plan, life, view = 'top', child = '', rest = null
   let last = performance.now(), raf = 0, slow = 0, frames = 0, steer = 0;
   function frame() {
     if (dead || asleep) return; next(); const now = performance.now(), dt = Math.min(0.25, (now - last) / 1000); last = now; size(); frames++;
-    if (!frozen) {
+    if (!frozen || once) {
+      const jump = once; once = false; if (jump) hour = life.state ? life.state.hour : hour;   /* everybody and the light are put in place at one stroke */
       const S = life.state; let h = hour; if (S) { const gap = ((S.hour - hour) % 24 + 24) % 24; h = hour = gap > 6 ? S.hour : (hour + gap * Math.min(1, dt * 6)) % 24; } steer = Math.max(0, steer - dt); for (let left = dt; left > 1e-4; left -= 0.05) { onStep(Math.min(left, 0.05)); life.step(Math.min(left, 0.05)); }
-      cast(); moveBaby(dt); for (const o of Object.values(people)) if (!o.p.look.small) movePerson(o, dt); for (const o of Object.values(people)) if (o.p.look.small) movePerson(o, dt); const all = Object.values(life.people), doing = (a) => all.some((p) => !p.gone && p.arrived && !p.free && p.task && p.task.act === a), up = all.find((p) => p.step && !p.gone && p.settle > 0.2);
-      H.tick(dt, { washing: doing('home'), cooking: doing('cook'), playing: doing('play') }); for (const n in H.loose) H.loose[n].visible = !(S && S.away && S.away[n]); H.step.visible = !!up; if (up) H.step.position.set(up.spot.seat[0], 0.12, up.spot.seat[2]); for (const d of H.leaves) d.set(life.doorOf[d.q.id].open); H.light(h, S && S.dark ? 0.24 : 1, dt);
+      cast(); moveBaby(dt); for (const o of Object.values(people)) if (!o.p.look.small) movePerson(o, jump ? 1 : dt); for (const o of Object.values(people)) if (o.p.look.small) movePerson(o, jump ? 1 : dt); const all = Object.values(life.people), doing = (a) => all.some((p) => !p.gone && p.arrived && !p.free && p.task && p.task.act === a), up = all.find((p) => p.step && !p.gone && p.settle > 0.2);
+      H.tick(dt, { washing: doing('home'), cooking: doing('cook'), playing: doing('play') }); for (const n in H.loose) H.loose[n].visible = !(S && S.away && S.away[n]); H.step.visible = !!up; if (up) H.step.position.set(up.spot.seat[0], 0.12, up.spot.seat[2]); for (const d of H.leaves) d.set(life.doorOf[d.q.id].open); H.light(h, S && S.dark ? 0.24 : 1, jump ? 9 : dt);
     }
     fade(dt); camera(dt); gl.render(scene, cam); onFrame();
     /* a weak machine draws fewer dots, a very weak one also moves the shadows less often */
@@ -129,6 +130,8 @@ export function open(canvas, { plan, life, view = 'top', child = '', rest = null
     get view() { return view; },
     setView(n) { if (!VIEWS.includes(n)) return; view = n; zoom = 1; cut = true; hand = 0; steer = 0; lookYaw = mp.yaw; lookPitch = n === 'first' ? 0.12 : 0.26; },
     pause(on) { frozen = on; },
+    /* opened while it is stopped: one picture with everybody where they are now */
+    set() { once = true; },
     /* no pictures at all until it is woken; what is drawn stays */
     sleep(on) { if (on === asleep) return; asleep = on; if (on) stop(); else { last = performance.now(); frame.was = 0; next(true); } },
     /* a picture now, in the window the canvas is in */

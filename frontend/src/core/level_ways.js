@@ -8,10 +8,10 @@
   Y.doc = R;
   const span = o => Array.isArray(o) && o[0] < o[1];
   /* 章里写好的是哪一种 */
-  Y.base = (L, k) => { if (k === 'me') return L.away ? 'work' : 'stay'; const o = outOf(L, k); return span(o) ? 'work' : o ? 'visit' : 'stay'; };
+  Y.base = (L, k) => { const at = (d3Of(L).desk || {})[k] ? 'desk' : 'stay'; if (k === 'me') return L.away ? 'work' : at; const o = outOf(L, k); return span(o) ? 'work' : o ? 'visit' : at; };
   Y.of = (L, k) => (L.ways && L.ways[k]) || Y.base(L, k);
   /* 出门或在家办公的钟点：章里写了就用章里的 */
-  Y.hours = (L, k, way) => { const o = k === 'me' ? L.away : outOf(L, k), T = R().hours; return way === 'work' ? (span(o) ? o : ageOf(L, k) < R().grown ? T.school : T.work) : way === 'desk' ? T.desk : null; };
+  Y.hours = (L, k, way) => { const o = k === 'me' ? L.away : outOf(L, k), T = R().hours; return way === 'work' ? (span(o) ? o : ageOf(L, k) < R().grown ? T.school : T.work) : way === 'desk' ? (d3Of(L).desk || {})[k] || T.desk : null; };
   const stuck = (L, k) => ((R().fixed || {})[L.id] || []).includes(k);
   /* 刚生完孩子的那位在家坐月子；写在 ways.fixed 里的人，这一章就是这样过 */
   const fixed = (L, k) => stuck(L, k) || lies(L, k);
@@ -34,16 +34,16 @@
   /* 这一周不在的人：他的事、约和来往都不发生。约和来往只标成 skip，后面的编号不变，译文和小成就按编号找得到 */
   const drop = (L, k) => {
     const look = { ...L.look, cast: without(L.look.cast, k), people: without(L.look.people, k) };
-    return { ...L, look, people: without(L.people, k), acts: without(L.acts, k), life: { ...L.life, who: without(L.life.who, k) }, help: L.help && (L.help.who === k ? null : plain(L.help, k)), quirks: L.quirks && L.quirks.map(q => plain(q, k)),
+    return { ...L, look, gone: [...(L.gone || []), ...(k in L.people ? [L.people[k].up] : [])], people: without(L.people, k), acts: without(L.acts, k), life: { ...L.life, who: without(L.life.who, k) }, help: L.help && (L.help.who === k ? null : plain(L.help, k)), quirks: L.quirks && L.quirks.map(q => plain(q, k)),
       net: L.net.map(n => (n.from === k || n.to === k ? { ...n, skip: true } : plain(n, k))), weeks: L.weeks.map(w => ({ ...w, events: w.events.map(e => (e.opts.some(o => names(o, k)) ? { ...e, skip: true } : e)) })) };
   };
   const home = L => { const [up, bed] = V.dayOf(L); return 7 * (bed - up) - (L.away ? 5 * (L.away[1] - L.away[0]) : 0); };   /* const-ok 一周七天，平日五天 */
   const laid = new WeakMap();
   Y.lay = (L, x) => {
     const W = x ? Y.clean(L, x) : {}; if (!Object.keys(W).length) return L; if (!laid.has(L)) laid.set(L, {}); const memo = laid.get(L), key = JSON.stringify(W); if (memo[key]) return memo[key];
-    let N = { ...L }; const D = d3Of(L), d3 = { ...D, desk: {} }; for (const f of ['out', 'home', 'with', 'beds', 'night', 'called']) d3[f] = { ...D[f] };
+    let N = { ...L }; const D = d3Of(L), d3 = { ...D, desk: { ...D.desk } }; for (const f of ['out', 'home', 'with', 'beds', 'night', 'called']) d3[f] = { ...D[f] };
     for (const k in W) {
-      const way = W[k], hours = Y.hours(L, k, way); if (k === 'me') { delete N.away; if (way === 'work') { N.away = hours; N.awayPace = V.rules().live.watch; } if (way === 'desk') d3.desk.me = hours; continue; }
+      const way = W[k], hours = Y.hours(L, k, way); delete d3.desk[k]; if (k === 'me') { delete N.away; delete N.awayPace; if (way === 'work') { N.away = hours; N.awayPace = V.rules().live.watch; } if (way === 'desk') d3.desk.me = hours; continue; }
       delete d3.out[k]; if (way === 'work') d3.out[k] = hours; if (way === 'visit') d3.out[k] = 'visit'; if (way === 'desk') d3.desk[k] = hours;
       const bed = ((R().beds || {})[L.id] || {})[k]; if (Y.base(L, k) === 'visit' && way !== 'none' && bed) d3.night[k] = bed;
       if (way === 'visit' || way === 'none') { for (const b in d3.beds) if (d3.beds[b] === k) delete d3.beds[b]; delete d3.called[k]; if (N.nights) N.nights = Object.fromEntries(Object.entries(N.nights).filter(([n, q]) => n !== k && q.need !== k && !own(q.who, k))); }
@@ -78,6 +78,23 @@
   Y.standIn = (L, r, not, cooking) => {
     const c = V.clock(L, r.t), all = Object.keys(L.look.cast).filter(k => k !== 'me' && k !== 'baby' && k !== not && !stuck(L, k) && !(cooking && lies(L, k)) && ageOf(L, k) >= R().grown && !V.isOut(L, k, c) && CY.levelIll.fit(L, r, k));
     return all.find(k => !Y.desk(L, k, c)) || all[0] || null;
+  };
+  /* ---------- 一件活归谁 ----------
+     duty.yaml：每章每件活写着几条，从上往下第一条合日子、合钟点的算数，who 是先归谁、谁接手。这一周不在的人跳过，活就落到下一位 */
+  let parsed = {};
+  Y.duties = () => { const src = CY.game.T()['templates/duty.yaml']; if (src === undefined) throw new Error('缺少配置 templates/duty.yaml'); return (parsed.src === src ? parsed : (parsed = { src, doc: jsyaml.load(src) })).doc; };
+  const U = L => Y.duties().homes[L.id] || {};
+  Y.duty = (L, job, day, hour) => { const q = (U(L)[job] || []).find(o => (!o.on || o.on === (day < 5 ? 'weekday' : 'weekend')) && (o.before === undefined || hour < o.before)); return ((q && q.who) || []).filter(k => k in L.look.cast && (k === 'me' || Y.base(L, k) === 'visit' || outOf(L, k) !== 'visit')); };   /* const-ok 周一到周五 */
+  /* 怀着孩子的、刚生完的，不进厨房 */
+  const spared = (L, k) => Y.duties().off_kitchen.includes(L.id) && (L.facts || {}).carry === (k === 'me' ? 'me' : (L.life.who || {})[k] === 'mate' ? 'mate' : 0);
+  /* 病倒了，或者隔离着 */
+  Y.laidUp = (L, r, k) => (L.ills || []).some(q => q.who === k && (q.def.bed || q.def.isolate)) || !CY.levelIll.fit(L, r, k);
+  /* 家里没有人能掌勺的时候，谁从外面送一锅来：写在 duty.yaml 的 send，自己也病着的跳过。没有就是 null */
+  Y.sender = (L, r, day, hour) => { const q = (U(L).send || []).find(o => (!o.on || o.on === (day < 5 ? 'weekday' : 'weekend')) && (o.after === undefined || hour >= o.after)); return ((q && q.who) || []).find(k => (k in L.look.cast ? !Y.laidUp(L, r, k) : k in (L.look.far || {}))) || null; };   /* const-ok 周一到周五 */
+  /* 写着的人排完，再接家里别的大人；guests 是连来串门的大人也算。给了 r，你自己病着就让别人先来 */
+  Y.order = (L, job, day, hour, guests, r) => {
+    const own_ = Y.duty(L, job, day, hour), kitchen = job === 'cook', rest = Object.keys(L.look.cast).filter(k => k !== 'me' && k !== 'baby' && !own_.includes(k) && ageOf(L, k) >= R().grown && !stuck(L, k) && !(U(L).apart || []).includes(k) && (guests || outOf(L, k) !== 'visit'));
+    const all = [...own_, ...rest].filter(k => k === 'me' || !(kitchen && spared(L, k))), last = all.includes('me') && ((kitchen && spared(L, 'me')) || (r && Y.laidUp(L, r, 'me'))); return last ? [...all.filter(k => k !== 'me'), 'me'] : all;
   };
   /* 你在这个家里是谁：「爸爸（你）」。写在 ways.role，不在路上的章只写「你」 */
   Y.me = L => { const a = (R().role || {})[L.id], f = L.facts; if (!a || !f) return CY.t('level.you'); return CY.t('level.me_name', { role: CY.t('level.role.' + a[f.me === 'she' ? 1 : 0]) }); };

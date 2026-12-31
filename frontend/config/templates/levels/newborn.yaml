@@ -95,11 +95,10 @@ care:
   meal:
     on: cook
     icon: "\U0001F372"
-    at: [7.7, 12, 18]
+    at: [7.2, 11.7, 17.7]   # when to begin; the meals are in well.yaml
     minutes: 30
     wait: 3
     guess: true
-    share: { who: ta, base: 0.45, step: 0.08 }
     late: { add: { wound: 0.25 } }
     ask: [该吃饭了，你还饿着肚子。, 你一只手抱着宝宝，一只手够不着碗。, 饭热过一遍，又凉了。]
   wash:
@@ -121,6 +120,7 @@ people:
     far: '{mate:丈夫|妻子|}睡在沙发上，手里还攥着一块口水巾。'
     ask: [「你躺着，我来抱。」, '「你觉得{baby:他|她}像谁？」', '{mate:他|她|}举着尿布，分不清前后。', 「我给你洗个头吧。」, '{mate:他|她|}抱着宝宝，站得笔直，一动不敢动。', '「{baby:他|她}刚才是不是笑了？」', 「你也吃一口。」]
     mins: [5, 5, 5, 20, 5, 5, 10]
+    see: { 2: ta, 4: ta }
     say: ['{mate:他|她|}问你怎么了，你说没事。', '{mate:他|她|}说有点累，问你几点了。', '{mate:他|她|}抱着宝宝晃，哼了半首歌。']
 me:
   start: 3
@@ -253,8 +253,8 @@ variants:
           on: ta
           late: { me: null, miss: { ta: 0.15 } }
           ask: { 1: 「你帮我看看，是不是有点红？」 }
-        meal: { share: null, ask: [该做饭了，她还饿着肚子。, 她扶着墙，往厨房走。, 锅还是凉的。] }
-        wash: { share: null, ask: { 1: 她弯下腰，要去捡脏衣服。 } }
+        meal: { see: { 1: ta }, ask: [该做饭了，她还饿着肚子。, 她扶着墙，往厨房走。, 锅还是凉的。] }
+        wash: { share: null, see: { 1: ta }, ask: { 1: 她弯下腰，要去捡脏衣服。 } }
       people:
         ta:
           far: 她还坐在屋里，窗帘开了一半。

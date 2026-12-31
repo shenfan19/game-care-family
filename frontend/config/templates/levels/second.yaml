@@ -11,7 +11,7 @@ life:
     - { fail: newborn, text: 老大那时候的月子，你们手忙脚乱。这一回，尿布放在哪儿，闭着眼都摸得到。 }
 title: 老二来了
 who: 你三十八岁
-intro: 家里多了一个小的，两个月，嗓门很大。老大五岁，说小的长得像土豆。喂奶换尿布还是按钟点来，只是现在，有两个人一起喊你。
+intro: '家里多了一个小的，两个月，嗓门很大。老大五岁，说小的长得像土豆。这个月你和{mate:丈夫|妻子|}一个休产假，一个休陪产假，都在家。喂奶换尿布还是按钟点来，只是现在，有两个人一起喊你。'
 fact:
   text: 在美国，跟两位家长同住的孩子里，约八成五家里还有兄弟姐妹。先来的那个，都当过一阵子独生的。
   sources:
@@ -65,12 +65,12 @@ care:
   meal:
     on: cook
     icon: "\U0001F372"
-    at: [7.5, 12, 18]
+    at: [7, 11.6, 17.6]   # when to begin; the meals are in well.yaml
     minutes: 40
     guess: true
     wait: 3
-    share: { who: ta, base: 0.3, step: 0.08 }
     late: { add: { mess: 0.25 } }
+    see: { 0: kid, 2: kid }
     ask: [该做饭了，老大在啃手指。, 锅还是凉的。, 「今天吃什么？不要胡萝卜。」]
   wash:
     on: home
@@ -100,6 +100,7 @@ people:
     far: '{mate:丈夫|妻子|}抱着小的站在窗边，半天没说话。'
     ask: ['「我们上一次坐着吃饭，是哪天？」', '{mate:他|她|}左手奶瓶，右手一只小鞋，在找第三只手。', '「老大今天问我，{baby:他|她}是不是旧的。」', 「你坐下，喝口热的。」]
     mins: [10, 5, 10, 15]
+    see: { 1: ta }
     say: ['{mate:他|她|}靠着洗衣机睡着了。', '{mate:他|她|}一手抱一个，头发乱得像鸟窝。', '{mate:他|她|}说，再累两年，就有人陪老大玩了。']
 me:
   start: 2
@@ -162,9 +163,10 @@ weeks:
     need: { jealous: 4 }
     events:
       - slot: 2
-        note: 周三傍晚：老大在幼儿园演一棵树，只演这一次。小的正好到了闹的时候，不去的话，家里能清静些。
+        at: 16   # over before dinner
+        note: 周三放学后：老大在幼儿园演一棵树，只演这一次。小的正好到了闹的时候，不去的话，家里能清静些。
         opts:
-          - { label: 去，坐第一排看树, act: kid, mins: 90, bond: { kid: 1 }, add: { mess: 0.5 } }
+          - { label: 去，坐第一排看树, act: kid, mins: 60, bond: { kid: 1 }, add: { mess: 0.5 } }
           - { label: 留在家里，请人录下来, act: soothe, mins: 60, cover: { items: [wash], hours: 12 }, miss: { kid: 1 } }
       - name: 退货
         note: '老大说：「{two:他|她}住够了，把{two:他|她}送回去吧。」'

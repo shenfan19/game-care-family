@@ -32,6 +32,7 @@ people:
     far: 老伴一个人在楼下看人下棋。
     ask: ['「我的老花镜呢？」在{mate:他|她|}头上。', 「出去走走？」, 老伴的药，数来数去少一颗。, 老伴在跟电视里的人吵架。]
     mins: [5, 40, 10, 10]
+    see: { 0: pa, 1: pa, 3: pa }
     say: ['{mate:他|她|}说，你眼里只有那个小家伙。', '{mate:他|她|}把你的水杯也倒满了。', '{mate:他|她|}买了两张去海边的票。']
   girl:
     name: 老大
@@ -41,6 +42,7 @@ people:
     far: '老大说，{me:爸|妈}，我自己能行。'
     ask: ['「{me:爸|妈}，{gkid:他|她}发烧三十八度，要不要紧？」', '「{me:爸|妈}，你那个红烧肉怎么做的？」', 老大靠在门框上，眼睛闭着。, 「我是不是不会带孩子？」]
     mins: [10, 10, 15, 20]
+    remote: [0, 1, 3]   # lines of ask said on the phone
     say: ['{baby:他|她}说，现在不这样带孩子了。', '{baby:他|她}在你家沙发上，睡着了。', '{baby:他|她}说，{me:爸|妈}，你当年是怎么过来的？']
   kid:
     name: 小家伙
@@ -73,6 +75,7 @@ meters:
     good: 一家人的饭
     ask: [米还没有下锅。, 老伴拿着碗，在厨房门口站着。, 老大说，晚上带孩子来吃饭。]
     mins: [45, 45, 75]
+    see: { 1: pa }
     unit: 顿
     limit: 2
     type: debt
@@ -135,7 +138,10 @@ look:
     home: { pa: [sofa, chair, window, table], girl: [table, sofa], kid: [play, window] }
     with: { pa: [walk, sit], girl: [sit], kid: [play, sit] }
     out: { girl: visit, kid: visit }
-    visit: { girl: { after: 17.5 } }
+    # On some weekdays the child is fetched from kindergarten and its parent comes after work, eats and takes it home; on Saturday they come together.
+    visit:
+      - { who: { kid: 15.6, girl: 18 }, days: [0, 1, 2, 3, 4], times: 2, to: 19.4, bring: [pa] }
+      - { who: { girl: 10.5, kid: 10.5 }, days: [5], to: 17 }
     night: { me: night, pa: sleep, girl: couch, kid: bed2lie }
     net: { 2: table }
     help_act: door

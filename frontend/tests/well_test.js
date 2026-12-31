@@ -10,16 +10,17 @@ const week = (L, s, cook, upto = Infinity, each) => { const r = V.start(L, s, 0)
 (async () => {
   await G.load(); blank(); CY.lmSim = CY.lmSim || await import('../lm/runtime/sim/index.js'); const D = W.doc();
   check('每一章都写了谁做饭', V.ids().every(id => D.homes[id]) && Object.keys(D.homes).every(id => V.ids().includes(id)));
-  for (const id of V.ids()) { const L = V.get(id), a = W.cook(L); check(id + ' 做饭的事和人都在', (a === null || a in L.acts || a in (L.care || {})) && Object.keys(D.homes[id].by || {}).every(k => k in L.look.cast)); }
+  for (const id of V.ids()) { const L = V.get(id), a = W.cook(L); check(id + ' 做饭的事和人都在', (a === null || a in L.acts || a in (L.care || {})) && CY.levelWays.duties().homes[id].cook.length > 0 && CY.levelWays.duties().homes[id].cook.every(q => q.who.every(k => k in L.look.cast || V.castOf(id).maybe.includes(k)))); }   /* 归谁在 duty.yaml：逻辑表 R21 */
   /* 忘了做饭：身子一天天往下掉，有人倒下；做了就好好的 */
-  const by = D.homes.niece.by; D.homes.niece.by = {}; const L = V.get('niece'), none = week(L, V.init(L), false), fed = week(L, V.init(L), true); D.homes.niece.by = by;
+  const L = V.get('niece'), none = week(L, V.init(L), false), fed = week(L, V.init(L), true);   /* 侄女这章的饭只归你：duty.yaml 里 apart 写着 ta */
   check('七天不做饭，有人撑不住', none.over && none.over.fail === 'well' && none.over.who in L.look.cast && none.well.h / 24 > 3, `${none.over && none.over.who} 第 ${Math.floor(none.well.h / 24) + 1} 天`);
   check('不做饭的每一天身子都更低', none.well.tr.me.every((p, i, a) => i < 6 || p[0] <= a[i - 4][0]), none.well.tr.me.map(p => p[0]).join());
   check('按时做饭，谁也不虚', fed.over && !fed.over.fail && !W.weak(L, fed).length && Object.values(fed.well.p).every(p => p.body > D.bands[1]));
   check('饿着做事更慢', V.slow(none) > V.slow({ ...none, well: fed.well, pep: none.pep })); check('倒下的结局有字', ['title', 'text'].every(k => { const s = V.endText(L, { fail: 'well', who: none.over.who }, k); return s && !/[{}]|level\./.test(s); }));
   const out = (blank(), V.begin(L), V.close(L, none)); check('失败的结局也有每个人的曲线', W.kin(L).every(k => out.curve[k].length > 10) && out.meals[1] > 0 && out.ending.who === none.over.who && !!V.picKey(out.ending));
   /* 陪一会儿当场有用；端一碗要锅里有 */
-  { blank(); const r = V.start(L, V.init(L), 0); r.plan = []; const go = act => { V.order(L, r, act); const was = { ...r.well.p.kid }; while (r.cur) V.tick(L, r, 0.1); return [was, r.log.filter(e => e.kind === 'done').pop()]; };
+  { blank(); const r = V.start(L, V.init(L), 0); r.plan = []; const go = act => { V.order(L, r, act); let was = { ...r.well.p.kid }; for (let i = 0; i < 900 && (r.cur || r.q.length); i++) { if (!r.cur) was = { ...r.well.p.kid }; V.tick(L, r, 0.1); }   /* 逻辑表 R8：快开饭了，不急的事等吃完再去 */
+      return [was, r.log.filter(e => e.kind === 'done').pop()]; };
     const [, e] = go('kid'); check('陪了侄女，心当场亮一点', e.who === 'kid' && e.mind > 0.02, String(e.mind)); r.well.pot = 0; check('锅空了端不了', !V.canOrder(L, r, 'bring_kid')); r.well.pot = 2; r.t = V.at(L, 0, 19.2); r.well.h = r.well.m = r.day.h = V.abs(L, r.t); r.day.eat = null; r.well.p.kid.food = 0.2; const [, b] = go('bring_kid'); check('端一碗，肚子不空了，锅里少一顿', b.food > 0.3 && r.well.pot < 2, JSON.stringify(b)); }
   /* 不归你做饭的章，做饭的人病了也有人顶上 */
   { const N = V.get('nest', undefined, [{ who: 'mom', id: 'covid', level: 'mild' }]), r = week(N, V.init(N), false, Infinity, q => { for (const o of q.open) if (o.kind === 'ill' && !o.taken && V.canOrder(N, q, o.act, o.id)) V.order(N, q, o.act, o.id); }); check('还在家里：妈妈病了也有饭吃', r.well.cold === 0 && !(r.over && r.over.fail), JSON.stringify([r.well.cold, r.over && r.over.fail, r.over && r.over.who, r.log.filter(e => e.kind === 'meal' && !e.hot).map(e => V.clock(N, r.t).day)])); }

@@ -1,14 +1,19 @@
 # Body and mind of everybody in a story chapter, 0 to 1, worked out hour by hour from meals, sleep, company, the state of the home and illness.
 # Set for the game: the direction of each effect is ordinary experience, the sizes are not measurements. The rules are in src/core/level_well.js.
-version: 1
+version: 2
 # Where a chapter begins. mind follows the closeness of the person, from 1 to 5; the top of the body follows age, straight in between.
 start: { food: 0.85, mind: [0.4, 0.55, 0.65, 0.74, 0.86], company: [0.25, 0.4, 0.58, 0.74, 0.88], pot: 1 }
 top: [{ age: 45, top: 0.95 }, { age: 65, top: 0.88 }, { age: 85, top: 0.76 }]
-# Meals. at: hours of the day. One cooking puts `serves` meals in the pot, never more than `most`; a meal at the table uses one.
+# Meals. at: hours of the day; weekend: breakfast is this much later on Saturday and Sunday. One cooking puts `serves` meals in the pot, never more than `most`; a meal at the table uses one.
 # hot, cold and out are what a meal adds: from the pot, scraped together when it is empty, and eaten away from home. empties: what an hour uses up.
-meals: { at: [8, 12.5, 18.5], serves: 3, most: 4, hot: 0.42, cold: 0.1, out: 0.34, bring: 0.5, empties: 0.0375, enough: 0.5 }   # at `enough` and above hunger harms nobody
-# When the pot is empty this many hours before a meal, somebody else at home may cook; if nobody does, the kitchen calls the player.
-kitchen: { before: 3.5, minutes: 45, bring_minutes: 10, age: 18, far: 0.5 }   # far: the chance of somebody who has grown distant is multiplied by this
+meals: { at: [7.25, 12.5, 18.5], weekend: 1, serves: 3, most: 4, hot: 0.42, cold: 0.1, out: 0.34, bring: 0.5, empties: 0.0375, enough: 0.5 }   # at `enough` and above hunger harms nobody
+# The kitchen. A meal is made before its hour. Somebody at home needs minutes and makes `serves` meals; breakfast takes quick hours, whoever makes it.
+# call: the player is asked this many hours ahead and starts so that it is done slack hours early. When the player has not begun in time, the next in duty.yaml does it.
+# start: hours before the meal when the player puts the pan on, earlier when it takes longer. gather: with food ready, how long lunch and dinner wait for somebody who has their hands full.
+# bring_wait: hours the call lasts to take the portion left in the pot to somebody who cannot leave the bed.
+# bed: a child this many hours from going to bed eats something first when the meal is late.
+# Everybody waits at the table for a pan already on the stove, for the player's at most hold hours.
+kitchen: { call: 3, start: 1, gather: 0.5, minutes: 40, quick: 0.3, slack: 0.25, hold: 0.75, serves: 1, bring_minutes: 10, bring_wait: 2.5, age: 18, bed: 0.5 }
 body: { hours: 52, sleep: 0.25, tidy: 0.12, ill: 0.55, meter: 0.25 }   # hours to close most of the gap; how much each cause can take away
 mind: { hours: 26, alone: 0.7, hunger: 0.35, body: 0.3, meter: 0.25 }
 # One visit fills company by 1 / up of the person times visit and lifts the mind at once by lift; an hour alone empties it. shift is one step of a decision.
@@ -19,29 +24,29 @@ out_mind: 0.22       # the same for the mind
 hungry: { from: 0.2, slow: 0.25 }   # a player this hungry takes this much longer
 sample: 6            # hours between two points of the curves
 bands: [0.4, 0.68]   # up to the first is low, up to the second is so-so
-# Who cooks. act: the job of the player that fills the pot; pot is the one added for chapters without such a job, null when the player never cooks.
-# by: others at home and the chance that they cook when the pot is empty. serves: when one cooking feeds less or more than usual.
+# act: the job of the player that fills the pot; pot is the one added for chapters without such a job, null when the player never cooks. Who cooks first is in duty.yaml.
+# serves: when one cooking feeds less or more than usual. at: a home with meal times of its own. early: with food ready and nobody's hands full they eat up to this many hours sooner. hand: the one who holds the pan while the player only lends a hand.
 homes:
-  seven: { act: null, by: { gran: 1, mom: 0.6 } }
-  nest: { act: null, by: { mom: 1, gran: 0.5 } }
-  solo: { act: cook }
-  pair: { act: pot, by: { ta: 0.45 } }
+  seven: { act: null }
+  nest: { act: null }
+  solo: { act: cook, at: [7.75, 12.5, 18.5] }
+  pair: { act: pot }
   alone: { act: self }
-  ward: { act: pot, by: { kin: 0.4, ta: 0.3 } }
-  expecting: { act: cook, by: { ta: 0.35 } }
-  helpers: { act: null, by: { mom: 1 } }
-  toddler: { act: pot, by: { nai: 0.7, ta: 0.2 } }
-  newborn: { act: meal, serves: 1, by: { ta: 0.6 } }
-  adopt: { act: pot, by: { ta: 0.45 } }
-  niece: { act: pot, by: { ta: 0.35 } }
-  second: { act: meal, serves: 1, by: { ta: 0.35 } }
-  grandpa: { act: pot, by: { mom: 0.55, wife: 0.25 } }
-  house: { act: pot, by: { gran: 0.75 } }
-  afternoon: { act: pot, by: { man: 0.3 } }
-  retired: { act: cook, by: { pa: 0.3 } }
-  couple: { act: cook, by: { wife: 0.3 } }
-  cared: { act: null, by: { ta: 1 } }
-  granny: { act: cook, by: { pa: 0.3, girl: 0.3 } }
-  teen: { act: pot, by: { mom: 0.45 } }
-  child: { act: null, by: { gran: 1 } }
-  summer: { act: null, by: { gpa: 1 } }
+  ward: { act: pot }
+  expecting: { act: cook }
+  helpers: { act: null }
+  toddler: { act: pot }
+  newborn: { act: meal, serves: 1, early: 0.5, gather: 1, at: [7.75, 12.5, 18.5] }
+  adopt: { act: pot }
+  niece: { act: pot }
+  second: { act: meal, serves: 1, early: 0.5, at: [7.5, 12.5, 18.5] }
+  grandpa: { act: pot }
+  house: { act: pot }
+  afternoon: { act: pot, at: [7.25, 13, 18.5] }
+  retired: { act: cook }
+  couple: { act: cook, hand: wife }
+  cared: { act: null }
+  granny: { act: cook }
+  teen: { act: pot }
+  child: { act: null }
+  summer: { act: null }

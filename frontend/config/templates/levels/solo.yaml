@@ -128,7 +128,7 @@ weeks:
         note: '周六下午：{mate:男朋友|女朋友|}要来，带了菜。水池里还泡着三天的碗。'
         opts:
           - { label: 开门，一起做, act: ta, mins: 120, bond: { ta: 1 }, add: { home: 0.5 } }
-          - { label: 说改天，先收拾, act: home, mins: 90, miss: { ta: 1 } }
+          - { label: 说改天，先收拾, act: home, mins: 90, miss: { ta: 1 }, later: { ta: 1 } }
 done: { title: 一菜一汤, text: 你做了一菜一汤，拍了张照片发回家。妈妈回了三个大拇指。 }
 moment:
   - { text: 青菜下锅，油响了一声。, dark: 0.7 }
@@ -147,7 +147,9 @@ look:
     with: { mom: [sit], pal: [sit], ta: [sit] }
     do: { call: [sofa, window], home: [home, hang] }
     out: { mom: visit, pal: [9, 18], ta: visit }
-    visit: { ta: { days: [5, 6] }, mom: { after: 17.5 } }
+    visit:
+      - { who: { ta: 15.2 }, days: [5], to: 20.4 }
+      - { who: { mom: 10 }, days: [6], to: 17 }
     night: { me: night, mom: couch, pal: bed2lie, ta: couch }
     guest: { age: 50, pronoun: he, hair: grey, top: '#d3cab4', skin: '#e9c19b', style: up, wear: { top: 0.03, flare: 0.045, sleeve: 0.02, collar: round, trim: '#9d9278', belt: '#2d2a2a', hat: futou, beard: thin, shoe: '#2a2828' } }
   sky: '#cfdde6'

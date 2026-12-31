@@ -50,11 +50,19 @@
     return `<div class="lvq lvill lvways" role="group" aria-label="${esc(t('ways_h'))}"><b>${esc(t('ways_h'))}</b><span class="mute">${esc(D.closed.includes(L.id) ? t('ways_only') : t('ways_note', { n: Q.each() }))}</span>
       <div class="lvfolk">${folk.map(k => `<button data-a="sick,${k}" class="${wayNow(base, now, k) === 'none' ? 'off' : ''}" aria-expanded="${sick === k}"><span class="av">${U.levelRoom.icon(base, k)}</span><span><span><b>${esc(Y.name(base, k))}</b> <u>${esc(ageOf(base.look.cast[k].age))}</u></span><small>${wayName(base, k, wayNow(base, now, k))}${of(k).length ? ' · ' + of(k).map(q => illName(q.id)).join(' ') : ''}</small></span></button>`).join('')}</div>
       ${!one ? '' : `<div class="lvpick"><div class="lvrow" role="group" aria-label="${esc(t('way_row'))}"><b>${esc(t('way_row'))}</b><span class="lvopts">${opts.map(w => `<button data-a="way,${one},${w}" aria-pressed="${w === at}">${wayName(base, one, w)}${wayHours(base, one, w) ? `<small>${esc(wayHours(base, one, w))}</small>` : ''}</button>`).join('') || `<span class="mute">${wayName(base, one, at)} · ${esc(t('way_fixed'))}</span>`}</span></div>
-      ${opts.length ? `<p class="mute">${esc(t((one === 'me' && at !== 'stay' ? 'way_me.' : 'way_n.') + wayOf(base, one, at)))}</p>` : ''}
+      ${opts.length ? `<p class="mute">${esc(t((one === 'me' && at !== 'stay' ? 'way_me.' : 'way_n.') + wayOf(base, one, at)))}${wayAfter(now, one, at) ? ' ' + esc(wayAfter(now, one, at)) : ''}</p>` : ''}
       ${!ids.length ? (Q.spared(base).includes(one) ? `<p class="mute">${esc(t('ill_spared'))}</p>` : '') : `<div class="lvrow" role="group" aria-label="${esc(t('ill_row'))}"><b>${esc(t('ill_row'))}</b><span class="lvopts">${ids.map(id => { const on = of(sick).some(q => q.id === id); return `<button data-a="ill,${sick},${id}" data-tip="${sick},${id}" aria-describedby="lvtip" aria-pressed="${on}"${full && !on ? ' aria-disabled="true"' : ''}>${illName(id)}</button>`; }).join('')}</span></div>`}
       ${of(sick).map(q => `<div class="lvrow lvpicked"><b>${illName(q.id)}</b><span class="lvopts">${D.levels.map(k => `<button data-a="illLevel,${q.who},${q.id},${k}" aria-pressed="${q.level === k}">${esc(t('ill_' + k))}</button>`).join('')}</span>${U.levelPedia.link('ill:' + q.id)}</div>`).join('')}</div>`}</div>`;
   };
   /* 停在半路的一章：和原来不同的几个人写一行 */
+  /* 停在星期几几点；还没开始过的一周只写第几周 */
+  const stopped = u => (u.now ? (c => `${U.lvDay(c.day)} ${U.oclock(c.hour)}`)(V.clock(L, u.now.t)) : '');
+  /* 他这样过一周，家里跟着变的几处：平日晚饭归谁，午饭有没有人做，出门跑的事挤到哪天 */
+  const wayAfter = (now, k, w) => {
+    const W = CY.levelWell; if (w === 'none') { const who = Y.order(now, 'cook', 0, W.mealsAt(now, 0)[2])[0]; return who ? t('way_cook', { name: Y.name(now, who) }) : ''; }   /* const-ok 三顿里的晚饭 */
+    if (k !== 'me' || w !== 'work') return ''; const noon = W.mealsAt(now, 0)[1], home = q => q !== 'me' && !V.isOut(now, q, { day: 0, hour: noon });   /* const-ok 三顿里的午饭 */
+    return [!Y.order(now, 'cook', 0, noon).some(home) && Object.keys(now.look.cast).some(q => q !== 'baby' && home(q)) ? t('way_lunch') : '', Object.keys(now.meters).some(m => CY.levelDay.office(now, now.meters[m].from)) ? t('way_errand') : ''].filter(Boolean).join(sep() || ' ');
+  };
   const waysNow = () => (L.picks ? `<p class="lvtags">${Object.keys(L.picks).map(k => { const base = V.get(L.id, undefined, null, null); return `<span>${esc(Y.name(base, k))} · ${wayName(base, k, L.picks[k])}</span>`; }).join('')}</p>` : '');
   /* 悬停、焦点到了或选中一样病，冒一个气泡：是什么，日子会怎样变 */
   const tip = b => {
@@ -71,10 +79,10 @@
   const paper = () => {
     const u = V.run(L), w = u.week, on = !u.fresh && (w || u.now), P = `weeks.${w}.`, n = V.path().includes(L.id) ? V.nodes()[V.nodeOf(L.id)] : null;
     return `<div class="lvsheet"><div class="lvpaper" role="dialog" aria-modal="true" aria-labelledby="lvph"><button class="lvx" data-a="shut" aria-label="${esc(t('shut'))}">×</button>
-      <h2 id="lvph">${x('title')}</h2><p class="mute">${n ? esc(t('age', { n: n.age })) + ' · ' : x('who') + ' · '}${esc(t('hard.' + L.hard))} · ${esc(t(L.weeks.length === 1 ? 'one_week' : 'weeks', { n: L.weeks.length }))}${on ? ` · ${esc(t('at_week', { n: w + 1 }))}` : ''} · ⏱ ${esc(V.pace(L))}</p>
+      <h2 id="lvph">${x('title')}</h2><p class="mute">${n ? esc(t('age', { n: n.age })) + ' · ' : x('who') + ' · '}${esc(t('hard.' + L.hard))} · ${esc(t(L.weeks.length === 1 ? 'one_week' : 'weeks', { n: L.weeks.length }))}${on && L.weeks.length > 1 ? ` · ${esc(t('at_week', { n: w + 1 }))}` : ''} · ⏱ ${esc(V.pace(L))}</p>
       <p>${x('intro')}</p>${V.recall(L).map(i => `<p>${x(`life.recall.${i}.text`)}</p>`).join('')}<p><b>${esc(t('week_n', { n: w + 1 }))} · ${x(P + 'title')}</b> ${x(P + 'text')}</p>
       ${special()}${on ? waysNow() : knobs() + folkPick()}${on ? (L.ills || []).map(q => `<p>${esc(t(q.who === 'me' ? 'ill_now_me' : 'ill_now', { name: Q.name(L, q.who), ill: Q.text(L, `list.${q.id}.name`, q) }))}</p>`).join('') : ''}
-      <div class="lvsure">${!on && Y.unwatched(L) ? `<p class="lvwarnbox" role="alert">⚠ ${esc(t('way_alone'))}</p>` : ''}${on ? big('begin', t('restart')) + big('resume', t('resume', { n: w + 1 }), true) : big('begin', t('start'), true, Y.unwatched(L))}</div></div></div>`;
+      <div class="lvsure">${!on && Y.unwatched(L) ? `<p class="lvwarnbox" role="alert">⚠ ${esc(t('way_alone'))}</p>` : ''}${on ? big('begin', t('restart')) + big('resume', stopped(u) ? t('resume_at', { at: stopped(u) }) : t('resume', { n: w + 1 }), true) : big('begin', t('start'), true, Y.unwatched(L))}</div></div></div>`;
   };
 
   /* ---------- 各页 ---------- */
@@ -128,6 +136,8 @@
   };
   const shut = () => { if (guide >= 0) return ACTS.guide(U.levelGuide.pages); if (shot) { const b = el.querySelector(`.lvbody [data-a="photo,${shot}"]`); shot = null; lay(); if (b) b.focus({ preventScroll: true }); return; } sheet = false; const n = L && V.path().includes(L.id) ? V.nodeOf(L.id) : L && L.id; L = null; lay(); const b = n && el.querySelector(`.lvbody [data-a="open,${n}"]`); if (b) b.focus({ preventScroll: true }); };
   const again = s => { L = V.get(L.id); lay(); const b = el.querySelector(s); if (b) b.focus({ preventScroll: true }); };
+  /* 点开一个人，选项露在眼前：它在纸的下沿外就滚上来，点的那个头像还留着 */
+  const reveal = () => { const P = el.querySelector('.lvpaper'), n = P && P.querySelector('.lvpick'), b = P && P.querySelector('.lvfolk [aria-expanded=true]'), s = P && P.querySelector('.lvsure'); if (!n || !b) return; const gap = 8, low = n.getBoundingClientRect().bottom - s.getBoundingClientRect().top + gap, high = b.getBoundingClientRect().top - P.getBoundingClientRect().top - gap; if (low > 0) P.scrollTop += Math.min(low, Math.max(0, high)); };   /* const-ok 像素 */
   const draw = still => {
     const body = el.querySelector('.lvbody'), top = el.querySelector('.lvtop'), wrap = el.querySelector('.lvwrap'); if (top.parentNode !== wrap) wrap.prepend(top);
     body.innerHTML = PAGES[view](); const hud = body.querySelector('.lvhud'); if (hud) hud.prepend(top);   /* 过日子的那一页，这排按钮也在画面里 */
@@ -150,7 +160,7 @@
     days: () => { if (V.free()) { U.closeLevels(); U.enterDays(); } },
     photo: id => { shot = id; lay(); },
     open: n => { const at = view === 'home'; ill = []; sick = null; if (!at) go('home'); L = V.get(V.visit(n)); sheet = true; lay(); (el.querySelector('.lvsure .primary:not(:disabled)') || el.querySelector('.lvpaper .lvx')).focus({ preventScroll: true }); },
-    sick: k => { sick = sick === k ? null : k; again(`[data-a="sick,${k}"]`); },
+    sick: k => { sick = sick === k ? null : k; again(`[data-a="sick,${k}"]`); reveal(); },
     way: (k, w) => { V.setWay(L.id, k, w); ill = ill.filter(p => Q.fits(V.get(L.id, undefined, null), p)); again(`[data-a="way,${k},${w}"]`); },
     ill: (who, id) => { const had = ill.findIndex(q => q.who === who && q.id === id); if (had >= 0) ill.splice(had, 1); else if (ill.filter(q => q.who === who).length < Q.each()) ill.push({ who, id, level: Q.doc().levels[0] }); const s = `[data-a="ill,${who},${id}"]`; again(s); tip(el.querySelector(s)); },
     illLevel: (who, id, k) => { ill.find(q => q.who === who && q.id === id).level = k; again(`[data-a="illLevel,${who},${id},${k}"]`); },

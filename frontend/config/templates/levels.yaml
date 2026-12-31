@@ -35,6 +35,8 @@ ways:
   back: 0.5                  # hours after coming home before a fixed date
   office: 0.5                # part of the work owed that is left when the lead goes out to work
   least: 2.4                 # when the player goes out or sits at a desk, a counted red line gets at least this many times its limit in calls
+  was: { afternoon: { me: stay } }   # how the lead spent the week in chapters whose own way has changed since; a half week saved before goes on like that
+  whole: 1                   # with somebody away this week, those at home and the lead take over: all calls together are at least this many times what they are with everybody there
   enough: 1.6                # where unanswered calls are counted, everybody together calls at least this many times the limit
   desk_pace: 0.35            # how fast the lead gets through owed work at the desk with nothing else in hand
   desk_acts: [work, study]
@@ -96,6 +98,7 @@ live:
   part: 0.25        # one everyday call or visit counts for this much of a visit, job or limit
   take: 10          # one job in the levels of `side`, which have no minutes of their own; every chapter on the road writes `minutes`
   least: 1          # real seconds something takes at least: while a short thing is in hand the clock runs slower, so that it can be seen
+  arrive: { under: 2.5, wait: 1.2 }   # real seconds: with something in hand that takes less than `under`, the clock waits until the lead has walked there, at most `wait`; the page does this, not the rules
   out: 20           # how long somebody who breaks down can do nothing
   queue: 5          # how many things can wait in the list
   chores: [home, cook, pot]   # housework has cards of its own. Everything else is on the card of the person it belongs to, work and the rest on the card of the lead

@@ -20,7 +20,7 @@ fact:
 weekday: 16
 week_min: 11
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
-acts: { wife: 老伴, kid: '{baby+gkid:孙子|孙女|外孙|外孙女}', cook: 做饭, self: 吃药练手, call: 接孩子电话, rest: 歇着 }
+acts: { wife: 老伴, kid: '{baby+gkid:孙子|孙女|外孙|外孙女}', cook: 搭手做饭, self: 吃药练手, call: 接孩子电话, rest: 歇着 }
 minutes: { wife: 20, kid: 20, cook: 50, self: 15, call: 10, rest: 60 }
 phone: { act: call, by: [big, big, big], far: { big: { name: 老大 } } }   # who is calling in each line of the meter; far: people who live elsewhere
 people:
@@ -30,8 +30,9 @@ people:
     hold: 1
     up: 2
     far: '老伴坐在窗边，没有喊你。{mate:他|她|}说，喊了你也起不来。'
-    ask: ['「手抬起来，给你扣扣子。」', '{mate:他|她|}把菜切好了，叫你去掌勺，说左手也行。', 「你的药吃了没有？别哄我。」, '{mate:他|她|}扶着你，你扶着{mate:他|她|}，走到了窗边。', '「收音机里唱的，是那年那段越剧吧？」']
+    ask: ['「手抬起来，给你扣扣子。」', '{mate:他|她|}把锅坐上了，叫你来搭把手，说左手也行。', 「你的药吃了没有？别哄我。」, '{mate:他|她|}扶着你，你扶着{mate:他|她|}，走到了窗边。', '「收音机里唱的，是那年那段越剧吧？」']
     mins: [5, 30, 5, 10, 20]
+    see: { 0: wife, 1: wife, 3: wife }   # lines that show somebody up and at home; another one is said when that person is out or in bed
     say: ['{mate:他|她|}说：「我要是先倒了，你怎么办。」', '{mate:他|她|}给你系鞋带，系了个死结。', '{mate:他|她|}嫌你左手夹菜太慢，夹了一筷子放进你碗里，笑了。']
   kid:
     name: '{baby+gkid:孙子|孙女|外孙|外孙女}'
@@ -54,6 +55,7 @@ meters:
     good: 好好吃饭
     ask: [到饭点了，锅还是凉的。, 米缸快见底了。, '{baby+gkid:孙子|孙女|外孙|外孙女}掀开锅盖，看了一眼，又盖上了。']
     mins: [50, 40, 30]
+    see: { 2: kid }
     unit: 顿
     limit: 3
     type: count
@@ -143,6 +145,9 @@ look:
     with: { wife: [walk, sit], kid: [sit, walk] }
     do: { rest: [rest], call: [sofa, window] }
     out: { kid: visit }
+    visit:
+      - { who: { kid: 16.5 }, days: [0, 1, 2, 3, 4], times: 2, to: 19.8 }
+      - { who: { kid: 14.6 }, days: [5], to: 19.5 }
     night: { me: night, wife: sleep, kid: bed2lie }
     net: { 0: table, 1: table }
     help: { age: 43, pronoun: baby, hair: black, top: '#e0b04a' }

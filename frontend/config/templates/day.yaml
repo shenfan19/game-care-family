@@ -1,10 +1,10 @@
 # The day of everybody in a story chapter: when they sleep, eat and what they do when nothing is on. The rules are in src/core/level_day.js.
 # The picture, the energy of the lead, the calendar of the week and the numbers at the end all read it from there.
 # Set for the game after an ordinary household; not a recommendation.
-version: 1
+version: 2
 # Going to bed and getting up by age, hours of the day. The first line whose `until` is above the age holds.
 # For the lead the first number ends the day; the day of the lead always begins with live.day in levels.yaml.
-bed: [{ until: 6, hours: [20, 7] }, { until: 13, hours: [21, 7] }, { until: 18, hours: [22.5, 7] }, { until: 60, hours: [23, 7] }, { until: 200, hours: [22, 6.5] }]
+bed: [{ until: 6, hours: [20, 7] }, { until: 13, hours: [21, 7] }, { until: 18, hours: [22.5, 6.8] }, { until: 60, hours: [23, 6.7] }, { until: 200, hours: [22, 6] }]
 bed_baby: 22         # when the day of the lead ends where a baby lives by the model; 7.2 hours of sleep at 79.7 percent of the time in bed make nine hours (Montgomery-Downs 2010)
 nap: [{ until: 6, hours: [13, 14.5] }, { until: 70 }, { until: 200, hours: [13, 13.75] }]
 # A meal takes minutes. The lead eats as soon as nothing is in hand; after wait hours it is cold and eaten standing.
@@ -12,17 +12,19 @@ nap: [{ until: 6, hours: [13, 14.5] }, { until: 70 }, { until: 200, hours: [13, 
 # hot, cold and out are the energy a meal gives when the model of fatigue is not loaded, 0 to 1.
 meal: { minutes: 25, seconds: 2.5, wait: 1.5, hot: 0.1, cold: 0.03, out: 0.08 }
 block: 1.5           # hours somebody stays with one thing at home before moving on
-linger: 1            # hours a visitor stays after the last thing done together
 settle: 0.4          # hours before the lights go out when people lie down
 again: 0.2           # hours it takes the lead to fall asleep again after a night call; set so that a parent who takes every waking sleeps five and a half to six and a half hours, near the 5.9 to 6.4 measured in mothers a month after birth
-leave: 0.4           # hours before the time in `out` when somebody goes to the front door
+leave: 0.33          # hours before the time in `out` when somebody goes to the front door
+back: 0.25          # hours somebody who comes home from work sits down first; the cooking waits for them when it can still be ready in time
 wash: 0.3            # hours each person has the bathroom, one after another, after getting up and before bed
-cook: 1              # hours before a meal when somebody may stand at the stove
-# Those who live elsewhere: when they come, on how many days of the week, and from when on a school day by age.
-visit: { hours: [9, 19.5], days: 4, school: { ages: [4, 18], after: 16 } }
+# Those who live elsewhere. A chapter writes its own visits in look.d3.visit; default is for the others: on `times` of `days`, from an hour between these two, for stay hours.
+# hours: the earliest to come and the latest to go; hours_small: the latest with a child who is minded. school: a pupil of these ages comes after this hour on a weekday.
+# jitter: a visit is up to this much earlier or later. trip: how long somebody at home is out to fetch a child or take it back. hold: how long a visit waits for a talk or a meal to end.
+# margin: nothing is asked this close to coming and going. least: the shortest stay of somebody the lead brought.
+visit: { hours: [9, 20.5], hours_small: 19.5, jitter: 0.2, trip: 0.6, hold: 1, margin: 0.2, least: 2.5, school: { ages: [4, 18], after: 16 }, default: { days: [0, 1, 2, 3, 4, 5, 6], times: 3, from: [9.5, 16], stay: 3.5 } }
 errand: [8, 18]      # hours of the day in which something done away from home, an office or a hospital counter, can be done
 spots: [sofa, chair, window]   # where somebody spends time besides their own places in `home`, when those are fewer than these
-mind: { under: 4, from: 18 }   # a child younger than `under` is minded by one of the grown-ups at home, from this age on, taking turns
+mind: { under: 6, from: 18 }   # a child younger than `under` is minded by one of the grown-ups at home, from this age on, in the order of duty.yaml, and does not come or go alone
 turn: 30             # minutes somebody else at home takes for a thing without minutes of its own
 # What the calendar of the week counts as work and as rest; every other thing done is company and care.
 sorts: { work: [work, study, run, home, cook, pot, meal, wash], home: [rest, self, play] }
