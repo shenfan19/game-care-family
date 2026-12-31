@@ -1,0 +1,40 @@
+# Housework in a story chapter besides cooking: what comes up, how long it takes, and whose it is. The rules are in src/core/level_chores.js.
+# Who does a job is decided by the LM opt pack care_carer_opt (lm/packs, slot chores), on the body each grown-up has in the pack care_carer: the lowest threshold among those at home with free hands,
+# if that person's chance of acting is at least one half; else the job waits and is looked at again. The thresholds are in the LM model. This file says what the game writes to it.
+# Cooking is chosen the same way among those who can stand at the stove; its hours are in well.yaml, its order in duty.yaml.
+version: 1
+slot: chores
+look: 0.25           # hours between two looks at a job that waits
+mood: [0.8, 1.3]     # how much somebody minds a job on one day, drawn once for each person and job
+due: 24              # hours a meal counts as having waited, so that somebody always cooks
+lapse: 24            # hours until a job left by everybody is counted as put off once more
+machine: 1           # hours the washing machine runs before there is something to hang
+morning: [8.5, 11]   # hour at which cleaning and washing come up
+clear: 0.3           # hours after a meal begins until the dishes stand in the sink
+mess: { after: 6, full: 4 }   # a job that has waited `after` hours counts as mess; `full` of them are as bad as it gets
+# met: energy cost, from the 2011 Compendium of Physical Activities (05041 wash dishes, 05010 sweeping, 05090 laundry, fold or hang). focus of all is in fatigue.yaml.
+# mins: a base and so much for each person at home (dishes: for each who ate). from: the least age. spot: where it is done.
+jobs:
+  dishes: { icon: "\U0001F37D️", met: 1.8, mins: [5, 3], from: 6, spot: cook, act: home }
+  sweep: { icon: "\U0001F9F9", met: 3.3, mins: [15, 3], from: 6, spot: home, act: sweep }
+  laundry: { icon: "\U0001F9FA", met: 2, mins: [8, 2], from: 12, spot: home, act: bath }
+  hang: { icon: "\U0001F455", met: 2, mins: [6, 3], from: 10, spot: home, act: hang }
+plates: 3            # dishes come up once so many people have eaten, or after dinner
+# main: the one the home rests on, who is responsible for every job without a name in `own`. usual: who else is used to a job. cannot: kept from it by an illness or a belly. every: days between two rounds.
+# say: the sentence of the chapter's own meter for that job, by its place in the list; the others use the common ones.
+# at: hours at which a job comes up in this home, when not in the morning; the spouse who does the washing is at work by day.
+# Somebody who is away this week is skipped and the job falls to the next.
+homes:
+  seven: { main: mom, own: { dishes: gpa, sweep: gran }, usual: { dishes: [mom, dad], laundry: [gran], hang: [gran] }, every: { sweep: 1, laundry: 2 } }
+  nest: { main: mom, own: { sweep: me, hang: me }, usual: { dishes: [dad], hang: [mom], sweep: [mom] }, every: { sweep: 2, laundry: 2 }, say: { dishes: 0, hang: 1, sweep: 2 } }
+  solo: { main: me, every: { sweep: 3, laundry: 3 }, say: { hang: 0 } }
+  ward: { main: me, own: { dishes: ta, laundry: ta, hang: kin }, usual: { dishes: [kin], sweep: [ta], hang: [kin, ta] }, at: { laundry: [17.5, 18.25] }, cannot: { sick: [dishes, sweep, laundry, hang] }, every: { sweep: 2, laundry: 2 } }
+  expecting: { main: me, own: { dishes: gong, hang: po }, usual: { sweep: [gong] }, cannot: { ta: [dishes, sweep, laundry, hang] }, every: { sweep: 2, laundry: 2 }, say: { sweep: 1, laundry: 2 } }
+  toddler: { main: me, own: { dishes: ye, laundry: ta }, usual: { hang: [ye, nai], sweep: [nai] }, every: { sweep: 1, laundry: 1 } }
+  afternoon: { main: me, own: { dishes: man }, usual: { hang: [man] }, every: { sweep: 2, laundry: 3 }, say: { hang: 0, dishes: 1, sweep: 2 } }
+  retired: { main: me, own: { dishes: pa, laundry: pa }, usual: { sweep: [pa] }, every: { sweep: 2, laundry: 3 } }
+  couple: { main: wife, usual: {}, cannot: { me: [dishes, sweep, hang] }, every: { sweep: 2, laundry: 3 } }
+# Homes with a newborn have their washing among the care of the chapter, at its own rate. Here it only gets the name of the job, by the sentence said, and the model decides whether the other one takes it.
+washing:
+  newborn: { act: wash, jobs: [dishes, laundry, laundry] }
+  second: { act: wash, jobs: [dishes, laundry, laundry] }

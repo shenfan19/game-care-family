@@ -54,3 +54,10 @@ slots:
     - games/care/people/infant_two_months
   carer:
     sim: games/care/care_carer
+    people:
+    - games/care/people/carer_middle
+    - games/care/people/carer_old
+    - games/care/people/carer_young
+  chores:
+    opt: games/care/care_carer
+    for: games/care/care_carer

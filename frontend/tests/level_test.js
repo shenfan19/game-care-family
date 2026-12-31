@@ -4,7 +4,7 @@ const { CY, G, mem } = require('./harness.js');
 const V = CY.level, I = CY.i18n;
 let bad = 0;
 const ok = (c, m) => { if (!c) { bad++; console.error('不通过：' + m); } };
-let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648), one = a => a[Math.floor(rnd() * a.length)];
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647), one = a => a[Math.floor(rnd() * a.length)];
 V.rnd = rnd;
 /* 替玩家过一周。plan 是玩法：careful 每 0.8 秒看一眼，先应急事；idle 什么也不点 */
 /* 开局，第一天的饭当吃过了：早饭提前到七点一刻（逻辑表 R5），快开饭时不急的事要等（R8），会插进只量一件事的检查里 */
@@ -15,6 +15,7 @@ const think = (L, r, how) => {
     if (how.silent && L.id === 'child' && r.card.kind === 'event' && r.w === 1) V.choose(L, r, '0'); else V.choose(L, r, one(o).k);
   }
   if (!how.silent && V.canHelp(L, r) && rnd() < .04) V.askHelp(L, r);
+  { const c = V.clock(L, r.t); if (c.fast && !c.away && !r.open.some(CY.levelDay.wakes)) return; }   /* 夜里点了就会起来做（需求规格 L72），用心的人睡觉 */
   if (r.cur) return; const lined = r.q.length > 0;   /* 早应了的做饭等到钟点才下锅（逻辑表 R5），等的时候照样能做别的 */
   /* 没人喊的时候，慢下来了就歇；快见底了，只有照护和红线在喊才不歇 */
   if (lined) { } else if (V.tired(r) ? !r.open.some(o => ['care', 'task', 'meal'].includes(o.kind)) : V.slow(r) > 1 && !r.open.length) { const a = Object.keys(L.me.gain).find(k => V.canOrder(L, r, k)); if (a) { V.order(L, r, a); return; } }

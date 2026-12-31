@@ -13,7 +13,7 @@ nap: [{ until: 6, hours: [13, 14.5] }, { until: 70 }, { until: 200, hours: [13, 
 meal: { minutes: 25, seconds: 2.5, wait: 1.5, hot: 0.1, cold: 0.03, out: 0.08 }
 block: 1.5           # hours somebody stays with one thing at home before moving on
 settle: 0.4          # hours before the lights go out when people lie down
-again: 0.2           # hours it takes the lead to fall asleep again after a night call; set so that a parent who takes every waking sleeps five and a half to six and a half hours, near the 5.9 to 6.4 measured in mothers a month after birth
+again: 0.2           # hours it takes the lead to fall asleep again after a night call; set so that a parent who takes every waking sleeps five and a half to six and a half hours, near the 5.9 to 6.4 measured in mothers a month after birth, and close to the 11.7 minutes healthy adults need by day (Iskander 2023). After that sleep restores little by little, see sleep_got in care_carer
 leave: 0.33          # hours before the time in `out` when somebody goes to the front door
 back: 0.25          # hours somebody who comes home from work sits down first; the cooking waits for them when it can still be ready in time
 wash: 0.3            # hours each person has the bathroom, one after another, after getting up and before bed
@@ -27,5 +27,5 @@ spots: [sofa, chair, window]   # where somebody spends time besides their own pl
 mind: { under: 6, from: 18 }   # a child younger than `under` is minded by one of the grown-ups at home, from this age on, in the order of duty.yaml, and does not come or go alone
 turn: 30             # minutes somebody else at home takes for a thing without minutes of its own
 # What the calendar of the week counts as work and as rest; every other thing done is company and care.
-sorts: { work: [work, study, run, home, cook, pot, meal, wash], home: [rest, self, play] }
+sorts: { work: [work, study, run, home, cook, pot, meal, wash, dishes, sweep, laundry, hang], home: [rest, self, play] }
 note: 0.1            # shortest entry of the calendar, hours

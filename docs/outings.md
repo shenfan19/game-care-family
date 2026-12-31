@@ -2,6 +2,8 @@
 
 This page describes how going out works in the game, so that players, modders and people writing a backend know what to expect.
 
+This page is about Free Mode, the everyday household. It is closed while `free` in `frontend/config/templates/levels.yaml` is `false`, as it is now; the chapters have their own rules, see [levels.md](levels.md).
+
 ## The short version
 
 - When you send someone out, you go with them. You do not stay at home while they walk around the street alone.
@@ -14,11 +16,11 @@ This page describes how going out works in the game, so that players, modders an
 An action can carry an `outing` block in its species or condition template:
 
 ```yaml
-street: { label: A walk in the street, hold: 6, min: 30, away: true, outing: { place: street, room: road, minutes: 6, group: true }, effect: { ... } }
+street: { label: A walk in the street, hold: 6, min: 30, away: true, outing: { place: street, room: road, seconds: 30, group: true }, effect: { ... } }
 ```
 
-- `place` and `room`: where they go. Places are `home`, `park`, `street`, `hospital`, `office`.
-- `minutes`: how long the outing lasts, in game minutes.
+- `place` and `room`: where they go. Places are `home`, `market`, `park`, `street`, `hospital`, `office`, `school`.
+- `seconds`: how long the outing lasts, in real seconds, so that it can be seen at any speed. `minutes` gives it in game minutes instead.
 - `group`: if true, other people at home may come along.
 
 ## Who comes along

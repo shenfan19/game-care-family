@@ -2,6 +2,8 @@
 
 This page explains the bar under every character, how it relates to your income, and what the shop sells.
 
+This page is about Free Mode, the everyday household. It is closed while `free` in `frontend/config/templates/levels.yaml` is `false`, as it is now; the chapters have their own rules, see [levels.md](levels.md).
+
 ## The bar under each character
 
 - Every person, animal and plant has a bar under its name. It is their mood.
@@ -31,12 +33,12 @@ This page explains the bar under every character, how it relates to your income,
 
 Tap the money counter to open it. Everything looks the same: an icon, a name, a price, and a hover text that explains it. There are four groups.
 
-- Beds: beds decide how many people can live at home. Each family member and each visitor takes one; babies sleep in cradles, and animals and plants take none. You start with a spare bed, at least four in all, and can buy up to eight, each more expensive than the last: 600, 900, 1300 and 1800. When the beds are used up you cannot add people and no new visitor comes.
+- Beds: the family has six beds in three bedrooms, which are not for sale; babies sleep in cradles, and animals and plants take none. When the six are used up you cannot add people. The guest room is only for visitors: it starts with one bed and holds up to three, the second for 600 and the third for 400. While it is full no new visitor comes.
 - Everyday things: a toy, fruit, a bookshelf, a stroller and a wheelchair. They change a few numbers in a small way.
 - Decoration: a display cabinet and three tiers of decoration. They are purely for looks and have no effect on any number.
 - Gifts for visitors: 27 small and curious things, kept in your bag, up to three of each, see [visitors.md](visitors.md).
 
-Prices follow a play day of about five minutes: a toy 80, fruit 200, a bookshelf 400, a stroller 400, a wheelchair 600, decoration 160, 350 and 550, a display cabinet 300. You start with 200. There is only one house. No time limits, no discounts, and the game is complete without buying anything.
+Prices: a toy 80, fruit 200, a bookshelf 400, a stroller 400, a wheelchair 600, decoration 160, 350 and 550, a display cabinet 300. You start with 200. There is only one house. No time limits, no discounts, and the game is complete without buying anything.
 
 ## Where it is defined
 
@@ -46,6 +48,6 @@ Prices follow a play day of about five minutes: a toy 80, fruit 200, a bookshelf
 ## Standard and fast time
 
 - The title screen, the calendar menu and each level's page state the speed in the same form, real seconds per game hour and real minutes per game week, computed from the rules. Stories have their own clock, see [levels.md](levels.md).
-- Standard mode runs one real second as one game minute, so a game day takes 24 real minutes, and it can sit open beside your own work. Fast mode (2, 4 or 6 times standard) speeds the game up to feel the rhythm of caring quickly. Choose in the calendar menu (click the clock). Switching to fast asks you to confirm and says plainly that earning does not speed up.
-- Money is earned at the standard pace per real second in both modes. Work focus climbs over 20 game minutes, which is 20 real seconds in standard mode.
+- Standard mode runs one real second as one game minute, so a game day takes 24 real minutes, and it can sit open beside your own work. Fast mode (2, 4 or 6 times standard) speeds the game up to feel the rhythm of caring quickly. Choose in the calendar menu (click the clock). Income and care advance with the faster clock.
+- Money is earned per game hour, so fast mode earns more in a real minute and the same in a game day. Work focus climbs over 20 game minutes, which is 20 real seconds in standard mode.
 - Rough pace in standard mode: the first guest bed after about half an hour, the second around an hour and a quarter, and a gift about every minute or two of full-load income.

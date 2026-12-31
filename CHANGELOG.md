@@ -1,6 +1,32 @@
 # Changelog
 
-## Unreleased
+## 1.27.1, 2026-12-31
+
+- 说明文档按现在的游戏更新：README 的速度、作息、精力、家务与夜里起来，各语言 README 的时长与网址，架构、小包和自由模式几页。截图换成现在的样子。
+- README 的隐私一段写明：打开页面会向作者自己的计数服务记一次匿名访问，不带存档和编号。游戏里的隐私页原来就这样写。
+- 玩法、规则和存档没有变。
+
+- The documentation matches the game as it is now: speeds, how everybody spends the week, energy, housework and nights in the README, chapter length and address in the README of each language, and the pages on architecture, packs and Free Mode. The screenshots are new.
+- The privacy part of the README says that opening the page records one anonymous visit at the author's own counting service, without any save or identifier, as the Privacy page in the game already did.
+- Play, rules and saves are unchanged.
+
+## 1.27.0, 2026-12-30
+
+- 夜里点一件事，人马上起来做，做完回去睡。睡着的人叫不醒，关着门的地方去不了，这两样还是等天亮。自动不会为家务起夜。
+- 刚醒和刚上手都慢一截，慢慢才到平常的速度；躺下以后也要一会儿才睡着，睡沉了恢复才快。停在哪一步，屏幕上写着。
+- 家务分成五样：做饭、洗碗、打扫、洗衣服、晾衣服。冒出来就弹出来，每件写明归谁、谁正在做。
+- 归你的家务你不做，会先放着，家里有人在的话，半小时到四小时会有人接过去；不归你的，多半是家里的顶梁柱自己去做，太累了也会先放一放。三十岁那一章你忙着照顾爸爸，家务是另一半做得多。谁去做，看归不归他、今天做了多少、做完还剩多少精力。
+- 没有等着做的家务时，家务卡是灰的。
+- 停在半周的旧存档接着走，疲劳从平常的样子重新算起。
+
+- Tap a task at night and you get up at once, do it and go back to bed. People who are asleep and places that are closed still wait for the morning. Auto never gets up for housework.
+- Just out of sleep, and at the start of a task, you are slower for a while. Falling asleep takes some minutes too, and sleep restores more once it has settled. The screen says how far along you are.
+- Housework is five jobs now: cooking, dishes, cleaning, washing clothes and hanging them out. Each pops up when it is due and says whose it is and who is at it.
+- Housework of yours that you leave waits, and somebody at home takes it on after half an hour to four hours. If it is not yours, whoever the home rests on will most likely see to it, though a tired person leaves it for a while. In the chapter at thirty you are busy with your father, so your partner does more of it. Who goes depends on whose job it is, how much each has done today and how much energy would be left.
+- When there is no housework waiting, its card is grey.
+- An old save stopped in the middle of a week goes on, with fatigue starting again from an ordinary level.
+
+## 1.26.0, 2026-12-30
 
 - 早饭赶在出门前做好：谁做饭，提前动手，到点就能一起吃，做饭的人也坐下来。
 - 每一章都写清了饭归谁做、谁接手。先归的人不在、睡着、病着、手上有急事，就由下一位来。你病了，别人先动手。

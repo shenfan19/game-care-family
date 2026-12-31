@@ -2,6 +2,8 @@
 
 This page explains which actions appear when you click a person, and why.
 
+This page is about Free Mode, the everyday household. It is closed while `free` in `frontend/config/templates/levels.yaml` is `false`, as it is now; the chapters have their own rules, see [levels.md](levels.md).
+
 ## Two kinds of actions
 
 - Care actions: you do something for someone else. Pour a glass of water, cook a meal for them, help them take their medicine, give a bath.
