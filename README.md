@@ -156,6 +156,6 @@ Code is released under the [MIT License](LICENSE). Copyright (c) 2026 Fan Shen.
 | Animals | [Kenney, Cube Pets](https://kenney.nl/assets/cube-pets) | CC0 1.0 | Rendered the same way. Species without an exact match use the closest-looking model. |
 | Plants | Kenney, Furniture Kit | CC0 1.0 | Plant models enlarged. |
 | Animations, text | This project | MIT | Original. |
-| Visitor cards | This project | MIT | The official visitor cards and their texts, with sources listed on each card. |
+| Visitor cards | This project | CC BY 4.0 | The official visitor cards and their texts, with sources listed on each card. |
 
 CC0 does not require attribution, and the sources are listed anyway. AI-assisted tools were used during development.
