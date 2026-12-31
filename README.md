@@ -12,14 +12,19 @@ In work-life balance, the life is the people at home. Care for You is a quiet ga
 
 ## What it is
 
-One person's life in eleven chapters, from a boy or a girl of seven in a home of three generations to an old couple at seventy-six. Each chapter is one week at home and takes about ten minutes. Time runs, people call out, and you can only be with one of them at a time.
+One person's life in eleven chapters, from a boy or a girl of seven in a home of three generations to an old couple at seventy-six. Each chapter is one week at home and takes about twenty minutes at the standard speed. Time runs, people call out, and you can only be with one of them at a time.
 
 ## Features
 
 - Eleven chapters, all open from the start. Each asks whether you are a man or a woman and one or two things about its story.
-- The home is a small 3D house with three views, or a 2D picture. Everybody in it has a day of their own, and family members look after each other.
-- Everybody has a body and a mind that follow food, sleep, company and illness. A visible limit reached ends the chapter; Space stops time while you plan, and an Auto switch does the most urgent thing for you.
-- Seventeen illnesses can be added to a chapter, up to three for each person, you included. Health models from Life Matters drive them.
+- Before a chapter starts you decide how each person spends the week: at home, working from home, out at work or school, dropping in, or away.
+- The home is a small 3D house with three views, or a 2D picture. Everybody in it has a day of their own: they sleep, sit down to meals, go out and look after each other, and a calendar shows the week hour by hour.
+- Everybody has a body and a mind that follow food, company and illness, and you have energy that follows sleep and the hours awake. Every bar is full when things are well; one that runs out ends the chapter.
+- Cooking, dishes, sweeping, washing and hanging out each belong to somebody at home. Who does a job depends on whose it is, how tired they are and how long it has waited.
+- Somebody may need you at night. Broken sleep makes the next day slower.
+- Space stops time while you plan. An Auto switch does just enough to get through the week.
+- An encyclopedia explains the illnesses, the body and the daily tasks: what is known, with sources, and how the game treats it.
+- Seventeen illnesses can be added to most chapters, up to three for each person, you included. Health models from Life Matters drive them.
 - Every chapter ends with a short moment of its own and leaves a photo in the album.
 - Nine interface languages: English, 简体中文, 繁體中文, Français, 日本語, 한국어, Español, Deutsch and Русский. The chapters themselves are written in Simplified and Traditional Chinese and English; the other languages read them in English.
 - Chapters, rules and lines are plain files you can open and edit, and so are the saves.
@@ -28,14 +33,16 @@ How the chapters work: [docs/levels.md](docs/levels.md). Free Mode, the everyday
 
 ## How to play
 
-- Pick a stop on the road, answer what its sheet asks, and start.
+- Pick a stop on the road, answer what its sheet asks, choose how everybody spends the week, and start.
 - Tap somebody who calls and you go to them. Tap a portrait to see what that person is missing.
-- The list under the clock is what you will do, from the top. Drag to change the order.
+- The list under the clock is what you will do, from the top. Drag to change the order. At night a tap on a task gets you up to do it.
 - On a keyboard, W A S D walks, E does what is at hand, Space stops time.
 
 | Speed | One game hour | One week |
 |---|---|---|
-| Standard | 5 s, nights 1 s | about 10 min |
+| Slow | 20 s, nights 4 s | about 40 min |
+| Standard | 10 s, nights 2 s | about 20 min |
+| Fast | 5 s, nights 1 s | about 10 min |
 
 ## Run it
 
@@ -51,7 +58,7 @@ Python 3 is only needed if you want to run one of the optional backends below.
 
 ## Data and privacy
 
-Everything is stored on your own device as plain files. No account is needed, and there are no analytics and no cookies. By default the page sends your game data nowhere. An optional account and encrypted cloud save exist only when a server address is set in the advanced settings; see [account_server](account_server/README_account_server.md). Data leaves the device only if you turn on a remote backend or the AI connection yourself in the advanced settings. Downloading and importing saves is switched off in this version while the save format settles; saves stay on your device and can be deleted from the settings.
+Everything is stored on your own device as plain files. No account is needed, and there are no cookies and no third-party tracking. By default the page sends your game data nowhere. To count visitors, the page tells the author's own counting service that it was opened, without any save or identifier; the Privacy page in About says how that count is kept. An optional account and encrypted cloud save exist only when a server address is set in the advanced settings; see [account_server](account_server/README_account_server.md). Data leaves the device only if you turn on a remote backend or the AI connection yourself in the advanced settings. Downloading and importing saves is switched off in this version while the save format settles; saves stay on your device and can be deleted from the settings.
 
 ## Status
 
@@ -67,7 +74,7 @@ The game does not hard-code who speaks or what happens. The front end sends a sn
 
 ### Documentation
 
-Mechanics that matter to players and people writing backends are described in `docs`. How the parts fit together and how data flows: [docs/architecture.md](docs/architecture.md). Outings: [docs/outings.md](docs/outings.md). Actions for yourself and for others: [docs/actions.md](docs/actions.md). State bars, work efficiency and money: [docs/state_and_income.md](docs/state_and_income.md). The front door and visitor cards: [docs/visitors.md](docs/visitors.md). The optional account server: [account_server/README_account_server.md](account_server/README_account_server.md). The backend interface: [README_backend_protocol.md](README_backend_protocol.md).
+Mechanics that matter to players and people writing backends are described in `docs`. The chapters, which are the game as it opens now: [docs/levels.md](docs/levels.md). What a save holds: [docs/save_format.md](docs/save_format.md). How the parts fit together and how data flows: [docs/architecture.md](docs/architecture.md). For Free Mode, outings: [docs/outings.md](docs/outings.md). Actions for yourself and for others: [docs/actions.md](docs/actions.md). State bars, work efficiency and money: [docs/state_and_income.md](docs/state_and_income.md). The front door and visitor cards: [docs/visitors.md](docs/visitors.md), and what the visitors in the chapter files wear: [docs/traveller_dress.md](docs/traveller_dress.md). The optional account server: [account_server/README_account_server.md](account_server/README_account_server.md). The backend interface: [README_backend_protocol.md](README_backend_protocol.md).
 
 For the repeatable Life Matters model export and install procedure, see [docs/LM_PACK_GUIDE.zh-CN.md](docs/LM_PACK_GUIDE.zh-CN.md).
 
@@ -75,7 +82,7 @@ For the repeatable Life Matters model export and install procedure, see [docs/LM
 
 The game does not hard-code who speaks or what happens. It sends a snapshot of each character's state to a backend and carries out the instructions that come back. Four ways of driving it:
 
-1. Health simulation. The default since 1.0.0. Hunger, thirst and sleepiness for the whole family, and the needs that conditions bring, are moved in the browser by the Care body model from the Life Matters model library. Its parts act on each other: carbohydrate eaten raises glucose, high glucose makes a person thirstier, joint pain spoils sleep, low spirits tire, and nocturia or frequent stools raise bathroom urgency. Anything in the game that makes a need better reaches the model as care. The model, its People overrides and runtime live in `frontend/lm`; the LM Pack plugin exports them, and `adapter.yaml` maps game needs and actions to model variables. Over HTTP the game reads those files directly at startup. A page opened with `file://` cannot load the runtime and uses the built-in backend instead.
+1. Health simulation. The default since 1.0.0. Hunger, thirst and sleepiness for the whole family, and the needs that conditions bring, are moved in the browser by the Care body model from the Life Matters model library. Its parts act on each other: carbohydrate eaten raises glucose, high glucose makes a person thirstier, joint pain spoils sleep, low spirits tire, and nocturia or frequent stools raise bathroom urgency. Anything in the game that makes a need better reaches the model as care. The model, its People overrides and runtime live in `frontend/lm`; the LM Pack plugin exports them, and `adapter.yaml` maps game needs and actions to model variables. Over HTTP the game reads those files directly at startup. A page opened with `file://` cannot load the runtime and uses the built-in backend instead. The chapters use the same body model for illnesses and three more packs: `care_infant` for a newborn, `care_carer` for the fatigue of the grown-ups, and `care_carer_opt`, which decides who does a job at home.
 2. Probability tables. The built-in backend runs in the browser and reads plain YAML rules. It always runs the events, lines and requests for help, and every need the body model does not cover; set the backend to `builtin` in the advanced settings to use it for everything.
 3. Numerical integration. Experimental. Set the backend to `lm` and needs, mood and frailty are integrated by differential-equation models kept in the data folder (`templates/lm`, sources in `frontend/src/data/lm`). Events and lines still come from the tables.
 4. AI connection. Unfinished and off by default. It lets an external AI service rewrite lines. Turning it on sends a small amount of context to the service you choose.
@@ -106,12 +113,19 @@ CARE uses Cloudflare Workers Builds with static assets, like Past. Cloudflare ru
 cd frontend
 node tests/logic_test.js
 node tests/level_test.js
+node tests/ways_test.js
+node tests/day_test.js
+node tests/well_test.js
+node tests/chores_test.js
+node tests/ill_test.js
+node tests/logic_table_test.js
+node tests/logic_idle_test.js
 node tests/sim_eval.js 3 120 family
 cd ..
 python frontend/tests/backend_compare.py 1 3
 ```
 
-`logic_test.js` covers loading, characters, rules, time, dialogue, saves and language completeness. `level_test.js` checks the story levels. `sim_eval.js` runs a household for a few virtual days with a simple attention strategy and checks invariants. The interface itself has no automated tests yet.
+`logic_test.js` covers loading, characters, rules, time, dialogue, saves and language completeness. `level_test.js` checks the chapters, `ways_test.js` how everybody spends the week, `day_test.js` sleep, meals and the calendar, `well_test.js` body and mind, `chores_test.js` the housework, `ill_test.js` the illnesses. `logic_table_test.js` checks that the day of a household looks like one, and `logic_idle_test.js` that a week left alone fails in every chapter; these two take longer. The other files in `frontend/tests` cover single parts. `sim_eval.js` runs a household for a few virtual days with a simple attention strategy and checks invariants. No test opens the pages in a browser.
 
 ### Check before a commit
 
@@ -119,7 +133,7 @@ Run `git config core.hooksPath .githooks` once in each clone. From then on a com
 
 ### Project layout
 
-- `frontend`: the game. `src/core` is the game itself, `src/world` the rooms and drawing, `src/backend` the protocol and built-in backend, `src/data` the starting data and the card sources, `src/ui` the interface, `locales` the language packs, `tests` the tests.
+- `frontend`: the game. `src/core` is the game itself, `src/world` the rooms and the 2D picture, `src/world3d` the 3D home, `src/opt` the decision of who helps whom in Free Mode, `src/backend` the protocol and built-in backend, `src/data` the starting data and the card sources, `src/ui` the interface, `locales` the language packs, `tests` the tests, `config/templates` the rules and chapters as YAML, `lm` the packs from Life Matters.
 - `backend_basic`: a minimal remote backend.
 - `media`: screenshots and action previews.
 - `android`: reserved, on hold.

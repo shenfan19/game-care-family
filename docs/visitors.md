@@ -1,21 +1,23 @@
-# Time door, visitors and the daily calendar
+# The front door, visitors and the daily calendar
 
 This page explains the daily rhythm, the visitors who come in through the front door, gifts and the display cabinet, and how to write your own visitor cards.
 
+This page is about Free Mode, the everyday household. It is closed while `free` in `frontend/config/templates/levels.yaml` is `false`, as it is now; the chapters have their own rules, see [levels.md](levels.md).
+
 ## A day
 
-- A play day runs from 14:00 to midnight and takes about five real minutes. There is no speed button.
+- A new game starts at eight in the morning. A day has 24 hours and takes 24 real minutes in standard mode; fast mode is 2, 4 or 6 times as fast, see [state_and_income.md](state_and_income.md).
 - At midnight a small card slides in with a short, plain account of the day, one thing per sentence. It does not pause the game; it fades after a countdown, and unread days are marked in the calendar and on the time bar. Visitors come first, in the order things happened, then what the family did. For example: "Zhuge Liang came in through the front door. Zhuge Liang had a good sleep. Zhuge Liang left, but left a feather fan behind as a gift." The night and the morning are played by the engine, and the next day starts at 14:00.
 - Every day is kept in the calendar. Open it from the time at the top right of the game window. The summaries are stored as text keys, so they switch language with the interface.
-- If you leave the page for more than three hours, the game catches up when you return: one day per three hours away, at most three days. Needs rise slowly while you are away and nothing pops up.
-- Needs follow the real-second rhythm, not the clock face. Compressing a day into five minutes does not make people need more care per minute.
+- When you close the page the game stands still, and goes on from there when you return. Nothing is caught up.
+- Needs follow the clock of the game.
 
 ## The front door and visitors
 
 - The front door is a wooden gate on the right of the yard. Guests walk in through it and then move around the house like anyone else.
 - A guest is a temporary member of the household. They have needs, and you look after them with the usual actions. One extra action only appears for guests: invite them to rest. They do not help around the house and do not add to the family bonus.
 - A guest stays one to three days and may leave at random. They leave whether or not they are content. The ones who left unsatisfied may come back later.
-- Every guest, like every family member, needs a bed. When the beds are used up, no new guest comes. Buy beds in the shop.
+- Guests sleep in the guest room, which starts with one bed. The shop sells a second and a third. When a bed becomes free, the next guest comes 5 to 18 game hours later, between 8:00 and 21:00.
 - The first guest is always Florence Nightingale. She comes in through the front door in the opening story, says it is an interesting place and that she will leave soon. Everyone else arrives at random, and guests you have not yet satisfied come more often than ones you already have.
 - All texts, including the cards, are available in eight languages: Simplified and Traditional Chinese, English, Japanese, Korean, German, French and Spanish. The Russian interface reads visitor texts in English for now. The translations are machine-assisted and not proofread by native speakers, so corrections are welcome.
 - There are sixty-one official cards, 23 of them medical pioneers from many civilisations. Each card carries a region and a field. Every region has the same total chance of being picked, so a region with more cards does not come more often. Medicine is favoured, politics and the military slightly less. The interface language adds a small lean towards its home region; nothing is guessed from your location.
@@ -25,7 +27,7 @@ This page explains the daily rhythm, the visitors who come in through the front 
 
 ## Gifts and the display cabinet
 
-- Giving is one of the actions in the ring around a guest. Press and hold "give a gift" until the circle fills and a window with the gift list opens, then click an item. Only gifts in your bag can be given. Every guest has a fondness meter out of one hundred: a gift they love adds a lot, an ordinary gift adds only a little, and answering a question they ask adds some. At fifty they are content and leave a keepsake in return. The gift window shows who the guest is (era, region, field) but not what they like, so you can search for them yourself. Buy them in the gift section of the shop, which opens when you tap the money counter.
+- Giving is one of the actions in the ring around a guest. Click "give a gift"; when the action is done a window with the gift list opens, then click an item. Only gifts in your bag can be given. Every guest has a fondness meter of fifty points, shown as five stars: a gift they love or the care they need adds 30, answering a question they ask 6, an ordinary gift 4. At thirty they are content and leave a keepsake in return. The gift window shows who the guest is (era, region, field) but not what they like, so you can search for them yourself. Buy them in the gift section of the shop, which opens when you tap the money counter.
 - Guests drop hints in what they say now and then. Some only need a rest. Others need a specific gift.
 - A gift only works if it matches what the guest needs. A wrong gift is accepted and used up, and nothing is said about it at the time. A line in the day's account can tell you what they would really have liked.
 - You can give two gifts a day.

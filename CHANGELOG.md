@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.27.1, 2026-12-31
+
+- 说明文档按现在的游戏更新：README 的速度、作息、精力、家务与夜里起来，各语言 README 的时长与网址，架构、小包和自由模式几页。截图换成现在的样子。
+- README 的隐私一段写明：打开页面会向作者自己的计数服务记一次匿名访问，不带存档和编号。游戏里的隐私页原来就这样写。
+- 玩法、规则和存档没有变。
+
+- The documentation matches the game as it is now: speeds, how everybody spends the week, energy, housework and nights in the README, chapter length and address in the README of each language, and the pages on architecture, packs and Free Mode. The screenshots are new.
+- The privacy part of the README says that opening the page records one anonymous visit at the author's own counting service, without any save or identifier, as the Privacy page in the game already did.
+- Play, rules and saves are unchanged.
+
 ## 1.27.0, 2026-12-30
 
 - 夜里点一件事，人马上起来做，做完回去睡。睡着的人叫不醒，关着门的地方去不了，这两样还是等天亮。自动不会为家务起夜。
