@@ -22,16 +22,16 @@
   /* 夜里手上没事就在床上；在床上又没人喊，就是睡着。刚起来过的，要一会儿才睡得着 */
   D.inBed = (L, r) => nightOf(L, r) && !r.cur && !r.card && !r.out;
   D.settling = (L, r) => !!r.day && r.day.back > V.abs(L, r.t);
-  D.asleep = (L, r) => D.inBed(L, r) && !D.settling(L, r) && !r.open.some(D.wakes) && !early(L, r);
+  D.asleep = (L, r) => D.inBed(L, r) && !D.settling(L, r) && !r.open.some(D.wakes) && !early(L, r) && !CY.levelTrips.upNow(L, r, 'me', V.abs(L, r.t));
   /* 睡不好的那一夜，天没亮就醒了，再没睡着 */
   const early = (L, r) => { if (!r.nap || !r.nap.bad) return false; const [up, bed] = V.dayOf(L), n = up + DAY - bed; return ((V.abs(L, r.t) - bed) % DAY + DAY) % DAY >= n * (1 - V.rules().live.pep.bad_night); };
   D.eating = r => !!(r.day && r.day.eat) && !r.cur;
   /* 快熄灯了：手上没事就去躺下 */
   D.late = (L, r) => { const c = V.clock(L, r.t), bed = V.dayOf(L)[1]; return !c.fast && c.hour >= bed - D.doc().settle; };
-  D.start = (L, h) => ({ h, plate: {}, sit: {}, visits: CY.levelVisit.plan(L), z: 0, up: 0, eat: null, due: null, back: 0, turn: {}, here: {}, ate: {}, slept: [], log: Object.fromEntries(D.kin(L).map(k => [k, []])) });
+  D.start = (L, h) => ({ h, plate: {}, sit: {}, visits: CY.levelVisit.plan(L), outs: CY.levelTrips.plan(L), z: 0, up: 0, eat: null, due: null, back: 0, turn: {}, here: {}, ate: {}, slept: [], log: Object.fromEntries(D.kin(L).map(k => [k, []])) });
   D.good = (L, d) => !!d && d.h >= 0 && !!d.log && !!d.turn && !!d.here && D.kin(L).every(k => Array.isArray(d.log[k])) && CY.levelVisit.good(d.visits);
   /* 早先的半周没有来串门的钟点和各人的碗筷：补上 */
-  D.mend = (L, r) => { const d = r.day; if (!d || typeof d !== 'object') return; for (const f of ['plate', 'sit']) if (!d[f] || typeof d[f] !== 'object') d[f] = {}; if (!CY.levelVisit.good(d.visits)) d.visits = CY.levelVisit.plan(L).filter(v => v.to > d.h); };
+  D.mend = (L, r) => { const d = r.day; if (!d || typeof d !== 'object') return; for (const f of ['plate', 'sit']) if (!d[f] || typeof d[f] !== 'object') d[f] = {}; if (!CY.levelVisit.good(d.visits)) d.visits = CY.levelVisit.plan(L).filter(v => v.to > d.h); if (!CY.levelTrips.good(d.outs)) d.outs = CY.levelTrips.plan(L).filter(q => q.at > d.h); };
   /* 别人替你去做了一件：这段时间在忙 */
   /* 饭吃到一半也要放下的：带宝宝和灶上的；别的吃完再去 */
   const hurried = act => act === 'cook' || CY.levelInfant.mine(act);
@@ -50,7 +50,7 @@
   D.open = (L, r, c, t) => {
     const STEP = 0.25, who = !c.who && c.act in L.people && c.act in L.look.cast ? c.act : null, out = office(L, c.act), [a, b] = D.doc().errand; if (!who && !out) return t;   /* const-ok 一刻钟一刻钟地找 */
     if (who && visits(L, who)) { if (c.far || D.phoned(L, who)) return t; const n = CY.levelVisit.next(r, who, V.abs(L, t)); return n === null ? V.length(L) : Math.max(t, V.tOf(L, n)); }   /* 不住这里的：等他来；说得上电话的不用等 */
-    const h = V.abs(L, t), can = q => (!who || D.around(L, who, q, r)) && (!out || (q % DAY >= a && q % DAY < b && !CY.levelWays.meOut(L, q))); if (can(h)) return t;
+    const h = V.abs(L, t), can = q => (!who || D.around(L, who, q, r)) && (!out || (q % DAY >= a && q % DAY < b && !CY.levelWays.meOut(L, q) && CY.levelTrips.covered(L, r, q))); if (can(h)) return t;
     for (let q = Math.ceil(h / STEP) * STEP; q < h + 2 * DAY; q += STEP) if (can(q)) return V.tOf(L, q); return t;
   };
   /* 来串门的回去了，或者出门上班了 */
@@ -77,7 +77,7 @@
   /* 现在开始做 n 个小时，赶不赶得上趁热吃下一顿 */
   D.before = (L, r, n) => n <= toMeal(L, V.abs(L, r.t)) + D.doc().meal.wait;
   /* 在家空着的时候：一段时间待一个地方，换着来，同一周里每天不一样。灶台不算歇脚的地方，做饭才站过去 */
-  const spotOf = (L, k, h) => { const own = (((L.look.d3 || {}).home || {})[k] || ['table']).filter(q => q !== 'cook'), list = new Set(own).size < D.doc().spots.length ? [...own, ...D.doc().spots.filter(q => !own.includes(q))] : own, n = Math.floor(h / D.doc().block); return list.length ? list[(hash(L.id + k) + n + Math.floor(h / DAY)) % list.length] : 'table'; };
+  const spotOf = (L, k, h) => { const own = (((L.look.d3 || {}).home || {})[k] || ['table']).filter(q => q !== 'cook'), list = new Set(own).size < D.doc().spots.length && !(D.doc().bound[L.id] || []).includes(k) ? [...own, ...D.doc().spots.filter(q => !own.includes(q))] : own, n = Math.floor(h / D.doc().block); return list.length ? list[(hash(L.id + k) + n + Math.floor(h / DAY)) % list.length] : 'table'; };
   const bedOf = (L, k) => (k === 'me' ? [V.dayOf(L)[1], V.dayOf(L)[0]] : byAge(D.doc().bed, L.look.cast[k].age));
   /* 离上床还有几个小时，已经到了钟点就是 0 */
   D.toBed = (L, k, h) => { const [bed, up] = bedOf(L, k), end = bed - D.doc().settle; return within(h % DAY, [end, up]) ? 0 : (end - h % DAY + DAY) % DAY; };
@@ -98,7 +98,7 @@
   /* 这个钟点能不能当面说上话：醒着、在家；来串门的看他来没来 */
   D.around = (L, k, h, r) => {
     if (!(k in L.look.cast)) return true; if (visits(L, k)) return CY.levelVisit.at(r, k, h); const x = h % DAY, c = { day: Math.floor(h / DAY), hour: x };
-    const [bed, up] = bedOf(L, k); return !within(x, [bed - D.doc().settle, up]) && !CY.levelWays.busy(L, k, c) && !going(L, k, c) && !(h <= r.day.h && CY.levelVisit.trip(r, k));
+    const [bed, up] = bedOf(L, k); return !within(x, [bed - D.doc().settle, up]) && !CY.levelWays.busy(L, k, c) && !going(L, k, c) && !(h <= r.day.h && CY.levelVisit.trip(r, k)) && !CY.levelTrips.at(r, k, h);
   };
   /* 一个人想说的话，挪到最近的、说得上的时候 */
   D.fit = (L, k, h, r) => {
@@ -119,13 +119,15 @@
     if (k === 'baby') return mine ? 'with:' + r.cur.act : d.turn.baby && d.turn.baby.until > h ? 'turn:' + d.turn.baby.act : CY.levelInfant.on(L, r) ? (CY.levelInfant.crying(r) ? 'cry' : CY.levelInfant.asleep(r) ? 'sleep' : 'awake') : r.open.some(o => o.kind === 'care' && L.care[o.act].on === 'baby') ? 'cry' : 'sleep';
     if (mine) return phone ? 'call' : 'with:' + r.cur.act;
     if (visits(L, k)) { if (!CY.levelVisit.here(r, k)) return ''; const s = minds(L, r, k); return eats ? 'eat' : s ? 'mind:' + s : 'here'; }
-    if (CY.levelVisit.trip(r, k)) return 'out';
+    if (CY.levelVisit.trip(r, k) || CY.levelTrips.out(r, k)) return 'out'; const up_ = CY.levelTrips.upNow(L, r, k, h); if (up_) return up_.who === k ? 'woken' : 'turn:' + up_.who;
     if (V.isOut(L, k, c) || going(L, k, c)) { const o = outOf(L, k); return o[0] > o[1] ? 'home' : 'out'; }
     if (d.turn[k] && d.turn[k].until > h && !(eats && !hurried(d.turn[k].act))) return 'turn:' + d.turn[k].act;
     const age = L.look.cast[k].age, nap = byAge(D.doc().nap, age), [bed, up] = bedOf(L, k); if (eats) return 'eat'; const held = d.plate[k] && h - d.plate[k].at <= D.doc().meal.wait;   /* 碗还留在桌上：先吃完再睡 */
     if (!held && within(x, [bed - D.doc().settle, up])) return 'sleep'; if (washing(L, k, x)) return 'wash'; if (CY.levelWays.desk(L, k, c)) return 'desk'; if ((L.ills || []).some(q => q.who === k && q.def.bed) || CY.levelIll.iso(L, k)) return 'bed'; if (nap && within(x, nap)) return 'nap';
     const small = minds(L, r, k); return small ? 'mind:' + small : 'at:' + (D.resting(L, k, h) ? 'sofa' : spotOf(L, k, h));
   };
+  /* 空着的人手上在做的那一样，没有就是 null；出门的给回为什么出去 */
+  D.doing = (L, r, k) => { const w = D.now(L, r, k), q = CY.levelTrips.trip(r, k); return w === 'out' && q ? { trip: q } : /^at:/.test(w) && k !== 'me' ? { pastime: CY.levelTrips && D.pastime(L, k, w.slice(3), V.abs(L, r.t)) } : null; };   /* const-ok 去掉 at: 三个字 */
   /* 到了饭点，饭留着：手上空了就坐下吃，过了时候就扒两口凉的 */
   D.serve = (r, at, hot) => { r.day.due = { at, hot }; };
   /* 每人吃了几顿：在家热的、在外面的、凉的或者站着扒的 */
@@ -142,7 +144,7 @@
   const plates = (L, r, h) => { const M = D.doc().meal; for (const k in r.day.plate) { const p = r.day.plate[k], what = D.now(L, r, k); if (['', 'out', 'home'].includes(what)) eaten(L, r, k, p.kind === 'hot' ? 'out' : p.kind); else if (h - p.at > M.wait && !(agreed(r) && onWhom(L, r) === k)) eaten(L, r, k, 'cold'); else if (/^(at|mind|wash|desk|here|bed)/.test(what)) { if (what !== 'bed') r.day.sit[k] = h + M.minutes / 60; eaten(L, r, k, p.kind); } } };   /* const-ok 一小时 60 分钟 */
   D.tick = (L, r, say) => {
     const d = r.day, h = V.abs(L, r.t), M = D.doc().meal, night = nightOf(L, r), was = d.h; d.h = h;
-    CY.levelVisit.tick(L, r, h); for (const k in d.sit) if (d.sit[k] > was && /^(turn|with):/.test(D.now(L, r, k))) d.sit[k] += h - was;   /* 吃到一半起来的，回来接着吃 */
+    CY.levelVisit.tick(L, r, h); CY.levelTrips.tick(L, r, h); for (const k in d.sit) if (d.sit[k] > was && /^(turn|with):/.test(D.now(L, r, k))) d.sit[k] += h - was;   /* 吃到一半起来的，回来接着吃 */
     if (!night) plates(L, r, h);
     if (d.eat && r.cur) d.eat.until += h - was; if (d.eat && (d.eat.until <= h || r.out || V.clock(L, r.t).away || night)) d.eat = null;
     if (d.due && !night) {
@@ -152,7 +154,7 @@
     }
     /* 这一夜睡了几小时、起来几次；天亮了说一声 */
     if (night) { if (r.cur && !r.cur.sure) d.busy = true; else if (d.busy) { d.busy = false; d.back = h + D.doc().again; }
-      if (D.asleep(L, r)) { d.z += h - was; d.dozed = true; } else if (d.dozed && r.cur) { const w = onWhom(L, r); if (w !== 'me' && w in L.look.cast) { d.whom = d.whom || {}; d.whom[w] = (d.whom[w] || 0) + 1; } d.up++; d.dozed = false; } }
+      if (D.asleep(L, r)) { d.z += h - was; d.dozed = true; } else if (d.dozed && r.cur) { const w = onWhom(L, r); if (w !== 'me' && w in L.look.cast) { d.whom = d.whom || {}; d.whom[w] = (d.whom[w] || 0) + 1; } d.up++; d.dozed = false; } else if (d.dozed && CY.levelTrips.upNow(L, r, 'me', h)) { const w = CY.levelTrips.up(L, r, h).who; if (w !== 'me') { d.whom = d.whom || {}; d.whom[w] = (d.whom[w] || 0) + 1; } d.up++; d.dozed = false; d.back = h + D.doc().night_up[L.id].hours + D.doc().again; } }
     else if (d.night) { d.slept.push({ h: d.z, up: d.up }); say(r, 'woke', { hours: d.z, times: d.up }); d.z = d.up = 0; d.dozed = d.busy = false; }
     d.night = night;
     for (const k in d.log) { const what = D.now(L, r, k), a = d.log[k], last = a[a.length - 1]; if (last && last[1] === what) continue; const at = Math.round(h * 100) / 100; if (last && at - last[0] < D.doc().note) { last[1] = what; if (a.length > 1 && a[a.length - 2][1] === what) a.pop(); } else a.push([at, what]); }   /* const-ok 记到百分之一小时；太短的并进后一件 */

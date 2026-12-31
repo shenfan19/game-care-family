@@ -120,7 +120,7 @@ weeks:
       - slot: 3
         note: '周四下午：第一次产检，{mate:他|她|}请好了假。你下午还有个汇报。'
         opts:
-          - { act: ta, mins: 180, bond: { ta: 1 }, add: { job: 1 } }
+          - { act: ta, mins: 180, out: true, bond: { ta: 1 }, add: { job: 1 } }
           - { act: work, mins: 120, miss: { ta: 1 } }
       - name: 不想上班了
         note: '你坐在床边，鞋穿了一只。{mate:他|她|}拿着另一只，蹲在那儿等。'
@@ -130,7 +130,7 @@ weeks:
       - slot: 6
         note: '周六下午：{mate:他|她|}想去看小衣服。外婆炖了汤，等你喝。'
         opts:
-          - { act: ta, mins: 120, bond: { ta: 1 }, miss: { po: 1 } }
+          - { act: ta, mins: 120, out: true, bond: { ta: 1 }, miss: { po: 1 } }
           - { act: po, mins: 30, bond: { po: 1 }, miss: { ta: 1 } }
 done: { title: 一张黑白照片, text: 检查室里很暗。你们听见了心跳，快得像一匹小马在跑。照片上只有很小的一团，你们看了一个晚上。 }
 moment:
@@ -225,7 +225,7 @@ variants:
             2:
               note: '周六下午：{mate:他|她|}想去看小衣服。你只想躺着。'
               opts:
-                - { act: ta, mins: 120, bond: { ta: 1 }, me: -0.5 }
+                - { act: ta, mins: 120, out: true, bond: { ta: 1 }, me: -0.5 }
                 - { act: rest, mins: 90, miss: { ta: 1 } }
       look:
         d3: { beds: { bed2: null, kidbed: null }, home: { po: null, gong: null }, with: { po: null, gong: null }, night: { po: null, gong: null }, net: { 0: window, 1: null } }

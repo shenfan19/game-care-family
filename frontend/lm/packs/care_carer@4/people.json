@@ -1,0 +1,23 @@
+{
+ "carer_middle": {
+  "overrides": {
+   "carer_age": 56.0
+  },
+  "seed": null,
+  "source": "games/care/people/carer_middle"
+ },
+ "carer_old": {
+  "overrides": {
+   "carer_age": 76.0
+  },
+  "seed": null,
+  "source": "games/care/people/carer_old"
+ },
+ "carer_young": {
+  "overrides": {
+   "carer_age": 24.0
+  },
+  "seed": null,
+  "source": "games/care/people/carer_young"
+ }
+}

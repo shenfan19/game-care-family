@@ -45,7 +45,7 @@
     const D = W.doc(), old = s.well && s.well.p || {}, p = {}, h = V.rules().live.day[0];
     for (const k of W.kin(L)) {
       const n = k === 'me' ? s.me : k in s.people ? s.people[k] : (V.rules().scale.min + V.rules().scale.max) / 2, o = old[k];   /* const-ok 正中 */
-      p[k] = o && ['food', 'body', 'mind', 'company'].every(q => Number.isFinite(o[q])) ? { ...o } : { food: D.start.food, body: topOf(L.look.cast[k].age), mind: step5(D.start.mind, n), company: step5(D.start.company, n) };
+      p[k] = o && ['food', 'body', 'mind', 'company'].every(q => Number.isFinite(o[q])) ? { ...o } : { food: D.start.food, body: topOf(L.look.cast[k].age) * CY.levelFatigue.firstStrength(L, k), mind: step5(D.start.mind, n), company: step5(D.start.company, n) };
     }
     return { h, pot: s.well && Number.isFinite(s.well.pot) ? s.well.pot : D.start.pot, hot: 0, cold: 0, p, tr: Object.fromEntries(Object.keys(p).map(k => [k, [point(p[k])]])), ask: -1 };
   };
@@ -59,12 +59,15 @@
   const pulls = (L, r, k) => Object.keys(L.meters).filter(m => { const M = L.meters[m]; return M.type === 'count' && (M.from === k || M.hurt === k || m === k || (k === 'me' && M.from === 'self')); }).reduce((a, m) => Math.max(a, r.meters[m] / L.meters[m].limit), 0);
   const messy = (L, r) => Object.keys(L.meters).filter(m => (L.meters[m].type === 'debt' && L.meters[m].from === 'home') || m === 'mess').reduce((a, m) => Math.max(a, unit(r.meters[m] / L.meters[m].limit)), CY.levelChores.mess(L, r));
   const illOf = (L, r, k) => (L.ills || []).reduce((a, x, j) => (x.who === k ? Math.max(a, unit(r.ills[j].risk)) : a), 0);
+  /* 醒着的人在家里互相作伴：同住的、来串门的都算，慢慢近到一个数，再往上要有人专门陪。身边没人就往下空。各过各的室友不算 */
+  const awake = (L, r, k) => !/^(sleep|nap|out|home|call|bed|woken|)$/.test(CY.levelDay.now(L, r, k)), alike = (L, a, b) => a !== b && b !== 'baby' && !CY.levelWays.apart(L, a) && !CY.levelWays.apart(L, b);
+  const around = (L, r, k, v, dt) => { const C = W.doc().company; if (k === 'baby') return 0; return v < C.home && awake(L, r, k) && Object.keys(r.well.p).some(o => alike(L, k, o) && awake(L, r, o)) ? (C.home - v) * (1 - Math.exp(-dt / C.hours)) : -C.empties * dt; };
   /* 一小时里身和心往各自该在的地方走一点 */
   const hour = (L, r, dt) => {
     const D = W.doc(), S = V.rules().scale, mess = messy(L, r), z = V.settle(L, r).state, gone = Math.min(1, r.t / V.length(L));
     for (const k in r.well.p) {
-      const p = r.well.p[k], top = topOf(L.look.cast[k].age), line = unit(pulls(L, r, k)); p.food = unit(p.food - D.meals.empties * dt); p.company = unit(p.company - D.company.empties * dt);
-      const fed = k === 'baby' ? 1 : Math.min(1, p.food / D.meals.enough), slept = k !== 'me' ? 1 : CY.levelFatigue.on(r) ? CY.levelFatigue.slept(r) : Math.min(1, r.pep / V.pepTop(L, r.s)), B = D.body, M = D.mind;
+      const p = r.well.p[k], top = topOf(L.look.cast[k].age) * CY.levelFatigue.strengthOf(r, k), line = unit(pulls(L, r, k)); p.food = unit(p.food - D.meals.empties * dt); p.company = unit(p.company + around(L, r, k, p.company, dt));
+      const fed = k === 'baby' ? 1 : Math.min(1, p.food / D.meals.enough), slept = k !== 'me' ? CY.levelFatigue.sleptOf(r, k) : CY.levelFatigue.on(r) ? CY.levelFatigue.slept(r) : Math.min(1, r.pep / V.pepTop(L, r.s)), B = D.body, M = D.mind;
       const body = top * fed * (1 - B.sleep * (1 - slept)) * (1 - B.tidy * mess) * (1 - B.ill * illOf(L, r, k)) * (1 - B.meter * line);
       const heart = k === 'me' ? unit((z.me + L.me.tire * (1 - gone) - S.min) / (S.max - S.min)) : k === 'baby' ? 1 : p.company;
       const mind = (1 - M.alone * (1 - heart)) * (1 - M.hunger * (1 - fed)) * (1 - M.body * (1 - Math.min(1, p.body / top))) * (1 - M.meter * line);
@@ -72,7 +75,7 @@
     }
   };
   /* 在家吃这一顿的人：来串门的赶上了也算 */
-  const atHome = (L, r, k, day, hour) => (k === 'me' ? !(L.away && day < 5 && hour >= L.away[0] && hour < L.away[1]) : lives(L, k) ? !V.isOut(L, k, { day, hour }) && !CY.levelVisit.trip(r, k) : CY.levelVisit.is(L, k) && CY.levelVisit.at(r, k, day * 24 + hour));   /* const-ok 周一到周五；一天 24 小时 */
+  const atHome = (L, r, k, day, hour) => (k === 'me' ? !(L.away && day < 5 && hour >= L.away[0] && hour < L.away[1]) : lives(L, k) ? !V.isOut(L, k, { day, hour }) && !CY.levelVisit.trip(r, k) && !CY.levelTrips.out(r, k) : CY.levelVisit.is(L, k) && CY.levelVisit.at(r, k, day * 24 + hour));   /* const-ok 周一到周五；一天 24 小时 */
   W.fed = (L, r, k, kind) => { const p = r.well.p[k]; if (p) p.food = unit(p.food + W.doc().meals[kind]); };
   /* 开得晚，小的先吃过了 */
   const early = (w, k, at) => !!w.first && Math.abs(w.first.at - at) < 1e-6 && w.first.who.includes(k);   /* const-ok 浮点误差 */
@@ -82,7 +85,7 @@
     const say = tools.say, id = mealId(L, day, at), miss = r.well.miss;
     const hot = r.well.pot >= 1, now = V.abs(L, r.t), here = [], alone = []; let kept = false;
     for (const k in r.well.p) {
-      if (k === 'baby' || early(r.well, k, day * 24 + at)) continue; if (!atHome(L, r, k, day, at)) { if (k === 'me') CY.levelDay.eatOut(L, r); else { W.fed(L, r, k, 'out'); if (lives(L, k)) CY.levelDay.ate(r, k, 1); } continue; }
+      if (k === 'baby' || early(r.well, k, day * 24 + at)) continue; if (lives(L, k) && CY.levelWays.apart(L, k) && atHome(L, r, k, day, at)) { CY.levelDay.plate(r, k, V.abs(L, r.t), 'hot'); continue; }   /* 室友吃自己的，也坐下来吃 */ if (!atHome(L, r, k, day, at)) { if (k === 'me') CY.levelDay.eatOut(L, r); else { W.fed(L, r, k, 'out'); if (lives(L, k)) CY.levelDay.ate(r, k, 1); } continue; }
       here.push(k); if (k === 'me') { CY.levelDay.serve(r, now, hot); continue; } const left = abed(L, k) && !carried(L, r, k, day, at); r.well.left = { ...r.well.left, [k]: left }; if (left) { alone.push(k); kept = kept || hot; } CY.levelDay.plate(r, k, now, hot && !left ? 'hot' : 'cold');
     }
     if (!here.length) return; if (hot && (!kept || r.well.kept)) r.well.pot--; r.well.kept = kept;   /* 给躺着的人留的那一份还在锅里；上一顿留的没人端，就不再另外算 */
@@ -158,7 +161,7 @@
     return null;
   };
   /* 陪了 k 这个人 n 份：有人陪的那一格涨上去，心当场就亮一点 */
-  W.visit = (L, r, k, n) => { const C = W.doc().company, p = r.well.p[k]; if (!p) return; n *= CY.levelIll.mask(L, k); const up = (L.people[k] || {}).up || C.up; p.company = unit(p.company + n / up * C.visit); p.mind = unit(p.mind + n * C.lift); };
+  W.visit = (L, r, k, n) => { const C = W.doc().company, p = r.well.p[k]; if (!p) return; n *= CY.levelIll.mask(L, k); const up = (L.people[k] || {}).up || C.up; p.company = unit(p.company + n / up * C.visit); p.mind = unit(p.mind + n * C.lift); const me = r.well.p.me; if (me && me !== p) me.company = unit(me.company + n * C.back); };   /* 陪着别人，自己也有人陪 */
   W.shift = (r, k, n) => { const p = r.well.p[k]; if (p) p.company = unit(p.company + n * W.doc().company.shift); };
   W.cooked = (L, r, act, n = 1) => { if (act && act === W.cook(L)) cook(L, r, n); };
   W.did = (L, r, act, o) => {

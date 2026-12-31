@@ -1,0 +1,54 @@
+{
+ "pack_version": 2,
+ "pack_id": "care_carer_opt@4",
+ "kind": "opt",
+ "source": "games/care/care_carer",
+ "for_sim": "care_carer@4",
+ "for_signature": "ca93a93cf9a88be8",
+ "opt_kind": "rollout",
+ "versions": {
+  "package": "lm-opt",
+  "runtime": "0.2.0",
+  "contract": 2
+ },
+ "sources": [
+  {
+   "path": "games/care/care_carer",
+   "sha256": "24d5be41ae9bfa58ae06863f9b9c1f6815316fef1fa4484d00cc137845526362"
+  },
+  {
+   "path": "games/care/components/day",
+   "sha256": "764af453cfe493b0e2df179535c62cc88fa959cc7e3999ccf6b012041452e6d6"
+  },
+  {
+   "path": "games/care/components/week_sleep",
+   "sha256": "c63c97f362aadebc7eb6c974f4e8861b8081b4730959807437836b0718ad9c21"
+  },
+  {
+   "path": "games/care/components/carer_fatigue",
+   "sha256": "330d13ba09a0b06152cc605475cfcc5c00b6246b6a325c623dad3fbbee2b24d5"
+  },
+  {
+   "path": "games/care/components/carer_start",
+   "sha256": "43d6e1cddce8f45a29ebcf528387710dce71bc92ca2409817e0546d10c7510c0"
+  },
+  {
+   "path": "games/care/components/carer_chores",
+   "sha256": "2e4a21030f741ae481c620fb85e4a5856f3d08edbcfb11179a23049545526525"
+  },
+  {
+   "path": "games/care/components/carer_mend",
+   "sha256": "058987a2044c2a7d1dc40d7d2fa82c18794ea806997d9af9318483c0670baf54"
+  }
+ ],
+ "built_at": "2026-12-31T17:08:31+00:00",
+ "checks": [
+  {
+   "name": "decides",
+   "result": "pass",
+   "detail": "at 12:00 on lm-opt, chose chore_take=0 among 3 candidates; body unchanged: True"
+  }
+ ],
+ "status": "draft",
+ "digest": "337198075c49d176097f6e8a459643990a385293402df9793da36c9538d7545b"
+}

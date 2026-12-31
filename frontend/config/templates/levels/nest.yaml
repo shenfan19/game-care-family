@@ -124,8 +124,8 @@ weeks:
         at: 16.25   # over before dinner
         note: 周三放学后：坐你后排的同学喊你去打球。爷爷的膝盖今天要去换药。
         opts:
-          - { act: play, mins: 75, miss: { gpa: 1 } }
-          - { act: gpa, mins: 75, bond: { gpa: 1 } }
+          - { act: play, mins: 75, out: true, miss: { gpa: 1 } }
+          - { act: gpa, mins: 75, out: true, bond: { gpa: 1 } }
       - name: 妈妈的生日
         note: 日历上，周日那天画了一个很小的圈。她自己画的，没跟人说。
         opts:

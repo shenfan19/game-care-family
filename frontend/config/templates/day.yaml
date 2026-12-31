@@ -23,6 +23,38 @@ wash: 0.3            # hours each person has the bathroom, one after another, af
 # margin: nothing is asked this close to coming and going. least: the shortest stay of somebody the lead brought.
 visit: { hours: [9, 20.5], hours_small: 19.5, jitter: 0.2, trip: 0.6, hold: 1, margin: 0.2, least: 2.5, school: { ages: [4, 18], after: 16 }, default: { days: [0, 1, 2, 3, 4, 5, 6], times: 3, from: [9.5, 16], stay: 3.5 } }
 errand: [8, 18]      # hours of the day in which something done away from home, an office or a hospital counter, can be done
+# Those who live here and are not at work go out for a while. days: of the week for somebody without a job; weekend: for somebody with one, on free days. early: part of the trips in the first slot.
+# late: how long a trip waits for a good moment, before: hours it has to end before the next meal. school: pupils younger than until are taken and fetched, hours each way; who goes first.
+# own: trips a household always makes. indoors: who does not go out without somebody. Nobody who needs a grown-up is left alone.
+outing:
+  days: 5
+  weekend: 1
+  early: 0.65
+  late: 1.5
+  late_school: 0.75
+  before: 0.8
+  slots: [{ why: market, from: [8.6, 9.5], hours: [0.6, 1.4] }, { why: walk, from: [15, 16], hours: [0.5, 1] }]
+  school: { until: 8, hours: 0.33, who: { seven: [gpa, gran], second: [ta] } }
+  own:
+    nest: [{ who: [gpa, dad], why: walk, days: [0, 1, 2, 3, 4, 5, 6], times: 5, at: 19.6, hours: 0.4 }]
+    toddler: [{ who: [ye, kid], why: stroll, days: [0, 1, 2, 3, 4, 5, 6], times: 6, at: 10, hours: 1 }]
+    couple: []
+  indoors: { ward: [sick], newborn: [ta], nest: [gpa] }
+  watched: { ward: [sick] }   # and who is never left without a grown-up, besides the small ones
+bound: { ward: [sick], newborn: [ta] }   # keep to the places written in `home`; they do not wander from chair to chair
+# Up at night with somebody: who gets up, between which hours (counted on past midnight), how long, and the part of the nights with a second time. Who helps is what was agreed for the nights; swap: every other night it is the lead.
+night_up:
+  ward: { who: sick, at: [[25, 26.2], [28.2, 29.3]], hours: 0.3, twice: 0.5, swap: [turns] }
+  couple: { who: me, at: [[24.8, 26], [28, 29.2]], hours: 0.25, twice: 0.6 }
+# What somebody does with nothing in hand, by the place and the age; the names are level.pt.* in the interface text.
+pastime:
+  sofa: [{ until: 4, do: [toys, picture] }, { until: 13, do: [read, toys] }, { until: 60, do: [phone, read, rest] }, { until: 200, do: [radio, rest, phone] }]
+  chair: [{ until: 4, do: [toys] }, { until: 60, do: [read, phone] }, { until: 200, do: [paper, knit] }]
+  window: [{ until: 13, do: [look] }, { until: 200, do: [plants, look] }]
+  table: [{ until: 13, do: [draw] }, { until: 60, do: [tea, bills] }, { until: 200, do: [tea, greens] }]
+  hang: [{ until: 200, do: [fold] }]
+  play: [{ until: 200, do: [toys] }]
+  any: [{ until: 200, do: [tidy, rest] }]
 spots: [sofa, chair, window]   # where somebody spends time besides their own places in `home`, when those are fewer than these
 mind: { under: 6, from: 18 }   # a child younger than `under` is minded by one of the grown-ups at home, from this age on, in the order of duty.yaml, and does not come or go alone
 turn: 30             # minutes somebody else at home takes for a thing without minutes of its own

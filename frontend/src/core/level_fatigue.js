@@ -9,12 +9,14 @@
   S.doc = () => { const src = G.T()['templates/fatigue.yaml']; if (src === undefined) throw new Error('缺少配置 templates/fatigue.yaml'); return (parsed.src === src ? parsed : (parsed = { src, doc: jsyaml.load(src) })).doc; };
   const slot = () => { const P = CY.packs && CY.packs.ready() ? CY.packs.load().find(s => s.slot === S.doc().slot) : null; return P && Object.values(S.doc().out).every(o => o in P.pack.outputs) ? P : null; };
   S.on = r => !!r.body && !!slot();
+  /* 刚做过手术、受过伤的：缺几成力气、多快长回来，从这一章开始那天算起 */
+  const mend = (L, k, h) => { const q = (S.doc().mend[L.id] || {})[k]; return q ? { mend_first: q.first, mend_tau_d: q.tau, mend_day: q.day + h / DAY } : {}; };
   const cores = new WeakMap();
   const coreOf = (L, r) => {
     if (cores.has(r)) return cores.get(r); const P = slot(), b = r.body, c = new CY.lmSim.LMCore({ model: P.model, pack: P.pack }); let ok = false;
     if (b.snap) try { c.restore(b.snap); ok = true; } catch (e) { b.snap = null; }
-    if (!ok) { const d = S.doc().start[Math.round(r.s.me) - 1] || 0; c.add({ id: ONE, overrides: { carer_age: L.look.cast.me.age, sd_debt: d, sd_smooth: d }, clock: { minute_of_day: Math.round(b.h % DAY * 60) } }); }   /* const-ok 一小时 60 分钟 */
-    b.kin = b.kin || {}; for (const k of kin(L)) { const q = b.kin[k] = b.kin[k] || { snap: null, slower: 0 }; let had = false; if (q.snap) try { c.restore(q.snap); had = true; } catch (e) { q.snap = null; } if (!had) c.add({ id: k, overrides: { carer_age: L.look.cast[k].age, sd_debt: S.doc().kin.debt, sd_smooth: S.doc().kin.debt }, clock: { minute_of_day: Math.round(b.h % DAY * 60) } }); }   /* const-ok 一小时 60 分钟 */
+    if (!ok) { const d = S.doc().start[Math.round(r.s.me) - 1] || 0; c.add({ id: ONE, overrides: { carer_age: L.look.cast.me.age, sd_debt: d, sd_smooth: d, ...mend(L, ONE, b.h) }, clock: { minute_of_day: Math.round(b.h % DAY * 60) } }); }   /* const-ok 一小时 60 分钟 */
+    b.kin = b.kin || {}; for (const k of kin(L)) { const q = b.kin[k] = b.kin[k] || { snap: null, slower: 0 }; let had = false; if (q.snap) try { c.restore(q.snap); had = true; } catch (e) { q.snap = null; } if (!had) c.add({ id: k, overrides: { carer_age: L.look.cast[k].age, sd_debt: S.doc().kin.debt, sd_smooth: S.doc().kin.debt, ...mend(L, k, b.h) }, clock: { minute_of_day: Math.round(b.h % DAY * 60) } }); }   /* const-ok 一小时 60 分钟 */
     cores.set(r, c); return c;
   };
   /* 主角以外住在这里的大人 */
@@ -36,7 +38,7 @@
     const D = S.doc(), M = D.met, c = V.clock(L, r.t), night = c.fast && !c.away, act = r.cur && r.cur.act;
     if (act) return { asleep: 0, met: r.cur.job && CY.levelChores.job(r.cur.job) ? CY.levelChores.job(r.cur.job).met : metOf(L, act), doze: act === 'rest' ? D.doze : 0 };
     if (r.out) return { asleep: 0, met: M.idle, doze: 0 };
-    if (night) { const cost = L.care || !r.watch ? 0 : Math.max(0, L.nights[r.watch].me || 0), x = h % DAY < V.rules().live.day[0] ? h % DAY + DAY : h % DAY, up = x >= D.watch.from && x < D.watch.from + cost * D.watch.hours; return CY.levelDay.asleep(L, r) && !up ? { asleep: 1, met: M.sleep, doze: 0 } : { asleep: 0, met: M.idle, doze: 0 }; }
+    if (night) { const cost = L.care || !r.watch ? 0 : Math.max(0, L.nights[r.watch].me || 0), x = h % DAY < V.rules().live.day[0] ? h % DAY + DAY : h % DAY, up = CY.levelDay.doc().night_up[L.id] ? false : x >= D.watch.from && x < D.watch.from + cost * D.watch.hours; return CY.levelDay.asleep(L, r) && !up ? { asleep: 1, met: M.sleep, doze: 0 } : { asleep: 0, met: M.idle, doze: 0 }; }
     if (c.away) return { asleep: 0, met: M.out, doze: 0 }; if (CY.levelDay.eating(r)) return { asleep: 0, met: M.eat, doze: 0 };
     if (CY.levelWays.desk(L, 'me', c)) return { asleep: 0, met: M.desk, doze: 0 };
     const lazy = V.idling(L, r), pace = V.rules().live.idle.pace; return lazy ? { asleep: 0, met: lazy === 'rest' ? M.acts.rest : M.idle + (metOf(L, lazy) - M.idle) * pace, doze: lazy === 'rest' ? D.doze_idle : 0 } : { asleep: 0, met: M.idle, doze: 0 };
@@ -52,12 +54,18 @@
     while (b.h + hop <= h) {
       const writes = x => [['asleep', x.asleep], ['hour', b.h % DAY], ['load_met', x.met], ['dozing', x.doze || 0]].map(([v, value]) => ({ var: v, value, source: 'event' }));
       const s = c.step({ v: CY.packs.CONTRACT, kind: 'step', minutes: D.step_minutes, subjects: [{ id: ONE, writes: writes(q) }, ...all.map(([k, x]) => ({ id: k, writes: writes(x) }))] }).subjects; o = s[0].outputs; b.h += hop;
-      for (const x of s.slice(1)) Object.assign(b.kin[x.id], { fatigue: x.outputs[D.out.fatigue], slower: x.outputs[D.out.slower] });
+      for (const x of s.slice(1)) Object.assign(b.kin[x.id], { fatigue: x.outputs[D.out.fatigue], slower: x.outputs[D.out.slower], debt: x.outputs[D.out.debt], strength: x.outputs[D.out.strength] });
     }
     take(r, o); keep(L, r, c);
   };
   /* 觉睡够了几成，身子按它恢复 */
   S.slept = r => 1 - Math.min(1, Math.max(0, r.body.out.debt) / S.doc().debt_full);
+  /* 家里别的大人也一样；没有身体模型的当作睡够了 */
+  S.sleptOf = (r, k) => { const q = r.body && r.body.kin && r.body.kin[k]; return q && Number.isFinite(q.debt) ? 1 - Math.min(1, Math.max(0, q.debt) / S.doc().debt_full) : 1; };
+  /* 力气剩几成，没受过伤的是 1 */
+  S.strengthOf = (r, k) => { const q = r.body && (k === ONE ? r.body.out : (r.body.kin || {})[k]); return q && Number.isFinite(q.strength) ? q.strength : 1; };
+  /* 开周那一刻，模型还没走第一步 */
+  S.firstStrength = (L, k) => { const q = mend(L, k, V.rules().live.day[0]); return q.mend_first && slot() ? 1 - q.mend_first * Math.exp(-q.mend_day / q.mend_tau_d) : 1; };
   S.slower = r => r.body.out.slower;
   /* ---------- 进入期 ----------
      刚醒的那一截和刚上手的那一截，各是 [缺几成, 时间常数]；后面排着的事，到那时醒得更透了。做到第 x 小时的快慢是 1 减去还缺的 */

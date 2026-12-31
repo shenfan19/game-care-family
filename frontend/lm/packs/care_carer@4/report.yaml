@@ -1,0 +1,41 @@
+pack_id: care_carer@4
+status: draft
+checks:
+- name: runs
+  result: pass
+  detail: 1440 minutes on lm-sim
+- name: parity
+  result: pass
+  detail: lm-sim against the engine over a day, 73 variables, within 1e-06
+- name: parity carer_middle
+  result: pass
+  detail: lm-sim against the engine over a day, 73 variables, within 1e-06
+- name: parity carer_old
+  result: pass
+  detail: lm-sim against the engine over a day, 73 variables, within 1e-06
+- name: parity carer_young
+  result: pass
+  detail: lm-sim against the engine over a day, 73 variables, within 1e-06
+sources:
+- path: games/care/care_carer
+  sha256: 24d5be41ae9bfa58ae06863f9b9c1f6815316fef1fa4484d00cc137845526362
+- path: games/care/components/day
+  sha256: 764af453cfe493b0e2df179535c62cc88fa959cc7e3999ccf6b012041452e6d6
+- path: games/care/components/week_sleep
+  sha256: c63c97f362aadebc7eb6c974f4e8861b8081b4730959807437836b0718ad9c21
+- path: games/care/components/carer_fatigue
+  sha256: 330d13ba09a0b06152cc605475cfcc5c00b6246b6a325c623dad3fbbee2b24d5
+- path: games/care/components/carer_start
+  sha256: 43d6e1cddce8f45a29ebcf528387710dce71bc92ca2409817e0546d10c7510c0
+- path: games/care/components/carer_chores
+  sha256: 2e4a21030f741ae481c620fb85e4a5856f3d08edbcfb11179a23049545526525
+- path: games/care/components/carer_mend
+  sha256: 058987a2044c2a7d1dc40d7d2fa82c18794ea806997d9af9318483c0670baf54
+- path: games/care/people/carer_middle
+  sha256: 29355ca2c4886e1043dbe657a205f5840a7c5a01989cb84cb46661e5fdfee9f2
+- path: games/care/people/carer_old
+  sha256: a221ea5a90b5b7920f3b8697bf0b41a50896602ef7a28d6b75da9e97b1f4ba1f
+- path: games/care/people/carer_young
+  sha256: 93fb7d90597fce2892d07221b8b9bf42dba8d41c5f119cd8bdced928eeb8ca7f
+note: 'draft: made from library files that have not been reviewed; the checks say
+  only that the pack runs as the engine does.'

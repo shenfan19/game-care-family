@@ -6,7 +6,7 @@ version: 2
 slot: carer
 step_minutes: 5      # the step of the model
 behind: 4            # hours a saved week may lag before the body is made anew
-out: { fatigue: fatigue, debt: sd_smooth, slower: slower, slip: slip, restore: sleep_got, groggy: groggy, groggy_h: groggy_h, warm: warm_drop, warm_h: warm_h }
+out: { fatigue: fatigue, debt: sd_smooth, slower: slower, slip: slip, restore: sleep_got, groggy: groggy, groggy_h: groggy_h, warm: warm_drop, warm_h: warm_h, strength: strength }
 # Energy cost of what is in hand in multiples of rest (MET), after the headings of the 2011 Compendium of Physical Activities; rounded for the game.
 met:
   acts: { work: 1.5, study: 1.4, call: 1.4, rest: 1.1, self: 1.6, play: 3, cook: 2.8, pot: 2.8, meal: 2.8, home: 3.3, wash: 2.3, run: 2.8, feed: 2.2, nappy: 2.8, soothe: 2.5, baby: 3 }
@@ -32,5 +32,10 @@ redo: 0.5
 # Getting going. Just out of sleep, and at the start of a task, work goes slower and comes up to full pace; the model gives how much is missing and how fast that goes.
 # focus: how much concentration an act asks for, 0 to 1, times the slow start of a task in the model. Set for the game. Rest, being with somebody and the care whose length the baby sets have no slow start.
 focus: { work: 1, study: 1, run: 0.5, other: 0.3 }
+# Strength missing after an operation or an injury. first: on the day itself, set for the game; tau: days, from the model; day: days gone by when the chapter begins.
+mend:
+  ward: { sick: { first: 0.4, tau: 15, day: 5 } }
+  newborn: { ta: { first: 0.4, tau: 13, day: 3 } }
+  couple: { me: { first: 0.2, tau: 15, day: 7 } }   # an arm in a sling; no source for these three
 # The other grown-ups at home, from this age on, have a body of the same model, so that who does the housework can be decided on how tired they are. debt: sleep debt they begin with.
 kin: { from: 18, debt: 0.04 }

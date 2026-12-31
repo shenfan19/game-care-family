@@ -17,7 +17,8 @@ kitchen: { call: 3, start: 1, gather: 0.5, minutes: 40, quick: 0.3, slack: 0.25,
 body: { hours: 52, sleep: 0.25, tidy: 0.12, ill: 0.55, meter: 0.25 }   # hours to close most of the gap; how much each cause can take away
 mind: { hours: 26, alone: 0.7, hunger: 0.35, body: 0.3, meter: 0.25 }
 # One visit fills company by 1 / up of the person times visit and lifts the mind at once by lift; an hour alone empties it. shift is one step of a decision.
-company: { visit: 0.95, lift: 0.16, empties: 0.0036, shift: 0.14, up: 2, bring: 0.12 }
+# home, hours: people awake in the same home keep each other company, up to `home`, closing the gap in `hours`; more takes somebody who sits down with them. back: what the player gets of a visit given.
+company: { visit: 0.95, lift: 0.16, back: 0.25, home: 0.6, hours: 20, empties: 0.0036, shift: 0.14, up: 2, bring: 0.12 }
 weak: 0.4            # a body below this at the end of a week costs a step of closeness, or of the player's own state
 out: 0.2             # a body this low ends the week in hospital; it is the empty end of the bar
 out_mind: 0.22       # the same for the mind

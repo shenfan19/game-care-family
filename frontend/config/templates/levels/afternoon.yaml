@@ -113,8 +113,8 @@ weeks:
       - slot: 3
         note: '周四下午：社区合唱团第一次排练，给你留了一个位置。{mate:他|她|}难得早下班，想和你去河边走走。'
         opts:
-          - { act: self, mins: 90, bond: { friend: 1 } }
-          - { act: man, mins: 60, bond: { man: 1 } }
+          - { act: self, mins: 90, out: true, bond: { friend: 1 } }
+          - { act: man, mins: 60, out: true, bond: { man: 1 } }
       - name: 爸爸又走丢了一次
         note: 妈妈打来电话，说爸爸出门买盐，两个小时才回来。她八十二了，声音压得很低。
         opts:

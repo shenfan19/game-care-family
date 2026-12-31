@@ -92,7 +92,7 @@ weeks:
       - slot: 2
         note: 周三傍晚：起风了。爷爷举着风筝在门口等，奶奶说故事正讲到狐狸。
         opts:
-          - { label: 跟爷爷下楼放风筝, act: gpa, mins: 60, bond: { gpa: 1 } }
+          - { label: 跟爷爷下楼放风筝, act: gpa, mins: 60, out: true, bond: { gpa: 1 } }
           - { label: 趴在奶奶腿上听完, act: gran, mins: 30, bond: { gran: 1 } }
       - name: 大人的脸
         hour: [19, 20.5]

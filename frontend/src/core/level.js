@@ -589,7 +589,9 @@
   /* 松着的时候这一声应不应：按喊声的号码隔着应，同一声每次问答案都一样 */
   const takesIt = o => (o.id * V.rules().live.auto.stride) % 1 < V.rules().live.auto.takes;
   const worth = (L, r) => { const { state } = V.settle(L, r); return Object.values(state.people).reduce((a, b) => a + b, state.me) - Object.keys(state.meters).reduce((a, m) => a + state.meters[m] / L.meters[m].limit, 0) + Object.values(r.bond).reduce((a, b) => a + b, 0) * V.rules().live.part; };
-  const best = (L, r) => V.options(L, r).filter(o => !o.off).map(o => { const q = JSON.parse(JSON.stringify(r)); V.choose(L, q, o.k); return { k: o.k, n: worth(L, q) }; }).sort((a, b) => b.n - a.n)[0];
+  /* 选了 k 以后哪条红线就到头，或者只差一次：明知要误事，谁也不会答应 */
+  const tried = (L, r, k) => { const q = JSON.parse(JSON.stringify(r)); V.choose(L, q, k); return q; }, ruins = (L, r, q) => Object.keys(L.meters).some(m => L.meters[m].type !== 'streak' && q.meters[m] > r.meters[m] && q.meters[m] + V.rules().live.part >= L.meters[m].limit);
+  const best = (L, r) => V.options(L, r).filter(o => !o.off).map(o => { const q = tried(L, r, o.k); return { k: o.k, bad: ruins(L, r, q) ? 1 : 0, n: worth(L, q) }; }).sort((a, b) => a.bad - b.bad || b.n - a.n)[0];
   /* 没人喊的时候该做什么，按先后 */
   const wants = (L, r) => {
     const A = V.rules().live.auto, W = CY.levelWell, c = V.clock(L, r.t), z = V.settle(L, r).state, out = [], here = k => k in L.acts && !V.isOut(L, k, c) && CY.levelDay.around(L, k, abs(L, r.t), r), rest = Object.keys(L.me.gain).filter(a => r.n[a] < L.me.gain[a] * Math.min(1, (c.day + 1) / 7)).sort((a, b) => r.n[a] / L.me.gain[a] - r.n[b] / L.me.gain[b]);   /* const-ok 一周七天 */
@@ -602,15 +604,22 @@
     if (r.well.pot < 1 && W.mine(L)) out.push(W.cook(L));
     out.push(...(c.hour >= A.rest ? rest : []), ...folk.filter(k => r.n[k] < L.people[k].up && (r.idle[k] || 0) < V.rules().live.idle_cap)); return out;
   };
+  /* 一样事连着做有个头，睡前做不完的活留到明天；眼看哪条红线要到头才破例 */
+  const sane = (L, r, act, o) => {
+    if ((o && !['task', 'wish'].includes(o.kind)) || (act in L.people && !o)) return true; const near = Object.keys(L.meters).some(m => L.meters[m].from === act && L.meters[m].type !== 'streak' && r.meters[m] + 2 * V.rules().live.part >= L.meters[m].limit);   /* const-ok 只差两次 */
+    const A = V.rules().live.auto, h = abs(L, r.t), n = V.hours(L, r, act, o), log = r.day.log.me, of = q => q && q[1] === 'do:' + act, last = log[log.length - 1], since = of(last) ? last : last && h - last[0] < CY.levelDay.doc().note && of(log[log.length - 2]) ? log[log.length - 2] : null, run = since ? h - since[0] : 0,   /* 中间只空了几分钟的，算没断 */
+      most = act === 'rest' ? A.most.rest : near ? A.most.near : A.most.other;
+    return !(run > 0 && run + n > most) && (V.resting(L, act) || V.clock(L, r.t).fast || n <= CY.levelDay.toBed(L, 'me', h) + (near ? A.most.up : 0));
+  };
   V.auto = (L, r) => { byAuto = true; try { return steer(L, r); } finally { byAuto = false; } };
   const steer = (L, r) => {
     if (r.over) return; const c = r.card;
-    if (c && (c.until - r.t) / c.life <= 1 - V.rules().live.auto.pick) { const o = tense(L, r) ? best(L, r) : V.options(L, r).find(q => !q.off); if (o) V.choose(L, r, o.k); }
+    if (c && (c.until - r.t) / c.life <= 1 - V.rules().live.auto.pick) { const at = V.options(L, r).find(q => !q.off), o = tense(L, r) || (at && ruins(L, r, tried(L, r, at.k))) ? best(L, r) : at; if (o) V.choose(L, r, o.k); }
     if (r.cur || r.q.some(q => ready(L, r, q, r.t) <= r.t) || r.out) return; const hard = tense(L, r); if (V.canHelp(L, r) && Object.keys(L.meters).some(m => V.risk(L, r, m).hot)) V.askHelp(L, r);
     const spent = v => r.pep < v && !V.clock(L, r.t).fast && !CY.levelDay.eating(r) && V.canOrder(L, r, 'rest'); if ('rest' in L.acts && spent(V.rules().live.auto.spent)) { V.order(L, r, 'rest'); return; }   /* 快见底了，喊声也先放一放 */
-    const call = [...r.open].sort((a, b) => a.until - b.until).find(o => (hard || takesIt(o)) && !(CY.levelChores.is(o) && o.owner !== 'me') && V.canOrder(L, r, o.act, o.id)); if (call && CY.levelDay.eating(r) && V.leftOf(L, r, call).h > V.rules().live.countdown.warn) return; if (call) { V.order(L, r, call.act, call.id); return; }
+    const call = [...r.open].sort((a, b) => a.until - b.until).find(o => (hard || takesIt(o)) && !(CY.levelChores.is(o) && o.owner !== 'me') && V.canOrder(L, r, o.act, o.id) && sane(L, r, o.act, o)); if (call && CY.levelDay.eating(r) && V.leftOf(L, r, call).h > V.rules().live.countdown.warn) return; if (call) { V.order(L, r, call.act, call.id); return; }
     if ('rest' in L.acts && !atDesk(L, r) && spent(V.rules().live.auto.weary) && !CY.levelDay.bathing(L, r)) { V.order(L, r, 'rest'); return; }
-    if (!hard || atDesk(L, r) || V.clock(L, r.t).fast || CY.levelDay.eating(r) || CY.levelDay.bathing(L, r)) return; const a = wants(L, r).find(q => q in L.acts && V.canOrder(L, r, q) && CY.levelDay.before(L, r, V.hours(L, r, q))); if (a) V.order(L, r, a);
+    if (!hard || atDesk(L, r) || V.clock(L, r.t).fast || CY.levelDay.eating(r) || CY.levelDay.bathing(L, r)) return; const a = wants(L, r).find(q => q in L.acts && V.canOrder(L, r, q) && sane(L, r, q) && CY.levelDay.before(L, r, V.hours(L, r, q))); if (a) V.order(L, r, a);
   };
   /* 眼前这件事能选什么 */
   V.options = (L, r) => {

@@ -166,7 +166,7 @@ weeks:
         at: 16   # over before dinner
         note: 周三放学后：老大在幼儿园演一棵树，只演这一次。小的正好到了闹的时候，不去的话，家里能清静些。
         opts:
-          - { label: 去，坐第一排看树, act: kid, mins: 60, bond: { kid: 1 }, add: { mess: 0.5 } }
+          - { label: 去，坐第一排看树, act: kid, mins: 60, out: true, bond: { kid: 1 }, add: { mess: 0.5 } }
           - { label: 留在家里，请人录下来, act: soothe, mins: 60, cover: { items: [wash], hours: 12 }, miss: { kid: 1 } }
       - name: 退货
         note: '老大说：「{two:他|她}住够了，把{two:他|她}送回去吧。」'

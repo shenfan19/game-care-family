@@ -1,0 +1,313 @@
+{
+ "pack_version": 2,
+ "pack_id": "care_carer@4",
+ "kind": "sim",
+ "source": "games/care/care_carer",
+ "description": {
+  "problem": "The person who looks after a family in Care for You, stepped every five minutes of game time. It tells the game how tired the person is, how much slower work goes, how a task or a sleep gets going, how likely a mistake is and whether the person takes on a piece of housework.",
+  "method": "- Components are carer_fatigue for alertness, strain and fatigue, and week_sleep for the depth of sleep and the debt over days.\n- The third is carer_start, for the slow start after sleep and at the beginning of a task. The fourth is carer_chores, for the threshold at which a person takes on housework.\n- The fifth is carer_mend, for the strength still missing after an operation or an injury. It is at rest in everybody without one.\n- The game writes whether the person sleeps, the energy cost of what is in hand and dozing during a rest.\n- The optimization block chooses who does a job. Each person at home is one candidate, tried on that person's own body; the lowest threshold wins, among those whose chance of acting is at least one half. When nobody passes, the job waits.\n",
+  "limitations": "- Fatigue is an index of the game. The size of alertness comes from a published model; it was not compared with measured fatigue of carers.\n- Meals do not act on fatigue; the reason is in carer_fatigue.\n- This is not advice on work or sleep.\n"
+ },
+ "step_minutes": 5.0,
+ "start_date": "2026-01-01",
+ "inputs": {
+  "asleep": {
+   "unit": "dimensionless",
+   "value": 0,
+   "delivery": "level",
+   "description": "1 while the person sleeps, 0 awake."
+  },
+  "hour": {
+   "unit": "hour",
+   "value": 12,
+   "delivery": "level",
+   "description": "Hour of the day on the clock of the game, 0 to 24."
+  },
+  "inpatient": {
+   "unit": "dimensionless",
+   "value": 0,
+   "delivery": "total",
+   "description": "1 while the person stays in hospital, where needs are looked after by staff."
+  },
+  "load_met": {
+   "unit": "dimensionless",
+   "value": 1.3,
+   "delivery": "level",
+   "description": "Energy cost of what is in hand, in multiples of rest (MET)."
+  },
+  "dozing": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "level",
+   "description": "Share of the step spent dozing while resting by day."
+  },
+  "chore_take": {
+   "unit": "dimensionless",
+   "value": 0,
+   "delivery": "total",
+   "description": "1 in the step in which the person would take the job on."
+  },
+  "chore_min": {
+   "unit": "minute",
+   "value": 15,
+   "delivery": "level",
+   "description": "How long the job takes somebody rested."
+  },
+  "chore_met": {
+   "unit": "dimensionless",
+   "value": 2.0,
+   "delivery": "level",
+   "description": "Energy cost of the job, in multiples of rest (MET)."
+  },
+  "chore_main": {
+   "unit": "dimensionless",
+   "value": 0,
+   "delivery": "level",
+   "description": "1 for the one responsible for the job, 0 for others."
+  },
+  "chore_habit": {
+   "unit": "dimensionless",
+   "value": 0,
+   "delivery": "level",
+   "description": "1 for somebody who usually does the job."
+  },
+  "chore_wait_h": {
+   "unit": "hour",
+   "value": 0,
+   "delivery": "level",
+   "description": "Hours the job has waited."
+  },
+  "chore_done_h": {
+   "unit": "hour",
+   "value": 0,
+   "delivery": "level",
+   "description": "Hours of housework the person did in the last day."
+  },
+  "chore_mood": {
+   "unit": "dimensionless",
+   "value": 1,
+   "delivery": "level",
+   "description": "How much this person minds this job today, around 1; drawn by the user of the model."
+  }
+ },
+ "outputs": {
+  "fatigue": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Fatigue now, 0 rested and alert and 1 fighting sleep."
+  },
+  "alertness": {
+   "unit": "dimensionless",
+   "bounds": [
+    0.0,
+    17.0
+   ],
+   "description": "Alertness with the time of day; what the person feels."
+  },
+  "strain": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Share of the acceptable time used up and not yet rested off."
+  },
+  "sd_smooth": {
+   "unit": "fraction",
+   "bounds": [
+    -0.3,
+    1.0
+   ],
+   "description": "Debt without the swing of the day."
+  },
+  "slower": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Extra time a task takes now."
+  },
+  "slip": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Chance that a task finished now has gone wrong, over that of a rested person."
+  },
+  "sleep_got": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Restoring sleep in the present step."
+  },
+  "groggy": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Share of pace missing now because of sleep just ended."
+  },
+  "groggy_h": {
+   "unit": "hour",
+   "bounds": [
+    0.0,
+    10.0
+   ],
+   "description": "Time constant with which groggy goes."
+  },
+  "warm_drop": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Share of pace missing at the start of a task of full concentration."
+  },
+  "warm_h": {
+   "unit": "hour",
+   "bounds": [
+    0.0,
+    10.0
+   ],
+   "description": "Time constant with which warm_drop goes."
+  },
+  "chore_tired": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Fatigue the person would have after the job."
+  },
+  "chore_push": {
+   "unit": "dimensionless",
+   "bounds": [
+    0.0,
+    1000.0
+   ],
+   "description": "What the job asks for now, 1 when it has just come up."
+  },
+  "chore_bar": {
+   "unit": "dimensionless",
+   "bounds": [
+    0.0,
+    1000.0
+   ],
+   "description": "Threshold of the person for the job; the lowest acts first."
+  },
+  "chore_will": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Chance that the person takes the job on now."
+  },
+  "strength": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Share of the usual strength that is there."
+  }
+ },
+ "plans": [
+  "default"
+ ],
+ "people": [
+  "carer_middle",
+  "carer_old",
+  "carer_young"
+ ],
+ "signature": "ca93a93cf9a88be8",
+ "parity": {
+  "relative": 1e-06,
+  "absolute": 1e-09
+ },
+ "versions": {
+  "package": "lm-sim",
+  "runtime": "0.3.0",
+  "contract": 2
+ },
+ "sources": [
+  {
+   "path": "games/care/care_carer",
+   "sha256": "24d5be41ae9bfa58ae06863f9b9c1f6815316fef1fa4484d00cc137845526362"
+  },
+  {
+   "path": "games/care/components/day",
+   "sha256": "764af453cfe493b0e2df179535c62cc88fa959cc7e3999ccf6b012041452e6d6"
+  },
+  {
+   "path": "games/care/components/week_sleep",
+   "sha256": "c63c97f362aadebc7eb6c974f4e8861b8081b4730959807437836b0718ad9c21"
+  },
+  {
+   "path": "games/care/components/carer_fatigue",
+   "sha256": "330d13ba09a0b06152cc605475cfcc5c00b6246b6a325c623dad3fbbee2b24d5"
+  },
+  {
+   "path": "games/care/components/carer_start",
+   "sha256": "43d6e1cddce8f45a29ebcf528387710dce71bc92ca2409817e0546d10c7510c0"
+  },
+  {
+   "path": "games/care/components/carer_chores",
+   "sha256": "2e4a21030f741ae481c620fb85e4a5856f3d08edbcfb11179a23049545526525"
+  },
+  {
+   "path": "games/care/components/carer_mend",
+   "sha256": "058987a2044c2a7d1dc40d7d2fa82c18794ea806997d9af9318483c0670baf54"
+  },
+  {
+   "path": "games/care/people/carer_middle",
+   "sha256": "29355ca2c4886e1043dbe657a205f5840a7c5a01989cb84cb46661e5fdfee9f2"
+  },
+  {
+   "path": "games/care/people/carer_old",
+   "sha256": "a221ea5a90b5b7920f3b8697bf0b41a50896602ef7a28d6b75da9e97b1f4ba1f"
+  },
+  {
+   "path": "games/care/people/carer_young",
+   "sha256": "93fb7d90597fce2892d07221b8b9bf42dba8d41c5f119cd8bdced928eeb8ca7f"
+  }
+ ],
+ "built_at": "2026-12-31T17:08:31+00:00",
+ "checks": [
+  {
+   "name": "runs",
+   "result": "pass",
+   "detail": "1440 minutes on lm-sim"
+  },
+  {
+   "name": "parity",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 73 variables, within 1e-06"
+  },
+  {
+   "name": "parity carer_middle",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 73 variables, within 1e-06"
+  },
+  {
+   "name": "parity carer_old",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 73 variables, within 1e-06"
+  },
+  {
+   "name": "parity carer_young",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 73 variables, within 1e-06"
+  }
+ ],
+ "status": "draft",
+ "digest": "5b3cf94f26ef7d36e122f4dfdc3c12dcf846e843d58033529483ee4c77800adf"
+}

@@ -109,7 +109,7 @@ weeks:
         note: '周四下午：小家伙的幼儿园放学早，{gkid:他|她}{baby:爸爸|妈妈}走不开。老伴约了你去跳舞。'
         opts:
           - { act: kid, mins: 90, bond: { kid: 1, girl: 1 } }
-          - { act: pa, mins: 120, bond: { pa: 1 }, miss: { girl: 1 } }
+          - { act: pa, mins: 120, out: true, bond: { pa: 1 }, miss: { girl: 1 } }
       - name: 怎么退烧
         when: [0.6, 0.72]
         note: '小家伙发烧了，老大两个晚上没睡。{baby:他|她}退烧的办法，跟你当年的不一样。'

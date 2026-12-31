@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.30.0, 2026-12-31
+
+- 家里人会出门了：不上班的大人一周出去几趟，买菜、散步；小学生有人接送，路上有人陪。点开一个人，看得到他们去做什么、几点回来，空着的时候又在做什么。
+- 约好出门的事，你真的会离开家。家里有离不开人的，要等别的大人回来你才走。
+- 夜里要起来的人会起来，也有人扶着；没睡好，第二天看得出来。
+- 刚做过手术、剖宫产、伤了手臂的，一开始身体弱，一天天长回来。
+- 一家人待在一起就不孤单，不必每个人都由你去陪。合租的室友吃自己的饭。
+- 自动不再连着干活五六个小时，也不为做不完的活熬过半夜；不会选当场就撑不住的那个回答。
+
+- People at home go out: grown-ups without a job leave a few times a week, for shopping or a walk, and small pupils are taken to school and fetched. The panel of a person says what they went out for and when they are back, or what they are doing with nothing on.
+- Something agreed on away from home really takes you out. If somebody at home cannot be left alone, you wait until another grown-up is back.
+- Whoever has to get up at night does, with somebody to help, and a bad night shows the next day.
+- After an operation, a caesarean section or an injured arm the body starts weak and comes back day by day.
+- People at home keep each other company; it need not all come from you. A flatmate eats meals of their own.
+- Auto no longer works for five or six hours on end or past midnight for work that can wait, and does not pick an answer that would end the week at once.
+
 ## 1.29.0, 2026-12-31
 
 - 新增「这一生」：在路的旁边点开，从七岁往后一站一站放，每一站是那一章的照片和那一周的几件真事，比如夜里起来几次、为了谁，哪天的饭是凉的，陪谁的时间最多。自己往下放，也能点着走。

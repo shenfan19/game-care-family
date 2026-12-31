@@ -120,7 +120,7 @@ weeks:
       - slot: 3
         note: '周四下午：{op:爸爸|妈妈}要拆线。公司也在这个时候开会。'
         opts:
-          - { act: sick, mins: 90, bond: { sick: 1 }, add: { job: 1 } }
+          - { act: sick, mins: 90, out: true, bond: { sick: 1 }, add: { job: 1 } }
           - { act: work, mins: 120, miss: { sick: 1 } }
       - name: '{op:他|她}问你'
         when: [0.6, 0.72]

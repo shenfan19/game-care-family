@@ -124,7 +124,7 @@ weeks:
         note: '周六下午：{baby+gkid:孙子|孙女|外孙|外孙女}想学包馄饨，皮和馅都备好了。老伴的几个老朋友在公园等着，想叫你们俩都去。'
         opts:
           - { label: 包馄饨, act: kid, mins: 90, bond: { kid: 1 } }
-          - { label: 去公园, act: wife, mins: 120, bond: { wife: 1 }, miss: { kid: 1 } }
+          - { label: 去公园, act: wife, mins: 120, out: true, bond: { wife: 1 }, miss: { kid: 1 } }
 done: { title: 灯都亮了, text: '馄饨有大有小，{baby+gkid:孙子|孙女|外孙|外孙女}包的那个像鞋。天黑了，{gkid:他|她}把灯一间一间打开，走廊那一盏，说给你们留着。' }
 moment:
   - { text: '天黑了。{baby+gkid:孙子|孙女|外孙|外孙女}说，我来开灯。', dark: 0.85 }

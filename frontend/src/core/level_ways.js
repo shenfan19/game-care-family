@@ -92,6 +92,7 @@
   /* 家里没有人能掌勺的时候，谁从外面送一锅来：写在 duty.yaml 的 send，自己也病着的跳过。没有就是 null */
   Y.sender = (L, r, day, hour) => { const q = (U(L).send || []).find(o => (!o.on || o.on === (day < 5 ? 'weekday' : 'weekend')) && (o.after === undefined || hour >= o.after)); return ((q && q.who) || []).find(k => (k in L.look.cast ? !Y.laidUp(L, r, k) : k in (L.look.far || {}))) || null; };   /* const-ok 周一到周五 */
   /* 写着的人排完，再接家里别的大人；guests 是连来串门的大人也算。给了 r，你自己病着就让别人先来 */
+  Y.apart = (L, k) => (U(L).apart || []).includes(k);
   Y.order = (L, job, day, hour, guests, r) => {
     const own_ = Y.duty(L, job, day, hour), kitchen = job === 'cook', rest = Object.keys(L.look.cast).filter(k => k !== 'me' && k !== 'baby' && !own_.includes(k) && ageOf(L, k) >= R().grown && !stuck(L, k) && !(U(L).apart || []).includes(k) && (guests || outOf(L, k) !== 'visit'));
     const all = [...own_, ...rest].filter(k => k === 'me' || !(kitchen && spared(L, k))), last = all.includes('me') && ((kitchen && spared(L, 'me')) || (r && Y.laidUp(L, r, 'me'))); return last ? [...all.filter(k => k !== 'me'), 'me'] : all;
