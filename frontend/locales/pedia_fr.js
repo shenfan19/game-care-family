@@ -1,10 +1,10 @@
 CY.i18n.register('fr', {
   "pedia.who": "la personne malade",
-  "pedia.list.tired.name": "Énergie et fatigue",
+  "pedia.list.tired.name": "Corps : énergie et fatigue",
   "pedia.list.tired.real.0": "La fatigue indique qu’il est temps de se reposer. Elle augmente avec les heures d’éveil et suit un rythme quotidien. On est le plus alerte de l’après-midi au début de soirée et le plus somnolent en fin de nuit et au petit matin.",
   "pedia.list.tired.real.1": "Le manque de sommeil s’accumule. Dans une expérience avec quatre ou six heures au lit pendant quatorze nuits, les performances baissaient de jour en jour, mais les participants se sentaient à peine plus somnolents que les premiers jours.",
   "pedia.list.tired.real.2": "Faim et fatigue sont distinctes. Un jour où dix hommes avaient sauté le petit déjeuner mais déjeuné normalement, ils ont fourni 4,5 % de travail en moins lors d’un effort intense le soir.",
-  "pedia.list.tired.game.0": "Comme les autres jauges, celle d’énergie est au mieux quand elle est pleine. Elle se raccourcit vers la gauche avec la fatigue. À zéro, impossible de continuer. Le manque de repos et le manque de nourriture se comptent à part et se retirent ensemble. Les repas influent aussi sur le corps et le moral.",
+  "pedia.list.tired.game.0": "La barre du corps montre la plus basse de deux valeurs, l’énergie et la santé ; cette page parle de l’énergie. Elle baisse avec la fatigue. À zéro, impossible de continuer. Le manque de repos et le manque de nourriture se comptent à part et se retirent ensemble. Les repas influent aussi sur la santé et le moral.",
   "pedia.list.tired.game.1": "Au réveil et au début d’une tâche, tout prend un peu plus de temps pendant un moment.",
   "pedia.list.sleep.name": "Sommeil",
   "pedia.list.sleep.real.0": "Il faut généralement 7 à 9 heures de sommeil aux adultes, 9 à 13 aux enfants et 12 à 17 aux bébés et tout-petits.",

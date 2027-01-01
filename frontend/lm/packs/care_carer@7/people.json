@@ -1,0 +1,50 @@
+{
+ "carer_child": {
+  "overrides": {
+   "sd_need_h": 10.0,
+   "carer_age": 9.0,
+   "slept_h": 10.0
+  },
+  "seed": null,
+  "source": "games/care/people/carer_child"
+ },
+ "carer_middle": {
+  "overrides": {
+   "carer_age": 56.0
+  },
+  "seed": null,
+  "source": "games/care/people/carer_middle"
+ },
+ "carer_old": {
+  "overrides": {
+   "carer_age": 76.0
+  },
+  "seed": null,
+  "source": "games/care/people/carer_old"
+ },
+ "carer_small": {
+  "overrides": {
+   "sd_need_h": 11.5,
+   "carer_age": 5.0,
+   "slept_h": 11.5
+  },
+  "seed": null,
+  "source": "games/care/people/carer_small"
+ },
+ "carer_teen": {
+  "overrides": {
+   "sd_need_h": 9.0,
+   "carer_age": 16.0,
+   "slept_h": 9.0
+  },
+  "seed": null,
+  "source": "games/care/people/carer_teen"
+ },
+ "carer_young": {
+  "overrides": {
+   "carer_age": 24.0
+  },
+  "seed": null,
+  "source": "games/care/people/carer_young"
+ }
+}

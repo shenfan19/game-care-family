@@ -399,7 +399,7 @@
   const free = r => Math.max(r.cur ? r.cur.until : r.t, r.out ? r.out.until : 0);
   /* 照现在这样排，每件几时开始、几时做完；late 是轮到时喊声已经过去了，over 是这周来不及做 */
   V.forecast = (L, r) => {
-    const warm = Object.assign({}, r.begun); let t = free(r);
+    const warm = Object.assign({}, r.begun); let t = CY.levelDay.napping(L, r) ? Math.max(free(r), tOf(L, r.day.lie.me.until)) : free(r);
     return r.q.map(c => {
       const start = ready(L, r, c, t), o = c.item && r.open.find(x => x.id === c.item), done = own(c) ? warm[c.act] || 0 : c.part || 0; if (done && own(c)) warm[c.act] = 0; const later = c.hush ? week(L).filter(q => q.fast && !q.away).reduce((s, q) => s + Math.max(0, Math.min(q.end, start) - Math.max(q.t, r.t)), 0) : 0;
       t = start + takes(L, r, c.act, o, start, c, 1 - done); if (own(c)) for (const q of week(L)) if (q.away && start < q.t && t > q.t) t += q.end - q.t; return { k: c.k, act: c.act, start, end: t, late: !!o && o.until + later <= start, over: start >= V.length(L) && !c.sure };
@@ -446,7 +446,7 @@
   V.paceOf = (L, r) => (r.cur ? CY.levelFatigue.pace(r.cur.ramp, Math.max(0, abs(L, r.t) - abs(L, r.cur.from))) : 1);
   const leave = (L, r) => { const p = r.cur; r.begun = r.begun || {}; r.begun[p.act] = Math.min(V.rules().live.idle.keep, V.doneOf(L, p, r.t)); r.cur = null; return p; };
   /* top 是你点了别的：放下的排到最上面，做完那件就接着做它。应着的喊声也放得下：做到几成记在它自己身上，剩下的时限跟拿起来那时一样多 */
-  const putBy = (L, r, top) => { const mine = own(r.cur) || r.cur.lazy, part = mine ? 0 : V.doneOf(L, r.cur, r.t), p = mine ? leave(L, r) : r.cur; r.cur = null; if (p.lazy) return; if (!mine) { p.part = part; const o = r.open.find(q => q.id === p.item); if (o) o.until = Math.max(o.until, r.t + (p.spare || 0)); } delete p.spare; delete p.tap; const j = r.q.findIndex(top ? q => !q.sure : own); delete p.from; delete p.until; delete p.ramp; delete p.had; delete p.full; p.held = true; r.q.splice(j < 0 ? r.q.length : j, 0, p); say(r, 'paused', { act: p.act }); };
+  const putBy = (L, r, top) => { const mine = own(r.cur) || r.cur.lazy, part = mine ? 0 : V.doneOf(L, r.cur, r.t), p = mine ? leave(L, r) : r.cur; r.cur = null; if (p.lazy) return; if (!mine) { p.part = part; const o = r.open.find(q => q.id === p.item); if (o) o.until = Math.max(o.until, r.t + (p.spare || 0)); } delete p.spare; delete p.tap; delete p.over; const j = r.q.findIndex(top ? q => !q.sure : own); delete p.from; delete p.until; delete p.ramp; delete p.had; delete p.full; p.held = true; r.q.splice(j < 0 ? r.q.length : j, 0, p); say(r, 'paused', { act: p.act }); };
   V.order = (L, r, act, item, to, who, wait, lazy) => {
     const atOnce = !byAuto && !wait && !lazy && !to;   /* 你点的，马上就做；自动排的、选了「做完手上的再去」的，照先后 */
     { const q = !item && !lazy && !to && meant(L, r, act); if (q && atOnce && grab(L, r, q)) return true; if (q) { delete q.at; r.q = [...r.q.filter(o => o.sure), q, ...r.q.filter(o => o !== q && !o.sure)]; if (r.cur && own(r.cur)) putBy(L, r); next(L, r); return true; } }
@@ -456,7 +456,7 @@
     const full = () => { while (inLine(L, r) > V.queueMax(L)) { const j = r.q.findLastIndex(q => own(q) && q !== c); if (j < 0) return; say(r, 'bump', { act: r.q.splice(j, 1)[0].act }); } };
     const again = !c.item && !!r.cur && own(r.cur) && r.cur.act === act && (r.cur.who || null) === whom;   /* 手上正是这件，再点是再排一件 */
     if (atOnce && !again && grab(L, r, c)) { full(); return true; }   /* 早应了的做饭也是点了就下锅 */
-    if (call && !wait && r.cur && own(r.cur) && !c.at) putBy(L, r);
+    if (call && !wait && r.cur && own(r.cur) && !c.at && ready(L, r, c, r.t) <= r.t) putBy(L, r);   /* 那个人还没回来的，手上的接着做 */
     const i = r.q.findIndex(q => own(q) || (!c.hush && ready(L, r, q, r.t) > r.t));   /* 夜里叫醒人的，排在等天亮的前面 */
     if (c.now) { const j = r.q.findIndex(q => ready(L, r, q, r.t) > r.t); r.q.splice(j < 0 ? r.q.length : j, 0, c); delete c.at; r.day.roused = true; }   /* 起来做的，排在等天亮的前面 */
     else if (c.at) { const j = V.forecast(L, r).findIndex(f => f.end > tOf(L, c.at)); r.q.splice(j < 0 ? r.q.length : j, 0, c); }   /* 早应了的做饭：到了钟点才下锅，前面放得下的先做 */
@@ -486,41 +486,60 @@
   };
   /* 点排着的一件：现在就做它，手上的放下 */
   V.now = (L, r, k) => { const c = r.q.find(q => q.k === k); return !!c && grab(L, r, c); };
-  /* 夜里自己起床、回去睡。起来以后清单照常往下做；手上空了 day.yaml 的 risen 小时，就又去睡了 */
+  /* ---------- 吃饭、睡觉、洗漱、空着自己找的事 ----------
+     和别的事一样看得见、停得下。停下的吃饭和没睡够的觉列在清单上（V.needs），点了就去，见 V.self */
   V.canRise = (L, r) => !r.over && !r.out && !r.cur && !r.day.risen && V.clock(L, r.t).fast && !V.clock(L, r.t).away;
   V.rise = (L, r) => { if (!V.canRise(L, r)) return false; r.day.risen = abs(L, r.t); r.day.roused = true; next(L, r); return true; };
-  V.lie = (L, r) => { if (!r.day.risen || (r.cur && (r.cur.sure || r.cur.fetch))) return false; if (r.cur) putBy(L, r, true); delete r.day.risen; r.day.back = abs(L, r.t) + CY.levelDay.doc().again; return true; };
+  /* 停下睡觉就是起来了，清单照常往下做；手上空了 day.yaml 的 risen 小时，就又去睡了。手上有事时去睡：自己的留到早上，应着的那声还在喊 */
+  V.lie = (L, r) => { const c = r.cur; if (!V.clock(L, r.t).fast || V.clock(L, r.t).away || r.out || r.card || !(r.day.risen || c) || (c && (c.sure || c.fetch))) return false; if (c) { putBy(L, r, true); delete c.now; if (c.item) r.q = r.q.filter(q => q !== c); } delete r.day.risen; r.day.back = abs(L, r.t) + CY.levelDay.doc().again; return true; };
+  V.canNap = (L, r) => { const c = V.clock(L, r.t); return !r.over && !r.out && !r.card && !c.fast && !c.away && !(r.cur && (r.cur.sure || r.cur.fetch)) && !CY.levelDay.napping(L, r) && CY.levelDay.owes(r) > 0; };
+  V.nap = (L, r) => { if (!V.canNap(L, r)) return false; if (r.cur) putBy(L, r, true); if (r.day.eat) CY.levelDay.leave(L, r); CY.levelDay.nap(L, r); return true; };
+  const sit = (L, r) => { const d = r.day; if (r.out || (!d.due && !d.eat) || V.clock(L, r.t).away || (r.cur && (r.cur.sure || r.cur.fetch))) return false; if (r.cur) putBy(L, r, true); CY.levelDay.getUp(L, r); if (d.due) delete d.due.held; return true; };
+  /* 清单上属于你自己的几样：{ what, n }。夜里起来了就有「睡觉」；白天缺的觉还差几个小时；桌上的饭还剩几成 */
+  V.needs = (L, r) => {
+    if (r.over || r.out) return []; const D = CY.levelDay, c = V.clock(L, r.t), night = c.fast && !c.away, out = [], left = c.away || night ? null : D.plateLeft(L, r);
+    if (left !== null) out.push({ what: 'eat', n: left }); if (night && (r.cur || r.day.risen)) out.push({ what: 'sleep', n: 0 }); else if (!night && !c.away && D.owes(r) && !D.napping(L, r)) out.push({ what: 'sleep', n: D.owes(r) }); return out;
+  };
+  V.self = (L, r, what) => (what === 'eat' ? sit(L, r) : V.clock(L, r.t).fast ? V.lie(L, r) : V.nap(L, r));
+  /* 不补了、不吃了 */
+  V.forgo = (L, r, what) => { const d = r.day; if (V.clock(L, r.t).fast) return false; if (what === 'eat') { d.due = d.eat = null; return true; } d.owe = 0; d.nope = Math.floor(d.h / 24); return true; };   /* const-ok 一天 24 小时 */
+  /* 此刻没有排、自己在做的那一样；停不下的（出门、累倒）不在里面 */
+  V.doing = (L, r) => { const w = CY.levelDay.now(L, r, 'me'); return r.cur || r.card ? null : ['sleep', 'woken', 'nap', 'eat', 'wash', 'tobed'].includes(w) ? w : V.idling(L, r) ? 'idle' : null; };
+  V.stop = (L, r) => {
+    const D = CY.levelDay, w = V.doing(L, r); if (!w || r.over) return false; if (w === 'sleep' || w === 'woken') return V.rise(L, r);
+    if (w === 'nap') D.getUp(L, r); else if (w === 'eat') D.leave(L, r); else if (w === 'idle') { r.still = true; r.quiet = 0; } else D.skip(L, r); next(L, r); return true;
+  };
+  V.goOn = r => { delete r.still; };
   /* 放下一件，手上的或排着的，认编号 */
   V.cancel = (L, r, k) => { const c = [r.cur, ...r.q].find(q => q && q.k === k); if (!c || c.sure) return false; if (c === r.cur) { if (own(c)) leave(L, r); else r.cur = null; } else r.q = r.q.filter(q => q !== c); next(L, r); return true; };
   /* 快开饭了，这件不急的又赶不完：等吃完再去 */
   const left = (L, r, c, o) => V.hours(L, r, c.act, o) * (1 - (own(c) ? (r.begun && r.begun[c.act]) || 0 : c.part || 0));   /* 做到一半的，只算剩下的 */
-  const waits = (L, r, c) => { const o = r.open.find(q => q.id === c.item); if (c.sure || c.meal || CY.levelDay.presses(L, o)) return false; if (CY.levelDay.eating(r) || r.day.due || r.well.table) return true; const n = CY.levelWell.toEat(L, r, abs(L, r.t)), K = CY.levelWell.doc().kitchen; return n < K.gather && left(L, r, c, o) > n + K.slack; };
+  const waits = (L, r, c) => { const o = r.open.find(q => q.id === c.item); if (c.sure || c.meal || CY.levelDay.presses(L, o)) return false; if (CY.levelDay.eating(r) || CY.levelDay.due(r) || r.well.table) return true; const n = CY.levelWell.toEat(L, r, abs(L, r.t)), K = CY.levelWell.doc().kitchen; return n < K.gather && left(L, r, c, o) > n + K.slack; };
   V.waits = waits;
   /* 一声喊此刻停没停着：夜里喊不醒人的等天亮（night），不急的等吃完饭（meal）。停着的，时限不往下走 */
   V.stands = (L, r, o) => {
     const c = V.clock(L, r.t); if (c.fast && !c.away && !CY.levelDay.wakes(o)) return 'night';
-    return o.act !== CY.levelWell.cook(L) && !CY.levelDay.presses(L, o) && (CY.levelDay.eating(r) || !!r.day.due || r.q.some(q => q.item === o.id && waits(L, r, q))) ? 'meal' : null;
+    return o.act !== CY.levelWell.cook(L) && !CY.levelDay.presses(L, o) && (CY.levelDay.eating(r) || CY.levelDay.due(r) || r.q.some(q => q.item === o.id && waits(L, r, q))) ? 'meal' : null;
   };
   const next = (L, r) => {
-    if (r.out || r.cur) return;
+    if (r.out || r.cur) return; if (CY.levelDay.napping(L, r)) { const c = r.q.find(q => (q.sure || CY.levelDay.presses(L, r.open.find(o => o.id === q.item))) && ready(L, r, q, r.t) <= r.t); if (c) begin(L, r, c); return; }   /* 补着觉：只有等不得的才叫得起来 */
     const soon = q => q.meal && ready(L, r, q, r.t) > r.t, can = q => !soon(q) && !waits(L, r, q);   /* 该吃饭了：先坐下吃，等着人的才先去 */
     const K = CY.levelWell.doc().kitchen, now = abs(L, r.t), pan = r.q.find(q => q.meal && soon(q) && q.at - now < K.start), of = q => r.open.find(o => o.id === q.item);
-    let c = r.t >= V.length(L) ? r.q.find(o => o.sure) : r.q.find(q => q.meal && can(q)) || r.q.find(can);
+    let c = r.t >= V.length(L) ? r.q.find(o => o.sure) : r.q.find(q => q.meal && can(q)) || r.q.find((q, i) => can(q) && ready(L, r, q, r.t) <= r.t && r.q.slice(0, i).every(p => p.at === undefined || p.meal || p.at <= now || now + left(L, r, q, of(q)) <= p.at));   /* 还得等的先跳过，做下面做得了的；排定了钟点的，赶得回来才先做别的 */
     if (pan && c && !c.sure && !CY.levelDay.presses(L, of(c)) && now + left(L, r, c, of(c)) > pan.at + K.slack) { c = pan; delete c.at; }   /* 快该做饭了，这件又长：先把饭做了 */
     if (!c || ready(L, r, c, r.t) > r.t) return;
     begin(L, r, c);
   };
-  /* 点了就做：手上的先放下，答应了的和正在接送的放不下。对方睡着、没开门的，此刻做不成，返回 false，照旧排着 */
+  /* 点了就做，吃着饭、睡着觉也一样：手上的先放下，做完回来接着吃、接着睡。答应了的和正在接送的放不下。对方睡着、没开门的，此刻做不成，返回 false，照旧排着 */
   const grab = (L, r, c) => {
     if (r.over || r.out || r.t >= V.length(L) || (r.cur && (r.cur.sure || r.cur.fetch))) return false;
     const c0 = { at: c.at, now: c.now, tap: c.tap }, k = V.clock(L, r.t), night = k.fast && !k.away; delete c.at; c.tap = true; if (night) c.now = !!c.now || (!!c.item && !c.hush) || rousing(L, r, c.act, c.item, c.who); if (!c.now) delete c.now;
-    const eats = !c.meal && !CY.levelDay.presses(L, r.open.find(o => o.id === c.item)) && (CY.levelDay.eating(r) || !!r.day.due || !!r.well.table);   /* 坐着吃饭，或者饭刚端上来：吃完再去，急的才马上去 */
-    if (eats || ready(L, r, c, r.t) > r.t) { for (const f in c0) if (c0[f] === undefined) delete c[f]; else c[f] = c0[f]; return false; }
+    if (ready(L, r, c, r.t) > r.t) { for (const f in c0) if (c0[f] === undefined) delete c[f]; else c[f] = c0[f]; return false; }
     if (r.cur) putBy(L, r, true); if (!atDesk(L, r)) delete c.tap;   /* 坐班时点的，不因为该坐下又放回去 */
-    if (night && c.now) r.day.roused = true; begin(L, r, c); return true;
+    if (night && c.now) r.day.roused = true; if (CY.levelDay.eating(r) || CY.levelDay.due(r) || r.well.table || r.day.eat) c.over = true; begin(L, r, c); return true;   /* 吃着饭时点的，不因为饭在桌上又放下；饭前就在做的，开饭照样先放一放 */
   };
   const begin = (L, r, c) => {
-    const i = r.q.indexOf(c), call = r.open.find(x => x.id === c.item); if (i >= 0) r.q.splice(i, 1); if (call) c.spare = Math.max(0, call.until - r.t);
+    delete r.still; const i = r.q.indexOf(c), call = r.open.find(x => x.id === c.item); if (i >= 0) r.q.splice(i, 1); if (call) c.spare = Math.max(0, call.until - r.t);
     const done = own(c) ? (r.begun && r.begun[c.act]) || 0 : c.part || 0, take = takes(L, r, c.act, r.open.find(x => x.id === c.item), r.t, c, 1 - done); delete c.part; if (done && own(c)) { r.begun[c.act] = 0; if (!c.held) say(r, 'warm', { act: c.act }); }
     if (c.fetch) CY.levelVisit.go(L, r, c.fetch); else if (c.sure && !c.out) CY.levelVisit.fetch(L, r, c.act);   /* 答应去接的，动身了才算接来 */
     delete c.at; delete c.held; r.cur = Object.assign(c, { from: r.t, until: r.t + take, ramp: CY.levelFatigue.ramp(L, r, c.act), ...(done ? { had: done, full: takes(L, r, c.act, null, r.t, c) } : {}) }); say(r, 'go', { act: c.act });
@@ -534,6 +553,8 @@
   V.def = L => { const all = V.idleActs(L), mine = V.data && V.data.defs[L.id]; return all.includes(mine) ? mine : first(L).find(a => all.includes(a)) || all[0]; };
   /* 自己挑过的就一直做那件；没挑过、或者挑了「换着来」，就隔一阵换一样：按年纪那几样，和在家的人 */
   V.picked = L => { const mine = V.data && V.data.defs[L.id]; return V.idleActs(L).includes(mine) ? mine : null; };
+  /* 挑了「什么都不做」：空着就空着；上班的钟点照样干活 */
+  V.OFF = 'none'; V.idleOff = L => !!V.data && V.data.defs[L.id] === V.OFF;
   V.setDef = (L, a) => { if (a) V.data.defs[L.id] = a; else delete V.data.defs[L.id]; return V.save(); };
   const owed = (L, r) => { const all = V.idleActs(L), m = Object.keys(L.meters).filter(q => L.meters[q].type === 'debt' && all.includes(L.meters[q].from) && !(L.meters[q].from === CY.levelWell.cook(L) && r.well.pot >= 1) && r.meters[q] >= L.meters[q].limit * V.rules().live.idle.due).sort((a, b) => r.meters[b] / L.meters[b].limit - r.meters[a] / L.meters[a].limit)[0]; return m ? L.meters[m].from : null; };
   /* 小的身边没有别的大人，你就看着。看着不等于陪，不攒成一份 */
@@ -550,17 +571,17 @@
   const outOf = L => (L.look.d3 && L.look.d3.out) || {};
   /* [从, 到] 是平日不在的钟点；从比到大，是每天夜里回自己家 */
   V.isOut = (L, k, c) => { const o = outOf(L)[k]; return !!o && (o === 'visit' || (o[0] > o[1] ? c.hour >= o[0] || c.hour < o[1] : c.day < 5 && c.hour >= o[0] && c.hour < o[1])); };   /* const-ok 周一到周五 */
-  const quiet = (L, r) => !r.over && !r.cur && !r.card && !r.out && !CY.levelDay.eating(r) && !CY.levelDay.late(L, r) && !CY.levelDay.bathing(L, r) && r.t < V.length(L) && !V.clock(L, r.t).fast;
+  const quiet = (L, r) => !r.over && !r.cur && !r.card && !r.out && !r.still && !CY.levelDay.eating(r) && !CY.levelDay.napping(L, r) && !CY.levelDay.late(L, r) && !CY.levelDay.bathing(L, r) && r.t < V.length(L) && !V.clock(L, r.t).fast;
   /* 正在给哪件事开头，没有就是 null */
   const atDesk = (L, r) => CY.levelWays.desk(L, 'me', V.clock(L, r.t)), owing = (L, r) => CY.levelWays.doc().desk_acts.find(a => a in L.acts && Object.keys(L.meters).some(m => L.meters[m].type === 'debt' && L.meters[m].from === a && r.meters[m] > 0)) || null;   /* 在家办公的钟点只做欠着的工作 */
   const chosen = (L, r) => { const a = V.picked(L); return a && a === CY.levelWell.cook(L) && r.well.pot >= 1 ? null : a; };   /* 锅里还有，就不接着做下一顿 */
-  V.idling = (L, r) => (quiet(L, r) && r.quiet >= V.rules().live.idle.after ? (atDesk(L, r) ? owing(L, r) : chosen(L, r) || turns(L, r)) : null);
+  V.idling = (L, r) => (quiet(L, r) && r.quiet >= V.rules().live.idle.after ? (atDesk(L, r) ? owing(L, r) : V.idleOff(L) ? null : chosen(L, r) || turns(L, r)) : null);
   V.warmth = (L, r, a) => (r.begun && r.begun[a]) || 0;
   const idleTick = (L, r, dt) => {
     r.quiet = quiet(L, r) ? (r.quiet || 0) + dt : 0; const a = V.idling(L, r); if (!a || V.isOut(L, a, V.clock(L, r.t)) || (!atDesk(L, r) && watching(L, r) === a)) return;
     const most = V.rules().live.idle.keep; r.begun = r.begun || {}; r.begun[a] = Math.min(most, (r.begun[a] || 0) + dt * (atDesk(L, r) ? CY.levelWays.doc().desk_pace : V.rules().live.idle.pace) / takes(L, r, a, null));
     /* 做满了，当场就算做成一件，不进排着的那一列；快开饭了、桌上等着人，就吃完再说。自己走过去坐坐的，挑没挑过都不算应了他喊的那一声 */
-    if (r.begun[a] < most || r.day.due || r.well.table || !V.canOrder(L, r, a, null, null, true)) return;
+    if (r.begun[a] < most || CY.levelDay.due(r) || r.well.table || !V.canOrder(L, r, a, null, null, true)) return;
     /* 累了，空着做的也会做坏：做到的退回去一截，接着做，一件只坏一回 */
     if (CY.levelFatigue.slips(L, r, { act: a, slip: r.spoilt === a })) { r.spoilt = a; r.begun[a] = Math.max(0, most - CY.levelFatigue.doc().redo); return say(r, 'botch', { act: a }); } delete r.spoilt; r.begun[a] = 0;
     r.cur = { k: ++r.uid, act: a, item: a in L.people ? null : claim(L, r, a, null, null, true).id, lazy: true, from: r.t, until: r.t, ...(V.isPhone(L, a) ? { who: V.contacts(L)[0] } : {}) }; finish(L, r);
@@ -575,13 +596,15 @@
     return out;
   };
   /* 一条红线走到哪了。hot 是只剩最后一格；left 是还能漏几次、再欠几件。带 by 的 streak 是某个人的一条线，画在那个人身上，这里不画。
-     V.barsOf 是一个人的两条线：0 就是见底，1 是满；你自己的第一条是精力 */
+     V.barsOf 是一个人的两条线，身体和心情：0 就是见底，1 是满。身体看两样，精力（累、困、饿）和健康（病、伤、年纪、吃得好不好），哪样低就是哪样：两样里有一样见底，人就倒下 */
   const of = (v, low) => Math.max(0, Math.min(1, (v - low) / (1 - low)));
   /* 曲线上存的一点，换成条上的百分数 */
-  V.barPoint = p => { const D = CY.levelWell.doc(); return [p[2] === undefined ? of(p[0] / 100, D.out) : of(p[2] / 100, V.rules().live.pep.floor), of(p[1] / 100, D.out_mind)].map(v => Math.round(v * 100)); };   /* const-ok 百分数 */
+  V.barPoint = p => { const D = CY.levelWell.doc(); return [Math.min(of(p[0] / 100, D.out), p[2] === undefined ? 1 : of(p[2] / 100, V.rules().live.pep.floor)), of(p[1] / 100, D.out_mind)].map(v => Math.round(v * 100)); };   /* const-ok 百分数 */
   /* 失败时是谁的哪条见了底 */
-  V.emptied = (L, e) => { const m = L.meters[e.fail], line = m ? m.by : e.fail, who = m ? m.of : e.who; return line ? { who, what: { worn: 'pep', well: 'body', mind: 'mind' }[line] } : { meter: e.fail }; };
-  V.barsOf = (L, r, k) => { const p = r.well.p[k], D = CY.levelWell.doc(); return p && [k === 'me' ? of(r.pep, V.rules().live.pep.floor) : of(p.body, D.out), of(p.mind, D.out_mind)]; };
+  V.emptied = (L, e) => { const m = L.meters[e.fail], line = m ? m.by : e.fail, who = m ? m.of : e.who; return line ? { who, what: { worn: 'body', well: 'body', mind: 'mind' }[line] } : { meter: e.fail }; };
+  /* 身体里的两样各剩多少；很小的孩子和来串门的没有精力这一样 */
+  V.bodyOf = (r, k) => { const p = r.well.p[k], e = CY.levelFatigue.energyOf(r, k); return p && { health: of(p.body, CY.levelWell.doc().out), ...(Number.isFinite(e) ? { energy: of(e, V.rules().live.pep.floor) } : {}) }; };
+  V.barsOf = (L, r, k) => { const b = V.bodyOf(r, k); return b && [Math.min(...Object.values(b)), of(r.well.p[k].mind, CY.levelWell.doc().out_mind)]; };
   /* 条上写的名字，满是好的那种说法；没写的旧章用原来的 */
   V.good = (L, m) => V.text(L, `meters.${m}.${L.meters[m].good ? 'good' : 'name'}`);
   V.showing = (L, r) => Object.keys(L.meters).filter(m => !L.meters[m].by);
@@ -649,10 +672,10 @@
   const steer = (L, r) => {
     if (r.over) return; const c = r.card;
     if (c && (c.until - r.t) / c.life <= 1 - V.rules().live.auto.pick) { const at = V.options(L, r).find(q => !q.off), o = tense(L, r) || (at && ruins(L, r, tried(L, r, at.k))) ? best(L, r) : at; if (o) V.choose(L, r, o.k); }
-    if (r.cur || r.q.some(q => ready(L, r, q, r.t) <= r.t) || r.out) return; const hard = tense(L, r); if (V.canHelp(L, r) && Object.keys(L.meters).some(m => V.risk(L, r, m).hot)) V.askHelp(L, r);
-    const spent = v => r.pep < v && !V.clock(L, r.t).fast && !CY.levelDay.eating(r) && V.canOrder(L, r, 'rest'); if ('rest' in L.acts && spent(V.rules().live.auto.spent)) { V.order(L, r, 'rest'); return; }   /* 快见底了，喊声也先放一放 */
+    if (r.cur || r.q.some(q => ready(L, r, q, r.t) <= r.t) || r.out) return; if (CY.levelDay.napping(L, r) && !r.open.some(o => CY.levelDay.presses(L, o))) return; if (r.day.due && r.day.due.held) sit(L, r); const hard = tense(L, r); if (V.canHelp(L, r) && Object.keys(L.meters).some(m => V.risk(L, r, m).hot)) V.askHelp(L, r);
+    const spent = v => r.pep < v && !V.clock(L, r.t).fast && !CY.levelDay.eating(r) && (V.canNap(L, r) || V.canOrder(L, r, 'rest')), lie = () => { if (!V.nap(L, r)) V.order(L, r, 'rest'); }; if ('rest' in L.acts && spent(V.rules().live.auto.spent)) { lie(); return; }   /* 快见底了，喊声也先放一放 */
     const call = [...r.open].sort((a, b) => a.until - b.until).find(o => (hard || takesIt(o)) && !(CY.levelChores.is(o) && o.owner !== 'me') && V.canOrder(L, r, o.act, o.id) && sane(L, r, o.act, o)); if (call && CY.levelDay.eating(r) && V.leftOf(L, r, call).h > V.rules().live.countdown.warn) return; if (call) { V.order(L, r, call.act, call.id); return; }
-    if ('rest' in L.acts && !atDesk(L, r) && spent(V.rules().live.auto.weary) && !CY.levelDay.bathing(L, r)) { V.order(L, r, 'rest'); return; }
+    if ('rest' in L.acts && !atDesk(L, r) && spent(V.rules().live.auto.weary) && !CY.levelDay.bathing(L, r)) { lie(); return; }
     if (!hard || atDesk(L, r) || V.clock(L, r.t).fast || CY.levelDay.eating(r) || CY.levelDay.bathing(L, r)) return; const a = wants(L, r).find(q => q in L.acts && V.canOrder(L, r, q) && sane(L, r, q) && CY.levelDay.before(L, r, V.hours(L, r, q))); if (a) V.order(L, r, a);
   };
   /* 眼前这件事能选什么 */
@@ -704,7 +727,8 @@
     if (pepTick(L, r, h0)) return fall(L, r, 'worn', 'me');
     if (r.card && r.card.until <= r.t) unanswered(L, r);
     if (r.out && r.out.until <= r.t) r.out = null;
-    if (r.cur && own(r.cur) && (r.day.due || r.q.some(q => q.meal && ready(L, r, q, r.t) <= r.t))) putBy(L, r);   /* 开饭了，或者该下锅了：自己排的先放一放 */
+    const job = r.cur && r.open.find(o => o.id === r.cur.item), chore = !!job && ['chore', 'care', 'task'].includes(job.kind) && job.act !== CY.levelWell.cook(L) && !CY.levelDay.presses(L, job);   /* 家里的活也放得下，吃完接着做；等着人的、正说着话的不放 */
+    if (r.cur && (own(r.cur) || (chore && CY.levelDay.due(r))) && ((CY.levelDay.due(r) && !r.cur.over) || r.q.some(q => q.meal && ready(L, r, q, r.t) <= r.t))) putBy(L, r);   /* 开饭了，或者该下锅了：自己排的先放一放 */
     for (const o of r.open) if (V.stands(L, r, o) === 'meal') o.until += r.t - t0;   /* 吃饭的时候，不急的喊声停着，吃完再去 */
     if (r.cur && own(r.cur) && (V.clock(L, r.t).away || (atDesk(L, r) && !r.cur.tap && !CY.levelWays.deskAct(r.cur.act)))) putBy(L, r);   /* 到点出门或坐到桌前，手上的先放下 */
     for (const o of r.open) if (o.kind === 'wish' && !o.far && !(r.cur && r.cur.item === o.id) && CY.levelDay.left(L, r, o.p, abs(L, r.t))) o.until = Math.min(o.until, r.t);   /* 人走了，话也带走了 */

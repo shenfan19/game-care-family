@@ -13,7 +13,7 @@ const week = (L, s, cook, upto = Infinity, each) => { const r = V.start(L, s, 0)
   for (const id of V.ids()) { const L = V.get(id), a = W.cook(L); check(id + ' 做饭的事和人都在', (a === null || a in L.acts || a in (L.care || {})) && CY.levelWays.duties().homes[id].cook.length > 0 && CY.levelWays.duties().homes[id].cook.every(q => q.who.every(k => k in L.look.cast || V.castOf(id).maybe.includes(k)))); }   /* 归谁在 duty.yaml：逻辑表 R21 */
   /* 忘了做饭：身子一天天往下掉，有人倒下；做了就好好的 */
   const L = V.get('niece'), none = week(L, V.init(L), false), fed = week(L, V.init(L), true);   /* 侄女这章的饭只归你：duty.yaml 里 apart 写着 ta */
-  check('七天不做饭，有人撑不住', none.over && none.over.fail === 'well' && none.over.who in L.look.cast && none.well.h / 24 > 3, `${none.over && none.over.who} 第 ${Math.floor(none.well.h / 24) + 1} 天`);
+  check('七天不做饭，有人撑不住', none.over && ['well', 'worn'].includes(none.over.fail) && none.over.who in L.look.cast && none.well.h / 24 > 3, `${none.over && none.over.who} 第 ${Math.floor(none.well.h / 24) + 1} 天`);
   check('不做饭的每一天身子都更低', none.well.tr.me.every((p, i, a) => i < 6 || p[0] <= a[i - 4][0]), none.well.tr.me.map(p => p[0]).join());
   check('按时做饭，谁也不虚', fed.over && !fed.over.fail && !W.weak(L, fed).length && Object.values(fed.well.p).every(p => p.body > D.bands[1]));
   check('饿着做事更慢', V.slow(none) > V.slow({ ...none, well: fed.well, pep: none.pep })); check('倒下的结局有字', ['title', 'text'].every(k => { const s = V.endText(L, { fail: 'well', who: none.over.who }, k); return s && !/[{}]|level\./.test(s); }));

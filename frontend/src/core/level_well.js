@@ -38,9 +38,9 @@
   const step5 = (list, n) => list[Math.max(0, Math.min(list.length - 1, Math.round(n) - 1))];
   const save = p => Object.fromEntries(Object.entries(p).map(([k, q]) => [k, { ...q }]));
   const point = p => [Math.round(p.body * 100), Math.round(p.mind * 100)];   /* const-ok 存成百分数 */
-  /* 你自己多存一个数：那一刻的精力 */
-  const mark = (r, k) => [...point(r.well.p[k]), ...(k === 'me' ? [Math.round(r.pep * 100)] : [])];   /* const-ok 存成百分数 */
-  W.first = r => { r.well.tr.me[0] = mark(r, 'me'); };
+  /* 有身体模型的人多存一个数：那一刻的精力 */
+  const mark = (r, k) => { const e = CY.levelFatigue.energyOf(r, k); return [...point(r.well.p[k]), ...(Number.isFinite(e) ? [Math.round(e * 100)] : [])]; };   /* const-ok 存成百分数 */
+  W.first = r => { for (const k in r.well.tr) r.well.tr[k][0] = mark(r, k); };
   W.start = (L, s) => {
     const D = W.doc(), old = s.well && s.well.p || {}, p = {}, h = V.rules().live.day[0];
     for (const k of W.kin(L)) {
@@ -155,8 +155,8 @@
     const D = W.doc(), w = r.well; while (w.h + 1 <= h) {
       const a = w.h, b = a + 1;
       w.h = b; hour(L, r, 1); if ((b - V.rules().live.day[0]) % D.sample === 0) for (const k in w.p) w.tr[k].push(mark(r, k));
-      /* 你自己的第一条线是精力，在 level.js 里看；这里看家人的身和每个人的心 */
-      for (const k in w.p) if (k !== 'baby' && lives(L, k)) { const of = k !== 'me' && w.p[k].body <= D.out ? 'well' : w.p[k].mind <= D.out_mind ? 'mind' : null; if (of) { w.tr[k].push(mark(r, k)); return { who: k, of }; } }
+      /* 你自己的精力在 level.js 里看；这里看每个人的健康和心情，和家人的精力：条上见了底就是见了底 */
+      for (const k in w.p) if (k !== 'baby' && lives(L, k)) { const of = w.p[k].body <= D.out || (k !== 'me' && CY.levelFatigue.energyOf(r, k) <= V.rules().live.pep.floor) ? (k === 'me' ? 'worn' : 'well') : w.p[k].mind <= D.out_mind ? 'mind' : null; if (of) { w.tr[k].push(mark(r, k)); return { who: k, of }; } }
     }
     return null;
   };

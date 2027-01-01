@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.35.0, 2027-01-01
+
+- 每个人都是「身体」和「心情」两条，你和家人一样，来串门的人也有。身体看精力和健康，哪样低就是哪样；结局的曲线画的也是它。点开一个人，能看到精力和健康各剩多少。你自己的健康见底，这一章也会失败。
+- 吃饭、睡觉、洗漱、空着时自己找的事，都和别的事一样列在清单上，点 × 就停。没吃完的饭、没睡够的觉留在清单里，点了就接着吃、去补觉，不想要也能去掉。「没事的时候」多了「什么都不做」。
+- 不再有「起床」按钮。睡着、吃着饭时点一件事，马上去做，做完自己回去接着睡、接着吃。
+- 点的人正好出门了，手上的活不再停下；清单第一件还得等时，先做下面做得了的。开饭时，手上的家务会先放一放，吃完接着做。
+- 头上的名字标签点得动了。鼠标移到人、床和能做的事上会变成手。
+- 昨夜缺几小时觉、孩子要睡多久，由身体模型算。
+
+- Everybody now has the same two bars, body and mind: you, the family and visitors. Body is the lower of energy and health, and the curves at the end draw it too. Tap a person to see both parts. A chapter also fails when your own health runs out.
+- Meals, sleep, washing and what you do with nothing on are listed like any other task, and × stops them. A meal not finished or sleep lost stays in the list: tap it to eat on or take a nap, or drop it. "When nothing is on" has a new choice, to do nothing.
+- The button to get up is gone. Tap a task while asleep or at the table and it starts at once; afterwards you go back to bed or to the meal.
+- When the person you tapped has gone out, the work in hand no longer stops, and when the first task has to wait, the next one that can be done starts. Housework in hand is put aside for a meal and taken up again.
+- Name tags above people can be tapped. The mouse pointer turns into a hand over people, beds and things to do.
+- The hours of sleep lost last night, and how much sleep a child needs, come from the body model.
+
 ## 1.34.0, 2027-01-01
 
 - 厨房提前喊你做饭，点了就下锅。手上有事又不急着做，选「做完手上的再去」，到了钟点再做。

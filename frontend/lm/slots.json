@@ -2,8 +2,8 @@
  "slots": {
   "body": "care_body@8",
   "infant": "care_infant@1",
-  "carer": "care_carer@6",
+  "carer": "care_carer@7",
   "diet": "care_body_opt@8",
-  "chores": "care_carer_opt@6"
+  "chores": "care_carer_opt@7"
  }
 }

@@ -75,7 +75,7 @@
     n.style.left = x + 'px'; n.style.top = (up > 0 ? up : a.bottom - p.top + gap) + P.scrollTop + 'px';
   };
   /* 这一章特别的地方，直接写在纸上：什么到头就失败，一天几次，上了年纪，史实 */
-  const special = () => `<p class="lvtags"><b>${esc(t('limits_h'))}</b><span>${esc(t('pep'))}</span><span>${esc(t('mind'))}</span>${V.showing(L).filter(k => L.meters[k].type !== 'risk').map(k => `<span>${esc(V.good(L, k))}${k === (L.infant || {}).meter && CY.levelInfant.can(L) ? '' : ` · ${amount(k, L.meters[k].limit)}`}</span>`).join('')}</p>${V.sleepsBadly(L) ? `<p>🔋 ${esc(t('pep_old'))}</p>` : ''}${L.care ? `<p>${esc(t('how_care'))}</p><p class="lvtags">${V.freq(L).map(f => `<span>${L.care[f.k].icon} ${x('acts.' + f.k)}${f.guess ? ' *' : ''} · ${esc(t('freq', { n: f.n, m: f.min }))}</span>`).join('')}</p><p class="mute">${esc(t('freq_note'))}</p>` : ''}${fact()}`;
+  const special = () => `<p class="lvtags"><b>${esc(t('limits_h'))}</b><span>${esc(t('body'))}</span><span>${esc(t('mind'))}</span>${V.showing(L).filter(k => L.meters[k].type !== 'risk').map(k => `<span>${esc(V.good(L, k))}${k === (L.infant || {}).meter && CY.levelInfant.can(L) ? '' : ` · ${amount(k, L.meters[k].limit)}`}</span>`).join('')}</p>${V.sleepsBadly(L) ? `<p>💪 ${esc(t('pep_old'))}</p>` : ''}${L.care ? `<p>${esc(t('how_care'))}</p><p class="lvtags">${V.freq(L).map(f => `<span>${L.care[f.k].icon} ${x('acts.' + f.k)}${f.guess ? ' *' : ''} · ${esc(t('freq', { n: f.n, m: f.min }))}</span>`).join('')}</p><p class="mute">${esc(t('freq_note'))}</p>` : ''}${fact()}`;
   const ageOf = n => (n >= 1 ? t('age', { n }) : t('months', { n: Math.max(1, Math.round(n * 12)) }));   /* const-ok 一年十二个月 */
   /* 弹出的那张纸：点开一个结就是它。停在半路的先给接着过 */
   const paper = () => {

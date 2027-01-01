@@ -1,10 +1,10 @@
 CY.i18n.register('de', {
   "pedia.who": "die erkrankte Person",
-  "pedia.list.tired.name": "Energie und Müdigkeit",
+  "pedia.list.tired.name": "Körper: Energie und Müdigkeit",
   "pedia.list.tired.real.0": "Müdigkeit zeigt, dass es Zeit für eine Pause ist. Sie wächst mit den wachen Stunden und folgt einem Tagesrhythmus. Vom Nachmittag bis zum frühen Abend ist man am wachsten, in der zweiten Nachthälfte und am frühen Morgen am müdesten.",
   "pedia.list.tired.real.1": "Schlafmangel summiert sich. Bei einem Versuch mit vier oder sechs Stunden im Bett über vierzehn Nächte sank die Leistung täglich. Trotzdem fühlten sich die Teilnehmenden nur wenig müder als an den ersten Tagen.",
   "pedia.list.tired.real.2": "Hunger und Müdigkeit sind zweierlei. Als zehn Männer das Frühstück ausließen und wie üblich zu Mittag aßen, leisteten sie am Abend bei anstrengendem Sport 4,5 Prozent weniger Arbeit.",
-  "pedia.list.tired.game.0": "Wie bei allen Balken ist voll am besten. Mit der Müdigkeit schrumpft der Energiebalken nach links. Ist er leer, geht es nicht weiter. Fehlende Ruhe und fehlendes Essen werden getrennt gezählt und zusammen abgezogen. Essen wirkt auch auf Körper und Stimmung.",
+  "pedia.list.tired.game.0": "Der Körperbalken zeigt den niedrigeren von zwei Werten, Energie und Gesundheit; hier geht es um die Energie. Mit der Müdigkeit nimmt sie ab. Ist sie aufgebraucht, geht es nicht weiter. Fehlende Ruhe und fehlendes Essen werden getrennt gezählt und zusammen abgezogen. Essen wirkt auch auf Gesundheit und Stimmung.",
   "pedia.list.tired.game.1": "Gleich nach dem Aufwachen und zu Beginn einer Aufgabe geht eine Weile alles langsamer.",
   "pedia.list.sleep.name": "Schlaf",
   "pedia.list.sleep.real.0": "Erwachsene brauchen meist sieben bis neun Stunden Schlaf, Kinder neun bis dreizehn, Babys und Kleinkinder zwölf bis siebzehn.",

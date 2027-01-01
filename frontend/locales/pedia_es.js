@@ -1,10 +1,10 @@
 CY.i18n.register('es', {
   "pedia.who": "la persona enferma",
-  "pedia.list.tired.name": "Energía y fatiga",
+  "pedia.list.tired.name": "Cuerpo: energía y fatiga",
   "pedia.list.tired.real.0": "El cansancio avisa de que toca descansar. Aumenta con las horas de vigilia y tiene un ritmo diario. La atención es mayor desde la tarde hasta el anochecer y el sueño aprieta más de madrugada y a primera hora.",
   "pedia.list.tired.real.1": "El sueño perdido se acumula. En un experimento con cuatro o seis horas en cama durante catorce noches, el rendimiento empeoró día a día, aunque los participantes apenas sentían más sueño que al principio.",
   "pedia.list.tired.real.2": "Hambre y cansancio son cosas distintas. El día que diez hombres se saltaron el desayuno y almorzaron como siempre, rindieron un 4,5 % menos en un ejercicio intenso por la tarde.",
-  "pedia.list.tired.game.0": "Como las demás barras, la de energía está mejor llena. Se acorta hacia la izquierda con el cansancio. Cuando se vacía no puedes seguir. El descanso que falta y la comida que falta se cuentan por separado y se restan juntos. La comida influye también en el cuerpo y el ánimo.",
+  "pedia.list.tired.game.0": "La barra del cuerpo muestra el más bajo de dos valores, energía y salud; esta página trata de la energía. Baja con el cansancio. Cuando se agota no puedes seguir. El descanso que falta y la comida que falta se cuentan por separado y se restan juntos. La comida influye también en la salud y el ánimo.",
   "pedia.list.tired.game.1": "Nada más despertar y al empezar una tarea, todo va un poco más despacio durante un rato.",
   "pedia.list.sleep.name": "Sueño",
   "pedia.list.sleep.real.0": "Los adultos suelen necesitar de 7 a 9 horas de sueño, los niños de 9 a 13 y los bebés y niños pequeños de 12 a 17.",

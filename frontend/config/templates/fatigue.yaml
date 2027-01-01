@@ -7,7 +7,7 @@ version: 2
 slot: carer
 step_minutes: 5      # the step of the model
 behind: 4            # hours a saved week may lag before the body is made anew
-out: { fatigue: fatigue, debt: sd_smooth, slower: slower, slip: slip, restore: sleep_got, groggy: groggy, groggy_h: groggy_h, warm: warm_drop, warm_h: warm_h, strength: strength, weak: weak_slower, short: food_short, energy: energy }
+out: { fatigue: fatigue, debt: sd_smooth, slower: slower, slip: slip, restore: sleep_got, groggy: groggy, groggy_h: groggy_h, warm: warm_drop, warm_h: warm_h, strength: strength, weak: weak_slower, short: food_short, energy: energy, owed: sleep_owed_h }
 # When the other grown-ups are sleepy enough for bed or a nap, and when they have slept enough; flags of the model. What they do with it is in day.yaml, body.
 sleepy: { bed: bed_ready, nap: nap_ready, wake: wake_ready }
 # Energy cost of what is in hand in multiples of rest (MET), after the headings of the 2011 Compendium of Physical Activities; rounded for the game.
@@ -43,4 +43,7 @@ mend:
   newborn: { ta: { first: 0.7, tau: 10, day: 3 } }
   couple: { me: { first: 0.35, tau: 42, day: 7 } }   # no source for these three
 # The other grown-ups at home, from this age on, have a body of the same model, so that who does the housework can be decided on how tired they are. debt: sleep debt they begin with.
-kin: { from: 18, debt: 0.04 }
+# young: from this age on somebody has such a body for the bar on the page; going to bed early and naps by it are for those from `from` on.
+kin: { from: 18, young: 4, debt: 0.04 }
+# People files of the model for those who are not grown up, by age: how much sleep they need. Everybody else has the value of the model.
+people: [{ until: 6, id: carer_small }, { until: 13, id: carer_child }, { until: 18, id: carer_teen }]

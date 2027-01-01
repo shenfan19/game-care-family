@@ -1,5 +1,5 @@
 /* The 3D picture of a story level: the home, its people and three cameras. Where everybody is comes from src/world/house_life.js; this draws it and reports what was tapped.
-   open(canvas, { plan, life, view, onTap, onStep, onFrame }) -> { at(k), box(k), setView(v), view, heading(), turn(a), pause(on), sleep(on), wake(), close() }
+   open(canvas, { plan, life, view, onTap, onHover, onStep, onFrame }) -> { at(k), box(k), setView(v), view, heading(), turn(a), pause(on), sleep(on), wake(), close() }
    rest() may say how many milliseconds to leave between two pictures when nothing moves; page: the picture sits in a page that scrolls. */
 import { THREE, clamp, mix, turnTo, dispose } from './kit.js';
 import { figure, swaddle } from './figure.js';
@@ -7,7 +7,7 @@ import { home } from './home.js';
 import { pet } from './pets.js';
 export const VIEWS = ['top', 'third', 'first'];
 
-export function open(canvas, { plan, life, view = 'top', child = '', rest = null, page = false, onTap, onStep, onFrame }) {
+export function open(canvas, { plan, life, view = 'top', child = '', rest = null, page = false, onTap, onHover = (hit) => !!hit.who, onStep, onFrame }) {
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; gl.toneMapping = THREE.LinearToneMapping; gl.toneMappingExposure = 1.0;
   const scene = new THREE.Scene(), H = home(scene, plan), cam = new THREE.PerspectiveCamera(30, 1, 0.05, 80), people = {}, v = new THREE.Vector3(), w = new THREE.Vector3(), q3 = new THREE.Vector3(), q = new THREE.Quaternion(), e = new THREE.Euler();
   const bottle = new THREE.Group(); { const m = (g, c) => { const x = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c, roughness: 0.3 })); x.castShadow = true; return x; }, a = m(new THREE.CylinderGeometry(0.022, 0.022, 0.1, 14), '#fbf7ec'), b = m(new THREE.CylinderGeometry(0.009, 0.024, 0.035, 14), '#e4b65c'); b.position.y = 0.065; bottle.add(a, b); scene.add(bottle); bottle.visible = false; }
@@ -86,8 +86,8 @@ export function open(canvas, { plan, life, view = 'top', child = '', rest = null
   const on = (n, f, o) => { canvas.addEventListener(n, f, o); return () => canvas.removeEventListener(n, f, o); };
   const off = [
     on('pointerdown', (ev) => { touches.set(ev.pointerId, [ev.clientX, ev.clientY]); try { canvas.setPointerCapture(ev.pointerId); } catch { /* a made-up pointer */ } down = touches.size === 1 ? [ev.clientX, ev.clientY, performance.now()] : null; span = 0; }),
-    on('pointermove', (ev) => { const a = touches.get(ev.pointerId); if (!a) return; const dx = ev.clientX - a[0], dy = ev.clientY - a[1]; touches.set(ev.pointerId, [ev.clientX, ev.clientY]); if (touches.size === 2) { const [p, r] = [...touches.values()], l = Math.hypot(p[0] - r[0], p[1] - r[1]); if (span) near(span / l); span = l; return; }
-      if (down && Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) < 7) return; down = null; hand = 2.5; if (view === 'top') { yaw -= dx * 0.006; pitch = clamp(pitch + dy * 0.004, 0.42, 1.2); } else { lookYaw -= dx * 0.005; lookPitch = clamp(lookPitch + dy * 0.004, view === 'first' ? -0.9 : -0.1, 1.1); } }),
+    on('pointermove', (ev) => { const a = touches.get(ev.pointerId); if (!a) return hover(ev); const dx = ev.clientX - a[0], dy = ev.clientY - a[1]; touches.set(ev.pointerId, [ev.clientX, ev.clientY]); if (touches.size === 2) { const [p, r] = [...touches.values()], l = Math.hypot(p[0] - r[0], p[1] - r[1]); if (span) near(span / l); span = l; return; }
+      if (down && Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) < 7) return; down = null; hand = 2.5; canvas.style.cursor = ''; if (view === 'top') { yaw -= dx * 0.006; pitch = clamp(pitch + dy * 0.004, 0.42, 1.2); } else { lookYaw -= dx * 0.005; lookPitch = clamp(lookPitch + dy * 0.004, view === 'first' ? -0.9 : -0.1, 1.1); } }),
     on('pointerup', (ev) => { touches.delete(ev.pointerId); if (down && performance.now() - down[2] < 700) pick(ev); down = null; }), on('pointercancel', (ev) => { touches.delete(ev.pointerId); down = null; }),
     on('wheel', (ev) => { if (page && !ev.ctrlKey) return; ev.preventDefault(); near(ev.deltaY > 0 ? 1.08 : 0.926); }, { passive: false }),
   ];
@@ -96,13 +96,18 @@ export function open(canvas, { plan, life, view = 'top', child = '', rest = null
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.13, 0.17, 40), new THREE.MeshBasicMaterial({ color: '#fff4dc', transparent: true, opacity: 0, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; ring.renderOrder = 5; ring.userData.hidden = true; scene.add(ring);
   const walkTo = (x, z) => { if (!life.idle) return onTap({ busy: true }); life.stroll([x, z]); const to = life.people.me.spot.stand; ring.position.set(to[0], 0.03, to[1]); ring.material.opacity = 0.95; };
   const fade = (dt) => { const go = life.people.me && life.people.me.path.length, m = ring.material; m.opacity = Math.max(0, m.opacity - dt * (go ? 0.12 : 2.5)); ring.visible = m.opacity > 0.01; };
-  function pick(ev) {
+  /* what is under the pointer: somebody, a thing, or a place on the floor; each one is offered to f until it says yes */
+  function under(ev, f) {
     const b = canvas.getBoundingClientRect(), px = ev.clientX - b.left, py = ev.clientY - b.top;
     /* a finger is wide: whoever is close to it on the screen counts */
-    let best = null, bd = 24; for (const k of [...Object.keys(people).filter((q) => q !== 'me' && !people[q].p.gone), ...(!child || holder && holder.k !== 'me' ? [] : ['baby'])]) { if (k === 'baby') v.copy(baby.root.position); else people[k].f.chest.getWorldPosition(v); v.project(cam); const d = Math.hypot((v.x + 1) / 2 * b.width - px, (1 - v.y) / 2 * b.height - py); if (v.z < 1 && d < bd) { bd = d; best = k; } } if (best) return onTap({ who: best });
+    let best = null, bd = 24; for (const k of [...Object.keys(people).filter((q) => q !== 'me' && !people[q].p.gone), ...(!child || holder && holder.k !== 'me' ? [] : ['baby'])]) { if (k === 'baby') v.copy(baby.root.position); else people[k].f.chest.getWorldPosition(v); v.project(cam); const d = Math.hypot((v.x + 1) / 2 * b.width - px, (1 - v.y) / 2 * b.height - py); if (v.z < 1 && d < bd) { bd = d; best = k; } } if (best) return f({ who: best });
     ray.setFromCamera({ x: (ev.clientX - b.left) / b.width * 2 - 1, y: 1 - (ev.clientY - b.top) / b.height * 2 }, cam);
-    for (const h of ray.intersectObjects(scene.children, true)) { let o = h.object; if (o.userData.hidden || !o.visible || (view === 'first' && o.userData.who === 'me')) continue; for (let p = o; p; p = p.parent) if (!p.visible) o = null; if (!o) continue; if (o.userData.who) return onTap({ who: o.userData.who }); if (o.userData.at && onTap({ at: o.userData.at }) !== false) return; return walkTo(clamp(h.point.x, 0.2, plan.w - 0.2), clamp(h.point.z, 0.2, plan.full - 0.2)); }
+    for (const h of ray.intersectObjects(scene.children, true)) { let o = h.object; if (o.userData.hidden || !o.visible || (view === 'first' && o.userData.who === 'me')) continue; for (let p = o; p; p = p.parent) if (!p.visible) o = null; if (!o) continue; if (o.userData.who) return f({ who: o.userData.who }); if (o.userData.at && f({ at: o.userData.at }) !== false) return; return f({ floor: [clamp(h.point.x, 0.2, plan.w - 0.2), clamp(h.point.z, 0.2, plan.full - 0.2)] }); }
   }
+  const pick = (ev) => under(ev, (hit) => (hit.floor ? walkTo(...hit.floor) : onTap(hit)));
+  /* the pointer turns into a hand over whatever a tap does something with */
+  let hovered = 0;
+  const hover = (ev) => { const now = performance.now(); if (ev.pointerType !== 'mouse' || now - hovered < 60) return; hovered = now; let yes = false; under(ev, (hit) => { yes = !hit.floor && !!onHover(hit); return yes; }); canvas.style.cursor = yes ? 'pointer' : ''; };
 
   /* the clock of the window the picture is in now; it may have been moved to another one */
   const win = () => canvas.ownerDocument.defaultView || window; let host = null, timer = 0, asleep = false, eased = false;

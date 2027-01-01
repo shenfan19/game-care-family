@@ -55,8 +55,11 @@ slots:
   carer:
     sim: games/care/care_carer
     people:
+    - games/care/people/carer_child
     - games/care/people/carer_middle
     - games/care/people/carer_old
+    - games/care/people/carer_small
+    - games/care/people/carer_teen
     - games/care/people/carer_young
   chores:
     opt: games/care/care_carer

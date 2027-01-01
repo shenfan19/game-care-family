@@ -11,7 +11,7 @@ let seed; V.rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147
 /* A player who answers whatever is called, picks the first choice, clears what is owed and rests when worn out */
 const active = (L, r, pick = 0) => {
   const c = r.card; if (c && (c.until - r.t) / c.life < 0.6) { const o = V.options(L, r).filter(q => !q.off), k = c.kind === 'night' ? o.find(q => /turns|half|wife/.test(q.k)) || o[0] : o[Math.min(pick, o.length - 1)]; if (k) V.choose(L, r, k.k); }
-  if (r.cur || r.out || V.forecast(L, r).some(f => V.abs(L, f.start) - V.abs(L, r.t) < 1 && !r.q.find(q => q.k === f.k).at)) return; const o = [...r.open].sort((a, b) => a.until - b.until).find(q => V.canOrder(L, r, q.act, q.id)); if (o) return V.order(L, r, o.act, o.id); if (V.clock(L, r.t).fast || D.eating(r)) return;
+  if (r.cur || r.out || V.forecast(L, r).some(f => V.abs(L, f.start) - V.abs(L, r.t) < 1 && !r.q.find(q => q.k === f.k).at)) return; const o = [...r.open].sort((a, b) => a.until - b.until).find(q => V.canOrder(L, r, q.act, q.id)); if (o) return V.order(L, r, o.act, o.id, null, null, !D.presses(L, o) && (D.eating(r) || D.due(r) || !!r.well.table)); if (V.clock(L, r.t).fast || D.eating(r)) return;
   const owed = Object.keys(L.meters).filter(m => L.meters[m].type === 'debt' && r.meters[m] >= L.meters[m].limit * 0.4).sort((a, b) => r.meters[b] / L.meters[b].limit - r.meters[a] / L.meters[a].limit)[0]; if (owed && V.canOrder(L, r, L.meters[owed].from)) return V.order(L, r, L.meters[owed].from);
   if (r.pep < 0.3 && 'rest' in L.acts && V.canOrder(L, r, 'rest')) V.order(L, r, 'rest');
 };
