@@ -5,6 +5,9 @@ const I = CY.i18n, V = CY.level;
   await G.load();
   for (const lang of ['ja', 'ko', 'fr', 'es', 'de', 'ru']) {
     I.set(lang);
+    for (const key of Object.keys(I.packs.en).filter(k => k.startsWith('pedia.'))) {
+      assert.ok(I.packs[lang][key]?.trim(), lang + ' ' + key);
+    }
     for (const id of V.ids()) {
       const L = V.get(id);
       for (const key of Object.keys(I.packs.en)) {
