@@ -37,7 +37,7 @@
       Object.assign(paths, { [`meters.${key}.name`]: 'meter', [`meters.${key}.unit`]: 'unit', [`meters.${key}.end.title`]: at + 'end.title', [`meters.${key}.end.text`]: at + 'end.text' });
       meters[key] = { type: 'risk', limit: D.limit }; ills.push({ ...q, def: d, key, needs, paths, she: L.look.cast[q.who].pronoun === 'she' });
       if (d.isolate && !away.includes(q.who)) away.push(q.who);
-      if (d.bed) { delete desk[q.who]; if (q.who === 'me' && L.picks && L.picks.me) free = true; }   /* 躺着的那几天不上班 */
+      if (d.bed) { delete desk[q.who]; if (q.who === 'me') free = true; }   /* 躺着的那几天不上班，也不上学 */
       if (d.bed && q.who !== 'me') { delete out[q.who]; const bed = Object.keys(d3.beds || {}).find(b => d3.beds[b] === q.who); if (bed) home[q.who] = [bed]; }
     }
     for (const k of away) { night[k] = 'guestbedlie'; delete desk[k]; if (k !== 'me') { delete out[k]; home[k] = ['guestbed']; called[k] = 'guestbed'; } }

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.32.0, 2027-01-01
+
+- 夜里起来带宝宝的那个人，第二天真的累了：早上没精神，做事慢，宝宝睡着、手上没事时会躺下补一觉。以前只有你会累。
+- 家里的大人连着没睡好，晚上会早一点上床；上班上学的人，周末多睡四十来分钟。
+- 要你拿主意的事，弹出来的钟点跟说的对得上：出门前的事在早上，打来的电话不在半夜，话里的人都在跟前，说宝宝睡着了，就是睡着了。
+- 你自己病倒了，就不去上班上学，在家躺着。
+
+- Whoever gets up for the baby at night is tired the next day: low in the morning, slower at work, and lying down for a while when the baby sleeps and nothing is waiting. Before, only you got tired.
+- Grown-ups who have slept badly for some nights go to bed a little earlier. Those who go to work or school sleep about forty minutes longer at the weekend.
+- Decisions come up at the hour they speak of: what belongs before leaving in the morning, a phone call not in the middle of the night, everybody mentioned at hand, and a baby said to be asleep is asleep.
+- When you are ill in bed you stay at home and do not go to work or school.
+
 ## 1.31.1, 2027-01-01
 
 - 把游戏的链接发给别人，支持预览的地方会显示标题、一句话和一张图。

@@ -7,7 +7,7 @@
   const V = CY.level, G = CY.game, S = CY.levelFatigue = {}, ONE = 'me', DAY = 24;   /* const-ok 一天 24 小时 */
   let parsed = {};
   S.doc = () => { const src = G.T()['templates/fatigue.yaml']; if (src === undefined) throw new Error('缺少配置 templates/fatigue.yaml'); return (parsed.src === src ? parsed : (parsed = { src, doc: jsyaml.load(src) })).doc; };
-  const slot = () => { const P = CY.packs && CY.packs.ready() ? CY.packs.load().find(s => s.slot === S.doc().slot) : null; return P && Object.values(S.doc().out).every(o => o in P.pack.outputs) ? P : null; };
+  const slot = () => { const P = CY.packs && CY.packs.ready() ? CY.packs.load().find(s => s.slot === S.doc().slot) : null; return P && [...Object.values(S.doc().out), ...Object.values(S.doc().sleepy)].every(o => o in P.pack.outputs) ? P : null; };
   S.on = r => !!r.body && !!slot();
   /* 刚做过手术、受过伤的：缺几成力气、多快长回来，从这一章开始那天算起 */
   const mend = (L, k, h) => { const q = (S.doc().mend[L.id] || {})[k]; return q ? { mend_first: q.first, mend_tau_d: q.tau, mend_day: q.day + h / DAY } : {}; };
@@ -23,6 +23,9 @@
   const kin = L => Object.keys(L.look.cast).filter(k => k !== ONE && k !== 'baby' && L.look.cast[k].age >= S.doc().kin.from && CY.levelWell.lives(L, k));
   S.core = (L, r) => coreOf(L, r);
   S.slowerOf = (r, k) => (r.body && r.body.kin && r.body.kin[k] ? r.body.kin[k].slower : 0);
+  /* 家里别的大人困到了哪一步：bed 该上床了，nap 白天躺下就能睡着，wake 睡够了会自己醒。身体模型没说过的当作没有 */
+  S.sleepy = (r, k, what) => !!(r.body && r.body.kin && r.body.kin[k] && r.body.kin[k][what]);
+  S.bodies = r => Object.keys((r.body && r.body.kin) || {});
   S.kinTired = (r, k) => (r.body && r.body.kin && r.body.kin[k] ? r.body.kin[k].fatigue : undefined);
   const take = (r, o) => { const K = S.doc().out; r.body.out = Object.fromEntries(Object.keys(K).map(k => [k, o[K[k]]])); r.pep = Math.max(0, Math.min(1, r.body.out.energy)); };
   /* 吃下去多少，按一天的饭量折成几天的饭，等下一步写给小包。没有身体模型的人不记 */
@@ -47,9 +50,9 @@
     if (CY.levelWays.desk(L, 'me', c)) return { asleep: 0, met: M.desk, doze: 0 };
     const lazy = V.idling(L, r), pace = V.rules().live.idle.pace; return lazy ? { asleep: 0, met: lazy === 'rest' ? M.acts.rest : M.idle + (metOf(L, lazy) - M.idle) * pace, doze: lazy === 'rest' ? D.doze_idle : 0 } : { asleep: 0, met: M.idle, doze: 0 };
   };
-  /* 家里别人这一步在做什么，照 level_day.js 的 now */
+  /* 家里别人这一步在做什么：推的是刚过去的那一段，所以照日历刚记下的那一条，不照此刻。此刻再问，夜里起来带宝宝的那几分钟已经过了，会当成一直睡着 */
   const theirs = (L, r, k) => {
-    const M = S.doc().met, [is, of] = CY.levelDay.now(L, r, k).split(/:(.*)/), J = of && CY.levelChores.job(of);
+    const M = S.doc().met, [is, of] = (((r.day && r.day.log[k]) || []).slice(-1).map(q => q[1])[0] || CY.levelDay.now(L, r, k)).split(/:(.*)/), J = of && CY.levelChores.job(of);
     if (is === 'sleep' || is === 'nap') return { asleep: 1, met: M.sleep }; if (is === 'bed') return { asleep: 0, met: M.acts.rest }; if (is === 'turn') return { asleep: 0, met: J ? J.met : metOf(L, of) };
     return { asleep: 0, met: { mind: M.person, with: M.person, out: M.out, eat: M.eat, desk: M.desk }[is] || M.idle };
   };
@@ -58,7 +61,7 @@
     while (b.h + hop <= h) {
       const fed = b.meal || {}, writes = (k, x) => [['asleep', x.asleep], ['hour', b.h % DAY], ['load_met', x.met], ['dozing', x.doze || 0], ['meal', fed[k] || 0]].map(([v, value]) => ({ var: v, value, source: 'event' }));
       const s = c.step({ v: CY.packs.CONTRACT, kind: 'step', minutes: D.step_minutes, subjects: [{ id: ONE, writes: writes(ONE, q) }, ...all.map(([k, x]) => ({ id: k, writes: writes(k, x) }))] }).subjects; o = s[0].outputs; b.h += hop; delete b.meal;
-      for (const x of s.slice(1)) Object.assign(b.kin[x.id], { fatigue: x.outputs[D.out.fatigue], slower: x.outputs[D.out.slower], debt: x.outputs[D.out.debt], strength: x.outputs[D.out.strength] });
+      for (const x of s.slice(1)) Object.assign(b.kin[x.id], { fatigue: x.outputs[D.out.fatigue], slower: x.outputs[D.out.slower], debt: x.outputs[D.out.debt], strength: x.outputs[D.out.strength], ...Object.fromEntries(Object.entries(D.sleepy).map(([n, o]) => [n, x.outputs[o] > 0])) });
     }
     take(r, o); keep(L, r, c);
   };

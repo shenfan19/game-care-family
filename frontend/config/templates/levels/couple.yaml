@@ -110,12 +110,15 @@ weeks:
     events:
       - name: 说不说
         when: [0.1, 0.25]
+        hour: [8, 11]
         note: 你昨晚又差点滑倒。老大正好打来电话。
         opts:
           - { label: 说都好, miss: { wife: 1 }, add: { slip: 1 } }
           - { label: 说实话, bond: { wife: 1 }, me: 0.5 }
       - name: 谁洗头
         when: [0.4, 0.6]
+        hour: [18.5, 20.5]
+        near: [wife]
         note: '你一只手洗不了头。{mate:他|她|}搬了凳子，水都兑好了。你有点不好意思。'
         opts:
           - { label: '低下头，让{mate:他|她|}洗', bond: { wife: 1 } }

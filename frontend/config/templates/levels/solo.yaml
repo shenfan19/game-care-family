@@ -112,6 +112,7 @@ weeks:
     events:
       - name: 妈妈问
         when: [0.1, 0.3]
+        hour: [18.5, 21]
         note: 「在外面住，习惯吗？」
         opts:
           - { label: 说挺好的, me: 0.5 }

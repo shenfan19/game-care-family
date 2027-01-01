@@ -123,6 +123,9 @@ weeks:
           - { act: ta, mins: 180, out: true, bond: { ta: 1 }, add: { job: 1 } }
           - { act: work, mins: 120, miss: { ta: 1 } }
       - name: 不想上班了
+        hour: [7.2, 8.4]   # a working morning, before the partner leaves
+        weekday: true
+        near: [ta]
         note: '你坐在床边，鞋穿了一只。{mate:他|她|}拿着另一只，蹲在那儿等。'
         opts:
           - { label: '跟{mate:他|她|}说一说', bond: { ta: 1 }, me: -1 }

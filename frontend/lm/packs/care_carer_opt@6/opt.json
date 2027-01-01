@@ -1,0 +1,40 @@
+{
+ "kind": "rollout",
+ "name": "care_carer_opt@6",
+ "for_sim": "care_carer@6",
+ "objectives": [
+  {
+   "variable": "chore_bar",
+   "metric": "final",
+   "direction": "minimize"
+  }
+ ],
+ "constraints": [
+  {
+   "variable": "chore_will",
+   "condition": ">= 0.5",
+   "metric": "final"
+  }
+ ],
+ "decisions": [
+  {
+   "variable": "chore_take",
+   "range": [
+    0.0,
+    1.0
+   ],
+   "values": [
+    0.0,
+    0.5,
+    1.0
+   ],
+   "time_start": "12:00",
+   "time_end": "12:05",
+   "label": "Whether the person takes the job on"
+  }
+ ],
+ "horizon_minutes": 1440,
+ "max_evaluations": 64,
+ "grid": 3,
+ "method_offline": "nsga2"
+}
