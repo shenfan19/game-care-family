@@ -3,7 +3,7 @@ const { CY, G } = require('./harness');
 const I = CY.i18n, V = CY.level;
 (async () => {
   await G.load();
-  const complete = new Set(['seven', 'nest', 'solo', 'pair', 'alone', 'ward', 'expecting']);
+  const complete = new Set(['seven', 'nest', 'solo', 'pair', 'alone', 'ward', 'expecting', 'helpers']);
   const arity = Object.fromEntries(V.rules().life.questions.map(q => [q.id, q.options.length]));
   arity.mate = 3;
   for (const lang of ['ja', 'ko', 'fr', 'es', 'de', 'ru']) {
