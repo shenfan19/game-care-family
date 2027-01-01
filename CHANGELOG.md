@@ -6,11 +6,13 @@
 - 家里人饿着，身体掉得比原来快。
 - 刚做完手术、剖宫产回家的人，力气一开始只有平常的一半上下，原来是七成；吊着手臂的少三成。力气没长回来之前，不再说他身体好。
 - 手臂受伤的那一章，你手上的活要多花三成左右的时间；陪人、打电话和歇着不受影响。
+- 日、韩、法、西、德、俄六种语言又补了一批故事译文，包括等孩子出生和搭把手两章。
 
 - Energy is now worked out in two parts, what is missing for want of rest and what is missing for want of food, and both are taken off. One missed meal costs little; with nothing to eat at all you do not last to the fourth day; a day of proper meals makes up for it. While you are hungry your own card shows both parts.
 - Hunger wears down the bodies of the others faster than before.
 - Somebody home from an operation or a caesarean section begins with about half of the usual strength, where it was about seven tenths; an arm in a sling takes three tenths. Until strength is back the page no longer calls that body good.
 - With an injured arm your work with the hands takes about three tenths longer. Being with somebody, the phone and rest are not slower.
+- More of the stories can be read in Japanese, Korean, French, Spanish, German and Russian, among them the chapters about the pregnancy and about family lending a hand.
 
 ## 1.30.0, 2026-12-31
 
