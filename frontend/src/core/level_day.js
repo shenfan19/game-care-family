@@ -22,7 +22,9 @@
   /* 夜里手上没事就在床上；在床上又没人喊，就是睡着。刚起来过的，要一会儿才睡得着 */
   D.inBed = (L, r) => nightOf(L, r) && !r.cur && !r.card && !r.out && !(r.day && r.day.risen);
   D.settling = (L, r) => !!r.day && r.day.back > V.abs(L, r.t);
-  D.asleep = (L, r) => D.inBed(L, r) && !D.settling(L, r) && !r.open.some(D.wakes) && !early(L, r) && !CY.levelTrips.upNow(L, r, 'me', V.abs(L, r.t));
+  /* 宝宝夜里哭，屋里至少醒一个：这一轮说好归另一位、TA 也起得来的，醒的是 TA，不然就是你。有人已经在弄了就不用 */
+  D.stirs = (L, r) => (nightOf(L, r) && CY.levelInfant.on(L, r) && CY.levelInfant.crying(r) ? CY.levelInfant.hears(L, r) : null);
+  D.asleep = (L, r) => D.inBed(L, r) && D.stirs(L, r) !== 'me' && !D.settling(L, r) && !r.open.some(D.wakes) && !early(L, r) && !CY.levelTrips.upNow(L, r, 'me', V.abs(L, r.t));
   /* 睡不好的那一夜，天没亮就醒了，再没睡着 */
   const early = (L, r) => { if (!r.nap || !r.nap.bad) return false; const [up, bed] = V.dayOf(L), n = up + DAY - bed; return ((V.abs(L, r.t) - bed) % DAY + DAY) % DAY >= n * (1 - V.rules().live.pep.bad_night); };
   D.eating = r => !!(r.day && r.day.eat) && !r.cur;
@@ -55,8 +57,10 @@
     for (let d = STEP; d < DAY / 2; d += STEP) if (can(p + d)) return p + d; return late();   /* const-ok 半天 */
   };
   /* 从第 t 秒起，这件事最早什么时候做得成：人要在家、醒着，办事的地方要开着门 */
+  /* 在家里睡着：夜里在床上，或者躺下补觉。你点了去找 TA 就叫醒 TA（c.rouse），自动不会 */
+  D.abed = (L, r, k, h = V.abs(L, r.t)) => { if (!(k in L.look.cast) || k === 'me' || k === 'baby' || visits(L, k)) return false; const x = h % DAY, c = { day: Math.floor(h / DAY), hour: x }, [bed, up] = bedOf(L, k, h, r); return (!!lieOf(r, k, h) || within(x, [bed - D.doc().settle, up])) && !CY.levelWays.busy(L, k, c) && !CY.levelVisit.trip(r, k) && !CY.levelTrips.at(r, k, h); };
   D.open = (L, r, c, t) => {
-    const STEP = 0.25, who = !c.who && c.act in L.people && c.act in L.look.cast ? c.act : null, out = office(L, c.act), [a, b] = D.doc().errand; if (!who && !out) return t;   /* const-ok 一刻钟一刻钟地找 */
+    const STEP = 0.25, who = !c.who && c.act in L.people && c.act in L.look.cast ? c.act : null, out = office(L, c.act), [a, b] = D.doc().errand; if (!who && !out) return t; if (who && !out && c.rouse && D.abed(L, r, who, V.abs(L, t))) return t;   /* const-ok 一刻钟一刻钟地找 */
     if (who && visits(L, who)) { if (c.far || D.phoned(L, who)) return t; const n = CY.levelVisit.next(r, who, V.abs(L, t)); return n === null ? V.length(L) : Math.max(t, V.tOf(L, n)); }   /* 不住这里的：等他来；说得上电话的不用等 */
     const h = V.abs(L, t), can = q => (!who || D.around(L, who, q, r)) && (!out || (q % DAY >= a && q % DAY < b && !CY.levelWays.meOut(L, q) && CY.levelTrips.covered(L, r, q))); if (can(h)) return t;
     for (let q = Math.ceil(h / STEP) * STEP; q < h + 2 * DAY; q += STEP) if (can(q)) return V.tOf(L, q); return t;
@@ -146,6 +150,7 @@
     if (CY.levelVisit.trip(r, k) || CY.levelTrips.out(r, k)) return 'out'; const up_ = CY.levelTrips.upNow(L, r, k, h); if (up_) return up_.who === k ? 'woken' : 'turn:' + up_.who;
     if (V.isOut(L, k, c) || going(L, k, c)) { const o = outOf(L, k); return o[0] > o[1] ? 'home' : 'out'; }
     if (d.turn[k] && d.turn[k].until > h && !(eats && !hurried(d.turn[k].act))) return 'turn:' + d.turn[k].act;
+    if (D.stirs(L, r) === k) return 'woken';
     const age = L.look.cast[k].age, nap = byAge(D.doc().nap, age), [bed, up] = bedOf(L, k, h, r), lie = lieOf(r, k, h); if (eats) return 'eat'; const held = d.plate[k] && h - d.plate[k].at <= D.doc().meal.wait;   /* 碗还留在桌上：先吃完再睡 */
     if (!held && lie) return h < lie.from ? 'wash' : lie.kind; if (!held && within(x, [bed - D.doc().settle, up])) return 'sleep'; if (washing(L, k, x, h, r)) return 'wash'; if (CY.levelWays.desk(L, k, c)) return 'desk'; if ((L.ills || []).some(q => q.who === k && q.def.bed) || CY.levelIll.iso(L, k)) return 'bed'; if (nap && within(x, nap)) return 'nap';
     const small = minds(L, r, k); return small ? 'mind:' + small : 'at:' + (D.resting(L, k, h) ? 'sofa' : spotOf(L, k, h));

@@ -415,9 +415,9 @@
     return act in L.look.cast || on || V.rules().live.chores.includes(act) ? act : 'me';
   };
   /* 能不能点。满了还能点喊声，条件是有一件自己安排的可以让出来 */
-  /* 夜里你自己点的：办得成就此刻起来做，不等天亮。对方睡着、在电话那头，或者办事的地方没开门，还是等天亮。替你走的自动不为这些起夜 */
+  /* 夜里你自己点的：办得成就此刻起来做，不等天亮；对方睡着就叫醒 TA。在电话那头、办事的地方没开门，还是等天亮。替你走的自动不为这些起夜 */
   let byAuto = false;
-  const rousing = (L, r, act, item, who) => { const c = V.clock(L, r.t); if (byAuto || !c.fast || c.away || act === 'rest' || who || V.isPhone(L, act)) return false; const o = item && r.open.find(q => q.id === item); if ((o && o.far) || (act in L.people && CY.levelVisit.is(L, act))) return false; return CY.levelDay.open(L, r, { act }, r.t) <= r.t; };
+  const rousing = (L, r, act, item, who) => { const c = V.clock(L, r.t); if (byAuto || !c.fast || c.away || act === 'rest' || who || V.isPhone(L, act)) return false; const o = item && r.open.find(q => q.id === item); if ((o && o.far) || (act in L.people && CY.levelVisit.is(L, act))) return false; return CY.levelDay.open(L, r, { act, rouse: true }, r.t) <= r.t; };
   const claim = (L, r, act, item, who, lazy) => {
     if (r.over || r.out || V.clock(L, r.t).away || !(act in L.acts || (act[0] === '!' && surprise(act.slice(1))))) return null;
     const taken = [r.cur, ...r.q].filter(Boolean).map(o => o.item);
@@ -425,7 +425,7 @@
     const hit = !(lazy && act in L.people) && r.open.filter(o => o.act === act && !taken.includes(o.id) && !CY.levelChores.busy(o) && !(lazy && CY.levelChores.is(o) && o.owner !== 'me') && (!who || o.who === who)).sort((a, b) => (b.owner === 'me') - (a.owner === 'me') || (b.kind === 'task') - (a.kind === 'task') || a.until - b.until)[0], id = item || (hit ? hit.id : null);
     { const o = id && r.open.find(q => q.id === id); if (o && CY.levelChores.is(o) && (o.by || !CY.levelChores.can(L, 'me', o.job))) return null; }   /* 别人正做着，或者这活你做不了 */
     if (!id && act === 'home' && CY.levelChores.on(L, r) && !(CY.levelChores.meter(L) && r.meters[CY.levelChores.meter(L)] > 0)) return null;   /* 屋里没有活等着 */
-    if (!id && (act[0] === '!' || (L.care && L.care[act]) || CY.levelIll.needOf(L, act))) return null;
+    if (!id && (act[0] === '!' || (L.care && L.care[act] && (byAuto || lazy || !CY.levelInfant.free(L, r, act))) || CY.levelIll.needOf(L, act))) return null;
     if (who && !V.contacts(L).includes(who)) return null;
     const c = V.clock(L, r.t); if (id && c.fast && !c.away && !CY.levelDay.wakes(r.open.find(o => o.id === id)) && !rousing(L, r, act, id, who)) return null;   /* 夜里别的事等天亮，除非你自己点了起来做 */
     if (CY.levelWell.bringTo(act) && !CY.levelWell.canBring(L, r, act)) return null; if (CY.levelWell.barred(L, r, act)) return null; if (!item && r.cur && r.cur.meal && r.cur.act === act) return null;   /* 这一顿正在做 */
@@ -452,7 +452,7 @@
     { const q = !item && !lazy && !to && meant(L, r, act); if (q && atOnce && grab(L, r, q)) return true; if (q) { delete q.at; r.q = [...r.q.filter(o => o.sure), q, ...r.q.filter(o => o !== q && !o.sure)]; if (r.cur && own(r.cur)) putBy(L, r); next(L, r); return true; } }
     { const q = atOnce && !item && !r.open.some(o => o.act === act) && r.q.find(o => o.held && own(o) && o.act === act && (!who || o.who === who)); if (q && grab(L, r, q)) return true; }   /* 刚才放下的那件：接着做它，不另加 */
     const got = claim(L, r, act, item, who, lazy); if (!got) return false;
-    const call = got.id && r.open.find(o => o.id === got.id), whom = V.isPhone(L, act) ? (call ? call.who : who || V.contacts(L)[0]) : null, up = !to && rousing(L, r, act, got.id, whom), c = { k: ++r.uid, act, item: got.id, ...(up && !(call && CY.levelDay.wakes(call)) ? { now: true } : {}), ...(call && call.job ? { job: call.job } : {}), ...(whom ? { who: whom } : {}), ...(call && !CY.levelDay.wakes(call) && !up ? { hush: true } : {}), ...((call && call.far) || (act in L.people && CY.levelDay.phoned(L, act) && !CY.levelVisit.here(r, act)) ? { far: true } : {}), ...(call && call.from ? { meal: true, ...(call.from > abs(L, r.t) ? { at: call.from } : {}) } : {}) };
+    const call = got.id && r.open.find(o => o.id === got.id), whom = V.isPhone(L, act) ? (call ? call.who : who || V.contacts(L)[0]) : null, up = !to && rousing(L, r, act, got.id, whom), c = { k: ++r.uid, act, item: got.id, ...(!byAuto && !lazy && !to && CY.levelDay.abed(L, r, act) ? { rouse: true } : {}), ...(up && !(call && CY.levelDay.wakes(call)) ? { now: true } : {}), ...(call && call.job ? { job: call.job } : {}), ...(whom ? { who: whom } : {}), ...(call && !CY.levelDay.wakes(call) && !up ? { hush: true } : {}), ...((call && call.far) || (act in L.people && CY.levelDay.phoned(L, act) && !CY.levelVisit.here(r, act)) ? { far: true } : {}), ...(call && call.from ? { meal: true, ...(call.from > abs(L, r.t) ? { at: call.from } : {}) } : {}) };
     const full = () => { while (inLine(L, r) > V.queueMax(L)) { const j = r.q.findLastIndex(q => own(q) && q !== c); if (j < 0) return; say(r, 'bump', { act: r.q.splice(j, 1)[0].act }); } };
     const again = !c.item && !!r.cur && own(r.cur) && r.cur.act === act && (r.cur.who || null) === whom;   /* 手上正是这件，再点是再排一件 */
     if (atOnce && !again && grab(L, r, c)) { full(); return true; }   /* 早应了的做饭也是点了就下锅 */
@@ -533,7 +533,7 @@
   /* 点了就做，吃着饭、睡着觉也一样：手上的先放下，做完回来接着吃、接着睡。答应了的和正在接送的放不下。对方睡着、没开门的，此刻做不成，返回 false，照旧排着 */
   const grab = (L, r, c) => {
     if (r.over || r.out || r.t >= V.length(L) || (r.cur && (r.cur.sure || r.cur.fetch))) return false;
-    const c0 = { at: c.at, now: c.now, tap: c.tap }, k = V.clock(L, r.t), night = k.fast && !k.away; delete c.at; c.tap = true; if (night) c.now = !!c.now || (!!c.item && !c.hush) || rousing(L, r, c.act, c.item, c.who); if (!c.now) delete c.now;
+    const c0 = { at: c.at, now: c.now, tap: c.tap, rouse: c.rouse }, k = V.clock(L, r.t), night = k.fast && !k.away; delete c.at; c.tap = true; if (CY.levelDay.abed(L, r, c.act)) c.rouse = true; if (night) c.now = !!c.now || (!!c.item && !c.hush) || rousing(L, r, c.act, c.item, c.who); if (!c.now) delete c.now;
     if (ready(L, r, c, r.t) > r.t) { for (const f in c0) if (c0[f] === undefined) delete c[f]; else c[f] = c0[f]; return false; }
     if (r.cur) putBy(L, r, true); if (!atDesk(L, r)) delete c.tap;   /* 坐班时点的，不因为该坐下又放回去 */
     if (night && c.now) r.day.roused = true; if (CY.levelDay.eating(r) || CY.levelDay.due(r) || r.well.table || r.day.eat) c.over = true; begin(L, r, c); return true;   /* 吃着饭时点的，不因为饭在桌上又放下；饭前就在做的，开饭照样先放一放 */

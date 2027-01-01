@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.35.1, 2027-01-01
+
+- 夜里点家里睡着的人，马上过去叫醒 TA，不再排到早上。照顾病人、陪孩子也一样。
+- 宝宝夜里一哭，家里马上至少醒一个大人：这一轮说好归谁，醒的就是谁。宝宝哭着又没喊到你时，你也可以直接去喂、去哄。
+
+- At night a tap on somebody asleep at home wakes them at once; it no longer waits until the morning. That holds for a patient and for the children too.
+- When the baby cries at night at least one grown-up wakes at once, whoever's turn it is. You can also pick up a crying baby when it is not your turn.
+
 ## 1.35.0, 2027-01-01
 
 - 每个人都是「身体」和「心情」两条，你和家人一样，来串门的人也有。身体看精力和健康，哪样低就是哪样；结局的曲线画的也是它。点开一个人，能看到精力和健康各剩多少。你自己的健康见底，这一章也会失败。

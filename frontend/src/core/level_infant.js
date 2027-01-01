@@ -51,6 +51,10 @@
     const p = target(L, r, h), side = night(L, h) ? 'night' : 'day', [n, k] = share(r, side), who = p > 0 && other(L, r) && (p >= 1 || k < p * (n + turnOf(L)) + (V.rnd() - 0.5) * B.doc().round.mix * turnOf(L)) ? 'they' : 'me';   /* const-ok 正中 */
     b.round = { who, until: h + B.doc().round.again }; return who;
   };
+  /* 哭声把谁叫醒：正有人弄着就没有别人；这一轮归另一位的是 TA，其余都是你 */
+  B.hears = (L, r) => { const b = r.infant, k = other(L, r, true), h = V.abs(L, r.t); return hand(r, h) ? null : k && (gone(L, r) || (b.round && h < b.round.until && b.round.who === 'they')) ? k : 'me'; };
+  /* 哭着、没人在弄：没轮到你、没喊你，你也能先去。返回哪几样用得上 */
+  B.free = (L, r, act) => B.on(L, r) && B.mine(act) && B.crying(r) && !hand(r, V.abs(L, r.t)) && r.infant.out[B.doc().needs[act].out] >= (B.doc().needs[act].ahead || B.doc().needs[act].along);
   /* 宝宝醒着，快饿了或者快闹了，家里另一位去得了：先弄好哪一样 */
   B.stirring = (L, r) => { const N = B.doc().needs; return B.on(L, r) && !night(L, V.abs(L, r.t)) && !B.asleep(r) && other(L, r) && !r.open.some(o => B.mine(o.act)) ? Object.keys(N).find(a => r.infant.out[N[a].out] >= N[a].ahead) || null : null; };
   B.missed = (L, r, act) => { if (act === 'feed') count(L, r, V.abs(L, r.t), 0, turnOf(L)); };
