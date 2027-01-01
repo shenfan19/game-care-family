@@ -138,7 +138,7 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
   /* 界面文字九种语言都有 */
   const ui = Object.keys(I.packs['zh-CN']).filter(k => /^level\./.test(k));
   for (const l in I.names) ok(ui.length > 50 && ui.every(k => typeof I.packs[l][k] === 'string'), l + ' 缺故事关的界面文字');
-  I.set('fr'); ok(V.text(V.get('teen'), 'title') === 'Après les cours', '法语章名'); ok(CY.tOr('level.teen.fact.text', '') === I.packs.en['level.teen.fact.text'], '缺译回退到英文'); I.set('zh-CN'); ok(V.text(V.get('teen'), 'title') === '放学以后', '中文以 YAML 为准');
+  I.set('fr'); ok(V.text(V.get('teen'), 'title') === 'Après les cours', '法语章名'); { const k = 'level.teen.fact.text', had = I.packs.fr[k]; delete I.packs.fr[k]; ok(CY.tOr(k, '') === I.packs.en[k], '缺译回退到英文'); if (had !== undefined) I.packs.fr[k] = had; } I.set('zh-CN'); ok(V.text(V.get('teen'), 'title') === '放学以后', '中文以 YAML 为准');
 
   /* 每次开局不一样：同一周两次，喊你的时刻和次序不同；一开头很快就有人喊 */
   ok(V.rules().live.queue === 5, '能排的件数变了'); V.rules().live.queue = 3;   /* 下面查满了以后的规矩，用三件来量 */

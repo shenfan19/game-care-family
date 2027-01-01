@@ -23,5 +23,8 @@ const acts = r => r.q.map(c => c.act).join(' ');
     const idle = V.abs(L, r.t) - h0; if (!r.cur) ok(!r.day.risen && D.inBed(L, r) && idle >= D.doc().risen - .2 && idle < D.doc().risen + .5, `${id} 手上空了没有又去睡：${idle.toFixed(2)}`); ok(r.day.z - z < .2, id + ' 起来了还算在睡'); ok(r.day.up >= 1, id + ' 起来没有记一回');
     const own = Object.keys(L.acts).filter(a => !(a in L.people) && V.canOrder(L, r, a) && !V.isPhone(L, a) && D.open(L, r, { act: a }, r.t) <= r.t); if (own.length) { V.order(L, r, own[0]); ok(r.cur && r.cur.act === own[0], `${id} 夜里点 ${own[0]} 没有起来做`); } if (r.cur) { V.rise(L, r); V.lie(L, r); }
     const copy = JSON.parse(JSON.stringify(r)); ok(D.good(L, copy.day), id + ' 夜里起来时存的档读不回来'); }
+  /* whatever can be tapped gives an answer: done now, or in the list */
+  for (const id of V.path()) { const { L, r } = fresh(id); let next = 8; while (!r.over) { V.auto(L, r); V.tick(L, r, .1); if (V.abs(L, r.t) < next || r.over) continue; next += 3.7; if (next > 160) break;   /* late on Sunday a meal may leave no time; the page then says so */
+    for (const a of Object.keys(L.acts)) { if (!V.canOrder(L, r, a)) continue; const q = JSON.parse(JSON.stringify(r)); ok(V.order(L, q, a), `${id} ${a} 第 ${V.abs(L, r.t).toFixed(1)} 小时，点得动却没有反应`); } } }
   console.log(failed ? `失败 ${failed} 项` : '全部通过'); process.exit(failed ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -434,7 +434,9 @@
   };
   /* 应了的那顿饭还没下锅：再点做饭，是把它提前，不另加一件 */
   const meant = (L, r, act) => (!r.over && !r.out && !V.clock(L, r.t).away && !CY.levelWell.barred(L, r, act) && act === CY.levelWell.cook(L) && r.q.find(q => q.act === act && q.meal)) || null;
-  V.canOrder = (L, r, act, item, who, lazy) => !!claim(L, r, act, item, who, lazy) || (!item && !lazy && !!meant(L, r, act));
+  /* 这周再也等不到了：他不再来，或者那个地方不再开门 */
+  V.tooLate = (L, r, act, who) => ready(L, r, { act, ...(who ? { who } : {}), ...(act in L.people && CY.levelDay.phoned(L, act) && !CY.levelVisit.here(r, act) ? { far: true } : {}) }, r.t) >= V.length(L);
+  V.canOrder = (L, r, act, item, who, lazy) => { const got = claim(L, r, act, item, who, lazy); return got ? !!got.id || !!lazy || !V.tooLate(L, r, act, who) : !item && !lazy && !!meant(L, r, act); };
   /* 点了一件事：去陪某人、做一件活、歇着，或去应某一声喊。item 是喊声的编号，不给就应同一类里最急的。
      喊声排在自己安排的前面，满了就让最后一件自己安排的退回去；自己安排的放进最早够长的空处，没有就接在最后；给了 to 就放到那里，写法和 V.move 一样；who 是打给谁。
      应一声喊是插进来：手上那件是自己安排的，先放下，做到哪记着，应完回来接着做；wait 是做完手上的再去 */

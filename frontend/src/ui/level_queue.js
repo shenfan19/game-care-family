@@ -34,7 +34,7 @@
       const { L, r } = room.run(), k = +args[0];
       if (a === 'drop') { const c = [r.cur, ...r.q].find(q => q && q.k === k); if (c && V.cancel(L, r, k)) tell(room.label(c.act, c), esc(t('put_down'))); }
       else if (a === 'place') { if (V.move(L, r, k, { index: args[1] })) { const f = V.forecast(L, r).find(q => q.k === k); if (f) tell(room.label(f.act, r.q.find(q => q.k === k)), esc(U.oclock(V.clock(L, f.start).hour))); } else tell(esc(t('over_hint'))); }
-      else if (a === 'now') { const c = r.q.find(q => q.k === k); if (c && V.now(L, r, k)) tell(room.label(c.act, c)); }
+      else if (a === 'now') { const c = r.q.find(q => q.k === k); if (c && V.now(L, r, k)) tell(room.label(c.act, c)); else if (c) { const w = `${room.label(c.act, c)} · ${esc(waits(L, r, c) || U.oclock(V.clock(L, V.forecast(L, r).find(q => q.k === k).start).hour))}`; tell(w); room.note(w); } }
       else if (a === 'rise') V.rise(L, r); else if (a === 'lie') V.lie(L, r);
       else return a === 'row' || a === 'cur';
       return true;

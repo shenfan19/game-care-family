@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.33.2, 2027-01-01
+
+- 点了一件事却没有马上做的，右下角会说一声等到几时：吃完就去，或者几点开始。
+- 这周再也等不到的人和地方，按钮不再亮着，写明「这周来不及」。以前点了没有反应。
+
+- When a tap has to wait, a line at the bottom right says until when: right after the meal, or the hour it starts.
+- People and places that will not be there again this week are greyed out and marked as not possible this week. Before, tapping them did nothing.
+
 ## 1.33.1, 2027-01-01
 
 - 德语的疾病说明译全了。韩语、法语、西班牙语还有一部分显示英文。

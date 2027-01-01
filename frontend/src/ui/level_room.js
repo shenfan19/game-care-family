@@ -325,7 +325,7 @@
   const small = () => window.innerWidth <= 480;   /* const-ok 与样式里的窄屏一致 */
   const icon = a => (C.job(a) ? C.job(a).icon : a[0] === '!' ? sur(a.slice(1)).icon : W.bringTo(a) ? '🍚' : careOf(a) ? careOf(a).icon : V.isPhone(L, a) ? ICON.call : ICON[a] || (a in L.look.cast ? portrait(a) : '🤝'));
   const dial = U.levelClock({ $, put, label, run: () => ({ L, r }) });
-  const list = U.levelQueue({ $, put, icon, label, run: () => ({ L, r }), ready: () => !!host && !loading && !held, act: (a, args) => U.levelRoom.act(a, args) });
+  const list = U.levelQueue({ $, put, icon, label, run: () => ({ L, r }), ready: () => !!host && !loading && !held, note: s => note(s), act: (a, args) => U.levelRoom.act(a, args) });
   /* 家务和做饭各有一张卡，其余都在人的卡里：工作和歇着在你自己的，孩子的事在孩子的，电话在打电话的那个人的 */
   const mine = k => Object.keys(L.acts).filter(a => a !== k && !V.isPhone(L, a) && !Q.needOf(L, a) && V.cardOf(L, a) === k);
   const callsOf = k => r.open.filter(o => !hushed(o) && !o.by && o.act[0] !== '!' && V.cardOf(L, o.act, o.who) === k).sort((p, q) => p.until - q.until);
@@ -350,7 +350,7 @@
     const p = r.well.p[k], out = far(k) || V.isOut(L, k, V.clock(L, r.t)), taken = [r.cur, ...r.q].filter(Boolean), calls = callsOf(k).filter(o => !taken.some(c => c.item === o.id)), rows = [];
     for (const o of calls) rows.push(`<button class="lvdo calling" data-a="call,${o.id}"><span class="qi">${icon(o.job || o.act)}</span><span>${line(o)}<small>${label(o.act, o)}${C.is(o) ? ' · ' + whose(o) : ''} · ⏱ ${esc(U.lasts(V.hours(L, r, o.act, o)))}${V.stands(L, r, o) ? ' · ' + standing(o) : ''}</small></span><span class="cd"></span></button>${hands() ? `<button class="lvlater" data-a="later,${o.id}">${esc(t('later'))}</button>` : ''}`);
     const more = [k, ...mine(k)];
-    for (const a of more) { if (!(a in L.acts) || (L.care && L.care[a]) || calls.some(o => o.act === a)) continue; const gone = out && a === k, no = gone || !V.canOrder(L, r, a), n = owed(a), why = gone ? t('not_home') : a === k && CY.levelWays.desk(L, k, V.clock(L, r.t)) ? t('at_desk') : W.bringTo(a) && r.well.pot < 1 ? t('pot_none') : taken.some(c => c.act === a) ? t('on_list') : ''; rows.push(`<button class="lvdo" data-a="act,${a}"${no ? ' disabled' : ''}><span class="qi">${a === k ? '💬' : W.bringTo(a) ? '🍚' : icon(a)}</span><span>${a === k ? esc(t('be_with')) : label(a)}<small>⏱ ${esc(U.lasts(V.hours(L, r, a)))}${a === k ? ` · ${esc(t('mind'))} ↑` : W.bringTo(a) ? ` · ${esc(t('body'))} ↑` : ''}${why ? ` · ${esc(why)}` : ''}</small></span>${n ? `<b class="lvn">${n}</b>` : ''}</button>${!no && hands() && !(r.cur.act === a && !r.cur.item) ? `<button class="lvlater" data-a="wait,${a}">${esc(t('later'))}</button>` : ''}`); }
+    for (const a of more) { if (!(a in L.acts) || (L.care && L.care[a]) || calls.some(o => o.act === a)) continue; const gone = out && a === k, no = gone || !V.canOrder(L, r, a), n = owed(a), why = gone ? t('not_home') : no && V.tooLate(L, r, a) ? t('over_hint') : a === k && CY.levelWays.desk(L, k, V.clock(L, r.t)) ? t('at_desk') : W.bringTo(a) && r.well.pot < 1 ? t('pot_none') : taken.some(c => c.act === a) ? t('on_list') : ''; rows.push(`<button class="lvdo" data-a="act,${a}"${no ? ' disabled' : ''}><span class="qi">${a === k ? '💬' : W.bringTo(a) ? '🍚' : icon(a)}</span><span>${a === k ? esc(t('be_with')) : label(a)}<small>⏱ ${esc(U.lasts(V.hours(L, r, a)))}${a === k ? ` · ${esc(t('mind'))} ↑` : W.bringTo(a) ? ` · ${esc(t('body'))} ↑` : ''}${why ? ` · ${esc(why)}` : ''}</small></span>${n ? `<b class="lvn">${n}</b>` : ''}</button>${!no && hands() && !(r.cur.act === a && !r.cur.item) ? `<button class="lvlater" data-a="wait,${a}">${esc(t('later'))}</button>` : ''}`); }
     /* 不在跟前的人，打个电话 */
     if (out && V.contacts(L).includes(k) && !calls.some(o => o.who === k)) { const a = L.phone.act; rows.push(`<button class="lvdo" data-a="phone,${k}"${V.canOrder(L, r, a, null, k) ? '' : ' disabled'}><span class="qi">${ICON.call}</span><span>${label(a, { who: k })}<small>⏱ ${esc(U.lasts(V.hours(L, r, a)))} · ${esc(t('mind'))} ↑</small></span></button>`); }
     /* 开口求助：是一次性的一步，写明马上换来什么，和平常叫人不一样 */
@@ -381,6 +381,8 @@
     $('.lvaway').hidden = !c.away; if (c.away) put($('.lvaway'), `${L.look.cast.me.age < CY.levelWays.doc().grown ? '🎒' : '💼'} ${esc(t('me_out', { at: U.oclock(L.away[1]) }))}`);
   };
   /* 新发生的事：谁走到谁身边，出什么声音，记哪一行 */
+  /* 点了却没有马上做的，当场说一句等到几时；这周做不成的也说 */
+  const ask = (f, later) => { const n = r.uid, was = r.cur, ok = f(); if (later) return; if (!ok) return note(esc(t('over_hint')), true); const c = r.cur === was && r.q.find(q => q.k > n); if (c) { const z = V.forecast(L, r).find(q => q.k === c.k); note(`${label(c.act, c)} · ${esc(V.waits(L, r, c) ? t('wait_meal') : U.oclock(V.clock(L, z.start).hour))}`); } };
   const note = (s, warn) => { notes.unshift(`<p${warn ? ' class="lvwarn"' : ''}>${s}</p>`); notes.length = Math.min(notes.length, 4); };   /* const-ok 只留几行 */
   /* 做完当场看得见：谁的心或肚子好了多少 */
   const gain = e => { const n = e.who && $(`.cx[data-k="${e.who}"] .pops`); if (!n) return; const pct1 = v => Math.round(v * 100), list = [[pct1(e.mind), 'mind', '♥'], [pct1(e.food), 'body', '🍚']].filter(q => q[0] > 0); if (!list.length) return; const b = document.createElement('span'); b.className = 'lvgain'; b.innerHTML = list.map(q => `<i class="wt-${q[1]}">${q[2]} +${q[0]}</i>`).join(' '); n.appendChild(b); setTimeout(() => b.remove(), 2200); };   /* const-ok 百分比，毫秒 */
@@ -464,10 +466,10 @@
         return paint();
       }
       if (a === 'call' || a === 'act' || a === 'phone' || a === 'later' || a === 'wait') open = null;
-      if (a === 'call' || a === 'later') { const o = r.open.find(q => q.id === +args[0]); if (o) V.order(L, r, o.act, o.id, null, null, a === 'later'); }
-      else if (a === 'act') V.order(L, r, args[0]);
+      if (a === 'call' || a === 'later') { const o = r.open.find(q => q.id === +args[0]); if (o) ask(() => V.order(L, r, o.act, o.id, null, null, a === 'later'), a === 'later'); }
+      else if (a === 'act') ask(() => V.order(L, r, args[0]));
       else if (a === 'wait') V.order(L, r, args[0], null, null, null, true);
-      else if (a === 'phone') V.order(L, r, L.phone.act, null, null, args[0]);
+      else if (a === 'phone') ask(() => V.order(L, r, L.phone.act, null, null, args[0]));
       else if (list.act(a, args)) { /* 排着的那一列自己做了 */ }
       else if (a === 'pick') V.choose(L, r, args[0]);
       else if (a === 'ask') V.askHelp(L, r);
