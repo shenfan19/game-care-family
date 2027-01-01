@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.33.1, 2027-01-01
+
+- 德语的疾病说明译全了。韩语、法语、西班牙语还有一部分显示英文。
+
+- The illness texts are complete in German. Korean, French and Spanish still show part of them in English.
+
 ## 1.33.0, 2027-01-01
 
 - 点谁、点什么事，马上就去做。手上那件先放下，做到哪都记着，回头接着做；想先做完手上的，选「做完手上的再去」。正在吃饭、对方睡着或不在家时，先排着。
