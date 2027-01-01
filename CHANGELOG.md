@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.33.0, 2027-01-01
+
+- 点谁、点什么事，马上就去做。手上那件先放下，做到哪都记着，回头接着做；想先做完手上的，选「做完手上的再去」。正在吃饭、对方睡着或不在家时，先排着。
+- 清单里排着的，点一下就提前做。手上空了，就从最上面能做的一件做起。
+- 夜里可以自己起床：钟下面那一栏点「起床」，做完点「回去睡」；手上空了一小时，也会自己回去睡。起来的时间不算睡着，第二天会累。
+- 日、韩、法、西、德、俄六种语言，十一章的故事文字都译全了；疾病的说明，日语和俄语也译全了，其余四种还有一部分显示英文。
+
+- Tap a person or a task and you do it at once. What you were doing is set aside, keeps how far it got and is picked up again afterwards; choose "Go once this is done" to finish first. It waits in the list while you eat, or while the person sleeps or is out.
+- Tap something in the list to do it now. With nothing in hand you start the first one in the list that can be done.
+- You can get up at night: tap "Get up" under the clock, and "Back to bed" when you are done. After an hour with nothing in hand you go back by yourself. Time spent up is not sleep, and you feel it the next day.
+- The text of all eleven chapters is now complete in Japanese, Korean, French, Spanish, German and Russian. The illness texts are complete in Japanese and Russian; the other four still show part of them in English.
+
 ## 1.32.0, 2027-01-01
 
 - 夜里起来带宝宝的那个人，第二天真的累了：早上没精神，做事慢，宝宝睡着、手上没事时会躺下补一觉。以前只有你会累。

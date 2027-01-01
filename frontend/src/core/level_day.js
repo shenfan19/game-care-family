@@ -20,7 +20,7 @@
   D.presses = (L, o) => !!o && (o.kind === 'ill' || (o.kind === 'care' && L.care[o.act].on in L.look.cast));
   D.wakes = o => (o.kind === 'care' && !o.hush) || o.kind === 'ill';
   /* 夜里手上没事就在床上；在床上又没人喊，就是睡着。刚起来过的，要一会儿才睡得着 */
-  D.inBed = (L, r) => nightOf(L, r) && !r.cur && !r.card && !r.out;
+  D.inBed = (L, r) => nightOf(L, r) && !r.cur && !r.card && !r.out && !(r.day && r.day.risen);
   D.settling = (L, r) => !!r.day && r.day.back > V.abs(L, r.t);
   D.asleep = (L, r) => D.inBed(L, r) && !D.settling(L, r) && !r.open.some(D.wakes) && !early(L, r) && !CY.levelTrips.upNow(L, r, 'me', V.abs(L, r.t));
   /* 睡不好的那一夜，天没亮就醒了，再没睡着 */
@@ -170,8 +170,9 @@
     }
     /* 这一夜睡了几小时、起来几次；天亮了说一声 */
     if (night) { if (r.cur && !r.cur.sure) d.busy = true; else if (d.busy) { d.busy = false; d.back = h + D.doc().again; }
-      if (D.asleep(L, r)) { d.z += h - was; d.dozed = true; } else if (d.dozed && r.cur) { const w = onWhom(L, r); if (w !== 'me' && w in L.look.cast) { d.whom = d.whom || {}; d.whom[w] = (d.whom[w] || 0) + 1; } d.up++; d.dozed = false; } else if (d.dozed && CY.levelTrips.upNow(L, r, 'me', h)) { const w = CY.levelTrips.up(L, r, h).who; if (w !== 'me') { d.whom = d.whom || {}; d.whom[w] = (d.whom[w] || 0) + 1; } d.up++; d.dozed = false; d.back = h + D.doc().night_up[L.id].hours + D.doc().again; } }
-    else if (d.night) { d.slept.push({ h: d.z, up: d.up }); say(r, 'woke', { hours: d.z, times: d.up }); d.z = d.up = 0; d.dozed = d.busy = false; }
+      if (D.asleep(L, r)) { d.z += h - was; d.dozed = true; } else if (d.dozed && r.cur) { const w = onWhom(L, r); if (w !== 'me' && w in L.look.cast) { d.whom = d.whom || {}; d.whom[w] = (d.whom[w] || 0) + 1; } d.up++; d.dozed = false; } else if (d.dozed && CY.levelTrips.upNow(L, r, 'me', h)) { const w = CY.levelTrips.up(L, r, h).who; if (w !== 'me') { d.whom = d.whom || {}; d.whom[w] = (d.whom[w] || 0) + 1; } d.up++; d.dozed = false; d.back = h + D.doc().night_up[L.id].hours + D.doc().again; } else if (d.dozed && d.risen) { d.up++; d.dozed = false; }
+      if (d.risen) { if (r.cur || r.card) d.risen = h; else if (h - d.risen >= D.doc().risen) V.lie(L, r); } }   /* 自己起来的：手上空了这么久，又回去睡 */
+    else if (d.night) { d.slept.push({ h: d.z, up: d.up }); say(r, 'woke', { hours: d.z, times: d.up }); d.z = d.up = 0; d.dozed = d.busy = false; delete d.risen; }
     d.night = night;
     for (const k in d.log) { const what = D.now(L, r, k), a = d.log[k], last = a[a.length - 1]; if (last && last[1] === what) continue; const at = Math.round(h * 100) / 100; if (last && at - last[0] < D.doc().note) { last[1] = what; if (a.length > 1 && a[a.length - 2][1] === what) a.pop(); } else a.push([at, what]); }   /* const-ok 记到百分之一小时；太短的并进后一件 */
   };

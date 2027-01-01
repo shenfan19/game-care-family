@@ -1,4 +1,4 @@
-/* 钟下面那一列：正在做的在最上面，往下是排着的，从上往下一件一件做。拖一拖换先后，点 × 放下；答应了的带锁，动不了。
+/* 钟下面那一列：正在做的在最上面，往下是排着的，从上往下一件一件做。点一件马上做，拖一拖换先后，点 × 放下；夜里睡觉也在这里，可以起床；答应了的带锁，动不了。
    只画 V.forecast 给的东西，挪和放下都交回 V.move、V.cancel；拖动时先在一份副本上试排给人看。停着的时候一样能排。
    room 是外面那一页给的：{ $, put, icon, label, run(), act(a, args), ready() }。规则在 src/core/level.js */
 (function (CY) {
@@ -9,7 +9,7 @@
     const { $, put } = room; let g = null;
     const html = () => '<div class="lvqueue" role="group"><div class="qnow"></div><div class="qlist"></div><p class="qmore" hidden></p><p class="qdate"></p><span class="qread" aria-live="polite"></span></div>';
     const tell = (...s) => { $('.qread').innerHTML = s.join(' · '); };
-    const urgent = c => !!(c.item || c.sure), held = (L, r, c) => (c.held ? t('q_held', { n: Math.round(V.warmth(L, r, c.act) * 100) }) : '');   /* const-ok 百分比 */
+    const urgent = c => !!(c.item || c.sure), held = (L, r, c) => (c.held ? t('q_held', { n: Math.round((c.part ?? V.warmth(L, r, c.act)) * 100) }) : '');   /* const-ok 百分比 */
     /* 手上没事的时候在做什么：吃饭、睡觉、上学 */
     const still = (L, r) => { const w = CY.levelDay.now(L, r, 'me'); return ['eat', 'wash', 'sleep', 'woken', 'tobed', 'out', 'worn'].includes(w) ? w : null; }, FACE = { eat: '🍚', wash: '🪥', sleep: '😴', woken: '🌙', tobed: '🛏️', out: '🎒', worn: '💤' };
     /* 排着却还不动手的：早应了的做饭等到钟点下锅，不急的等吃完饭 */
@@ -21,7 +21,8 @@
     const paint = () => {
       const { L, r } = room.run(), look = g && g.view ? g.view : r, c = r.cur, F = V.forecast(L, look), p = c ? Math.round((CY.levelInfant.part(r) ?? V.doneOf(L, c, r.t)) * 100) : 0, lazy = V.idling(L, r);   /* const-ok 百分比 */
       put($('.qnow'), c ? `<div class="qrow on${c.item || c.sure ? ' urgent' : ''}" data-a="cur" style="--p:${p}%"><span class="qi">${room.icon(c.job || c.act)}</span><span class="qn">${room.label(c.act, c)}<small>${p}%</small></span>${c.sure ? '<i class="qx">🔒</i>' : `<button class="qx" data-a="drop,${c.k}" aria-label="${esc(t('drop'))}${esc(t('comma'))}${room.label(c.act, c)}">×</button>`}</div>`
-        : still(L, r) ? `<div class="qrow idle" data-a="cur"><span class="qi">${FACE[still(L, r)]}</span><span class="qn">${esc(t('st_' + still(L, r)))}</span></div>` : `<div class="qrow idle" data-a="cur"><span class="qi">${lazy ? room.icon(lazy) : '…'}</span><span class="qn">${lazy ? room.label(lazy) : esc(t('idle_short'))}<small>${esc(t('idle_h'))}</small></span></div>`);
+        : r.day.risen && V.clock(L, r.t).fast ? `<div class="qrow idle" data-a="cur"><span class="qi">🌙</span><span class="qn">${esc(t('st_risen'))}</span><button class="qbed" data-a="lie">${esc(t('lie'))}</button></div>`
+        : still(L, r) ? `<div class="qrow idle" data-a="cur"><span class="qi">${FACE[still(L, r)]}</span><span class="qn">${esc(t('st_' + still(L, r)))}</span>${V.canRise(L, r) ? `<button class="qbed" data-a="rise">${esc(t('rise'))}</button>` : ''}</div>` : `<div class="qrow idle" data-a="cur"><span class="qi">${lazy ? room.icon(lazy) : '…'}</span><span class="qn">${lazy ? room.label(lazy) : esc(t('idle_short'))}<small>${esc(t('idle_h'))}</small></span></div>`);
       put($('.qlist'), F.map((f, i) => (!i || group(L, look, look.q[i]) !== group(L, look, look.q[i - 1]) ? `<p class="qh">${esc(t(group(L, look, look.q[i])))}</p>` : '') + row(L, look, f, i)).join('') || (c ? '' : `<p class="qhint">${esc(t(CY.ini.bool(G.cfg, 'ui', 'story_auto') ? 'auto_note' : 'queue_hint'))}</p>`));
       /* 日历上本来就知道的下一件约 */
       const d = V.marks(L, r).filter(m => m.kind === 'date' && m.t > r.t).sort((a, b) => a.t - b.t)[0], k = d && V.clock(L, d.t + 1e-6);   /* const-ok 正好在边上时算那一天 */
@@ -33,6 +34,8 @@
       const { L, r } = room.run(), k = +args[0];
       if (a === 'drop') { const c = [r.cur, ...r.q].find(q => q && q.k === k); if (c && V.cancel(L, r, k)) tell(room.label(c.act, c), esc(t('put_down'))); }
       else if (a === 'place') { if (V.move(L, r, k, { index: args[1] })) { const f = V.forecast(L, r).find(q => q.k === k); if (f) tell(room.label(f.act, r.q.find(q => q.k === k)), esc(U.oclock(V.clock(L, f.start).hour))); } else tell(esc(t('over_hint'))); }
+      else if (a === 'now') { const c = r.q.find(q => q.k === k); if (c && V.now(L, r, k)) tell(room.label(c.act, c)); }
+      else if (a === 'rise') V.rise(L, r); else if (a === 'lie') V.lie(L, r);
       else return a === 'row' || a === 'cur';
       return true;
     };
@@ -54,11 +57,11 @@
         try { f.setPointerCapture(g.id); } catch (e) { /* 指针已经没了 */ }
       });
       f.addEventListener('pointermove', ev => { if (!g || ev.pointerId !== g.id) return; if (!g.moved && Math.abs(ev.clientY - g.y) < SLIP) return; g.moved = true; g.at = ev.clientY; drag(ev); });
-      f.addEventListener('pointerup', ev => { if (!g || ev.pointerId !== g.id) return; const { k, to, moved, view } = g; drop(); if (moved && view) room.act('place', [k, to]); else paint(); });
+      f.addEventListener('pointerup', ev => { if (!g || ev.pointerId !== g.id) return; const { k, to, moved, view } = g; drop(); if (moved && view) room.act('place', [k, to]); else if (!moved) room.act('now', [k]); else paint(); });   /* 没拖，就是点：马上做它 */
       f.addEventListener('pointercancel', () => { if (g) { drop(); paint(); } });
       f.addEventListener('keydown', ev => {
-        const b = ev.target.closest('.qlist .qrow'), to = { ArrowUp: -1, ArrowDown: 1 }[ev.key]; if (!b || ev.target !== b || !(to || ev.key === 'Delete' || ev.key === 'Backspace')) return;
-        ev.preventDefault(); const k = +b.dataset.k, i = room.run().r.q.findIndex(c => c.k === k); if (!to) room.act('drop', [k]); else if (i + to >= 0) room.act('place', [k, i + to]);
+        const b = ev.target.closest('.qlist .qrow'), to = { ArrowUp: -1, ArrowDown: 1 }[ev.key]; if (!b || ev.target !== b || !(to || ['Delete', 'Backspace', 'Enter'].includes(ev.key))) return;
+        ev.preventDefault(); const k = +b.dataset.k, i = room.run().r.q.findIndex(c => c.k === k); if (ev.key === 'Enter') room.act('now', [k]); else if (!to) room.act('drop', [k]); else if (i + to >= 0) room.act('place', [k, i + to]);
       });
     };
     return { html, wire, paint, more, act, stop: drop, esc() { if (g && g.moved) { drop(); paint(); return true; } return false; } };

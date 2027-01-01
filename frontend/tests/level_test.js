@@ -179,9 +179,10 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
     await V.begin(L); const h = V.start(L, V.init(L), 0); run(L, h, 30); await V.keep(L, h); const kept = h.pep; await V.load(); ok(near1(V.run(L).now.pep, kept), '精力没有存住'); V.data.live[L.id].now.pep = 'x'; ok(near1(V.run(L).now.pep, V.pepTop(L, V.init(L))), '坏的精力没有补回'); delete V.data.live[L.id].now.pep; ok(V.run(L).now && V.run(L).now.pep > 0, '没有精力的旧存档打不开'); delete V.data.live[L.id]; await V.save();
   }
   /* 取消：手上的和排着的都能放下，后面的顶上来；放下的喊声还在，还能再应；答应了的放不下 */
+  const after = (X, r, a, id) => V.order(X, r, a, id, null, null, true);   /* 做完手上的再去 */
   const dr = V.start(L, base, 1); dr.plan = []; dr.well.sat = Infinity;   /* 开头那顿早饭当吃过了，免得它插进来 */
   dr.open = [{ kind: 'wish', p: 'son', line: 0, act: 'son', id: 900, life: 20, until: 20 }];
-  V.order(L, dr, 'son', 900); V.order(L, dr, 'rest'); V.order(L, dr, 'wife'); const second = dr.q[1]; V.cancel(L, dr, dr.q[0].k); ok(dr.q.length === 1 && dr.q[0] === second && dr.cur.act === 'son', '排着的放不下'); V.cancel(L, dr, dr.cur.k);
+  V.order(L, dr, 'son', 900); after(L, dr, 'rest'); after(L, dr, 'wife'); const second = dr.q[1]; V.cancel(L, dr, dr.q[0].k); ok(dr.q.length === 1 && dr.q[0] === second && dr.cur.act === 'son', '排着的放不下'); V.cancel(L, dr, dr.cur.k);
   ok(dr.cur === second && !dr.q.length && dr.open.length === 1 && V.order(L, dr, 'son', 900), '放下手上的以后，后面的没有顶上，或者那声喊没了');
   const pr = V.start(L, base, 1); pr.well.sat = Infinity; pr.plan = [{ at: 0, kind: 'event', i: 0 }]; V.tick(L, pr, .1); V.choose(L, pr, '0'); V.cancel(L, pr, pr.cur.k); ok(pr.cur && pr.cur.sure, '答应了的事能放下');
   /* 按真实次数来的关：喊的次数落在写好的范围里，夜里喊了钟就慢下来，没到点的事不用做，坏存档挡得住 */
@@ -210,17 +211,17 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
   const line = (X = L, w = 1) => { const r = V.start(X, V.init(X), w); r.plan = []; r.open = []; r.well.h = 9999; r.well.sat = Infinity; delete r.infant; if (X.care) for (const k in r.care) r.care[k].due = 9999; return r; };   /* 不开饭，不喊照护，只量排事 */
   const shout = (r, p, life = 20) => { r.open.push({ kind: 'wish', p, line: 0, act: p, id: ++r.uid, life, until: r.t + life }); return r.uid; }, seq = r => r.q.map(c => c.act + (c.item ? '!' : '')).join(' ');
   const keptOut = L.look.d3.out; L.look.d3.out = {};   /* 只量排事，先当大家都在家 */
-  const l1 = line(); for (const x of ['rest', 'work', 'wife', 'elder']) V.order(L, l1, x); ok(seq(l1) === 'work wife elder' && !V.order(L, l1, 'rest') && !V.canOrder(L, l1, 'rest'), '满了还能排自己的事');
+  const l1 = line(); for (const x of ['rest', 'work', 'wife', 'elder']) after(L, l1, x); ok(seq(l1) === 'work wife elder' && l1.cur.act === 'rest', '选了做完再去，却没有排着：' + seq(l1));
   shout(l1, 'son'); ok(V.canOrder(L, l1, 'son') && V.order(L, l1, 'son') && l1.cur.act === 'son' && seq(l1) === 'rest work wife' && l1.q[0].held && l1.log.some(e => e.kind === 'paused' && e.act === 'rest') && l1.log.some(e => e.kind === 'bump' && e.act === 'elder'), '喊声没有插到手上来，或者放下的没排在最前：' + seq(l1));
-  shout(l1, 'son'); V.order(L, l1, 'son');
-  shout(l1, 'wife'); shout(l1, 'elder'); V.order(L, l1, 'wife'); V.order(L, l1, 'elder'); ok(seq(l1) === 'son! wife! elder!', '喊声的次序不对：' + seq(l1)); shout(l1, 'son'); ok(!V.order(L, l1, 'son') && l1.q.length === 3, '全是喊声还能再挤');
+  shout(l1, 'son'); after(L, l1, 'son');
+  shout(l1, 'wife'); shout(l1, 'elder'); after(L, l1, 'wife'); after(L, l1, 'elder'); ok(seq(l1) === 'son! wife! elder!', '喊声的次序不对：' + seq(l1)); shout(l1, 'son'); ok(!V.order(L, l1, 'son') && l1.q.length === 3, '全是喊声还能再挤');
   /* 编号：每件都有，不重复；排定的钟点没到不开始，后面的也不越过它；空档里放得下的事插进去 */
   ok(new Set([l1.cur, ...l1.q].map(c => c.k)).size === 4 && [l1.cur, ...l1.q].every(c => c.k > 0), '编号不对');
   const l2 = line(); V.order(L, l2, 'rest', null, { at: 12.2 }); const w0 = l2.q[0]; ok(!l2.cur && w0.at === 12, '没有对齐整点：' + JSON.stringify(l2.q)); V.order(L, l2, 'work'); ok(l2.cur.act === 'work' && l2.q[0] === w0, '空档里放得下却没放');
-  V.order(L, l2, 'wife'); V.order(L, l2, 'son'); ok(seq(l2) === 'wife rest son', '第二件该进空档，放不下的接在最后：' + seq(l2)); for (let i = 0; i < 999 && !(l2.cur && l2.cur.act === 'rest'); i++) V.tick(L, l2, .1);
+  after(L, l2, 'wife'); after(L, l2, 'son'); ok(seq(l2) === 'wife rest son', '第二件该进空档，放不下的接在最后：' + seq(l2)); for (let i = 0; i < 999 && !(l2.cur && l2.cur.act === 'rest'); i++) V.tick(L, l2, .1);
   ok(l2.t >= V.tOf(L, 12) - 1e-6 && l2.t < V.tOf(L, 12) + .2 && l2.cur.at === undefined, '没在排定的钟点开始：' + V.abs(L, l2.t));
   /* 挪：过了邻块的中点就换，离前一件不到一小时就贴着；喊声挪不过期限；答应了的不能挪也不能挪到它前面；周日过不去 */
-  const l3 = line(); V.order(L, l3, 'rest'); V.order(L, l3, 'work'); V.order(L, l3, 'wife'); const [a3, b3] = l3.q; V.move(L, l3, a3.k, { at: V.abs(L, V.forecast(L, l3)[1].start) }); ok(seq(l3) === 'wife work' && a3.at === undefined, '拖过中点没有换：' + JSON.stringify(l3.q));
+  const l3 = line(); V.order(L, l3, 'rest'); after(L, l3, 'work'); after(L, l3, 'wife'); const [a3, b3] = l3.q; V.move(L, l3, a3.k, { at: V.abs(L, V.forecast(L, l3)[1].start) }); ok(seq(l3) === 'wife work' && a3.at === undefined, '拖过中点没有换：' + JSON.stringify(l3.q));
   V.move(L, l3, a3.k, { index: 0 }); ok(l3.q[0] === a3, '往前换不了'); V.move(L, l3, a3.k, { at: V.abs(L, V.forecast(L, l3)[0].start) + .4 }); ok(l3.q[0] === a3 && a3.at === undefined, '不到一小时该贴着');
   const was3 = JSON.stringify(l3.q); ok(!V.move(L, l3, a3.k, { at: 6 * 24 + 23.5 }) && JSON.stringify(l3.q) === was3 && !V.move(L, l3, 99999, { index: 0 }), '过了周日还能放');
   const cid = shout(l3, 'son', 25); V.order(L, l3, 'son', cid, null, null, true); const cs = l3.q.find(c => c.item === cid); V.move(L, l3, cs.k, { at: V.abs(L, l3.t) + 30 }); ok(!V.forecast(L, l3).some(f => f.late) && V.forecast(L, l3).find(f => f.k === cs.k).start < 25, '喊声拖过了期限');
@@ -228,9 +229,9 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
   /* 上学时排到放学；周日夜里排不下；有节律的关补觉推到早上；推演和真走的一致 */
   const l4 = line(S1, 0); l4.t = V.at(S1, 0, 7.5); V.order(S1, l4, 'home'); V.order(S1, l4, 'rest'); ok(near1(V.forecast(S1, l4)[0].start, V.at(S1, 0, 16)), '上学时的事没有推到放学'); V.move(S1, l4, l4.q[0].k, { at: 12 }); ok(near1(V.forecast(S1, l4)[0].start, V.at(S1, 0, 16)), '能放到上学的时候');
   l4.t = V.at(S1, 0, 10); l4.cur = null; const kk = l4.q[0].k; ok(!V.order(S1, l4, 'home') && V.cancel(S1, l4, kk) && !l4.q.length, '上学时不能取消，或者能新点');
-  const l5 = line(); l5.t = V.length(L) - 5; V.order(L, l5, 'rest'); ok(l5.cur && !V.order(L, l5, 'work') && !l5.q.length, '周日夜里来不及的事还能排');
-  const NB = V.get('newborn'), l6 = line(NB, 0); l6.t = V.at(NB, 0, 21.5); V.order(NB, l6, 'work'); ok(!V.order(NB, l6, 'feed') && V.order(NB, l6, 'rest') && near1(V.forecast(NB, l6)[0].start, V.at(NB, 1, 7)), '夜里的补觉没有推到早上'); for (let i = 0; i < 2999 && !(l6.cur && l6.cur.act === 'rest'); i++) V.tick(NB, l6, .1); ok(V.clock(NB, l6.t).hour >= 7 && V.clock(NB, l6.t).day === 1, '补觉在夜里就开始了');
-  const l7 = line(); V.order(L, l7, 'rest'); V.order(L, l7, 'work'); V.order(L, l7, 'son', null, { at: 20 }); const F7 = V.forecast(L, l7), got7 = {}; for (let i = 0; i < 999 && Object.keys(got7).length < 2; i++) { V.tick(L, l7, .1); if (l7.cur && F7.some(f => f.k === l7.cur.k)) got7[l7.cur.k] = got7[l7.cur.k] || l7.cur.from; } ok(F7.every(f => Math.abs(got7[f.k] - f.start) < .21), '推演和真走的对不上'); L.look.d3.out = keptOut;
+  const l5 = line(); l5.t = V.length(L) - 5; V.order(L, l5, 'rest'); ok(l5.cur && !after(L, l5, 'work') && !l5.q.length, '周日夜里来不及的事还能排');
+  const NB = V.get('newborn'), l6 = line(NB, 0); l6.t = V.at(NB, 0, 21.5); V.order(NB, l6, 'work'); ok(!V.order(NB, l6, 'feed') && after(NB, l6, 'rest') && near1(V.forecast(NB, l6)[0].start, V.at(NB, 1, 7)), '夜里的补觉没有推到早上'); for (let i = 0; i < 2999 && !(l6.cur && l6.cur.act === 'rest'); i++) V.tick(NB, l6, .1); ok(V.clock(NB, l6.t).hour >= 7 && V.clock(NB, l6.t).day === 1, '补觉在夜里就开始了');
+  const l7 = line(); V.order(L, l7, 'rest'); after(L, l7, 'work'); V.order(L, l7, 'son', null, { at: 20 }); const F7 = V.forecast(L, l7), got7 = {}; for (let i = 0; i < 999 && Object.keys(got7).length < 2; i++) { V.tick(L, l7, .1); if (l7.cur && F7.some(f => f.k === l7.cur.k)) got7[l7.cur.k] = got7[l7.cur.k] || l7.cur.from; } ok(F7.every(f => Math.abs(got7[f.k] - f.start) < .21), '推演和真走的对不上'); L.look.d3.out = keptOut;
   { const w = line(); w.t = V.at(L, 0, 10); ok(V.order(L, w, 'wife') && !w.cur && near1(V.abs(L, V.forecast(L, w)[0].start), Math.ceil(keptOut.wife[1] * 4) / 4), '人在上班，没有等到回来'); }
   /* 看得见的只有日历上本来就知道的 */
   const mk = V.marks(L, V.start(L, base, 1)); ok(mk.length === L.weeks[1].events.filter(e => e.slot !== undefined).length && mk.every(m => m.kind === 'date' && near1(m.t, V.slotAt(L, L.weeks[1].events[0].slot))) && V.marks(NB, V.start(NB, V.init(NB), 0)).filter(m => m.kind === 'care').every(m => NB.care[m.act].at), '透露了不该知道的事');

@@ -19,6 +19,7 @@ block: 1.5           # hours somebody stays with one thing at home before moving
 body: { early: 1, nap: { from: [12.5, 15.5], hours: 0.75 }, nap_baby: { from: [9.5, 16.5], hours: 1.25 }, lie_in: { age: 13, hours: 0.75 } }
 settle: 0.4          # hours before the lights go out when people lie down
 again: 0.2           # hours it takes the lead to fall asleep again after a night call; set so that a parent who takes every waking sleeps five and a half to six and a half hours, near the 5.9 to 6.4 measured in mothers a month after birth, and close to the 11.7 minutes healthy adults need by day (Iskander 2023). After that sleep restores little by little, see sleep_got in care_carer
+risen: 1             # a lead who got up at night without being called goes back to bed after this many hours with nothing in hand
 leave: 0.33          # hours before the time in `out` when somebody goes to the front door
 back: 0.25          # hours somebody who comes home from work sits down first; the cooking waits for them when it can still be ready in time
 wash: 0.3            # hours each person has the bathroom, one after another, after getting up and before bed
