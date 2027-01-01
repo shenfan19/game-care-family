@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.34.0, 2027-01-01
+
+- 厨房提前喊你做饭，点了就下锅。手上有事又不急着做，选「做完手上的再去」，到了钟点再做。
+- 「搬出来住」「爸爸做了手术」「两条杠」这三章，你平日 9 点到 17 点半在家上班，坐在书桌前，中午歇一小时。有人喊你可以起身，你点了别的也照样马上去做。
+- 开着自动时，家务拖了一天就一定会去做，不再一直放着。
+- 韩语、法语、西班牙语的疾病说明译全了。设置里的说明和「关于」里的贡献说明，也补齐了九种语言。
+
+- When the kitchen calls ahead of a meal, tapping the call starts the cooking at once. With something in hand, choose "Go once this is done" to leave it until its hour.
+- In the chapters about moving out, the operation and the pregnancy you now work at home from 9:00 to 17:30 on weekdays, at the desk, with an hour off at noon. You can get up when somebody calls, and whatever you tap still starts at once.
+- With Auto on, a chore that has waited a day is always done and no longer left lying.
+- The illness texts are complete in Korean, French and Spanish. The notes in Settings and the contribution text in About are now in all nine languages.
+
 ## 1.33.2, 2027-01-01
 
 - 点了一件事却没有马上做的，右下角会说一声等到几时：吃完就去，或者几点开始。

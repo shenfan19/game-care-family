@@ -148,6 +148,7 @@ look:
     with: { mom: [sit], pal: [sit], ta: [sit] }
     do: { call: [sofa, window], home: [home, hang] }
     out: { mom: visit, pal: [9, 18], ta: visit }
+    desk: { me: [9, 17.5] }
     visit:
       - { who: { ta: 15.2 }, days: [5], to: 20.4 }
       - { who: { mom: 10 }, days: [6], to: 17 }

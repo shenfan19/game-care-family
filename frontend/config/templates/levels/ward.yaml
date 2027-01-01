@@ -156,6 +156,7 @@ look:
     with: { sick: [walk, sit], kin: [sit], ta: [sit] }
     do: { run: [out] }
     out: { ta: [9, 18] }
+    desk: { me: [9, 17.5] }
     night: { me: night, sick: bed2lie, kin: kidbedlie, ta: sleep }
     net: { 2: bed2 }
     help_act: table

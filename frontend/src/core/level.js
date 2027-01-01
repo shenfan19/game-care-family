@@ -455,7 +455,7 @@
     const call = got.id && r.open.find(o => o.id === got.id), whom = V.isPhone(L, act) ? (call ? call.who : who || V.contacts(L)[0]) : null, up = !to && rousing(L, r, act, got.id, whom), c = { k: ++r.uid, act, item: got.id, ...(up && !(call && CY.levelDay.wakes(call)) ? { now: true } : {}), ...(call && call.job ? { job: call.job } : {}), ...(whom ? { who: whom } : {}), ...(call && !CY.levelDay.wakes(call) && !up ? { hush: true } : {}), ...((call && call.far) || (act in L.people && CY.levelDay.phoned(L, act) && !CY.levelVisit.here(r, act)) ? { far: true } : {}), ...(call && call.from ? { meal: true, ...(call.from > abs(L, r.t) ? { at: call.from } : {}) } : {}) };
     const full = () => { while (inLine(L, r) > V.queueMax(L)) { const j = r.q.findLastIndex(q => own(q) && q !== c); if (j < 0) return; say(r, 'bump', { act: r.q.splice(j, 1)[0].act }); } };
     const again = !c.item && !!r.cur && own(r.cur) && r.cur.act === act && (r.cur.who || null) === whom;   /* 手上正是这件，再点是再排一件 */
-    if (atOnce && !c.at && !again && grab(L, r, c)) { full(); return true; }   /* 早应了的做饭等到钟点下锅，再点一次才提前 */
+    if (atOnce && !again && grab(L, r, c)) { full(); return true; }   /* 早应了的做饭也是点了就下锅 */
     if (call && !wait && r.cur && own(r.cur) && !c.at) putBy(L, r);
     const i = r.q.findIndex(q => own(q) || (!c.hush && ready(L, r, q, r.t) > r.t));   /* 夜里叫醒人的，排在等天亮的前面 */
     if (c.now) { const j = r.q.findIndex(q => ready(L, r, q, r.t) > r.t); r.q.splice(j < 0 ? r.q.length : j, 0, c); delete c.at; r.day.roused = true; }   /* 起来做的，排在等天亮的前面 */
@@ -621,7 +621,7 @@
     return V.tired(r) || Object.keys(L.meters).some(m => L.meters[m].type !== 'streak' && r.meters[m] >= L.meters[m].limit * A.edge) || sinking(L, r) || Object.keys(r.well.p).some(k => own(k) && r.well.p[k].body < A.body);
   };
   /* 松着的时候这一声应不应：按喊声的号码隔着应，同一声每次问答案都一样 */
-  const takesIt = o => (o.id * V.rules().live.auto.stride) % 1 < V.rules().live.auto.takes;
+  const takesIt = o => !!o.late || (o.id * V.rules().live.auto.stride) % 1 < V.rules().live.auto.takes;   /* 家务不会自己消失：拖过一轮的，不再跳过 */
   const worth = (L, r) => { const { state } = V.settle(L, r); return Object.values(state.people).reduce((a, b) => a + b, state.me) - Object.keys(state.meters).reduce((a, m) => a + state.meters[m] / L.meters[m].limit, 0) + Object.values(r.bond).reduce((a, b) => a + b, 0) * V.rules().live.part; };
   /* 选了 k 以后哪条红线就到头，或者只差一次：明知要误事，谁也不会答应 */
   const tried = (L, r, k) => { const q = JSON.parse(JSON.stringify(r)); V.choose(L, q, k); return q; }, ruins = (L, r, q) => Object.keys(L.meters).some(m => L.meters[m].type !== 'streak' && q.meters[m] > r.meters[m] && q.meters[m] + V.rules().live.part >= L.meters[m].limit);
@@ -765,7 +765,8 @@
     if (T[o.at]) out.at = o.at; return out;
   };
   /* 这一版改过默认作息的章：早先停在半路的那一周，照当时的过法接着走，钟点和精力都不跳。来串门的钟点是这一版才记的，没有就是早先的 */
-  const asWas = live => { const was = V.rules().ways.was || {}; for (const id in was) { const d = live[id], now = d && obj(d.now); if (d && d.now && !Array.isArray(obj(now.day).visits)) d.ways = { ...was[id], ...obj(d.ways) }; } };
+  const asWas = live => { const was = V.rules().ways.was || {}; for (const id in was) { const d = live[id], now = d && obj(d.now); if (d && d.now && !Array.isArray(obj(now.day).visits)) d.ways = { ...was[id], ...obj(d.ways) }; }
+    const B = V.rules().ways.before || {}; for (const n in B) for (const id in B[n]) { const d = live[id]; if (d && d.now && !(d.rev >= +n)) d.ways = { ...B[n][id], ...obj(d.ways) }; } };   /* 章里的过法改过：停在半周的照当时的走完 */
   V.asWas = asWas;
   V.load = async () => { const d = obj(await store.readYaml(file())); V.data = Object.assign({}, d, { version: 1, runs: obj(d.runs), live: obj(d.live), pics: obj(d.pics), badges: obj(d.badges), gifts: obj(d.gifts), defs: obj(d.defs), said: obj(d.said), life: goodLife(d.life, obj(d.pics)) }); asWas(V.data.live); for (const id in V.data.live) { const q = obj(V.data.live[id]); if (q.node && !V.nodes()[q.node]) q.node = id; } return V.data; };
   V.save = () => store.writeYaml(file(), V.data);
@@ -798,7 +799,7 @@
   };
   /* 重来用现在的回答，不用上次停下时的；这一章问过的就此记下，后面的章接着用 */
   V.begin = (l, ill) => { delete V.data.live[l.id]; const L = V.get(l.id, undefined, ill || null); for (const q of V.asks(l.id)) V.life()[q.id] = L.facts[q.id]; V.data.live[L.id] = { week: 0, state: V.init(L), days: [], now: null, ...(L.life ? { life: V.answers(), node: V.nodeOf(L.id) } : {}), ...(L.picks ? { ways: L.picks } : {}), ...(L.ills ? { ill: CY.levelIll.list(ill) } : {}) }; return V.save(); };
-  V.keep = (L, r) => { const d = V.data.live[L.id]; if (d) d.now = r; return V.save(); };
+  V.keep = (L, r) => { const d = V.data.live[L.id]; if (d) { d.now = r; d.rev = V.rules().ways.rev; } return V.save(); };
   /* 这一周留下的几件真事：夜里起来几次、多半为了谁，睡多久，哪天的饭是凉的，和谁在一起最久。「这一生」和结局页拿它写成话 */
   V.tell = (L, r, life) => {
     const d = r.day, end = abs(L, r.t), sum = (list, on) => (list || []).reduce((a, [h, what], i) => a + (on.test(what) ? (i + 1 < list.length ? list[i + 1][0] : end) - h : 0), 0), tenth = x => Math.round(x * 10) / 10;   /* const-ok 一位小数 */

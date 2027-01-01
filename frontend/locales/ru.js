@@ -281,3 +281,9 @@ CY.i18n.register('ru', {
 });
 
 CY.i18n.register("ru", {"care.queue":"Очередь ухода","care.remove":"Удалить {action} · осталось {time}","nav.travel_queue":"Перейти в {place} · {time}","about.how":"Нажмите на персонажа, чтобы увидеть его потребности, и на действие, чтобы добавить его в очередь. Повторное нажатие удаляет действие из очереди.","cond.frequent_stool":"Частые позывы к дефекации","act.stool_lead":"Проводить в туалет","act.stool_selftoilet":"Сходить в туалет самостоятельно","selfact.stool_selftoilet":"Сходить в туалет самостоятельно"});
+CY.i18n.register("ru", {
+  "ini.audio.voice_volume": "Громкость голосов, от 0 до 100",
+  "ini.audio.music_on": "true включает фоновую музыку",
+  "ini.audio.sfx_on": "true включает звуковые эффекты",
+  "ini.audio.voice_on": "true включает звук голосов"
+});

@@ -36,6 +36,8 @@ ways:
   office: 0.5                # part of the work owed that is left when the lead goes out to work
   least: 2.4                 # when the player goes out or sits at a desk, a counted red line gets at least this many times its limit in calls
   was: { afternoon: { me: stay } }   # how the lead spent the week in chapters whose own way has changed since; a half week saved before goes on like that
+  rev: 1                     # written into a running week; raise it when the way of a chapter changes, and say below what it was
+  before: { 1: { solo: { me: stay }, ward: { me: stay }, expecting: { me: stay } } }   # a half week without that number goes on as it began
   whole: 1                   # with somebody away this week, those at home and the lead take over: all calls together are at least this many times what they are with everybody there
   enough: 1.6                # where unanswered calls are counted, everybody together calls at least this many times the limit
   desk_pace: 0.35            # how fast the lead gets through owed work at the desk with nothing else in hand

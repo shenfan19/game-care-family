@@ -589,3 +589,28 @@ CY.i18n.register("zh-TW", {"lbl.play.lead_auto":"主控角色自動行動","ini.
 
 CY.i18n.register("zh-TW", {"care.queue":"照護佇列","care.remove":"移除{action} · 還需{time}","nav.travel_queue":"前往{place} · {time}","about.how":"點角色查看需求，點動作加入佇列，再點佇列中的動作即可移除。點右上角的時鐘可切換速度。","cond.frequent_stool":"便意頻繁","act.stool_lead":"陪著去廁所","act.stool_selftoilet":"自己去廁所","selfact.stool_selftoilet":"自己去廁所"});
 CY.i18n.register("zh-TW", { "pop.voice": "語音" });
+CY.i18n.register("zh-TW", {
+  "ini.audio.sfx": "音效：點按、有人開口、做完一件事和突發狀況時的輕聲提示。現場合成，沒有音訊檔",
+  "ini.audio.music": "背景音樂：安靜，現場合成，夜裡更低更慢。瀏覽器要先點一下頁面才能播放",
+  "ini.audio.volume": "音量，0 到 1",
+  "ini.time.fast_speed": "快速模式是標準的幾倍：2、4 或 6",
+  "ini.interaction.input": "hold：長按，花的是你的現實時間；click：點一下，花的是遊戲時間",
+  "need.oxygen": "需要空氣",
+  "ini.play.auto_return": "為 true 時，照顧完又沒有別的事，你會自己走回崗位，路上的時間照算。為 false 時留在原地，等你移動。",
+  "ini.play.fall_scale": "夜裡起來時跌倒機率的倍數，測試用。接上 Life Matters 夜尿模型後會由模型給出。",
+  "ini.play.model_provider": "夜尿等模型由誰提供。目前只有內建的預設值；以後可以加查表、Life Matters 或其他來源。",
+  "ini.play.backend_provider": "builtin 用內建後端，規則和台詞就是資料資料夾裡的 YAML。http 把狀態送到遠端位址，由它決定誰說話、發生什麼，失敗時退回內建的。pack 在瀏覽器裡執行 frontend/packs 裝好的 LM 包，推動它們負責的需求，例如糖尿病包的血糖；頁面要透過網址開啟。",
+  "ini.play.backend_url": "遠端後端的位址，只在 backend_provider 是 http 時使用。只送出狀態快照，不含名字。",
+  "ini.play.backend_timeout": "遠端後端的逾時時間，毫秒。",
+  "ini.play.backend_send_names": "為 true 時，送給遠端後端的快照會帶上人名。預設關閉。",
+  "ini.play.needs_source": "builtin 由遊戲自己增長需求；backend 表示需求完全由後端透過 need_set 指令給出，例如你自己的 ODE，遊戲不再增長。",
+  "ini.play.api_bridge": "為 true 時，頁面會回應 postMessage 的 care.getState 和 care.apply，外部程式可以讀寫每個人的需求和狀態。預設關閉。",
+  "ini.audio.voice_volume": "說話聲的音量，0 到 100",
+  "ini.audio.music_on": "true 播放背景音樂",
+  "ini.audio.sfx_on": "true 播放音效",
+  "ini.audio.voice_on": "true 播放說話聲",
+  "ini.play.condition_models": "為 true 時，生病的人的疾病部分用 templates/lm/models 裡的模型在瀏覽器中計算，讀數顯示在狀態視窗。沒有疾病模型的人不受影響。關閉後退回普通的機率表。",
+  "au.contrib_p1": "遊戲裡的角色、台詞和情境是有意傾斜地選的：偏向日常照護裡的小事，比如一杯水、一句話、一點陪伴，少寫戲劇性的醫療場面。這是第一版的取捨，不代表照護裡什麼更重要。",
+  "au.contrib_p2": "非常歡迎您提出建議和批評，也歡迎推薦新內容，或提供能讓內容更貼近生活的資料和出處。角色、台詞、角色卡、來客和翻譯都是資料資料夾裡的普通檔案，不用寫程式就能新增。",
+  "au.contrib_p3": "被採用的內容會以您的署名在本頁發布，姓名或筆名由您決定，作品的權利仍屬於您。內容與遊戲一樣以 MIT 授權條款發布，方便大家繼續使用和改進。"
+});

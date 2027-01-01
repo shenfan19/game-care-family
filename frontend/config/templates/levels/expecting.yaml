@@ -152,6 +152,7 @@ look:
     home: { ta: [sofa, window, chair, cook], po: [cook, table, hang], gong: [table, chair, window] }
     with: { ta: [sit], po: [sit], gong: [sit] }
     out: { ta: [9, 18] }
+    desk: { me: [9, 17.5] }
     night: { me: night, ta: sleep, po: bed2lie, gong: kidbedlie }
     net: { 1: window }
     help_act: cook

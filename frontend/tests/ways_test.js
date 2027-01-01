@@ -30,6 +30,9 @@ const blank = () => { V.data = { version: 1, runs: {}, live: {}, pics: {}, badge
   { const all = get('toddler', { me: 'work', nai: 'work', ye: 'work' }), one = get('toddler', { me: 'work', nai: 'work', ye: 'stay' }); ok(Y.unwatched(all), '没有大人还能开始'); ok(!Y.unwatched(one), '有大人却不能开始'); }
   /* 选了就记住，停在半路接得上，选回原样就不算改过 */
   { V.setWay('toddler', 'me', 'work'); ok(V.life().ways.toddler.me === 'work' && V.get('toddler').away, '没记住作息'); V.begin(V.get('toddler', undefined, null)); V.setWay('toddler', 'me', 'stay'); ok(V.get('toddler').away, '停在半路的一章作息变了'); ok(!get('toddler', V.life().ways.toddler || null).away, '选回原样还算出门'); }
+  /* 章里的过法改过：停在半周的照当时的走完，新开的和重开一周的照现在的 */
+  { const old = { solo: { now: { day: {} } }, ward: { now: { day: {} }, ways: { ta: 'stay' } }, expecting: { now: null } }, fresh = { solo: { now: { day: {} }, rev: V.rules().ways.rev } }; V.asWas(old); V.asWas(fresh); ok(old.solo.ways && old.solo.ways.me === 'stay' && old.ward.ways.me === 'stay' && old.ward.ways.ta === 'stay' && !old.expecting.ways && !fresh.solo.ways, '改过过法的章，停在半周的没有照旧'); ok(!(get('solo', old.solo.ways).look.d3.desk || {}).me && get('solo', null).look.d3.desk.me, '照旧的那一周还要坐班');
+    V.data.live = {}; V.data.life.ways = {}; V.begin(V.get('solo', undefined, null)); const L = V.get('solo'); V.keep(L, V.start(L, V.init(L), 0)); ok(V.data.live.solo.rev === V.rules().ways.rev, '存下的这一周没有写是哪一版过法'); }
   /* 乱写的存档：认不得的人和作息去掉 */
   ok(!Object.keys(Y.clean(get('toddler', null), { nobody: 'work', me: 'fly', ta: 7 }) || {}).length, '乱写的作息没去掉');
   /* 称呼：九种语言里主角都带着身份 */
