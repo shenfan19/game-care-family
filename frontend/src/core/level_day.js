@@ -134,7 +134,7 @@
   D.ate = (r, k, i) => { const a = r.day.ate[k] = r.day.ate[k] || [0, 0, 0]; a[i]++; if (k === 'me' && i === 2) (r.day.chill = r.day.chill || []).push(Math.floor(r.day.h / DAY)); };   /* chill：你哪天吃了凉的 */
   /* 当时没人端、只吃到凉的那一顿，后来端到了热的 */
   D.warmed = (r, k) => { const a = r.day.ate[k]; if (a && a[2] > 0) { a[2]--; a[0]++; if (k === 'me' && r.day.chill) r.day.chill.pop(); } };
-  const eatNow = (L, r, kind) => { D.ate(r, 'me', { hot: 0, out: 1, cold: 2 }[kind]); const M = CY.levelWell.doc().meals, p = r.well.p.me; p.food = Math.min(1, p.food + M[kind]); if (!CY.levelFatigue.on(r)) r.pep = Math.max(r.pep, Math.min(V.pepTop(L, r.s), r.pep + D.doc().meal[kind])); };
+  const eatNow = (L, r, kind) => { D.ate(r, 'me', { hot: 0, out: 1, cold: 2 }[kind]); const M = CY.levelWell.doc().meals, p = r.well.p.me; p.food = Math.min(1, p.food + M[kind]); CY.levelFatigue.ate(r, 'me', M[kind]); if (!CY.levelFatigue.on(r)) r.pep = Math.max(r.pep, Math.min(V.pepTop(L, r.s), r.pep + D.doc().meal[kind])); };
   D.eatOut = (L, r) => eatNow(L, r, 'out');
   /* 家里别人的那一份：手上空了坐下吃，要出门了就带着走，过了时候扒两口凉的。kind 是锅里盛到的哪一种 */
   D.plate = (r, k, at, kind) => { r.day.plate[k] = { at, kind }; };

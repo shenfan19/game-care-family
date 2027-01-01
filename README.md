@@ -19,7 +19,7 @@ One person's life in eleven chapters, from a boy or a girl of seven in a home of
 - Eleven chapters, all open from the start. Each asks whether you are a man or a woman and one or two things about its story.
 - Before a chapter starts you decide how each person spends the week: at home, working from home, out at work or school, dropping in, or away.
 - The home is a small 3D house with three views, or a 2D picture. Everybody in it has a day of their own: they sleep, sit down to meals, go out and look after each other, and a calendar shows the week hour by hour.
-- Everybody has a body and a mind that follow food, company and illness, and you have energy that follows sleep and the hours awake. Every bar is full when things are well; one that runs out ends the chapter.
+- Everybody has a body and a mind that follow food, company and illness, and you have energy, lowered apart by lack of rest and by missed meals. Every bar is full when things are well; one that runs out ends the chapter.
 - Cooking, dishes, sweeping, washing and hanging out each belong to somebody at home. Who does a job depends on whose it is, how tired they are and how long it has waited.
 - Somebody may need you at night. Broken sleep makes the next day slower.
 - Space stops time while you plan. An Auto switch does just enough to get through the week.

@@ -228,12 +228,14 @@
     const a = A[i - 1], b = A[i], k = (n - a.age) / (b.age - a.age), out = {}; for (const q in a) out[q] = a[q] + (b[q] - a[q]) * k; return out;
   };
   V.pepTop = (L, s) => { const P = V.rules().live.pep.top; return Math.min(1, P.base + P.step * s.me) * byAge(L).top; };
-  V.slow = r => { const P = V.rules().live.pep.slow; return 1 + (CY.levelFatigue.on(r) ? CY.levelFatigue.slower(r) : P.most * Math.max(0, 1 - r.pep / P.from)) + (CY.levelWell.hungry(r) ? CY.levelWell.doc().hungry.slow : 0) + 1 / CY.levelIll.able(r, 'me') - 1; };   /* 你自己病着，做事也慢 */
+  V.slow = r => { const P = V.rules().live.pep.slow; return 1 + (CY.levelFatigue.on(r) ? CY.levelFatigue.slower(r) : P.most * Math.max(0, 1 - r.pep / P.from)) + (CY.levelWell.hungry(r) ? CY.levelWell.doc().hungry.slow : 0) + 1 / CY.levelIll.able(r, 'me') - 1 + CY.levelFatigue.weak(r); };   /* 你自己病着，做事也慢 */
   V.sleepsBadly = L => byAge(L).bad > 0;
   V.tired = r => r.pep < V.rules().live.pep.warn;
   V.resting = (L, act) => act in L.me.gain;
   /* 不受快慢影响的：歇着，和病里照顾你自己的那几样 */
   const easy = (L, act) => V.resting(L, act) || ((CY.levelIll.needOf(L, act) || { x: {} }).x.who === 'me');
+  /* 这件事现在慢几倍：陪着人、打电话不用使力气，伤了手臂也不慢 */
+  const slowAt = (L, r, act) => (easy(L, act) ? 1 : V.slow(r) - (act in L.people || (L.phone && act === L.phone.act) ? CY.levelFatigue.weak(r) : 0));
   const pepTick = (L, r, h0) => {
     const P = V.rules().live.pep, h = abs(L, r.t) - h0, A = byAge(L), c = V.clock(L, r.t), night = c.fast && !c.away, top = V.pepTop(L, r.s), day = Math.floor((abs(L, r.t) - V.dayOf(L)[1]) / 24); if (!(h > 0)) return;   /* const-ok 一天 24 小时 */
     if (night && (!r.nap || r.nap.day !== day)) r.nap = { day, bad: V.rnd() < A.bad };
@@ -256,10 +258,10 @@
   /* 换成多少秒，按钟点算；没有分钟数的按统一的 take。精力低了要更久，歇着不会 */
   const takes = (L, r, act, o, t = r.t, c = null, left = 1) => {
     const T = V.rules().live, min = minsOf(L, act, o, c) || ((o && o.m && L.meters[o.m].take) || T.take) / T.hour * 60;   /* const-ok 一小时 60 分钟；跨过熄灯，占的还是那么多钟点 */
-    const slow = easy(L, act) ? 1 : V.slow(r); return tOf(L, abs(L, t) + CY.levelFatigue.stretch(L, r, act, min * slow / 60 * left, Math.max(0, abs(L, t) - abs(L, r.t)))) - t;   /* const-ok 一小时 60 分钟 */
+    const slow = slowAt(L, r, act); return tOf(L, abs(L, t) + CY.levelFatigue.stretch(L, r, act, min * slow / 60 * left, Math.max(0, abs(L, t) - abs(L, r.t)))) - t;   /* const-ok 一小时 60 分钟 */
   };
   /* 现在去做这件事要几个小时，照表上走的算 */
-  V.hours = (L, r, act, o) => { const s = takes(L, r, act, o), min = minsOf(L, act, o); return min ? CY.levelFatigue.stretch(L, r, act, min * (easy(L, act) ? 1 : V.slow(r)) / 60) : s / V.rules().live.hour; };   /* const-ok 一小时 60 分钟 */
+  V.hours = (L, r, act, o) => { const s = takes(L, r, act, o), min = minsOf(L, act, o); return min ? CY.levelFatigue.stretch(L, r, act, min * slowAt(L, r, act) / 60) : s / V.rules().live.hour; };   /* const-ok 一小时 60 分钟 */
   /* 一声喊还剩几个小时，画成条有多长，到了哪一档 */
   V.leftOf = (L, r, o) => { const C = V.rules().live.countdown, h = Math.max(0, abs(L, o.until) - abs(L, r.t)); return { h, part: Math.min(1, h / C.full), tone: h <= C.late ? 'late' : h <= C.warn ? 'warn' : '' }; };
   /* 占着名额的有几件；夜里等天亮的不占 */

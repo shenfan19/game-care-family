@@ -71,12 +71,12 @@
       const body = top * fed * (1 - B.sleep * (1 - slept)) * (1 - B.tidy * mess) * (1 - B.ill * illOf(L, r, k)) * (1 - B.meter * line);
       const heart = k === 'me' ? unit((z.me + L.me.tire * (1 - gone) - S.min) / (S.max - S.min)) : k === 'baby' ? 1 : p.company;
       const mind = (1 - M.alone * (1 - heart)) * (1 - M.hunger * (1 - fed)) * (1 - M.body * (1 - Math.min(1, p.body / top))) * (1 - M.meter * line);
-      p.body = unit(p.body + (body - p.body) * (1 - Math.exp(-dt / B.hours))); p.mind = unit(p.mind + (mind - p.mind) * (1 - Math.exp(-dt / M.hours)));
+      p.body = unit(p.body + (body - p.body) * (1 - Math.exp(-dt / (fed < 1 && body < p.body ? B.starve : B.hours)))); p.mind = unit(p.mind + (mind - p.mind) * (1 - Math.exp(-dt / M.hours)));
     }
   };
   /* 在家吃这一顿的人：来串门的赶上了也算 */
   const atHome = (L, r, k, day, hour) => (k === 'me' ? !(L.away && day < 5 && hour >= L.away[0] && hour < L.away[1]) : lives(L, k) ? !V.isOut(L, k, { day, hour }) && !CY.levelVisit.trip(r, k) && !CY.levelTrips.out(r, k) : CY.levelVisit.is(L, k) && CY.levelVisit.at(r, k, day * 24 + hour));   /* const-ok 周一到周五；一天 24 小时 */
-  W.fed = (L, r, k, kind) => { const p = r.well.p[k]; if (p) p.food = unit(p.food + W.doc().meals[kind]); };
+  W.fed = (L, r, k, kind) => { const p = r.well.p[k]; if (!p) return; p.food = unit(p.food + W.doc().meals[kind]); CY.levelFatigue.ate(r, k, W.doc().meals[kind]); };
   /* 开得晚，小的先吃过了 */
   const early = (w, k, at) => !!w.first && Math.abs(w.first.at - at) < 1e-6 && w.first.who.includes(k);   /* const-ok 浮点误差 */
   const mealId = (L, day, at) => { const list = W.mealsAt(L, day); return day * list.length + list.findIndex(a => Math.abs(a - at) < 1e-6); };   /* 第几顿；const-ok 浮点误差 */
@@ -167,16 +167,18 @@
   W.did = (L, r, act, o) => {
     if (mineFills(L, act, o)) { if (o && o.quick) fill(r, 1); else cook(L, r, 1); } const k = W.bringTo(act); if (!k || r.well.pot < 1) return; const D = W.doc(), p = r.well.p[k];
     if (r.well.left && r.well.left[k]) { r.well.left[k] = false; CY.levelDay.warmed(r, k); }   /* 等着端的那一顿，端到了就是热的 */
-    r.well.pot--; r.well.kept = false; p.food = unit(p.food + D.meals.bring); p.mind = unit(p.mind + D.company.bring * D.company.lift); p.company = unit(p.company + D.company.bring);
+    r.well.pot--; r.well.kept = false; p.food = unit(p.food + D.meals.bring); CY.levelFatigue.ate(r, k, D.meals.bring); p.mind = unit(p.mind + D.company.bring * D.company.lift); p.company = unit(p.company + D.company.bring);
   };
   W.hungry = r => !!r.well && r.well.p.me.food <= W.doc().hungry.from;
   /* 一周结束时身子还虚着的，处得也差一步 */
   W.weak = (L, r) => Object.keys(r.well.p).filter(k => k !== 'baby' && lives(L, k) && r.well.p[k].body < W.doc().weak);
   /* 写给玩家看的：身和心各在哪一档，此刻最缺什么 */
   W.band = v => { const b = W.doc().bands; return v <= b[0] ? 0 : v <= b[1] ? 1 : 2; };
+  /* 术后力气没长回来的，卡片上不说他好 */
+  W.frail = (r, k) => CY.levelFatigue.strengthOf(r, k) < W.doc().fit;
   W.lack = (L, r, k) => {
     const p = r.well.p[k], D = W.doc(); if (illOf(L, r, k) > D.bands[0]) return 'ill'; if (k !== 'baby' && p.food < D.meals.enough) return 'hungry';
-    if (k === 'me' && V.tired(r)) return 'tired'; if (k === 'me' && CY.levelFatigue.drowsy(r)) return 'drowsy'; if (k !== 'me' && k !== 'baby' && p.company < D.bands[0]) return 'lonely'; if (W.band(p.body) === 0) return 'weak'; return W.band(p.mind) === 0 ? 'down' : 'fine';
+    if (k === 'me' && V.tired(r)) return 'tired'; if (k === 'me' && CY.levelFatigue.drowsy(r)) return 'drowsy'; if (k !== 'me' && k !== 'baby' && p.company < D.bands[0]) return 'lonely'; if (W.frail(r, k)) return 'mend'; if (W.band(p.body) === 0) return 'weak'; return W.band(p.mind) === 0 ? 'down' : 'fine';
   };
   /* 几周的曲线接成一条，每周从上一周的末点起 */
   W.join = parts => { const all = {}; parts.filter(Boolean).forEach((t, i) => { for (const k in t) all[k] = (all[k] || []).concat(i ? t[k].slice(1) : t[k]); }); return all; };

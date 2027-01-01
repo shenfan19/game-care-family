@@ -1,8 +1,8 @@
 /* 故事关里主角的疲劳：由 LM 的照护者小包 care_carer 推进。睡得够不够、夜里被叫醒几回、手上的活有多重，都写给它；
-   它给回有多疲劳、做事慢多少、出错的机会有多大。疲劳只管歇没歇够：0 是清醒，1 是撑着不睡；吃饭不归它管，归 level_well.js 的身体和心情。
+   它给回有多疲劳、做事慢多少、出错的机会有多大。疲劳只管歇没歇够：0 是清醒，1 是撑着不睡。没吃饭缺的那一份另算，是 short，吃的每一口由 S.ate 写进去。
    家里别的大人也各有一具同样的身体，存在 r.body.kin，谁去做家务按它挑，见 level_chores.js。
    刚醒和刚开始一件事都有一段提不起速的时候：缺几成、多快补上，也由它给，S.stretch 按那条曲线把一件事拉长。
-   界面上的「精力」是它的反面，r.pep = 1 - 疲劳，这样每条都是满着好、往左减少。数在 config/templates/fatigue.yaml。快照存在 r.body，跟着这一周存档。小包没载入时退回 levels.yaml 的 live.pep */
+   界面上的「精力」是两份缺的加起来以后还剩的，r.pep = 1 - 疲劳 - 没吃饭缺的，由小包的 energy 给出，这样每条都是满着好、往左减少。数在 config/templates/fatigue.yaml。快照存在 r.body，跟着这一周存档。小包没载入时退回 levels.yaml 的 live.pep */
 (function (CY) {
   const V = CY.level, G = CY.game, S = CY.levelFatigue = {}, ONE = 'me', DAY = 24;   /* const-ok 一天 24 小时 */
   let parsed = {};
@@ -24,11 +24,15 @@
   S.core = (L, r) => coreOf(L, r);
   S.slowerOf = (r, k) => (r.body && r.body.kin && r.body.kin[k] ? r.body.kin[k].slower : 0);
   S.kinTired = (r, k) => (r.body && r.body.kin && r.body.kin[k] ? r.body.kin[k].fatigue : undefined);
-  const take = (r, o) => { const K = S.doc().out; r.body.out = Object.fromEntries(Object.keys(K).map(k => [k, o[K[k]]])); r.pep = Math.max(0, Math.min(1, 1 - r.body.out.fatigue)); };
+  const take = (r, o) => { const K = S.doc().out; r.body.out = Object.fromEntries(Object.keys(K).map(k => [k, o[K[k]]])); r.pep = Math.max(0, Math.min(1, r.body.out.energy)); };
+  /* 吃下去多少，按一天的饭量折成几天的饭，等下一步写给小包。没有身体模型的人不记 */
+  S.ate = (r, k, n) => { if (!r.body || !(k === ONE || (r.body.kin || {})[k])) return; const M = r.body.meal = r.body.meal || {}; M[k] = (M[k] || 0) + n / (CY.levelWell.doc().meals.empties * DAY); };
+  /* 精力少的那两份各是多少：累和困，没吃饭 */
+  S.parts = r => (S.on(r) ? { tired: r.body.out.fatigue, hungry: r.body.out.short } : null);
   /* 开周时。小包没载入就没有 r.body */
   S.start = (L, r, h) => { if (!slot() || !V.path().includes(L.id)) return; r.body = { h, snap: null, out: {} }; cores.delete(r); const c = coreOf(L, r); take(r, c.read([ONE]).subjects[0].outputs); keep(L, r, c); };
   const keep = (L, r, c) => { r.body.snap = c.snapshot(ONE); for (const k of kin(L)) r.body.kin[k].snap = c.snapshot(k); };
-  S.good = r => !r.body || (r.body.h >= 0 && !!r.body.out && Number.isFinite(r.body.out.fatigue));
+  S.good = r => !r.body || (r.body.h >= 0 && !!r.body.out && Number.isFinite(r.body.out.fatigue) && Number.isFinite(r.body.out.energy));
   /* 旧的半周没有它，或者坏了：从此刻起 */
   S.mend = (L, r) => { if (!slot() || (r.body && S.good(r) && V.abs(L, r.t) - r.body.h < S.doc().behind)) return; S.start(L, r, Math.max(V.rules().live.day[0], V.abs(L, r.t))); };
   /* 手上这件事多费力 */
@@ -52,8 +56,8 @@
   S.tick = (L, r) => {
     const D = S.doc(), b = r.body, h = V.abs(L, r.t), hop = D.step_minutes / 60; if (b.h + hop > h) return; const c = coreOf(L, r), q = now(L, r, h), all = kin(L).map(k => [k, theirs(L, r, k)]); let o;   /* const-ok 一小时 60 分钟 */
     while (b.h + hop <= h) {
-      const writes = x => [['asleep', x.asleep], ['hour', b.h % DAY], ['load_met', x.met], ['dozing', x.doze || 0]].map(([v, value]) => ({ var: v, value, source: 'event' }));
-      const s = c.step({ v: CY.packs.CONTRACT, kind: 'step', minutes: D.step_minutes, subjects: [{ id: ONE, writes: writes(q) }, ...all.map(([k, x]) => ({ id: k, writes: writes(x) }))] }).subjects; o = s[0].outputs; b.h += hop;
+      const fed = b.meal || {}, writes = (k, x) => [['asleep', x.asleep], ['hour', b.h % DAY], ['load_met', x.met], ['dozing', x.doze || 0], ['meal', fed[k] || 0]].map(([v, value]) => ({ var: v, value, source: 'event' }));
+      const s = c.step({ v: CY.packs.CONTRACT, kind: 'step', minutes: D.step_minutes, subjects: [{ id: ONE, writes: writes(ONE, q) }, ...all.map(([k, x]) => ({ id: k, writes: writes(k, x) }))] }).subjects; o = s[0].outputs; b.h += hop; delete b.meal;
       for (const x of s.slice(1)) Object.assign(b.kin[x.id], { fatigue: x.outputs[D.out.fatigue], slower: x.outputs[D.out.slower], debt: x.outputs[D.out.debt], strength: x.outputs[D.out.strength] });
     }
     take(r, o); keep(L, r, c);
@@ -67,6 +71,8 @@
   /* 开周那一刻，模型还没走第一步 */
   S.firstStrength = (L, k) => { const q = mend(L, k, V.rules().live.day[0]); return q.mend_first && slot() ? 1 - q.mend_first * Math.exp(-q.mend_day / q.mend_tau_d) : 1; };
   S.slower = r => r.body.out.slower;
+  /* 你力气没长回来，手上的活慢多少 */
+  S.weak = r => (S.on(r) && r.body.out.weak) || 0;
   /* ---------- 进入期 ----------
      刚醒的那一截和刚上手的那一截，各是 [缺几成, 时间常数]；后面排着的事，到那时醒得更透了。做到第 x 小时的快慢是 1 减去还缺的 */
   const focusOf = (L, act) => { const F = S.doc().focus; return act in F ? F[act] : act in L.people || V.resting(L, act) || CY.levelWell.bringTo(act) || CY.levelIll.needOf(L, act) || CY.levelInfant.mine(act) ? 0 : F.other; };

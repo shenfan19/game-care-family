@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.31.0, 2026-12-31
+
+- 精力现在分两份算：没歇够的一份，没吃饭的一份，加在一起就是少掉的。少吃一顿只差一点；一口都不吃，撑不到第四天；好好吃上一天就缓过来。饿着的时候，点开自己看得到各少了多少。
+- 家里人饿着，身体掉得比原来快。
+- 刚做完手术、剖宫产回家的人，力气一开始只有平常的一半上下，原来是七成；吊着手臂的少三成。力气没长回来之前，不再说他身体好。
+- 手臂受伤的那一章，你手上的活要多花三成左右的时间；陪人、打电话和歇着不受影响。
+
+- Energy is now worked out in two parts, what is missing for want of rest and what is missing for want of food, and both are taken off. One missed meal costs little; with nothing to eat at all you do not last to the fourth day; a day of proper meals makes up for it. While you are hungry your own card shows both parts.
+- Hunger wears down the bodies of the others faster than before.
+- Somebody home from an operation or a caesarean section begins with about half of the usual strength, where it was about seven tenths; an arm in a sling takes three tenths. Until strength is back the page no longer calls that body good.
+- With an injured arm your work with the hands takes about three tenths longer. Being with somebody, the phone and rest are not slower.
+
 ## 1.30.0, 2026-12-31
 
 - 家里人会出门了：不上班的大人一周出去几趟，买菜、散步；小学生有人接送，路上有人陪。点开一个人，看得到他们去做什么、几点回来，空着的时候又在做什么。
