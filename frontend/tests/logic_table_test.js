@@ -29,7 +29,7 @@ const seen_ = r => !!r.done_, share = a => (a.length ? a.filter(Boolean).length 
   const MANY = Array.from({ length: 24 }, (_, i) => i + 1); let kept; const many = () => kept || (kept = MANY.map(s => A.newborn[SEEDS.indexOf(s)] || play('newborn', s, 'active')));
   for (const id of road) { A[id] = SEEDS.map(s => play(id, s, 'active')); I[id] = SEEDS.map(s => play(id, s, 'idle')); }
   for (const id of road) {
-    const runs = A[id], L = runs[0].L, T = runs.flatMap(q => tables(q).map(t => ({ q, ...t }))), re = cooksRe(L), folk = Object.keys(L.look.cast).filter(k => k !== 'baby');
+    const runs = A[id], L = runs[0].L, weeks = id === 'second' ? MANY.map(s => A[id][SEEDS.indexOf(s)] || play(id, s, 'active')) : runs, T = weeks.flatMap(q => tables(q).map(t => ({ q, ...t }))), re = cooksRe(L), folk = Object.keys(L.look.cast).filter(k => k !== 'baby');
     /* R5: hot food in the pot at the hour of the meal, nobody still at the stove */
     const ready = T.map(t => !!t.q.full[t.at]), late = T.map(t => folk.some(k => re.test(whatAt(t.q, k, t.at + 0.02)) && during(t.q, k, t.at, t.at + 1, re) > 0.05));
     check('R5', id + ' 到点有热的', share(ready), 0.9, T.filter((t, i) => !ready[i]).map(t => F(t.at)).join(' ')); check('R5', id + ' 到点还在做', share(late), -0.1, T.filter((t, i) => late[i]).map(t => F(t.at)).join(' '));

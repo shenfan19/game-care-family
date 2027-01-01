@@ -116,6 +116,7 @@ weeks:
           - { act: self, mins: 90, out: true, bond: { friend: 1 } }
           - { act: man, mins: 60, out: true, bond: { man: 1 } }
       - name: 爸爸又走丢了一次
+        hour: [15, 20.5]
         note: 妈妈打来电话，说爸爸出门买盐，两个小时才回来。她八十二了，声音压得很低。
         opts:
           - { label: 晚上开车过去一趟, me: -0.5, add: { pile: 0.5 } }

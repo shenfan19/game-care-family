@@ -12,6 +12,11 @@ nap: [{ until: 6, hours: [13, 14.5] }, { until: 70 }, { until: 200, hours: [13, 
 # hot, cold and out are the energy a meal gives when the model of fatigue is not loaded, 0 to 1.
 meal: { minutes: 25, seconds: 2.5, wait: 1.5, hot: 0.1, cold: 0.03, out: 0.08 }
 block: 1.5           # hours somebody stays with one thing at home before moving on
+# What grown-ups other than the lead do about a short night. The model of fatigue says when they are sleepy; here is how far that may move the day.
+# early: hours before the usual bedtime at most. nap: between these hours, this long, once a day, when nobody and nothing waits for them; nap_baby: where a baby lives, while it sleeps.
+# lie_in: from this age on, those who go to work or school get up this much later on Saturday and Sunday, unless they have slept enough before.
+# Naps in a survey lasted 43 minutes from the age of 55 and 78 minutes at 25 to 34; the hours here are set for the game.
+body: { early: 1, nap: { from: [12.5, 15.5], hours: 0.75 }, nap_baby: { from: [9.5, 16.5], hours: 1.25 }, lie_in: { age: 13, hours: 0.75 } }
 settle: 0.4          # hours before the lights go out when people lie down
 again: 0.2           # hours it takes the lead to fall asleep again after a night call; set so that a parent who takes every waking sleeps five and a half to six and a half hours, near the 5.9 to 6.4 measured in mothers a month after birth, and close to the 11.7 minutes healthy adults need by day (Iskander 2023). After that sleep restores little by little, see sleep_got in care_carer
 leave: 0.33          # hours before the time in `out` when somebody goes to the front door

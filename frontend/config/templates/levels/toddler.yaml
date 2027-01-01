@@ -121,6 +121,9 @@ weeks:
     events:
       - name: 多穿一件
         when: [0.15, 0.32]
+        hour: [7.2, 8]   # before the partner leaves
+        weekday: true
+        near: [ta, nai]
         note: '{side:奶奶|外婆}说要穿三件，{mate:他|她|}说两件够了。两个人都看着你。'
         opts:
           - { label: '听{side:奶奶|外婆}的', bond: { nai: 1 }, miss: { ta: 1 } }

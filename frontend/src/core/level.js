@@ -285,7 +285,7 @@
       const line = deck(L.people[p].ask.length), far = CY.levelVisit.is(L, p) ? L.people[p].remote || [] : null, lines = Array.from({ length: n }, line), near = far ? CY.levelVisit.spread(r, p, lines.filter(q => !far.includes(q)).length) : [];
       scatter(L, n, T.when.wish).forEach((at, i) => { const x = { p, line: lines[i] }; if (!far) return put(tOf(L, CY.levelDay.fit(L, p, abs(L, at), r)), 'wish', x); if (far.includes(x.line)) return put(at, 'wish', { ...x, far: true }); const h = near.shift(); if (h !== undefined) put(tOf(L, h), 'wish', x); });
     }
-    W.events.forEach((e, i) => e.skip || put(e.slot !== undefined ? V.dateAt(L, e) : e.hour ? V.at(L, V.clock(L, once(e.when || T.when.side)).day, between(e.hour)) : once(e.when || T.when.side), 'event', { i }));
+    W.events.forEach((e, i) => e.skip || put(e.slot !== undefined ? V.dateAt(L, e) : e.hour ? V.at(L, Math.min(V.clock(L, once(e.when || T.when.side)).day, e.weekday ? 4 : 6), between(e.hour)) : once(e.when || T.when.side), 'event', { i }));   /* const-ok 周五，周日 */
     if (V.nightOn(L, w)) put(L.care ? V.at(L, 0, T.care.ask_night) : V.at(L, Math.floor(between(T.when.night)), between(T.night)), 'night');   /* 有节律的关，周一晚上先说好这周夜里谁起 */
     if (V.guestOn(L, w)) put(once(T.when.guest), 'guest');
     L.net.forEach((n, i) => { if (n.skip) return; const guest = [n.from, n.to].find(k => k && CY.levelVisit.is(L, k)), h = guest ? CY.levelVisit.spread(r, guest, 1)[0] : undefined; put(h === undefined ? once(T.when.net) : tOf(L, h), 'net', { i }); });   /* 来串门的，等他来了才帮得上 */
@@ -335,7 +335,12 @@
       call(r, { kind: 'wish', p: x.p, line: x.far ? x.line : seen(L, r, L.people[x.p], x.line), act: x.p, ...(x.far ? { far: true } : {}) }, V.rules().live.wait.wish);
     },
     surprise(L, r, x) { call(r, { kind: 'surprise', s: x.id, act: '!' + x.id }, V.rules().live.wait.surprise); },
-    event(L, r, x) { card(L, r, { kind: 'event', i: x.i }); },
+    /* 文字里在跟前的人要在家、醒着，说宝宝睡着了就要睡着；不是的话等一等，今天等不到就改天同一个钟点，再等不到才照样弹 */
+    event(L, r, x) {
+      const e = L.weeks[r.w].events[x.i], W = V.rules().live.card_wait, h = abs(L, r.t), fine = !(e.near || []).some(k => k in L.look.cast && !CY.levelDay.around(L, k, h, r)) && !(e.hush && CY.levelInfant.on(L, r) && !CY.levelInfant.asleep(r)); if (fine) return card(L, r, { kind: 'event', i: x.i });
+      const day = Math.floor(h / 24), last = x.last || (e.hour ? day * 24 + e.hour[1] : h + W.most), again = at => { r.plan.push({ ...x, last, at: tOf(L, at) }); r.plan.sort((a, b) => a.at - b.at); }; if (h + W.step < last) return again(h + W.step);   /* const-ok 一天 24 小时 */
+      if (e.hour && day < (e.weekday ? 4 : 6)) { delete x.last; r.plan.push({ kind: 'event', i: x.i, at: tOf(L, (day + 1) * 24 + e.hour[0]) }); return r.plan.sort((a, b) => a.at - b.at); } card(L, r, { kind: 'event', i: x.i });   /* const-ok 周五，周日，一天 24 小时 */
+    },
     night(L, r) { card(L, r, { kind: 'night' }); },
     guest(L, r) { card(L, r, { kind: 'guest' }); },
     quirk(L, r, x) { const q = L.quirks[x.i]; apply(L, r, q); r.me += q.me || 0; },

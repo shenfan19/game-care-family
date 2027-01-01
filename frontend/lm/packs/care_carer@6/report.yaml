@@ -1,0 +1,45 @@
+pack_id: care_carer@6
+status: draft
+checks:
+- name: runs
+  result: pass
+  detail: 1440 minutes on lm-sim
+- name: parity
+  result: pass
+  detail: lm-sim against the engine over a day, 91 variables, within 1e-06
+- name: parity carer_middle
+  result: pass
+  detail: lm-sim against the engine over a day, 91 variables, within 1e-06
+- name: parity carer_old
+  result: pass
+  detail: lm-sim against the engine over a day, 91 variables, within 1e-06
+- name: parity carer_young
+  result: pass
+  detail: lm-sim against the engine over a day, 91 variables, within 1e-06
+sources:
+- path: games/care/care_carer
+  sha256: b8f38a9f16094b48358d157c140834663eddf34535a24396e69ba8795d8e6861
+- path: games/care/components/day
+  sha256: 764af453cfe493b0e2df179535c62cc88fa959cc7e3999ccf6b012041452e6d6
+- path: games/care/components/week_sleep
+  sha256: c63c97f362aadebc7eb6c974f4e8861b8081b4730959807437836b0718ad9c21
+- path: games/care/components/carer_fatigue
+  sha256: 1b18e690df4a105ed17ff9b8c7d6860b277580b117846b3287cc9a2059f34060
+- path: games/care/components/carer_start
+  sha256: 43d6e1cddce8f45a29ebcf528387710dce71bc92ca2409817e0546d10c7510c0
+- path: games/care/components/carer_food
+  sha256: 0a52a56ea00fd8e9b03344db31b30934e88c100d0a6152755acd6ff87192d385
+- path: games/care/components/carer_chores
+  sha256: c3ec9bbe3bd324ee535052a5c54df4fc50445917de34a4e618e10796e96b626a
+- path: games/care/components/carer_mend
+  sha256: 0ee1ded2138f91b0b438482f2cbfab3e59ac5ed2649bf8312561f55eeb7d78e5
+- path: games/care/components/carer_bed
+  sha256: 1033c2ff2c079d998040aae4e826a1a6efb78debc795de1780be2e26879ca4e6
+- path: games/care/people/carer_middle
+  sha256: 29355ca2c4886e1043dbe657a205f5840a7c5a01989cb84cb46661e5fdfee9f2
+- path: games/care/people/carer_old
+  sha256: a221ea5a90b5b7920f3b8697bf0b41a50896602ef7a28d6b75da9e97b1f4ba1f
+- path: games/care/people/carer_young
+  sha256: 93fb7d90597fce2892d07221b8b9bf42dba8d41c5f119cd8bdced928eeb8ca7f
+note: 'draft: made from library files that have not been reviewed; the checks say
+  only that the pack runs as the engine does.'

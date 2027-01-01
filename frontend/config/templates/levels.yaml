@@ -114,6 +114,8 @@ live:
   # The list of what comes next. margin is seconds.
   line: { snap: 1, margin: 0.5 }   # a task put off starts on whole hours; a call is put at least margin before it is gone
   # With nothing in hand the lead does the one thing the player chose, at `pace` of the usual speed; done to the end it counts like any other.
+  # A decision whose words name somebody at hand (near) or a sleeping baby (hush) waits for that, looked at every step hours: until its own hours end, then to the next day, or for most hours when it has a date.
+  card_wait: { step: 0.25, most: 2.5 }
   idle: { after: 0.5, keep: 1, pace: 0.3, due: 0.5, first: [{ until: 13, acts: [play, study] }, { until: 18, acts: [study, home, play] }, { until: 60, acts: [work, study, home, wash, cook, rest] }, { acts: [rest, self, play] }] }   # quiet seconds before it begins; the most that can be done ahead, as a part of the job; work owed from `due` of its limit on comes first; what it is until the player picks something, by the age of the lead: the first of acts the level has
   first_call: 0.2   # hours after getting up; whoever is up by then may be the first to call
   help: 24          # hours somebody asked for help also sees to what an illness calls for

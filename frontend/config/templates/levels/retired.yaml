@@ -112,6 +112,8 @@ weeks:
           - { act: pa, mins: 120, out: true, bond: { pa: 1 }, miss: { girl: 1 } }
       - name: 怎么退烧
         when: [0.6, 0.72]
+        hour: [9.5, 19]
+        near: [girl, kid]
         note: '小家伙发烧了，老大两个晚上没睡。{baby:他|她}退烧的办法，跟你当年的不一样。'
         opts:
           - { label: '照{baby:他|她}的来，你去洗毛巾', bond: { girl: 1 } }

@@ -169,6 +169,8 @@ weeks:
           - { label: 去，坐第一排看树, act: kid, mins: 60, out: true, bond: { kid: 1 }, add: { mess: 0.5 } }
           - { label: 留在家里，请人录下来, act: soothe, mins: 60, cover: { items: [wash], hours: 12 }, miss: { kid: 1 } }
       - name: 退货
+        hour: [16.5, 19.5]   # back from kindergarten
+        near: [kid]
         note: '老大说：「{two:他|她}住够了，把{two:他|她}送回去吧。」'
         opts:
           - { label: '说今天先不退，请{baby:他|她}给土豆挑双袜子', bond: { kid: 1 } }

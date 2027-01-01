@@ -124,6 +124,8 @@ weeks:
           - { act: work, mins: 120, miss: { sick: 1 } }
       - name: '{op:他|她}问你'
         when: [0.6, 0.72]
+        hour: [18.5, 20.5]
+        near: [sick]
         note: 「结果是不是不好？你跟我说实话。」
         opts:
           - { label: '说一出来，就先告诉{op:他|她}', bond: { sick: 1 } }

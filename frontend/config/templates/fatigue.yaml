@@ -8,6 +8,8 @@ slot: carer
 step_minutes: 5      # the step of the model
 behind: 4            # hours a saved week may lag before the body is made anew
 out: { fatigue: fatigue, debt: sd_smooth, slower: slower, slip: slip, restore: sleep_got, groggy: groggy, groggy_h: groggy_h, warm: warm_drop, warm_h: warm_h, strength: strength, weak: weak_slower, short: food_short, energy: energy }
+# When the other grown-ups are sleepy enough for bed or a nap, and when they have slept enough; flags of the model. What they do with it is in day.yaml, body.
+sleepy: { bed: bed_ready, nap: nap_ready, wake: wake_ready }
 # Energy cost of what is in hand in multiples of rest (MET), after the headings of the 2011 Compendium of Physical Activities; rounded for the game.
 met:
   acts: { work: 1.5, study: 1.4, call: 1.4, rest: 1.1, self: 1.6, play: 3, cook: 2.8, pot: 2.8, meal: 2.8, home: 3.3, wash: 2.3, run: 2.8, feed: 2.2, nappy: 2.8, soothe: 2.5, baby: 3 }

@@ -193,17 +193,23 @@ weeks:
     need: { owed: 2 }
     events:
       - slot: 1
+        hush: true
+        near: [ta]
         note: '周二晚：宝宝总算睡着了。碗还泡着，{mate:他|她|}坐在黑着的客厅里，没开灯。'
         opts:
           - { label: 过去挨着坐一会儿, act: ta, mins: 30, bond: { ta: 1 } }
           - { label: 你也撑不住了，先去睡, act: rest, mins: 120, miss: { ta: 1 } }
       - slot: 2
+        near: [ta]
         note: '周三晚：报销的单子今晚截止。{mate:他|她|}问你能不能坐一会儿，坐下就多欠 1 份。'
         opts:
           - { act: ta, mins: 30, bond: { ta: 1 }, add: { owed: 1 } }
           - { act: work, mins: 90, miss: { ta: 1 } }
       - name: 看医生
         when: [0.55, 0.7]
+        hour: [9, 11]
+        weekday: true
+        near: [ta]
         note: 「我陪你去看看，好不好？」去了要半天，多欠 1 份手续。
         opts:
           - { label: 去看看, bond: { ta: 1 }, add: { owed: 1 }, reset: low }
