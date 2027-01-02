@@ -28,7 +28,7 @@
     };
     const paint = () => {
       const { L, r } = room.run(), look = g && g.view ? g.view : r, c = r.cur, F = V.forecast(L, look), p = c ? Math.round((CY.levelInfant.part(r) ?? V.doneOf(L, c, r.t)) * 100) : 0;   /* const-ok 百分比 */
-      put($('.qnow'), c ? `<div class="qrow on${c.item || c.sure ? ' urgent' : ''}" data-a="cur" style="--p:${p}%"><span class="qi">${room.icon(c.job || c.act)}</span><span class="qn">${room.label(c.act, c)}<small>${p}%</small></span>${c.sure ? '<i class="qx">🔒</i>' : `<button class="qx" data-a="drop,${c.k}" aria-label="${esc(t('drop'))}${esc(t('comma'))}${room.label(c.act, c)}">×</button>`}</div>`
+      put($('.qnow'), c ? `<div class="qrow on${c.item || c.sure ? ' urgent' : ''}" data-a="cur" style="--p:${p}%"><span class="qi">${room.icon(c.job || c.act)}</span><span class="qn">${room.label(c.act, c)}<small>${c.there || V.isPhone(L, c.act) ? `${p}%` : esc(CY.t('level.on_way'))}</small></span>${c.sure ? '<i class="qx">🔒</i>' : `<button class="qx" data-a="drop,${c.k}" aria-label="${esc(t('drop'))}${esc(t('comma'))}${room.label(c.act, c)}">×</button>`}</div>`
         : rest(L, r));
       put($('.qneed'), V.needs(L, r).map(need).join(''));
       put($('.qlist'), F.map((f, i) => (!i || group(L, look, look.q[i]) !== group(L, look, look.q[i - 1]) ? `<p class="qh">${esc(t(group(L, look, look.q[i])))}</p>` : '') + row(L, look, f, i)).join('') || (c ? '' : `<p class="qhint">${esc(t(CY.ini.bool(G.cfg, 'ui', 'story_auto') ? 'auto_note' : 'queue_hint'))}</p>`));

@@ -125,10 +125,10 @@
     },
   };
 
-  /* 顶上一条每页都有：回首页，设置和声音，和平常日子是同一个对话框、同一个小下拉 */
+  /* 右上角每页都有声音和设置，回首页在设置里，和平常日子是同一个对话框、同一个小下拉 */
   const shell = () => {
     const gear = CY.t('hdr.settings'); el.setAttribute('aria-label', t('path_h'));
-    el.querySelector('.lvtop').innerHTML = `<button data-a="exit" title="${esc(t('back'))}">← <span>${esc(t('back'))}</span></button><span class="lvtools"><button class="icon" data-a="settings" title="${esc(gear)}" aria-label="${esc(gear)}">⚙</button><button class="icon" data-a="sound" id="lvSound"></button></span>`;
+    el.querySelector('.lvtop').innerHTML = `<span class="lvtools"><button class="icon" data-a="sound" id="lvSound"></button><button class="icon" data-a="settings" title="${esc(gear)} · Esc" aria-label="${esc(gear)}">⚙</button></span>`;
     U.soundIcon(el.querySelector('#lvSound'));
   };
   /* 把那张纸铺上或收起；开着时底下的树点不到 */
@@ -142,7 +142,7 @@
   const reveal = () => { const P = el.querySelector('.lvpaper'), n = P && P.querySelector('.lvpick'), b = P && P.querySelector('.lvfolk [aria-expanded=true]'), s = P && P.querySelector('.lvsure'); if (!n || !b) return; const gap = 8, low = n.getBoundingClientRect().bottom - s.getBoundingClientRect().top + gap, high = b.getBoundingClientRect().top - P.getBoundingClientRect().top - gap; if (low > 0) P.scrollTop += Math.min(low, Math.max(0, high)); };   /* const-ok 像素 */
   const draw = still => {
     const body = el.querySelector('.lvbody'), top = el.querySelector('.lvtop'), wrap = el.querySelector('.lvwrap'); if (top.parentNode !== wrap) wrap.prepend(top);
-    body.innerHTML = PAGES[view](); const hud = body.querySelector('.lvhud'); if (hud) hud.prepend(top);   /* 过日子的那一页，这排按钮也在画面里 */
+    body.innerHTML = PAGES[view](); const hud = body.querySelector('.lvhud'); if (hud) hud.append(top);   /* 过日子的那一页，这排按钮也在画面里 */
     if (view === 'home') { U.lifeTree.paint(body); lay(); } if (view === 'end') U.lifeCurve.wire(body);
     if (still) return; if (sheet && view === 'home') { el.scrollTop = 0; return (el.querySelector('.lvsure .primary:not(:disabled)') || el.querySelector('.lvpaper .lvx')).focus({ preventScroll: true }); }
     el.scrollTop = 0; if (view === 'home') { const n = body.querySelector('.stop.now') || body.querySelector('.stop'); return n && n.focus({ preventScroll: true }); } const h = body.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
@@ -191,6 +191,7 @@
   /* 换了数据文件夹：手上这一周属于原来那份，不能写进新的，回到选人家的一页 */
   U.reloadLevels = async () => { if (!el) return; U.levelRoom.stop(true); U.moment.stop(); U.lifeStory.stop(); await V.load(); last = null; sheet = false; shot = null; go('home'); };
   U.closeLevels = () => { if (!el) return; U.closePopover(); U.levelRoom.stop(); U.moment.stop(); U.lifeStory.stop(); U.levelGuide.stop(); guide = -1; el.remove(); el = null; document.body.classList.remove('lvopen'); U.titleInert(false); const b = document.querySelector(`#title [data-ti="${from}"]`) || opener; if (b) b.focus(); };
+  U.levelsOpen = () => !!el;
   U.openLevels = async page => {
     if (el) return;
     from = page === 'album' ? 'album' : 'stories';
@@ -200,9 +201,8 @@
     el.innerHTML = `<div class="lvwrap"><div class="lvtop"></div><div class="lvbody"></div></div>`; shell();
     sheet = false; document.body.appendChild(el); document.body.classList.add('lvopen'); U.titleInert(true);
     el.addEventListener('click', ev => {
-      const b = ev.target.closest('button[data-a]'); if (ev.target.classList.contains('lvsheet')) return view === 'live' ? U.levelRoom.esc() : shut(); if (!b) return U.levelRoom.tap(ev); if (b.disabled) return;
+      const b = ev.target.closest('button[data-a]'); if (ev.target.classList.contains('lvsheet')) return U.outside(ev.target, ev) && (view === 'live' ? U.levelRoom.esc() : shut()); if (ev.target.closest('.lvtour') && !ev.target.closest('.lvsay')) return U.levelGuide.end(); if (!b) return U.levelRoom.tap(ev); if (b.disabled) return;
       const act = b.dataset.a, [a, ...args] = act.split(',');
-      if (a === 'exit') return U.closeLevels();
       if (ACTS[a]) ACTS[a](...args); else U.levelRoom.act(a, args);
     });
     for (const k of ['pointerover', 'focusin']) el.addEventListener(k, ev => { const b = ev.target.closest('[data-tip]'); if (b && !(k === 'pointerover' && ev.pointerType !== 'mouse')) tip(b); });
@@ -214,7 +214,7 @@
   document.addEventListener('keyup', e => { if (el && view === 'live' && e.code === 'Space' && !typing() && !U.dialogOpen()) e.preventDefault(); });
   document.addEventListener('keydown', e => {
     if (!el || e.defaultPrevented || U.dialogOpen()) return;   /* 对话框和小下拉先接 Esc，见 header.js */
-    if (e.key === 'Escape') { e.preventDefault(); if (U.levelGuide.touring()) U.levelGuide.end(); else if (sheet || shot || guide >= 0) shut(); else if (!(view === 'live' && U.levelRoom.esc())) U.closeLevels(); }
+    if (e.key === 'Escape') { e.preventDefault(); if (U.levelGuide.touring()) U.levelGuide.end(); else if (sheet || shot || guide >= 0) shut(); else if (!(view === 'live' && U.levelRoom.esc())) U.settingsDialog(); }   /* 没有开着的小窗了，就打开设置，回首页也在那里 */
     else if (view === 'live' && (e.key === 'p' || e.code === 'Space') && !typing()) { e.preventDefault(); if (!e.repeat) U.levelRoom.act('pause', []); }
     else if (e.key === 'v' && view === 'live') U.levelRoom.turn();
     else if (e.key === 'Tab') { const f = [...(el.querySelector('.lvsheet:not([hidden]), .lvtour') || el).querySelectorAll('button:not(:disabled), a[href], input, summary')].filter(q => q.getClientRects().length), i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }

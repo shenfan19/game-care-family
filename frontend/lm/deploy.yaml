@@ -64,3 +64,11 @@ slots:
   chores:
     opt: games/care/care_carer
     for: games/care/care_carer
+  mind:
+    sim: games/care/care_mind
+    people:
+    - games/care/people/mind_child
+    - games/care/people/mind_old
+    - games/care/people/mind_small
+    - games/care/people/mind_teen
+    - games/care/people/mind_young

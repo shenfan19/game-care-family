@@ -21,10 +21,11 @@
     function nextTo(p, o) {
       if (!o) return { key: 'lead', spot: spots.lead, pose: 'stand' }; if (o.wait) begin(o, o.wait);
       if (o.look.fixed) { const s = o.spot; return { key: 'by', spot: { stand: s.stand, yaw: Math.atan2(s.seat[0] - s.stand[0], s.seat[2] - s.stand[1]) }, pose: 'help' }; }
-      for (const [k, pose] of (spots[o.key] || {}).by || []) if (spots[k] && !taken(p, k)) return { key: k, spot: spots[k], pose };
-      const c = o.spot.stand; let best = null, bd = 1e9;
+      const mid = o.path.length > 0 && !!S && !!S.still && S.still.has(o.k);   /* 他走到一半被叫住，站在原地等：去他站的地方，不去他本来要去的地方 */
+      if (!mid) for (const [k, pose] of (spots[o.key] || {}).by || []) if (spots[k] && !taken(p, k)) return { key: k, spot: spots[k], pose };
+      const c = mid ? [o.x, o.z] : o.spot.stand; let best = null, bd = 1e9;
       for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, x = c[0] + Math.sin(a) * 0.62, z = c[1] + Math.cos(a) * 0.62; if (!ways.free(x, z) || !ways.clear([x, z], c) || all().some(q => q !== p && q !== o && !q.gone && Math.hypot(q.x - x, q.z - z) < 0.45)) continue; const l = Math.hypot(x - p.x, z - p.z); if (l < bd) { bd = l; best = [x, z]; } }
-      const at = best || c, t = o.spot.seat || c; return { key: 'by', spot: { stand: at, yaw: Math.atan2(t[0] - at[0], t[t.length - 1] - at[1]) }, pose: o.look.small || o.look.pet ? 'squat' : o.look.age >= 60 ? 'help' : 'stand' };
+      const at = best || c, t = mid ? c : o.spot.seat || c; return { key: 'by', spot: { stand: at, yaw: Math.atan2(t[0] - at[0], t[t.length - 1] - at[1]) }, pose: o.look.small || o.look.pet ? 'squat' : o.look.age >= 60 ? 'help' : 'stand' };
     }
     /* 小孩坐椅子要垫高，进厨房要踩小凳 */
     function lift(p) {

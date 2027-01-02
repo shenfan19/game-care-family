@@ -26,6 +26,8 @@
   const going = (q, k) => q.until !== undefined && !q.done && q.who.includes(k);
   T.trip = (r, k) => all(r).find(q => going(q, k)) || null;
   T.out = (r, k) => !!T.trip(r, k);
+  /* 马上要去接送孩子，还没出门：这会儿不喊人陪，也不去拉住 TA；玩家自己点的不算 */
+  T.leaving = (r, k, h) => all(r).some(q => q.must && !q.done && q.until === undefined && q.who.includes(k) && h >= q.at - O().ready && h <= q.last);
   /* 第 h 小时在不在外面：现在看人，往后看打算 */
   T.at = (r, k, h) => (h <= r.day.h ? T.out(r, k) : all(r).some(q => !q.done && q.who.includes(k) && (q.until !== undefined ? h < q.until : h >= q.at && h < q.at + q.hours)));
   /* 离不开人的：小的、宝宝、要人扶的、自己还小的主角 */

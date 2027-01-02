@@ -13,7 +13,7 @@
   U.settingsDialog = function () {
     const free = CY.level.free();   /* 自由模式关着时，只管它的几项不列 */
     const leadAutoKey = 'play.lead_auto';
-    /* AI、账号、后端、对外接口都在底部的高级设置里，默认折叠 */
+    /* AI、账号、后端、对外接口不列在这里，要改就改 settings.ini */
     const ADV = k => k === leadAutoKey || /^(ai|account|interaction)\./.test(k) || /^play\.(backend_|needs_source|api_bridge|condition_models)/.test(k);
     const rows = (list, basic) => { let sec = ''; return list.map(([s, k, d, note]) => {
       const v = ini.get(G.cfg, s, k), key = s + '.' + k;
@@ -28,7 +28,6 @@
     }).join(''); };
     const shown = ini.SCHEMA.filter(([s, k]) => !SKIP.has(s + '.' + k));
     const form = rows(shown.filter(([s, k]) => !ADV(s + '.' + k)), true);
-    const advForm = rows(shown.filter(([s, k]) => ADV(s + '.' + k)));
     const th = ini.get(G.cfg, 'ui', 'theme'), lg = ini.get(G.cfg, 'ui', 'language');
     const sel = (name, vals, labels, cur) => `<select data-ap="${name}">${vals.map((v, i) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(labels[i])}</option>`).join('')}</select>`;
     /* 画面和人物是一个选择：3D，或 2D 的两种人物。存的还是两项，选 3D 时 2D 的人物不变，平常日子接着用 */
@@ -45,35 +44,19 @@
       <div class="row"><button id="dknow">${esc(t('set.know_open'))}</button><span class="mute">${esc(t('set.d_know_note'))}</span></div>`}
       <h3>${esc(t('set.danger'))}</h3><div class="mute" style="margin-bottom:6px">${esc(t('set.wipe_note'))}</div>
       <div class="row"><button id="dwipe" class="danger">${esc(t('set.wipe'))}</button></div>
-      <details class="adv"><summary>${esc(t('set.advanced'))}</summary>
-      <h3>${esc(t('set.data'))}</h3><div class="mute" style="margin-bottom:6px"><b>${esc(t('set.d_where'))}</b> ${esc(t('set.data_note', { where: store.backend.label }))}</div>
-        <div class="drows">
-          ${G.DEVTOOLS && CY.account.configured(G.cfg) ? `<div class="drow"><button id="dacct">${esc(t('acct.title'))}</button></div>` : ''}
-        </div>
-        <h3>${esc(t('set.unf_title'))}</h3><div class="mute" style="margin-bottom:6px">${esc(t('set.unf_note'))}</div>
-        <div class="drows">
-          ${G.DEVTOOLS ? `<div class="drow"><button id="dsave">${esc(t('hdr.save'))}</button><span class="mute">${esc(t('set.d_save_note'))}</span></div>` : ''}
-          <div class="drow"><button id="dfolder">${esc(t('set.folder'))}</button><span class="mute">${esc(t('set.d_folder_note'))}</span></div>
-        </div>
-        ${free ? `<div class="sform">${advForm}</div>` : ''}</details>
-      <div class="row" style="justify-content:flex-end;margin-top:12px"><button id="scancel" class="primary">${esc(t('btn.close'))}</button></div>`, true);
+      <div class="row" style="justify-content:space-between;margin-top:12px">${U.levelsOpen() ? `<button id="shome">← ${esc(t('level.back'))}</button>` : '<span></span>'}<button id="scancel" class="primary">${esc(t('btn.close'))}</button></div>`, true);
     dlg.querySelectorAll('[data-ap]').forEach(el => el[el.tagName === 'SELECT' ? 'onchange' : 'onclick'] = async () => {
       const k = el.dataset.ap, v = el.tagName === 'SELECT' ? el.value : el.dataset.v, pic = k === 'picture'; G.cfg.ui = G.cfg.ui || {}; Object.assign(G.cfg.ui, !pic ? { [k]: v } : v === '3d' ? { story_view: '3d' } : { story_view: '2d', figure: v });
       await G.saveCfg(); U.applyTheme(); const spoken = k === 'language' && U.applyLang(); if (pic) U.afterPeopleChange(); if (k === 'house_view') { U.viewPlace = 'home'; U.renderRoom(true); } if (dlg.isConnected) { const top = dlg.scrollTop, box = U.settingsDialog(); box.scrollTop = top; box.querySelector(`[data-ap="${k}"]`).focus({ preventScroll: true }); }   /* 存的时候已经关掉的不再打开 */
       await spoken; for (const q of pic ? ['story_view', 'figure'] : [k]) U.refreshLevels(q);   /* 从故事关里打开的，那一页跟着换 */
     });
-    dlg.querySelector('#scancel').onclick = U.closeDialog;
+    dlg.querySelector('#scancel').onclick = U.closeDialog; const home = dlg.querySelector('#shome'); if (home) home.onclick = () => { U.closeDialog(); U.closeLevels(); };
     /* 改了就生效，不用另外保存 */
     dlg.querySelectorAll('input[type=range]').forEach(el => el.oninput = () => { const vv = el.parentNode.querySelector('.vv'); if (vv) vv.textContent = el.value; });
     dlg.querySelectorAll('[data-k]').forEach(el => el.onchange = async () => {
       const [sc, k] = el.dataset.k.split('.'); G.cfg[sc] = G.cfg[sc] || {}; G.cfg[sc][k] = el.type === 'checkbox' ? String(el.checked) : el.value.trim();
       await G.saveCfg(); if (CY.sound) CY.sound.apply(); U.renderRoom(true); U.renderClock();
     });
-    const dsv = dlg.querySelector('#dsave'); if (dsv) dsv.onclick = () => U.saveDialog();
-    const ac = dlg.querySelector('#dacct'); if (ac) ac.onclick = () => U.accountDialog();
-    dlg.querySelector('#dfolder').onclick = async () => {
-      try { const had = await store.chooseFolder(); await G.load(); await U.reloadLevels(); U.closeDialog(); U.afterPeopleChange(); alert(t(had ? 'set.folder_had' : 'set.folder_copied')); } catch (e) { alert(e.message); }
-    };
     dlg.querySelector('#dwipe').onclick = () => U.wipeDialog();
     if (free) dlg.querySelector('#dknow').onclick = () => U.knowledgeDialog();
     return dlg;

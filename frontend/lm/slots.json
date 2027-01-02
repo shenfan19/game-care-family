@@ -3,6 +3,7 @@
   "body": "care_body@8",
   "infant": "care_infant@1",
   "carer": "care_carer@7",
+  "mind": "care_mind@1",
   "diet": "care_body_opt@8",
   "chores": "care_carer_opt@7"
  }

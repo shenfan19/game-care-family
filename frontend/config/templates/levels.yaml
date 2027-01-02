@@ -43,9 +43,10 @@ ways:
   desk_pace: 0.35            # how fast the lead gets through owed work at the desk with nothing else in hand
   desk_acts: [work, study]
   fixed: { ward: [sick], toddler: [kid] }                 # stay as the chapter has them
+  only: { solo: { mom: [visit], ta: [visit], pal: [stay, desk, work] } }   # the only ways somebody in a chapter can spend the week; with one there is nothing to pick
   lying: [newborn]           # the one who gave birth stays in
   story: { nest: [mom], afternoon: [friend], retired: [kid], couple: [wife, kid] }   # the chapter is about them: they can come less, not stay away
-  beds: { solo: { mom: couch, ta: sleep }, afternoon: { friend: couch }, retired: { girl: couch, kid: bed2lie }, couple: { kid: bed2lie } }   # where a visitor sleeps when living here
+  beds: { afternoon: { friend: couch }, retired: { girl: couch, kid: bed2lie }, couple: { kid: bed2lie } }   # where a visitor sleeps when living here
   # Who the lead is at home, for a man and for a woman: keys of level.role in the interface text.
   # What everybody in a home is called, on every card, bubble and page. One way of calling for the whole home, not from the lead's side: with a child in the family everybody goes by what the child calls them
   # (grandparents, dad and mum), without one the couple are husband and wife and the older two are their dad and mum. Names not listed here stay as the chapter writes them. The words are level.role.* in the interface text.
@@ -68,10 +69,10 @@ free: false
 # What the player can answer. An answer is kept and is the one already chosen the next time; default is what holds until then.
 # love, child, more and kin are asked nowhere. Only the levels in `side` tell them apart.
 life:
-  default: { me: he, flat: he, date: some, op: dad, old: stay, nana: come, baby: she, side: pa, num: two, two: he, gkid: he, love: other, child: born, more: two, kin: both }   # other is the other sex
+  default: { me: he, flat: with, date: some, op: dad, old: stay, nana: come, baby: she, side: pa, num: two, two: he, gkid: he, love: other, child: born, more: two, kin: both }   # other is the other sex
   questions:
     - { id: me, options: [he, she] }
-    - { id: flat, options: [he, she, alone] }     # who shares the flat
+    - { id: flat, options: [with, alone] }       # a flatmate, of the same sex as the lead
     - { id: date, options: [some, none] }         # somebody to go out with
     - { id: op, options: [dad, mom] }             # who had the operation
     - { id: old, options: [stay, come] }          # whether the grandparents come along
@@ -117,7 +118,8 @@ live:
   take: 10          # one job in the levels of `side`, which have no minutes of their own; every chapter on the road writes `minutes`
   least: 1          # real seconds something takes at least: while a short thing is in hand the clock runs slower, so that it can be seen
   ramp_show: 0.95   # the page writes how fast the lead is while below this part of full pace, and how far sleep has settled
-  arrive: { under: 2.5, wait: 1.2 }   # real seconds: with something in hand that takes less than `under`, the clock waits until the lead has walked there, at most `wait`; the page does this, not the rules
+  owes: 0.05           # hours of work left that no longer show
+  arrive: { wait: 9, slow: 0.12 }   # a thing begins when the lead has got there. On the way the clock runs at `slow` of its pace and the thing does not go on; after `wait` real seconds it begins anyhow. The page says when the lead is there, without a page everybody is there at once
   out: 20           # how long somebody who breaks down can do nothing
   queue: 5          # how many things can wait in the list
   chores: [home, cook, pot]   # housework, cooking included, is one card, and so is the care of a chapter done at the stove or about the house (`on` cook or home). Everything else is on the card of the person it belongs to, work and the rest on the card of the lead

@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.37.0, 2027-01-02
+
+- 停着的时候一眼看得出来：屋子变灰，正中一个大播放键，点它或按空格接着过。停着点了事，它会闪一下提醒你。
+- 快慢和停并成一个像播放器的小条，左右箭头换快慢，中间停和走；视角也是左右箭头换。全都在右上一排。
+- 音乐和设置都在右上。「回到首页」在设置里，按 Esc 打开设置。设置里去掉了高级设置那一块。
+- 「搬出来住」：住处只选合租或一个人住，室友和你同性。妈妈和对象就是偶尔来坐坐，室友就住在家里。
+- 十七岁那章的红线改叫「按时交作业」，和「作业进度」分得开。
+- 点一件事，人走到了才开始。路上写着「正走过去」，时间放慢，进度不动。
+- 你去找的人会等着你：躺在床上的就在床上，你坐到床边；正在走路的，停下来等你。
+- 心情有起有落了。没事做会闷，孩子最受不了；没人陪会孤单；活没做完心里有负担。点一个人，看得到他是闷了、孤单了，还是活落下了。
+- 家里人会自己去找人说话，互相做个伴。
+- 工作和作业每天来一份，没做完的攒着，条就短下去，补上了再长回来。上学的主角也有「作业进度」。
+- 马上要送孩子上学的人，不会这时候叫你陪，自动也不去拉住他。
+- 所有弹窗点外面就关：屋里的人物小卡、第一次的导引也是了。从窗里拖选文字拖到外面，不会误关。手机上窗口上方留出一条，好点。
+- 换了音乐：自己写的一首慢三拍，像夜里的小钢琴，白天和夜里两种弹法，夜里跟着故事里的钟。
+
+- A paused week is plain to see: the home turns grey and a large play button stands in the middle. Tap it or press Space to go on. Picking something while paused makes it flash.
+- Speed and pause are one small player: arrows on either side change the speed, the middle stops and starts. The view has arrows too. Everything is in one row at the top right.
+- Sound and settings are both at the top right. The way back to the title is in the settings, and Esc opens them. The advanced section of the settings is gone.
+- Moving Out: pick a flatmate or living alone; the flatmate is of your own sex. Your mum and your partner drop in now and then, and the flatmate lives there.
+- At seventeen the limit is now called “Homework handed in”, apart from “Homework kept up”.
+- Something you tap begins when you have got there. On the way the list says so, time slows down and nothing is done yet.
+- Whoever you go to waits for you: in bed they stay in bed and you sit by them; on their way somewhere they stop.
+- Mood goes up and down. An empty hour is boring, and children bear it worst; being alone is lonely; work left undone weighs on people. Tap somebody to see which it is.
+- People at home go and talk to each other, and keep each other company.
+- Work and homework come a part a day. What is not done adds up and the bar gets shorter, and comes back once you catch up. A lead at school has a bar for homework too.
+- Whoever is about to take a child to school does not ask for your company just then, and Auto leaves them to it.
+- Every popup closes with a tap outside it, the card of a person and the first tour included. Dragging a selection out of a window does not close it. On a phone a strip is left free above the window.
+- New music: a slow waltz of our own, like a small felted piano, played one way by day and another by night, following the clock of the story.
+
 ## 1.36.1, 2027-01-02
 
 - 家里人出门、去接人，或者正和你一起在外面时，屋里不再留着他喊你的气泡。一起出门和去接人的，不算你没应。

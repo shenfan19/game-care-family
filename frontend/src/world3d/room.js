@@ -94,7 +94,7 @@ export function open(canvas, { plan, life, view = 'top', child = '', rest = null
   const near = (k) => { zoom = clamp(zoom * k, view === 'top' ? 0.42 : 0.5, view === 'top' ? 1.25 : 1.5); };
   /* walk to a place on the floor, and show where that is */
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.13, 0.17, 40), new THREE.MeshBasicMaterial({ color: '#fff4dc', transparent: true, opacity: 0, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; ring.renderOrder = 5; ring.userData.hidden = true; scene.add(ring);
-  const walkTo = (x, z) => { if (!life.idle) return onTap({ busy: true }); life.stroll([x, z]); const to = life.people.me.spot.stand; ring.position.set(to[0], 0.03, to[1]); ring.material.opacity = 0.95; };
+  const walkTo = (x, z) => { if (onTap({ floor: true })) return; if (!life.idle) return onTap({ busy: true }); life.stroll([x, z]); const to = life.people.me.spot.stand; ring.position.set(to[0], 0.03, to[1]); ring.material.opacity = 0.95; };
   const fade = (dt) => { const go = life.people.me && life.people.me.path.length, m = ring.material; m.opacity = Math.max(0, m.opacity - dt * (go ? 0.12 : 2.5)); ring.visible = m.opacity > 0.01; };
   /* what is under the pointer: somebody, a thing, or a place on the floor; each one is offered to f until it says yes */
   function under(ev, f) {

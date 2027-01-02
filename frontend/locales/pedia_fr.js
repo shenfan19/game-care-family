@@ -18,6 +18,7 @@ CY.i18n.register('fr', {
   "pedia.list.mind.real.0": "Environ une personne sur six dans le monde se sent seule.",
   "pedia.list.mind.real.1": "Les personnes qui se sentent seules risquent deux fois plus de souffrir de dépression. La compagnie fait aussi du bien au corps.",
   "pedia.list.mind.game.0": "Sans personne à ses côtés, on perd le moral. Un peu de compagnie le remonte aussitôt.",
+  "pedia.list.mind.game.1": "Ne rien avoir à faire ennuie, et ce sont les enfants qui le supportent le moins ; ceux qui sont libres à la maison vont se parler. Le travail et les devoirs non faits s’accumulent, et cela pèse aussi.",
   "pedia.list.rest.name": "Repos",
   "pedia.list.rest.real.0": "Le sommeil diurne compte. Dans une expérience de dix jours, les performances dépendaient du sommeil total sur la journée. Le fractionner changeait peu de chose.",
   "pedia.list.rest.real.1": "Les aidants ont besoin de relais de temps en temps. Une pause aide à prévenir l’épuisement.",

@@ -1,0 +1,38 @@
+version: 1
+# Mood in a story chapter, worked out by the LM model care_mind (lm/packs, slot mind). Boredom, loneliness, late work and what they do to mood are in the model, by age.
+# This file only says what the game tells it about a moment, and who goes to talk to whom. The rules are in src/core/level_mind.js.
+# Without the pack, and in the levels of `side`, mood follows `mind` and `company` of well.yaml.
+slot: mind
+step_minutes: 5
+behind: 4            # hours a saved week may lag before it begins anew
+out: { mood: mood, bored: boredom, lonely: loneliness, load: pressure, seeks: wants_company, idle: is_bored }
+# People files of the model by age; from 35 to 64 the values of the model itself.
+people: [{ until: 6, id: mind_small }, { until: 13, id: mind_child }, { until: 18, id: mind_teen }, { until: 35, id: mind_young }, { until: 65, id: null }, { until: 200, id: mind_old }]
+# How much a thing takes somebody up (engaged) and how much company it is (together), 0 to 1. Set for the game. together: null is whoever is about, see `about`.
+states:
+  out: [0.7, 0.45]     # at work, at school or on an errand, among others
+  '': [0.55, 0.4]      # in their own home
+  home: [0.55, 0.4]
+  with: [0.9, 1]       # the lead is there for them
+  do: [0.55, null]
+  eat: [0.6, null]
+  desk: [0.65, null]
+  mind: [0.65, 0.7]    # looking after a child
+  turn: [0.5, null]
+  call: [0.8, 0.8]
+  wash: [0.5, null]
+  bed: [0.25, null]
+  woken: [0.3, null]
+  worn: [0.2, null]
+  talk: [0.85, 0.9]
+  minded: [0.7, 0.75]  # a child somebody looks after
+acts: { play: 0.95, self: 0.8, study: 0.55, work: 0.65, cook: 0.65, pot: 0.65, meal: 0.65, call: 0.8, rest: 0.35, home: 0.4, wash: 0.4 }
+person: [0.85, 1]      # the lead with somebody
+# With nothing on: children are the least able to fill an empty hour by themselves.
+idle: [{ until: 6, engaged: 0.25 }, { until: 13, engaged: 0.3 }, { until: 18, engaged: 0.4 }, { until: 200, engaged: 0.45 }]
+about: { home: 0.35, table: 0.85 }   # others awake in the same home, each at their own things; others at the same table
+tired: { from: 0.35, span: 0.5 }     # fatigue that counts as that of an ordinary day, and how much more is exhaustion
+self: 0.5              # how much the state of the lead, worn by always being there for others, counts as a worry
+back: 0.5              # company the lead gets out of a visit given
+# The family among themselves. Somebody free who is lonely or bored, in the eyes of the model, goes and sits with somebody else who is free. hours: how long; again: hours before the same one goes looking again; until: not in the last hours of the evening.
+talk: { hours: [0.35, 0.8], again: 1.5, day: [7.5, 21], from: 3 }

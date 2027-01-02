@@ -1,0 +1,227 @@
+{
+ "pack_version": 2,
+ "pack_id": "care_mind@1",
+ "kind": "sim",
+ "source": "games/care/care_mind",
+ "description": {
+  "problem": "The mood of everybody in a home of Care for You, stepped every five minutes of game time. Empty hours, time alone and late work pull it down; something to do, company and work that is done bring it back.",
+  "method": "- Components are mind_boredom, mind_company, mind_load and mind_mood.\n- Each person is one subject. The game writes what it knows about the moment - asleep or not, how much the thing in hand takes them up, who is with them, how much work is late, hunger, health, trouble at home and tiredness - and reads mood, boredom, loneliness and pressure.\n- The files mind_small, mind_child, mind_teen, mind_young and mind_old give the values of an age; without one the values are those of midlife.\n",
+  "limitations": "- An index of the game. The order of ages and the directions follow studies of daily life; hours and weights are hand-picked and were not fitted.\n- Who meets whom is decided by the game. The model says what that does to each of them.\n- Not a measure of depression and not advice.\n"
+ },
+ "step_minutes": 5.0,
+ "start_date": "2026-01-01",
+ "inputs": {
+  "asleep": {
+   "unit": "dimensionless",
+   "value": 0,
+   "delivery": "level",
+   "description": "1 while the person sleeps."
+  },
+  "engaged": {
+   "unit": "fraction",
+   "value": 0.5,
+   "delivery": "level",
+   "description": "How much what the person is doing takes them up, 0 for nothing at all, 1 for play or a talk that fills the mind."
+  },
+  "together": {
+   "unit": "fraction",
+   "value": 0.5,
+   "delivery": "level",
+   "description": "How much company the person has now, 0 alone, 1 with somebody who is there for them."
+  },
+  "contact": {
+   "unit": "dimensionless",
+   "value": 0,
+   "delivery": "level",
+   "description": "Time somebody set aside for them that ends in this step, in usual visits."
+  },
+  "behind": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "level",
+   "description": "Work that should be done by now and is not, in days of work, at most 1."
+  },
+  "hunger": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "level",
+   "description": "0 fed, 1 starving."
+  },
+  "unwell": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "level",
+   "description": "Share of the usual health that is missing."
+  },
+  "worry": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "level",
+   "description": "How near the trouble at home that concerns them is to its end, 0 to 1."
+  },
+  "tired": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "level",
+   "description": "Fatigue beyond that of an ordinary day."
+  },
+  "lift": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "level",
+   "description": "Change of mood at once, up or down."
+  }
+ },
+ "outputs": {
+  "mood": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Mood, 1 as good as it gets."
+  },
+  "boredom": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Boredom, 0 none, 1 cannot stand it."
+  },
+  "loneliness": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Loneliness, 0 none, 1 quite alone in the world."
+  },
+  "pressure": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Weight of unfinished work on the mind."
+  },
+  "is_bored": {
+   "unit": "dimensionless",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "1 when somebody would look for something to do."
+  },
+  "wants_company": {
+   "unit": "dimensionless",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "1 when somebody would look for company."
+  }
+ },
+ "plans": [
+  "default"
+ ],
+ "people": [
+  "mind_child",
+  "mind_old",
+  "mind_small",
+  "mind_teen",
+  "mind_young"
+ ],
+ "signature": "e8efa8422105e687",
+ "parity": {
+  "relative": 1e-06,
+  "absolute": 1e-09
+ },
+ "versions": {
+  "package": "lm-sim",
+  "runtime": "0.3.0",
+  "contract": 2
+ },
+ "sources": [
+  {
+   "path": "games/care/care_mind",
+   "sha256": "b5d18a54af8dc84c454a4f331befacc70dbea341c7f0ff7a54a5bdabd063fca5"
+  },
+  {
+   "path": "games/care/components/mind_boredom",
+   "sha256": "3c994627ab23739ccfbf2ace2d9e27c9f9daae44d4c8e47050eb236aa9f23d42"
+  },
+  {
+   "path": "games/care/components/mind_company",
+   "sha256": "e44c8f47f295558c5e3644e21eaed7923de11f368717a19e043693cc31ba38da"
+  },
+  {
+   "path": "games/care/components/mind_load",
+   "sha256": "d046fface21ccaf75d859d6bb318536ed800292227ac2eb596fb480500ed16fd"
+  },
+  {
+   "path": "games/care/components/mind_mood",
+   "sha256": "ba226eaff6ecd733c51a7457538dba508df3ca874ae641d75d0f1599efcae547"
+  },
+  {
+   "path": "games/care/people/mind_child",
+   "sha256": "badba7a628b79d2fcbf62fe5b77eb80484e799a13db4eaf4366cb2b4aca6f95e"
+  },
+  {
+   "path": "games/care/people/mind_old",
+   "sha256": "f76c6c9f36d3445a6e97c81506480baaea0971d6c72239f7e345b729bf3ee148"
+  },
+  {
+   "path": "games/care/people/mind_small",
+   "sha256": "deeb9a39f4e6ee2b8d233c6eaf06ef727d47dd40b916d3a0bdfe0cf344f029b0"
+  },
+  {
+   "path": "games/care/people/mind_teen",
+   "sha256": "e3d681919063a4edf142456cc44daad8bb728c945ce40e9dd280ce6977479bbe"
+  },
+  {
+   "path": "games/care/people/mind_young",
+   "sha256": "8d93f43e390e05acee86a71f1e863fec69429e80d39bf47c90af129bdfc1f3f5"
+  }
+ ],
+ "built_at": "2027-01-02T05:50:36+00:00",
+ "checks": [
+  {
+   "name": "runs",
+   "result": "pass",
+   "detail": "1440 minutes on lm-sim"
+  },
+  {
+   "name": "parity",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 25 variables, within 1e-06"
+  },
+  {
+   "name": "parity mind_child",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 25 variables, within 1e-06"
+  },
+  {
+   "name": "parity mind_old",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 25 variables, within 1e-06"
+  },
+  {
+   "name": "parity mind_small",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 25 variables, within 1e-06"
+  },
+  {
+   "name": "parity mind_teen",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 25 variables, within 1e-06"
+  },
+  {
+   "name": "parity mind_young",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 25 variables, within 1e-06"
+  }
+ ],
+ "status": "draft",
+ "digest": "960c3ec95168be83c942aff6d77b4b57837cd5f90bd371d4ea9fd9214ad0d36b"
+}

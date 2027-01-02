@@ -18,6 +18,7 @@ CY.i18n.register('de', {
   "pedia.list.mind.real.0": "Weltweit fühlt sich etwa jeder sechste Mensch einsam.",
   "pedia.list.mind.real.1": "Einsame Menschen erkranken doppelt so häufig an Depressionen. Gesellschaft tut auch dem Körper gut.",
   "pedia.list.mind.game.0": "Allein sinkt die Stimmung. Schon ein wenig Gesellschaft hebt sie sofort.",
+  "pedia.list.mind.game.1": "Nichts zu tun zu haben langweilt, und Kinder halten es am schlechtesten aus; wer zu Hause frei ist, geht von selbst zu anderen und redet. Liegengebliebene Arbeit und Hausaufgaben häufen sich, und auch das drückt.",
   "pedia.list.rest.name": "Pause",
   "pedia.list.rest.real.0": "Tagschlaf zählt mit. In einem zehntägigen Versuch hing die Leistung von der gesamten Schlafdauer pro Tag ab. Eine Aufteilung machte kaum einen Unterschied.",
   "pedia.list.rest.real.1": "Wer andere pflegt, braucht ab und zu Ablösung. Eine Pause hilft, Erschöpfung vorzubeugen.",

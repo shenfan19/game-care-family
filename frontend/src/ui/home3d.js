@@ -163,7 +163,7 @@
   document.addEventListener('pointerdown', () => { ringOpen = !!U.room && ring(); }, true);
   const call = k => { const p = person(k); if (!p) return; U.sel = p.id; U.ringByHover = false; U.openRing(p.id); };
   /* 点中谁和鼠标移上去亮起来的是同一个人 */
-  const tap = ({ who, at, busy }) => { if (busy) return; const c = U.pickAt(...spot); if (c) return call(c.dataset.id); if (who) return call(who); if (ringWas) return; const s = plan.spots[at] || (plan.acts[at] && plan.acts[at].at.map(k => plan.spots[k]).find(Boolean)); if (s) life.stroll(s.stand); return !!s; };
+  const tap = ({ who, at, busy, floor }) => { if (busy || floor) return; const c = U.pickAt(...spot); if (c) return call(c.dataset.id); if (who) return call(who); if (ringWas) return; const s = plan.spots[at] || (plan.acts[at] && plan.acts[at].at.map(k => plan.spots[k]).find(Boolean)); if (s) life.stroll(s.stand); return !!s; };
   const deaf = () => { const a = doc().activeElement; return !X.live() || slept || U.dialogOpen() || covered() || (!!a && (a.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))); };
   const stride = dt => {
     const me = life.people.me; if (!me) return; let f = 0, a = 0; for (const c of held) { f += KEYS[c][0]; a += KEYS[c][1]; }

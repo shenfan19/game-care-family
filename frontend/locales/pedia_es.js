@@ -18,6 +18,7 @@ CY.i18n.register('es', {
   "pedia.list.mind.real.0": "En el mundo, alrededor de una de cada seis personas se siente sola.",
   "pedia.list.mind.real.1": "Quienes se sienten solos tienen el doble de probabilidades de sufrir depresión. La compañía también beneficia al cuerpo.",
   "pedia.list.mind.game.0": "La soledad va bajando el ánimo. Un poco de compañía lo levanta enseguida.",
+  "pedia.list.mind.game.1": "No tener nada que hacer aburre, y los niños son quienes peor lo llevan; en casa, quien está libre va a hablar con otro. El trabajo y los deberes sin hacer se acumulan, y eso también pesa.",
   "pedia.list.rest.name": "Descanso",
   "pedia.list.rest.real.0": "Dormir de día cuenta. En un experimento de diez días, el rendimiento dependió de las horas totales de sueño al día. Repartirlas en varios periodos apenas influyó.",
   "pedia.list.rest.real.1": "Quien cuida necesita que le releven de vez en cuando. Una pausa ayuda a prevenir el agotamiento.",

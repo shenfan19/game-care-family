@@ -4,7 +4,7 @@
 
 ## 哪些包需要生成
 
-1. **Model Pack**：一个模型、它的完整输入输出接口，以及选中的 People 派生参数。Care 用三个模型：身体 `care_body`，新生儿 `care_infant`，成年人的疲劳 `care_carer`，每个各导出一份。
+1. **Model Pack**：一个模型、它的完整输入输出接口，以及选中的 People 派生参数。Care 用四个模型：身体 `care_body`，新生儿 `care_infant`，成年人的疲劳 `care_carer`，每个人的心情 `care_mind`，每个各导出一份。
 2. **Sim runtime**：通用模拟驱动，与模型选择无关；下载一次即可。
 3. **Opt**：所选模型的优化决策器。模型里有优化块才可下载，并且要与同一次生成的 Model Pack 使用相同模型和 People 选择。Care 用两个：`care_body_opt` 给晚饭建议，`care_carer_opt` 决定家务由谁做。
 
@@ -13,7 +13,7 @@ Care 仍有自己的 `frontend/lm/adapter.yaml`，它负责把游戏需求和照
 ## 导出步骤
 
 1. 在 LM Engine 打开 **LM Pack** 插件。
-2. 选择 `games/care/care_body`；另外两个模型 `games/care/care_infant`、`games/care/care_carer` 照同样的步骤各做一遍。选中的 People 派生项会被编入 Model Pack；只有需要 Care 特殊起始参数的人物/阶段才选择。要复现仓库当前配置，可参照 `frontend/lm/deploy.yaml` 中列出的 People，并在 Model 与 Opt 导出时保持相同选择。
+2. 选择 `games/care/care_body`；另外三个模型 `games/care/care_infant`、`games/care/care_carer`、`games/care/care_mind` 照同样的步骤各做一遍。选中的 People 派生项会被编入 Model Pack；只有需要 Care 特殊起始参数的人物/阶段才选择。要复现仓库当前配置，可参照 `frontend/lm/deploy.yaml` 中列出的 People，并在 Model 与 Opt 导出时保持相同选择。
 3. 点击 **Build Model Pack 并下载**、**下载 Sim runtime**、**Build Opt 并下载**。保存三个 ZIP。
 4. 如果换了模型或 People 选择，重新生成 Model Pack 和 Opt；Sim runtime 不必重生成。
 
@@ -21,7 +21,7 @@ Care 仍有自己的 `frontend/lm/adapter.yaml`，它负责把游戏需求和照
 
 1. 关闭正在运行的本地 Care 页面/开发服务器（如果文件被占用或仍显示旧内容）。
 2. 分别解压 ZIP，并将 ZIP 里的 `lm/` 合并到 Care 项目的 `frontend/lm/`。例如：`lm/packs/...` 应放在 `frontend/lm/packs/...`。
-3. 覆盖新导出的 `packs/`、`slots.json`、`deploy.yaml` 和 runtime 文件；**保留 `frontend/lm/adapter.yaml`**。装完核对 `slots.json` 里五个槽位都在，见下面「快速确认」。
+3. 覆盖新导出的 `packs/`、`slots.json`、`deploy.yaml` 和 runtime 文件；**保留 `frontend/lm/adapter.yaml`**。装完核对 `slots.json` 里六个槽位都在，见下面「快速确认」。
 4. 重新启动本地服务器并刷新网页。Care 会在首次游戏加载前读取文件；不需要运行 `build_packs.js`。若浏览器还显示旧文件，清除缓存或重启开发服务器后再刷新。
 
 Windows 本地运行时，双击 Care 项目根目录的 `run_family.cmd`：
@@ -47,7 +47,7 @@ node tools/predeploy.js
 
 ## 快速确认
 
-- `frontend/lm/slots.json` 中有 `body`、`diet`、`infant`、`carer`、`chores` 五个槽。
+- `frontend/lm/slots.json` 中有 `body`、`diet`、`infant`、`carer`、`chores`、`mind` 六个槽。
 - `frontend/lm/packs/<body>/pack.json` 的 `kind` 是 `sim`，`packs/<opt>/pack.json` 的 `kind` 是 `opt`。
 - `frontend/lm/runtime/sim/` 和 `frontend/lm/runtime/opt/` 存在。
 - 通过 HTTP 刷新后，Care 的开发者/控制台没有 `读取 frontend/lm 失败` 或 runtime 导入错误。

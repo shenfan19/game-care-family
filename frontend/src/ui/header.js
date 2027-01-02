@@ -50,12 +50,15 @@
   async function saveCfg() { await store.write('settings.ini', ini.stringify(G.cfg)); }
 
   /* ---------- 通用弹窗 ---------- */
+  /* 点的是弹窗外面那一片：按下和松开都在外面才算，从里面拖选文字拖出来的不算 */
+  let pressed = null; if (typeof document !== 'undefined') document.addEventListener('pointerdown', e => { pressed = e.target; }, true);
+  U.outside = (shade, e) => e.target === shade && pressed === shade;
   U.dialog = function (html, wide) {
     U.closePopover();
     const m = $('modal');
     m.innerHTML = `<div class="box ${wide ? 'wide' : ''}">${html}</div>`;
     m.style.display = 'grid';
-    m.onclick = e => { if (e.target === m) U.closeDialog(); };
+    m.onclick = e => { if (U.outside(m, e)) U.closeDialog(); };
     if (U.levelsBehind) U.levelsBehind(true);
     return m.firstChild;
   };

@@ -1,5 +1,5 @@
 /* 音效和音乐：全部用浏览器自带的 Web Audio 现场合成，没有音频文件，不增加体积。
-   音效：点按、有人开口要求、完成打勾、发生了事情。音乐：安静的五声音阶和弦垫加零星的旋律，夜里更低更慢。
+   音效：点按、有人开口要求、完成打勾、发生了事情。音乐：自己写的一首慢三拍，夜里更低更慢，谱子在 music.yaml。
    第一次操作后解锁。音乐、音效、交谈提示声音量各自保存，均可单独静音。 */
 (function (CY) {
   const G = CY.game, ini = CY.ini;
@@ -59,19 +59,26 @@
     S.sfx('dialogue');
   };
 
-  /* 音乐：四小节一循环，C 大调的 I、vi、IV、V。每小节一个长和弦垫，旋律是五声音阶里随机走的两三个音 */
-  const PENTA = [261.63, 293.66, 329.63, 392.0, 440.0];
-  const CHORDS = [[261.63, 329.63, 392.0], [220.0, 261.63, 329.63], [174.61, 220.0, 261.63], [196.0, 246.94, 293.66]];
+  /* 音乐：写好的一首曲子，谱子和弹法在 config/templates/music.yaml。白天和夜里两种弹法，夜里跟故事里的钟走 */
+  let score = null, hall = null;
+  const DOC = 'templates/music.yaml', NAMES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };   /* const-ok 音名到半音 */
+  const pitch = n => { const [, l, b, o] = /^([A-G])(b?)(\d)$/.exec(n); return 440 * 2 ** ((NAMES[l] - (b ? 1 : 0) + 12 * (+o + 1) - 69) / 12); };   /* const-ok 十二平均律，A4 是 440 赫兹 */
+  S.score = () => {
+    const src = (G.T() || {})[DOC]; if (src === undefined) return null; if (score && score.src === src) return score;
+    const D = jsyaml.load(src), chords = Object.fromEntries(Object.entries(D.chords).map(([k, v]) => [k, v.map(pitch)]));
+    const bars = D.order.flatMap(p => D.parts[p].map(([c, line]) => ({ chord: chords[c] || null, tune: line.split(' ').map(n => (n === '.' ? 0 : pitch(n))), hand: D.hands[p] || D.hands.a })));
+    return (score = { src, D, bars });
+  };
+  /* 一个音：几个泛音叠起来，高的先散，像毡子裹着的小钢琴 */
+  const note = (out, f, at, level, ring, Q) => { for (const [n, g] of Q.overtones) { const o = ctx.createOscillator(), a = ctx.createGain(), end = at + ring / Math.sqrt(n); o.frequency.value = f * n; a.gain.setValueAtTime(0, at); a.gain.linearRampToValueAtTime(level * g, at + Q.attack); a.gain.exponentialRampToValueAtTime(0.00001, end); o.connect(a); a.connect(out); o.start(at); o.stop(end); } };
+  /* 屋子的回声：一段越来越轻的噪声 */
+  const room = Q => { const mix = ctx.createGain(), felt = ctx.createBiquadFilter(), echo = ctx.createConvolver(), wet = ctx.createGain(), n = Math.floor(ctx.sampleRate * Q.room.seconds), buf = ctx.createBuffer(2, n, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3; } echo.buffer = buf; felt.type = 'lowpass'; felt.frequency.value = Q.soft; wet.gain.value = Q.room.wet; mix.connect(felt); felt.connect(musicBus); felt.connect(echo); echo.connect(wet); wet.connect(musicBus); return mix; };
+  const isNight = () => { const n = CY.ui && CY.ui.levelRoom ? CY.ui.levelRoom.night() : null; return n === null ? CY.level.free() && G.isNight() : n; };
   const scheduleBar = at => {
-    const night = G.isNight && G.isNight(), len = night ? 7 : 5, ch = CHORDS[bar % 4], oct = night ? 0.5 : 1;
-    for (const f of ch) tone(f * 0.5, at, len + 1.2, 'sine', night ? 0.035 : 0.05, musicBus, 1.4);
-    const n = 2 + Math.floor(Math.random() * 2);
-    for (let i = 0; i < n; i++) {
-      const f = PENTA[Math.floor(Math.random() * PENTA.length)] * 2 * oct;
-      tone(f, at + 0.4 + i * (len / n) + Math.random() * 0.5, 2.2, 'triangle', 0.045, musicBus, 0.05);
-    }
-    bar++;
-    return len;
+    const M = S.score(); if (!M) return 1; const { D, bars } = M, Q = D.sound, way = isNight() ? D.night : D.day, b = bars[bar++ % bars.length], up = 2 ** (way.shift / 12), sway = () => Math.random() * Q.sway; hall = hall || room(Q);
+    b.tune.forEach((f, i) => { if (f && !(way.thin && i % 2)) note(hall, f * up, at + i * way.beat + sway(), Q.tune * way.level * (i ? Q.accent : 1), Q.ring.tune, Q); });
+    b.hand.forEach((k, i) => { if (k !== null && b.chord) note(hall, b.chord[k] * up, at + i * way.beat + sway(), Q.hand * way.level * (i ? Q.accent : 1), Q.ring.hand, Q); });
+    return b.tune.length * way.beat;
   };
   const pump = () => {
     if (!ctx || ctx.state !== 'running') return;
@@ -86,7 +93,7 @@
     const mv = S.musicVol(), sv = S.sfxVol(), t = ctx.currentTime;
     sfxBus.gain.setTargetAtTime(sv, t, 0.05);
     voiceBus.gain.setTargetAtTime(S.voiceVol(), t, 0.05);
-    musicBus.gain.setTargetAtTime(mv * 0.6, t, 0.4);
+    musicBus.gain.setTargetAtTime(mv * ((S.score() || { D: { bus: 0 } }).D.bus), t, 0.4);
     if (mv > 0) startMusic(); else stopMusic();
   };
   const wake = () => {

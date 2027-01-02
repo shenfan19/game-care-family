@@ -28,10 +28,10 @@ people:
     start: 3
     hold: 0
     up: 1
-    far: '室友戴着耳机进门，直接回了{flat:他|她|}自己屋。'
+    far: '室友戴着耳机进门，直接回了{me:他|她}自己屋。'
     ask: [「楼下新开了一家肠粉店。」, 「谁把我的螺丝刀拿去开罐头了？」, 室友抱着一盆养不活的薄荷。, 「洗碗，石头剪刀布。」, 「这集你看过没有？坐下，从头看。」]
     mins: [45, 5, 10, 15, 50]
-    say: ['{flat:他|她|}在冰箱上贴了张纸条，落款是「室友」。', '{flat:他|她|}煮面多下了一把，端给你半碗。', '{flat:他|她|}敲你的门，从来不等你应。']
+    say: ['{me:他|她}在冰箱上贴了张纸条，落款是「室友」。', '{me:他|她}煮面多下了一把，端给你半碗。', '{me:他|她}敲你的门，从来不等你应。']
   ta:
     name: '{mate:男朋友|女朋友|}'
     start: 3
@@ -159,7 +159,7 @@ look:
   prop: window
   me: '#4a6a85'
   people: { mom: '#a5768a', pal: '#5f86a8', ta: '#d98a6a' }
-  cast: { me: { age: 24, pronoun: me, hair: black }, mom: { age: 50, pronoun: she, hair: black }, pal: { age: 25, pronoun: flat, hair: brown }, ta: { age: 25, pronoun: mate, hair: brown } }
+  cast: { me: { age: 24, pronoun: me, hair: black }, mom: { age: 50, pronoun: she, hair: black }, pal: { age: 25, pronoun: me, hair: brown }, ta: { age: 25, pronoun: mate, hair: brown } }
 # Who shares the flat, and whether there is somebody to go out with.
 variants:
   - if: { flat: [alone] }

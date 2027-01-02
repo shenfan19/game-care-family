@@ -40,6 +40,7 @@ outing:
   early: 0.65
   late: 1.5
   late_school: 0.75
+  ready: 0.5         # hours before such a trip in which whoever makes it does not sit down to a talk
   before: 0.8
   wait: 3            # hours a trip somebody was asked to make waits for both to be free before it is put off to the next day
   slots: [{ why: market, from: [8.6, 9.5], hours: [0.6, 1.4] }, { why: walk, from: [15, 16], hours: [0.5, 1] }]

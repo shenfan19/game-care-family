@@ -163,8 +163,8 @@
           },
         },
         work: {
-          name: "Homework owed",
-          good: "Homework",
+          name: "Homework not handed in",
+          good: "Homework handed in",
           ask: ["Two long maths problems still to go.", "The vocabulary list is half copied.", "The essay has a title and nothing else."],
           unit: "jobs",
           end: { title: "The Teacher Rang", text: "Mum answered. She said she understood, and then she warmed you a glass of milk." },
@@ -248,9 +248,9 @@
       people: {
         pal: {
           name: "Flatmate",
-          far: "Your flatmate comes in with headphones on and goes straight to {flat:his|her|} room.",
+          far: "Your flatmate comes in with headphones on and goes straight to {me:his|her} room.",
           ask: ["“There’s a new rice roll place downstairs.”", "“Who opened a tin with my screwdriver?”", "Your flatmate is holding a pot of mint that will not live.", "“Dishes. Rock, paper, scissors.”", "“You haven’t seen this one? Sit down. From the beginning.”"],
-          say: ["{flat:He|She|} left a note on the fridge, signed “Flatmate”.", "{flat:He|She|} put in too many noodles and brought you half a bowl.", "{flat:He|She|} knocks on your door and never waits for an answer."],
+          say: ["{me:He|She} left a note on the fridge, signed “Flatmate”.", "{me:He|She} put in too many noodles and brought you half a bowl.", "{me:He|She} knocks on your door and never waits for an answer."],
         },
         ta: {
           name: "{mate:Boyfriend|Girlfriend|}",

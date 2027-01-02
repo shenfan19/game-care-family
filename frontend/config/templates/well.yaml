@@ -1,4 +1,5 @@
-# Body and mind of everybody in a story chapter, 0 to 1, worked out hour by hour from meals, sleep, company, the state of the home and illness.
+# Body of everybody in a story chapter, 0 to 1, worked out hour by hour from meals, sleep, the state of the home and illness. Mood comes from the LM model care_mind, see mind.yaml;
+# `mind` and `company` below are used only without that model, except visit, lift, back, bring, shift and up, which say how large an event is.
 # Set for the game: the direction of each effect is ordinary experience, the sizes are not measurements. The rules are in src/core/level_well.js.
 version: 2
 # Where a chapter begins. mind follows the closeness of the person, from 1 to 5; the top of the body follows age, straight in between.
@@ -19,9 +20,12 @@ mind: { hours: 26, alone: 0.7, hunger: 0.35, body: 0.3, meter: 0.25 }
 # One visit fills company by 1 / up of the person times visit and lifts the mind at once by lift; an hour alone empties it. shift is one step of a decision.
 # home, hours: people awake in the same home keep each other company, up to `home`, closing the gap in `hours`; more takes somebody who sits down with them. back: what the player gets of a visit given.
 company: { visit: 0.95, lift: 0.16, back: 0.25, home: 0.6, hours: 20, empties: 0.0036, shift: 0.14, up: 2, bring: 0.12 }
-# The week's work of a grown-up with hours out or at the desk: full at `share` of those hours; a lead who keeps getting up for others has to catch up later. Each of `steps` parts done lifts the mind by lift, the whole by full more;
-# the whole of the lead also covers one more piece of work in advance. Direction from Amabile and Kramer 2011, The Progress Principle: in close to 12,000 work diaries the best days were most often days of progress. The sizes are set for the game.
-work: { share: 0.98, steps: 5, lift: 0.03, full: 0.06 }
+# Work of grown-ups with hours out or at the desk, and homework of a lead who goes to school. Each day brings its part, work when the day begins, homework after school; what is not done stays and adds up.
+# share: part of the hours that is work to be done. hold: days of work left undone that empty the bar. catch_up: another grown-up at home this many days late sits down to it in those hours of a weekday evening.
+# homework: hours a day by age, ours; 15-year-olds in the OECD did almost 5 hours a week in 2012 (PISA). homework_by: when that of the day should be done; that of Friday, on Sunday.
+# Each of `steps` parts of the week done lifts the mood by lift, the whole by full more; the whole of the lead also covers one more piece of work in advance. Direction from Amabile and Kramer 2011, The Progress Principle: in close to 12,000 work diaries the best days were most often days of progress.
+# What late work does to the mood is in the LM model care_mind.
+work: { share: 0.95, steps: 5, lift: 0.03, full: 0.06, hold: 2, homework: [{ until: 9, hours: 0.33 }, { until: 13, hours: 0.7 }, { until: 18, hours: 1 }], homework_by: 20, catch_up: { late: 0.1, at: [19.5, 21] } }
 weak: 0.4            # a body below this at the end of a week costs a step of closeness, or of the player's own state
 out: 0.2             # a body this low ends the week in hospital; it is the empty end of the bar
 out_mind: 0.22       # the same for the mind

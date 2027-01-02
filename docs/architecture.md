@@ -41,7 +41,7 @@ flowchart LR
 
 - Health simulation (`pack`, the default since 1.0.0): the body of every person, hunger, thirst, sleepiness and the needs of diabetes, arthritis and low spirits, is stepped in the page by lm-sim, the runtime of Life Matters, running the body pack in `frontend/lm`. `src/backend/packs.js` is the adapter: it starts each person from the presets and person files compiled into the pack, writes the care the game gave and the state of the person (asleep, in hospital, the hour) into the inputs of the model every step, and turns the outputs back into needs. Events, lines and requests for help still come from the built-in back end. Section 6 says where the pack comes from.
 - Built in (`builtin`): ships with the game and runs in the browser. Only probability tables, no AI, no heavy back end. It runs alongside the health simulation, and alone when the page is opened from a local folder.
-- Remote: set `backend_provider` to `http` in the advanced settings and the same protocol goes to your own process. The game first sends a hello. The reply says which of events, strategies and lines the back end handles, and which variables it integrates itself. Everything it does not claim stays with the built-in back end. If the remote fails, the game falls back to the built-in one and says so once. An example is in the repository: `backend_basic`.
+- Remote: set `backend_provider` to `http` in `settings.ini` and the same protocol goes to your own process. The game first sends a hello. The reply says which of events, strategies and lines the back end handles, and which variables it integrates itself. Everything it does not claim stays with the built-in back end. If the remote fails, the game falls back to the built-in one and says so once. An example is in the repository: `backend_basic`.
 - Disease models: a small LM-format integrator inside the page, see section 5. It is not a process and works together with the other two.
 
 ## 2. One request, step by step
@@ -83,7 +83,7 @@ A save is a set of readable files in the data folder, and the export is the same
 
 | File or folder | Who edits | Holds |
 | --- | --- | --- |
-| `settings.ini` | The player | Language, theme, time, privacy; backend and account settings under advanced |
+| `settings.ini` | The player | Language, theme, time, privacy; backend and account entries, which have no page in the settings |
 | `world/<world id>/` | The game | `levels.yaml` (the chapters: answers, weeks in progress, endings), `world.yaml` (clock, money, who you play, visitors met), `calendar.yaml` (one summary per game day), `curves_world.csv`. Each world has its own folder, so another world can be added later. Today there is one, `home` |
 | `people/<id>/` | The game | One folder per character: `person.yaml`, `state.yaml`, `story.yaml`, `sayings.yaml`, `curves.csv`, and `journal/YYYY-MM.yaml` |
 | `custom/` | The player | Things you added yourself: imported disease packs in `custom/lm/models` and `custom/conditions`, your own visitor cards in `custom/visitors` |
@@ -174,7 +174,7 @@ Where each kind of number lives:
 
 ## 6. The lm folder: packs from Life Matters
 
-`frontend/lm` is the one folder through which the game meets Life Matters. `deploy.yaml` names the model library files; `adapter.yaml` maps needs, actions and snapshot fields of Free Mode to model variables. What the chapters write to a model is in `illness.yaml`, `infant.yaml`, `fatigue.yaml` and `chores.yaml` under `config/templates`. LM Pack exports the packs and runtimes into this folder. Extract its ZIPs into `frontend/` so the archive's `lm/` merges into `frontend/lm/`, preserving the game's adapter.
+`frontend/lm` is the one folder through which the game meets Life Matters. `deploy.yaml` names the model library files; `adapter.yaml` maps needs, actions and snapshot fields of Free Mode to model variables. What the chapters write to a model is in `illness.yaml`, `infant.yaml`, `fatigue.yaml`, `chores.yaml` and `mind.yaml` under `config/templates`. LM Pack exports the packs and runtimes into this folder. Extract its ZIPs into `frontend/` so the archive's `lm/` merges into `frontend/lm/`, preserving the game's adapter.
 
 | Path | Content |
 |---|---|
@@ -190,8 +190,24 @@ Where each kind of number lives:
 | `infant` | `care_infant` | The baby in chapters with a newborn |
 | `carer` | `care_carer` | Fatigue of the lead and the other grown-ups in the chapters |
 | `chores` | `care_carer_opt` | Who does a job at home in the chapters |
+| `mind` | `care_mind` | Mood, boredom, loneliness and the weight of late work of everybody in the chapters |
 
 Earlier packs stay in `packs/`; only those named in `slots.json` run.
+
+### What belongs to Life Matters and what to the game
+
+A rule about what happens **inside a person** belongs to the model: how fast a state builds up and fades, how age changes it, how states act on each other. Its numbers and sources are in the model library. A rule about **the situation and the picture** belongs to the game: who is where, what somebody is doing, what the player picked, what is drawn and written. The game writes the situation to the model and reads the state back; it does not correct the result.
+
+| | The model | The game |
+|---|---|---|
+| Mood | boredom, loneliness, pressure, their pull on mood, differences by age (`care_mind`) | how much the thing in hand takes somebody up, who is with them, how many days of work are late (`mind.yaml`, `level_mind.js`) |
+| The family among themselves | says when somebody is lonely or bored enough to look for company, and what company does to both | picks whom they go to, how long they stay, and seats them together |
+| Work and homework | what late work does to mood | how much comes each day and when, what counts as doing it, the bar (`work` in `well.yaml`, `level_work.js`) |
+| Fatigue, illness, the baby | the whole course in the body | meals, sleep, work and care given, written as they happen |
+| A thing begins on arrival | nothing | rules move its start (`V.onWay`, `V.there` in `level.js`); the page knows the way and says when the lead is there (`level_room.js`) |
+| The person visited stays put | nothing | `level_room.js` and `house_life.js` |
+
+Something that cannot be in a model yet is kept in YAML under `config/templates`, with a comment that it was set for the game.
 
 When served over HTTP, Care reads the exported `frontend/lm/` files directly at startup; drop in the ZIP contents and refresh, with no build command. `tools/build_packs.js` also updates `src/data/packs_packed.js` for release checks and embedded fallback. LM runtime modules require HTTP(S), so opening `index.html` as `file://` will use the built-in backend. The body runs on game minutes, so neither a faster clock nor the test frequency makes anybody hungrier in an hour of the game.
 

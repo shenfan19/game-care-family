@@ -22,8 +22,8 @@
   /* L 是没改过的这一章。只有一种的，就不用选 */
   Y.options = (L, k) => {
     if (!L.life || !(L.id in V.nodes()) || !L.look.d3) return []; const age = ageOf(L, k), was = Y.base(L, k); if (k === 'baby' || age < R().from || fixed(L, k)) return [];
-    return R().order.filter(w => w === was || w === 'stay' || (w === 'work' && (age < R().grown || age <= R().until)) || (w === 'desk' && age >= R().grown && age <= R().until)
-      || (k !== 'me' && !tends(L, k) && ((w === 'visit' && age >= R().grown) || (w === 'none' && !core(L, k)))));
+    const only = ((R().only || {})[L.id] || {})[k], list = R().order.filter(w => (!only || only.includes(w)) && (w === was || w === 'stay' || (w === 'work' && (age < R().grown || age <= R().until)) || (w === 'desk' && age >= R().grown && age <= R().until)
+      || (k !== 'me' && !tends(L, k) && ((w === 'visit' && age >= R().grown) || (w === 'none' && !core(L, k)))))); return list.length > 1 ? list : [];
   };
   /* 收拾成 { 谁: 哪种 }，只留和原来不同的、这一章里能选的 */
   Y.clean = (L, x) => Object.fromEntries(Object.keys(L.look.cast).filter(k => own(x, k) && x[k] !== Y.base(L, k) && Y.options(L, k).includes(x[k])).map(k => [k, x[k]]));

@@ -52,7 +52,7 @@
       dlg.querySelectorAll('.calday[data-n]').forEach(b => b.onclick = () => { sel = +b.dataset.n; G.markRead(sel); draw(); U.renderClock && U.renderClock(); });
       const sh = dlg.querySelector('#cShare'); if (sh) sh.onclick = () => U.shareDayCard(rec);
       dlg.querySelector('#cClose').onclick = () => { if (back) back(); else U.closeDialog(); };
-      const m = document.getElementById('modal'); m.onclick = e => { if (e.target === m) { if (back) back(); else U.closeDialog(); } };
+      const m = document.getElementById('modal'); m.onclick = e => { if (U.outside(m, e)) { if (back) back(); else U.closeDialog(); } };
     };
     draw();
   };

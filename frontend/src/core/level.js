@@ -28,7 +28,7 @@
   /* needs 是这一章要的回答；和现在的回答不合，就按这一章的来，不改玩家的回答 */
   const suit = (q, needs) => {
     const d = V.rules().life.default, o = { ...q }; o.me = o.me || d.me;
-    const other = o.me === 'he' ? 'she' : 'he'; o.love = o.love || (d.love === 'other' ? other : d.love); for (const k of QS()) o[k] = o[k] || d[k];
+    const other = o.me === 'he' ? 'she' : 'he'; o.love = o.love || (d.love === 'other' ? other : d.love); for (const k of QS()) o[k] = o[k] || d[k]; for (const q of qsOf()) if (!q.options.includes(o[q.id])) o[q.id] = d[q.id];   /* 从前存下、现在没有的答案（合租分过男女） */
     const n = { ...needs }; if (n.mate) { n.love = n.mate[0] ? ['he', 'she'] : ['none']; delete n.mate; } if (n.kid) { n.child = n.kid[0] ? ['born', 'adopt'] : ['none']; delete n.kid; }
     for (const k in n) if (!n[k].includes(o[k])) o[k] = n[k].includes(d[k]) ? d[k] : k === 'love' && n[k].includes(other) ? other : n[k][0];
     if (o.child === 'born' && !carrier(o)) { if (n.child && !n.child.includes('adopt')) o.love = 'she'; else o.child = 'adopt'; }
@@ -303,7 +303,7 @@
     if (calls) calls.at = Math.min(calls.at, between(T.first));
     if (L.care) careStart(L, r); if (L.infant) r.infant = CY.levelInfant.start(L);
     r.well = CY.levelWell.start(L, s); if (L.ills) { Object.assign(r, CY.levelIll.start(L, s)); r.up = r.up || 0; CY.levelIll.step(L, r, V.rules().live.day[0]); }
-    r.plan = plan.sort((a, b) => a.at - b.at); r.pep = V.pepTop(L, s); CY.levelFatigue.start(L, r, V.rules().live.day[0]); CY.levelChores.start(L, r, V.rules().live.day[0]); CY.levelWell.first(r);
+    r.plan = plan.sort((a, b) => a.at - b.at); r.pep = V.pepTop(L, s); CY.levelFatigue.start(L, r, V.rules().live.day[0]); CY.levelChores.start(L, r, V.rules().live.day[0]); CY.levelWell.first(r); CY.levelMind.start(L, r, V.rules().live.day[0]);
     return r;
   };
 
@@ -338,6 +338,7 @@
     },
     wish(L, r, x) {
       if (CY.levelVisit.is(L, x.p) && !x.far && !CY.levelVisit.here(r, x.p)) { const h = CY.levelVisit.next(r, x.p, abs(L, r.t) + CY.levelDay.doc().visit.margin); if (h !== null) { r.plan.push({ ...x, at: tOf(L, h + CY.levelDay.doc().visit.margin) }); r.plan.sort((a, b) => a.at - b.at); } return; }   /* 人还没到，等他来；这周不来了就算了 */
+      if (!x.far && CY.levelTrips.leaving(r, x.p, abs(L, r.t))) { r.plan.push({ ...x, at: tOf(L, abs(L, r.t) + CY.levelDay.doc().outing.late_school + CY.levelDay.doc().outing.ready) }); r.plan.sort((a, b) => a.at - b.at); return; }   /* 正要送孩子出门，回来再说 */
       call(r, { kind: 'wish', p: x.p, line: x.far ? x.line : seen(L, r, L.people[x.p], x.line), act: x.p, ...(x.far ? { far: true } : {}) }, V.rules().live.wait.wish);
     },
     surprise(L, r, x) { call(r, { kind: 'surprise', s: x.id, act: '!' + x.id }, V.rules().live.wait.surprise); },
@@ -547,7 +548,11 @@
     if (r.cur) putBy(L, r, true); if (!atDesk(L, r)) delete c.tap;   /* 坐班时点的，不因为该坐下又放回去 */
     if (night && c.now) r.day.roused = true; if (CY.levelDay.eating(r) || CY.levelDay.due(r) || r.well.table || r.day.eat) c.over = true; begin(L, r, c); return true;   /* 吃着饭时点的，不因为饭在桌上又放下；饭前就在做的，开饭照样先放一放 */
   };
+  /* 人还没走到：画面每一步来说一声，这件事的开头和结尾往后挪，走到了才算开始。没有画面的时候当作一步就到 */
+  V.onWay = (L, r, dt) => { const c = r.cur; if (!c || c.there || !(dt > 0)) return; const n = abs(L, r.t + dt) - abs(L, r.t), long = abs(L, c.until) - abs(L, c.from); c.from = tOf(L, abs(L, c.from) + n); c.until = tOf(L, abs(L, c.from) + long); };
+  V.there = r => { if (r.cur) r.cur.there = true; };
   const begin = (L, r, c) => {
+    delete c.there;
     delete r.still; const i = r.q.indexOf(c), call = r.open.find(x => x.id === c.item); if (i >= 0) r.q.splice(i, 1); if (call) c.spare = Math.max(0, call.until - r.t);
     const done = own(c) ? (r.begun && r.begun[c.act]) || 0 : c.part || 0, take = takes(L, r, c.act, r.open.find(x => x.id === c.item), r.t, c, 1 - done); delete c.part; if (done && own(c)) { r.begun[c.act] = 0; if (!c.held) say(r, 'warm', { act: c.act }); }
     if (c.fetch) CY.levelVisit.go(L, r, c.fetch); else if (c.sure && !c.out) CY.levelVisit.fetch(L, r, c.act);   /* 答应去接的，动身了才算接来 */
@@ -661,14 +666,14 @@
   const best = (L, r) => V.options(L, r).filter(o => !o.off).map(o => { const q = tried(L, r, o.k); return { k: o.k, bad: ruins(L, r, q) ? 1 : 0, n: worth(L, q) }; }).sort((a, b) => a.bad - b.bad || b.n - a.n)[0];
   /* 没人喊的时候该做什么，按先后 */
   const wants = (L, r) => {
-    const A = V.rules().live.auto, W = CY.levelWell, c = V.clock(L, r.t), z = V.settle(L, r).state, out = [], here = k => k in L.acts && !V.isOut(L, k, c) && CY.levelDay.around(L, k, abs(L, r.t), r), rest = Object.keys(L.me.gain).filter(a => r.n[a] < L.me.gain[a] * Math.min(1, (c.day + 1) / 7)).sort((a, b) => r.n[a] / L.me.gain[a] - r.n[b] / L.me.gain[b]);   /* const-ok 一周七天 */
+    const A = V.rules().live.auto, W = CY.levelWell, c = V.clock(L, r.t), z = V.settle(L, r).state, out = [], here = k => k in L.acts && !V.isOut(L, k, c) && CY.levelDay.around(L, k, abs(L, r.t), r) && !CY.levelTrips.leaving(r, k, abs(L, r.t)), rest = Object.keys(L.me.gain).filter(a => r.n[a] < L.me.gain[a] * Math.min(1, (c.day + 1) / 7)).sort((a, b) => r.n[a] / L.me.gain[a] - r.n[b] / L.me.gain[b]);   /* const-ok 一周七天 */
     if (V.tired(r)) out.push(...Object.keys(L.me.gain).filter(a => a === 'rest'));
     out.push(...Object.keys(L.meters).filter(m => L.meters[m].type === 'debt' && r.meters[m] >= L.meters[m].limit * A.edge).map(m => L.meters[m].from));   /* 欠到边上的先还，到头就失败 */
     if (z.me <= A.me && c.hour >= A.rest) out.push(...rest);
     const owe = Object.keys(L.meters).filter(m => L.meters[m].type === 'debt' && r.meters[m] > 0).sort((a, b) => r.meters[b] / L.meters[b].limit - r.meters[a] / L.meters[a].limit).map(m => L.meters[m].from);
     const folk = Object.keys(L.people).filter(k => here(k)).sort((a, b) => r.well.p[a].company - r.well.p[b].company);
     out.push(...Object.keys(r.well.p).filter(k => r.well.p[k].food < A.hungry).map(k => 'bring_' + k), ...folk.filter(k => r.well.p[k].company < A.lonely), ...owe);
-    if (r.well.pot < 1 && W.mine(L)) out.push(W.cook(L));
+    if (r.well.pot < 1 && W.mine(L)) out.push(W.cook(L)); if (CY.levelWork.backlog(L, r, 'me') > 0 && !c.away) out.push(...Object.keys(L.acts).filter(a => CY.levelWork.does(L, 'me', a)));
     out.push(...(c.hour >= A.rest ? rest : []), ...folk.filter(k => r.n[k] < L.people[k].up && (r.idle[k] || 0) < V.rules().live.idle_cap)); return out;
   };
   /* 一样事连着做有个头，睡前做不完的活留到明天；眼看哪条红线要到头才破例 */
@@ -684,7 +689,7 @@
     if (c && (c.until - r.t) / c.life <= 1 - V.rules().live.auto.pick) { const at = V.options(L, r).find(q => !q.off), o = tense(L, r) || (at && ruins(L, r, tried(L, r, at.k))) ? best(L, r) : at; if (o) V.choose(L, r, o.k); }
     if (r.cur || r.q.some(q => ready(L, r, q, r.t) <= r.t) || r.out) return; if (CY.levelDay.napping(L, r) && !r.open.some(o => CY.levelDay.presses(L, o))) return; if (r.day.due && r.day.due.held) sit(L, r); const hard = tense(L, r); if (V.canHelp(L, r) && Object.keys(L.meters).some(m => V.risk(L, r, m).hot)) V.askHelp(L, r);
     const spent = v => r.pep < v && !V.clock(L, r.t).fast && !CY.levelDay.eating(r) && (V.canNap(L, r) || V.canOrder(L, r, 'rest')), lie = () => { if (!V.nap(L, r)) V.order(L, r, 'rest'); }; if ('rest' in L.acts && spent(V.rules().live.auto.spent)) { lie(); return; }   /* 快见底了，喊声也先放一放 */
-    const call = [...r.open].sort((a, b) => a.until - b.until).find(o => (hard || takesIt(o)) && !(CY.levelChores.is(o) && o.owner !== 'me') && V.canOrder(L, r, o.act, o.id) && sane(L, r, o.act, o)); if (call && CY.levelDay.eating(r) && V.leftOf(L, r, call).h > V.rules().live.countdown.warn) return; if (call) { V.order(L, r, call.act, call.id); return; }
+    const call = [...r.open].sort((a, b) => a.until - b.until).find(o => (hard || takesIt(o)) && !(o.act in L.people && CY.levelTrips.leaving(r, o.act, abs(L, r.t))) && !(CY.levelChores.is(o) && o.owner !== 'me') && V.canOrder(L, r, o.act, o.id) && sane(L, r, o.act, o)); if (call && CY.levelDay.eating(r) && V.leftOf(L, r, call).h > V.rules().live.countdown.warn) return; if (call) { V.order(L, r, call.act, call.id); return; }
     if ('rest' in L.acts && !atDesk(L, r) && spent(V.rules().live.auto.weary) && !CY.levelDay.bathing(L, r)) { lie(); return; }
     if (!hard || atDesk(L, r) || V.clock(L, r.t).fast || CY.levelDay.eating(r) || CY.levelDay.bathing(L, r)) return; const a = wants(L, r).find(q => q in L.acts && V.canOrder(L, r, q) && sane(L, r, q) && CY.levelDay.before(L, r, V.hours(L, r, q))); if (a) V.order(L, r, a);
   };
@@ -753,7 +758,7 @@
     if (r.t < V.length(L)) CY.levelChores.tick(L, r, abs(L, r.t), { say });
     for (const o of r.open.filter(q => q.kind === 'bring' && !(r.cur && r.cur.item === q.id) && !CY.levelWell.canBring(L, r, q.act))) { r.open.splice(r.open.indexOf(o), 1); r.q = r.q.filter(c => c.item !== o.id); }   /* 留的那一份没有了，就不喊了 */
     const down = CY.levelWell.tick(L, r, abs(L, r.t), { say, ring, unfed, bring }); if (down) return fall(L, r, down.of, down.who);
-    CY.levelDay.tick(L, r, say); CY.levelWork.tick(L, r, say); next(L, r); idleTick(L, r, dt);
+    CY.levelDay.tick(L, r, say); CY.levelWork.tick(L, r, say); CY.levelMind.tick(L, r); next(L, r); idleTick(L, r, dt);
     const full = Object.keys(L.meters).find(m => L.meters[m].type !== 'streak' && r.meters[m] >= L.meters[m].limit);
     if (full) return over(L, r, full);
     if (r.t < V.length(L) || r.card || r.cur || r.plan.length || r.q.some(o => o.sure)) return;
@@ -824,7 +829,7 @@
     if (r.help && !(r.aided >= 0)) r.aided = 0;
     if (r.day && typeof r.day === 'object') { r.day.ate = obj(r.day.ate); if (!Array.isArray(r.day.slept)) r.day.slept = []; }
     CY.levelDay.mend(L, r); if (!CY.levelDay.good(L, r.day)) r.day = CY.levelDay.start(L, abs(L, r.t));   /* 没有日历的旧半周，从此刻记起 */
-    CY.levelInfant.mend(L, r); if (goodState(L, r.s)) CY.levelFatigue.mend(L, r); CY.levelChores.mend(L, r); delete r.warm;   /* 早先按秒记的开头，换成了按几成记的 begun */
+    CY.levelInfant.mend(L, r); if (goodState(L, r.s)) { CY.levelFatigue.mend(L, r); CY.levelMind.mend(L, r); } CY.levelChores.mend(L, r); delete r.warm;   /* 早先按秒记的开头，换成了按几成记的 begun */
     if (r.begun !== undefined) { const w = r.begun = obj(r.begun); for (const a in w) if (!(w[a] >= 0) || !(a in L.acts)) delete w[a]; else w[a] = Math.min(w[a], V.rules().live.idle.keep); }
   };
   /* 正在玩的一关走到哪了；规则改过、存档对不上时，这一周重来，局面也对不上就整关重来 */

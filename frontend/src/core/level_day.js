@@ -137,7 +137,7 @@
     return h;
   };
   /* 在屋里、起得来：不在床上，也不靠在床边、沙发上睡着 */
-  D.upright = (L, r, k) => k in L.look.cast && D.around(L, k, V.abs(L, r.t), r) && !/^(at:.*bed|bed|nap|sleep)/.test(D.now(L, r, k));
+  D.upright = (L, r, k) => k in L.look.cast && !CY.levelVisit.trip(r, k) && D.around(L, k, V.abs(L, r.t), r) && !/^(at:.*bed|bed|nap|sleep)/.test(D.now(L, r, k));
   D.now = (L, r, k) => {
     const h = V.abs(L, r.t), x = h % DAY, c = V.clock(L, r.t), d = r.day;
     if (k === 'me') {
@@ -154,11 +154,11 @@
     if (d.turn[k] && d.turn[k].until > h && !(eats && !hurried(d.turn[k].act))) return 'turn:' + d.turn[k].act;
     if (D.stirs(L, r) === k) return 'woken';
     const age = L.look.cast[k].age, nap = byAge(D.doc().nap, age), [bed, up] = bedOf(L, k, h, r), lie = lieOf(r, k, h); if (eats) return 'eat'; const held = d.plate[k] && h - d.plate[k].at <= D.doc().meal.wait;   /* 碗还留在桌上：先吃完再睡 */
-    if (!held && lie) return h < lie.from ? 'wash' : lie.kind; if (!held && within(x, [bed - D.doc().settle, up])) return 'sleep'; if (washing(L, k, x, h, r)) return 'wash'; if (CY.levelWays.desk(L, k, c)) return 'desk'; if ((L.ills || []).some(q => q.who === k && q.def.bed) || CY.levelIll.iso(L, k)) return 'bed'; if (nap && within(x, nap)) return 'nap';
+    if (!held && lie) return h < lie.from ? 'wash' : lie.kind; if (!held && within(x, [bed - D.doc().settle, up])) return 'sleep'; if (washing(L, k, x, h, r)) return 'wash'; if (CY.levelWays.desk(L, k, c) || (!r.card && CY.levelWork.catching(L, r, k, h))) return 'desk'; if ((L.ills || []).some(q => q.who === k && q.def.bed) || CY.levelIll.iso(L, k)) return 'bed'; if (nap && within(x, nap)) return 'nap';
     const small = minds(L, r, k); return small ? 'mind:' + small : 'at:' + (D.resting(L, k, h) ? 'sofa' : spotOf(L, k, h));
   };
   /* 空着的人手上在做的那一样，没有就是 null；出门的给回为什么出去 */
-  D.doing = (L, r, k) => { const w = D.now(L, r, k), q = CY.levelTrips.trip(r, k); return w === 'out' && q ? { trip: q } : /^at:/.test(w) && k !== 'me' ? { pastime: CY.levelTrips && D.pastime(L, k, w.slice(3), V.abs(L, r.t)) } : null; };   /* const-ok 去掉 at: 三个字 */
+  D.doing = (L, r, k) => { const w = D.now(L, r, k), q = CY.levelTrips.trip(r, k); const with_ = k !== 'me' && CY.levelMind.talking(r, k); return with_ ? { talk: with_ } : w === 'out' && q ? { trip: q } : /^at:/.test(w) && k !== 'me' ? { pastime: CY.levelTrips && D.pastime(L, k, w.slice(3), V.abs(L, r.t)) } : null; };   /* const-ok 去掉 at: 三个字 */
   /* 到了饭点，饭留着：手上空了就坐下吃，过了时候就扒两口凉的 */
   D.serve = (r, at, hot) => { r.day.due = { at, hot }; };
   /* 每人吃了几顿：在家热的、在外面的、凉的或者站着扒的 */

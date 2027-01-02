@@ -1,0 +1,63 @@
+version: 1
+# The background music: one tune of our own, written out, played by src/ui/sound.js with the browser's own synthesis.
+# A slow waltz in F. Every bar has six eighths; a name is a note that starts there, a dot lets the last one ring on.
+# chords: the bass first, then three notes going up. hand: which of them the left hand plays on each eighth, 0 is the bass.
+# day and night are two ways of playing it: beat is seconds for one eighth, shift moves every note by semitones,
+# thin leaves out the tune's notes that fall off the beat.
+chords:
+  F: [F2, C3, F3, A3]
+  Am: [A2, C3, E3, A3]
+  Dm: [D2, A2, D3, F3]
+  Bb: [Bb2, D3, F3, Bb3]
+  Gm: [G2, D3, G3, Bb3]
+  C: [C2, G2, C3, E3]
+  C7: [C2, Bb2, E3, G3]
+parts:
+  a:
+    - [F, C5 . . D5 C5 .]
+    - [Dm, A4 . . . F4 .]
+    - [Bb, Bb4 . . C5 D5 .]
+    - [C, C5 . . . . .]
+    - [Dm, F5 . . E5 D5 .]
+    - [Am, C5 . . . A4 .]
+    - [Gm, Bb4 . A4 . G4 .]
+  half:
+    - [C7, G4 . . . . .]
+  close:
+    - [F, F4 . . . . .]
+  b:
+    - [Bb, D5 . . F5 D5 .]
+    - [F, C5 . . A4 C5 .]
+    - [Gm, Bb4 . . D5 G5 .]
+    - [C, E5 . . . C5 .]
+    - [Am, E5 . . C5 E5 .]
+    - [Dm, F5 . . . D5 .]
+    - [Gm, D5 . C5 . Bb4 .]
+    - [C7, C5 . . . . .]
+  last:
+    - [F, C5 . . D5 C5 .]
+    - [Dm, A4 . C5 . F5 .]
+    - [Bb, D5 . . C5 Bb4 .]
+    - [C, C5 . . . . .]
+    - [Dm, F5 . . E5 D5 .]
+    - [F, C5 . . . A4 .]
+    - [C7, G4 . Bb4 . E4 .]
+    - [F, F4 . . . . .]
+  rest:
+    - [F, . . . . . .]
+    - [null, . . . . . .]
+order: [a, half, a, close, b, last, rest]
+hands: { a: [0, null, 2, null, 3, null], b: [0, 1, 2, 3, 2, 1], rest: [0, null, null, null, 2, null] }   # a part without its own plays as a
+day: { beat: 0.36, shift: 0, thin: false, level: 1 }
+night: { beat: 0.46, shift: -5, thin: true, level: 0.75 }
+sound:
+  tune: 0.2           # loudness of the right hand, and of the left
+  hand: 0.1
+  accent: 0.82        # a note off the first beat against one on it
+  sway: 0.012         # seconds a note may come late, as a hand does
+  attack: 0.008
+  ring: { tune: 2.8, hand: 2.4 }   # seconds a note takes to die away
+  overtones: [[1, 1], [2, 0.3], [3, 0.11], [4.01, 0.04]]   # times the pitch, how loud; the higher ones die sooner
+  soft: 2600          # Hz, everything above is taken off: felt on the hammers
+  room: { seconds: 1.9, wet: 0.28 }   # how long the room answers, and how much of it is heard
+bus: 0.75             # the whole music against the volume the player sets
