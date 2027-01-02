@@ -38,7 +38,7 @@
       <div class="row">${esc(t('set.theme'))} ${sel('theme', ['auto', 'light', 'dark'], [t('theme.auto'), t('theme.light'), t('theme.dark')], th)}</div>
       <div class="row">${esc(t('set.picture'))} ${sel('picture', ['3d', ...figs], ['3D', ...figs.map(k => '2D · ' + t('figure.' + k))], ini.get(G.cfg, 'ui', 'story_view') === '2d' ? fig : '3d')}${free ? `<span class="mute">${esc(t('set.picture_note', { figure: t('figure.' + fig) }))}</span>` : ''}</div>
       ${!free ? '' : `<div class="row">${esc(t('set.house_view'))} ${sel('house_view', ['rooms', 'house'], [t('house_view.rooms'), t('house_view.house')], ini.get(G.cfg, 'ui', 'house_view') === 'house' ? 'house' : 'rooms')}</div>`}
-      <div class="row">${esc(t('set.story_speed'))} ${sel('story_speed', CY.level.speeds(), CY.level.speeds().map(k => t('story_speed.' + k) + ' · ' + CY.level.pace(null, k)), CY.level.speedKey())}</div>
+      <div class="row">${esc(t('set.story_speed'))} ${sel('story_speed', CY.level.speeds(), CY.level.speeds().map(k => t('story_speed.' + k) + ` · ${CY.level.times(k)}×`), CY.level.speedKey())}</div>
       ${!free ? '' : `<div class="sform">${form}</div>
       <h3>${esc(t('set.know'))} <span class="mute" style="font-weight:normal;font-size:12px">${esc(t('set.know_warn'))}</span></h3>
       <div class="row"><button id="dknow">${esc(t('set.know_open'))}</button><span class="mute">${esc(t('set.d_know_note'))}</span></div>`}

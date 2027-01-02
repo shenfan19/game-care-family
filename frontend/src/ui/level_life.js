@@ -48,7 +48,7 @@
   /* 十一盏灯：过了的亮着，正看着的那盏大一点；没过的一段共用一屏 */
   const lamps = () => { const a = steps(); if (a.length < 2) return ''; return `<div class="lslamps" role="group" aria-label="${esc(t('life_btn'))}">${V.path().map(id => { const k = a.findIndex(q => q.id === id || (q.gap || []).includes(id)), h = seen(id); return `<button data-a="lifeAt,${k}" class="${h === 'done' ? 'lit' : h ? 'half' : ''}"${k === i ? ' aria-current="step"' : ''} title="${esc(t('age', { n: ageOf(id) }))}" aria-label="${esc(t('age', { n: ageOf(id) }))}"><i></i></button>`; }).join('')}<button data-a="lifeAt,${a.length - 1}" class="home${a[a.length - 1].end && !V.path().some(id => !seen(id)) ? ' lit' : ''}"${i === a.length - 1 ? ' aria-current="step"' : ''} title="${esc(t('life_btn'))}" aria-label="${esc(t('life_btn'))}">⌂</button></div>`; };
   const bar = () => { const n = steps().length; return n < 2 ? '' : `<div class="lsbar"><button data-a="lifeAt,${i - 1}"${i ? '' : ' disabled'} aria-label="${esc(t('life_prev'))}">←</button><button data-a="lifePlay"${i < n - 1 ? '' : ' disabled'}>${on && on.run && i < n - 1 ? '⏸ ' + esc(t('life_stop')) : '▶ ' + esc(t('life_play'))}</button><button data-a="lifeAt,${i + 1}"${i < n - 1 ? '' : ' disabled'} aria-label="${esc(t('life_next'))}">→</button></div>`; };
-  X.html = () => `<div class="lvstory">${lamps()}<div class="lspage" aria-live="polite">${page()}</div>${bar()}</div>`;
+  X.html = () => `<div class="lvstory">${lamps()}<div class="lspage" aria-live="polite">${page()}</div>${bar()}${V.path().some(seen) && V.path().some(id => !seen(id)) ? `<p class="lsnew"><button data-a="lifeNew">↺ ${esc(t(sure ? 'new_life_sure' : 'new_life'))}</button></p>` : ''}</div>`;
 
   /* ---------- 存成一张图：十一张照片和合起来的几句话 ---------- */
   X.save = async () => {

@@ -121,9 +121,6 @@
   V.speed = k => V.rules().live.speeds[k || V.speedKey()];
   /* 写在按钮上的倍数，标准那档算一倍 */
   V.times = k => V.speed(k) / V.speed('standard');
-  /* 写给玩家看的速率，和平常日子同一种写法；不给关就用第一个整周都在家的关，不给档位就用正选着的 */
-  V.pace = (L, k) => { const x = L || V.ids().map(V.get).find(q => !q.away && !q.care), by = V.speed(k), min = (x.week_min || V.length(x) / 60) / by, num = n => new Intl.NumberFormat(CY.i18n.lang, { maximumFractionDigits: 1 }).format(n);   /* const-ok 单位换算；夜里会被叫醒的关比日历长，写在 YAML */
-     return [CY.t('pace.hour', { s: num(V.rules().live.hour / by) }), CY.t('pace.night'), CY.t('pace.week', { m: Math.round(min) })].join(' · '); };
   /* 第 t 秒是星期几几点；fast 是正在快进，away 是你在学校，家里的事做不了 */
   V.clock = (L, t) => { const x = week(L).find(q => t < q.end) || week(L)[week(L).length - 1], h = x.from + Math.min(1, (t - x.t) / (x.end - x.t)) * (x.to - x.from); return { day: (x.day + (h >= 24 ? 1 : 0)) % 7, hour: h % 24, fast: x.fast && t < x.end, away: x.away }; };   /* const-ok 日历 */
   V.at = (L, day, hour) => { const x = week(L).find(q => q.day === day && hour >= q.from && hour < q.to); return x.t + (hour - x.from) / (x.to - x.from) * (x.end - x.t); };

@@ -13,9 +13,10 @@ The story levels are what the title screen opens. The everyday household, Free M
 - A new life clears the answers and what was carried; the album, the keepsakes and the small things done stay.
 - `hard` is `light`, `mid` or `heavy`.
 - The levels under `side` are not on the page. Their files stay, so that pictures already in an album can still be drawn.
-- `level_tree.js` draws the road as it runs from the feet of the player into the distance: near stops are large, far ones small, and it ends at a house with its lights on. A stop is a badge with the face of the lead at that age. A chapter that was passed has a green ring and a green tick; one that failed is grey; the next one is the largest and moves. The count of passed chapters stands beside the road.
-- The first visit opens with three short pages on what the game is, how time runs, and body and mind. The first week starts with four bubbles that point at the portraits, the list, the limits and the Auto switch while time stands still. `src/ui/level_guide.js` holds both; `said.intro` and `said.tour` in the save remember them. "How to play" beside the road opens the pages again.
-- "Free Mode", the everyday household, is a card beside the road while `free` is `true`.
+- `level_tree.js` draws the road as it runs from the feet of the player into the distance: near stops are large, far ones small, and it ends at a house with its lights on. A stop is a badge with the face of the lead at that age. A chapter that was passed has a green ring and a green tick; one that failed is grey; the next one is the largest and moves. The picture fills the screen. The name, the count of passed chapters and the buttons float in its sky; below 860 px the buttons show only their icons.
+- A chapter opens as a sheet with its age and name, the first sentence of `intro`, the questions, who is at home and Start. The rest of the story, the limits, the fact with its source and the medical note are in one closed line, "Story and sources".
+- The first visit opens with three short pages on what the game is, how time runs, and body and mind. The first week starts with four bubbles that point at the portraits, the list, the limits and the Auto switch while time stands still. `src/ui/level_guide.js` holds both; `said.intro` and `said.tour` in the save remember them. "How to play" in the sky opens the pages again.
+- "Free Mode", the everyday household, is a button in the sky while `free` is `true`.
 
 ## How everybody spends the week
 
@@ -54,7 +55,7 @@ The dialog of a chapter lists everybody. A tap on a person offers the week they 
 ## A running week
 
 - The clock runs from Monday 7:00 to Sunday 23:00. In the seconds of the rules an hour takes 5 while the home is awake and 1 at night, 23:00 to 7:00; at the standard speed these are 10 and 2 real seconds. A level may set `away`, the weekday hours the lead spends at school: they pass at the night pace and nothing can be lined up. Nobody calls at night, except in a level with real rates, or during `away`. The frame shows the day, the part of the day and the time, with ⏩ while time runs fast, and the sky behind the home follows the hour.
-- The player picks a speed with the arrows beside the pause button, or in the settings: slow, standard or fast (`ui.story_speed`). The factors are `live.speeds`, 0.25, 0.5 and 1; the button shows them against the standard speed, 0.5×, 1× and 2× (`V.times`). The page multiplies the real seconds by the factor before it calls `V.tick`; the rules, their seconds and the saves do not know the speed. Calls and decisions therefore wait twice as long in real time at the slow speed and half as long at the fast one. `V.pace` gives the rate at the chosen speed.
+- The player picks a speed with the arrows beside the pause button, or in the settings: slow, standard or fast (`ui.story_speed`). The factors are `live.speeds`, 0.25, 0.5 and 1; the button shows them against the standard speed, 0.5×, 1× and 2× (`V.times`). The page multiplies the real seconds by the factor before it calls `V.tick`; the rules, their seconds and the saves do not know the speed. Calls and decisions therefore wait twice as long in real time at the slow speed and half as long at the fast one.
 - `need`, `up`, `hold` and `limit` count in shares. One everyday call, visit or job is `live.part` of a share, a quarter. A meter with `whole: true` counts a full share each time, as dialysis three times a week does. Choices, nights, help and the family's own care count in full shares.
 - At the start of a week the game draws up who will call, when, and with which line. The draw is new every time. Somebody always calls within the first seconds.
 - A call shows over the person's head and waits for a limited time. Tapping it, the person or the card at the bottom left of the frame sends the lead over. Tasks sit inside the frame as in the everyday home: cards at the bottom left are coloured and counted when someone needs them and grey otherwise. The list under the clock holds what is lined up. A tap on × puts a task down, and the call it answered stays open. A task with 🔒 was promised in a decision and cannot be put down or moved. The lead does one thing at a time and can keep five more in mind (`live.queue`).
@@ -349,7 +350,7 @@ In the dialog of a chapter the player opens a person and picks illnesses, up to 
 
 ## This life
 
-A page beside the road goes through the whole life from the age of seven, one stop on each screen. It opens by itself once, when the last chapter has been finished and its last page is left.
+"This life", opened from the sky, goes through the whole life from the age of seven, one stop on each screen. It opens by itself once, when the last chapter has been finished and its last page is left.
 
 - A chapter that was lived shows its photo and up to four short sentences about that week: how often the lead got up at night and mostly for whom, or how short the nights were, whether a meal went cold and on which day, and who was given the most time. The same sentences are on the last page of the chapter; everything else there is folded.
 - Chapters in a row that were not lived share one screen. Each shows its age and one question, and opens the chapter.

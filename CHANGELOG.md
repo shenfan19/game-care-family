@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.40.0, 2027-01-02
+
+- 「一生」那条路铺满整个屏幕，按钮都在画面里，手机竖着就能看全十一站。
+- 点开一章只有一句话、几个选项和开始。故事、失败的条件和来源收在一行里，点开再看。
+- 「从头再过一生」挪到「这一生」页的最下面。
+- 去掉「1 小时 = 10 秒」之类的说明，快慢只写倍数。
+
+- The road of "A Whole Life" fills the whole screen with its buttons inside the picture. A phone held upright shows all eleven stops.
+- A chapter opens with one sentence, the choices and Start. The story, what ends the week and the sources are behind one line.
+- "Begin another life" is now at the bottom of the "This life" page.
+- Notes such as "1 hour = 10 s" are gone; speeds are shown only as 0.5×, 1× and 2×.
+
 ## 1.39.0, 2027-01-02
 
 - 开始前的那张纸上，家里的人从小到大排。

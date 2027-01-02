@@ -3,7 +3,7 @@
 (function (CY) {
   const V = CY.level, U = CY.ui = CY.ui || {}, X = U.lifeTree = {};
   const t = (k, v) => CY.t('level.' + k, v), esc = U.esc;
-  const NARROW = 560, LOW = 660, ROOM = 118, SKY = 0.2, FOOT = 56, TOP = 34, FAR = 0.5, TURN = 1.2, LEAN = 0.7;   /* const-ok 像素和比例：窄到多少路靠左；最矮多高、上下留多少；天占几成；头尾离边多远；最远一站离前一站是最近那段的几成；每站拐多少、从哪边起头 */
+  const NARROW = 560, LOW = 600, SKY = 0.2, FOOT = 56, TOP = 34, FAR = 0.5, TURN = 1.2, LEAN = 0.7;   /* const-ok 像素和比例：窄到多少路靠左；最矮多高；天占几成；头尾离边多远；最远一站离前一站是最近那段的几成；每站拐多少、从哪边起头 */
   const stops = () => Object.entries(V.nodes());
   const dice = seed => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);   /* const-ok 随机数，每次画得一样 */
 
@@ -17,11 +17,11 @@
   };
 
   /* 过了几关 */
-  X.count = () => { const S = stops(), n = S.filter(([k]) => V.life().seen[k] === 'done').length; return `<div class="lvgot"><b>${esc(t('stop_count', { n, all: S.length }))}</b><span class="lvgoti" aria-hidden="true">${S.map(([k]) => `<i class="${V.life().seen[k] === 'done' ? 'on' : ''}"></i>`).join('')}</span></div>`; };
+  X.count = () => { const S = stops(), n = S.filter(([k]) => V.life().seen[k] === 'done').length; return `<b class="lvgot" title="${esc(t('stop_count', { n, all: S.length }))}" aria-label="${esc(t('stop_count', { n, all: S.length }))}">✓ ${n} / ${S.length}</b>`; };
 
   const draw = box => {
     const w = box.clientWidth, S = stops(), last = S.length - 1, slim = w < NARROW, rnd = dice(77), host = box.closest('#levels'); if (!w) return;
-    const H = Math.max(LOW, host.clientHeight - ROOM), sky = H * SKY; box.style.height = H + 'px'; box.classList.toggle('slim', slim);
+    const H = Math.max(LOW, host.clientHeight), sky = H * SKY; box.style.height = H + 'px'; box.classList.toggle('slim', slim);
     /* 第 i 站在哪：越远挨得越近。k 是近大远小的比例，1 在脚下 */
     const steps = Array.from({ length: last }, (_, i) => 1 - (1 - FAR) * i / (last - 1)), sum = steps.reduce((a, b) => a + b, 0), span = H - FOOT - sky - TOP;   /* const-ok 从近到远 */
     const ys = steps.reduce((a, g) => [...a, a[a.length - 1] - g / sum * span], [H - FOOT]), yOf = i => { const a = Math.max(0, Math.min(last - 1, Math.floor(i))), y = ys[a] + (ys[a + 1] - ys[a]) * (i - a); return Math.max(sky + 4, y); };   /* const-ok 不越过地平线 */
@@ -49,7 +49,7 @@
       return `${g}<ellipse cx="4" cy="1" rx="20" ry="4" fill="#23301f" opacity=".18"/><path d="M0 0V-26M0 -14L-9 -26M0 -17L9 -29" stroke="#6d4f3b" stroke-width="4" fill="none" stroke-linecap="round"/>${o > 0.86 ? '<path d="M-9 -26L-13 -36M9 -29L12 -39M0 -26L-2 -40" stroke="#6d4f3b" stroke-width="2.4" fill="none"/>' : `<circle cy="-40" r="16" fill="${c}"/><circle cx="-12" cy="-30" r="11" fill="${c}"/><circle cx="12" cy="-31" r="11" fill="${c}"/><circle cx="-4" cy="-44" r="7" fill="#fff" opacity=".16"/>`}</g>`;   /* const-ok 树 */
     }).join('');
     box.querySelector('.land').innerHTML = `<svg width="${w}" height="${H}" viewBox="0 0 ${w} ${H}"><defs><linearGradient id="lifesky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33436b"/><stop offset=".55" stop-color="${a1}"/><stop offset="1" stop-color="${a2}"/></linearGradient><linearGradient id="lifeland" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d8a6a"/><stop offset=".35" stop-color="#a8a868"/><stop offset="1" stop-color="#93bd72"/></linearGradient><linearGradient id="lifeway" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2b877"/><stop offset="1" stop-color="#f5e3bf"/></linearGradient><radialGradient id="lifeglow"><stop offset="0" stop-color="#ffe49a" stop-opacity=".85"/><stop offset="1" stop-color="#ffe49a" stop-opacity="0"/></radialGradient></defs><rect width="${w}" height="${sky + 8}" fill="url(#lifesky)"/>${stars}${hill(sky * 0.42, '#6f6b86', 5)}${hill(sky * 0.24, '#7f7a72', 9)}<rect y="${sky}" width="${w}" height="${H - sky}" fill="url(#lifeland)"/><path d="${way}" fill="url(#lifeway)" stroke="#8a6a45" stroke-opacity=".4" stroke-width="2"/>${home}${art}</svg>`;   /* const-ok 颜色 */
-    [...box.querySelectorAll('.stop')].forEach((n, i) => { const [x, y, k] = at(i), r = side(i) > 0; n.classList.toggle('l', !r); n.style.cssText = `top:${y.toFixed(1)}px;${r ? 'left' : 'right'}:${(r ? x : w - x).toFixed(1)}px;--k:${(0.5 + 0.5 * k).toFixed(3)};--most:${Math.floor((r ? w - x : x) - 34)}px;z-index:${last + 1 - i}`; });   /* const-ok 远处的牌子最小一半多一点 */
+    [...box.querySelectorAll('.stop')].forEach((n, i) => { const [x, y, k] = at(i), r = side(i) > 0; n.classList.toggle('l', !r); n.style.cssText = `top:${y.toFixed(1)}px;${r ? 'left' : 'right'}:${(r ? x : w - x).toFixed(1)}px;--k:${(0.5 + 0.5 * k).toFixed(3)};--most:${Math.floor((r ? w - x : x) - 48)}px;z-index:${last + 1 - i}`; });   /* const-ok 远处的牌子最小一半多一点 */
   };
   let box = null, was = ''; const size = () => box.clientWidth + '/' + box.closest('#levels').clientHeight;
   window.addEventListener('resize', () => { if (box && box.isConnected && size() !== was) { was = size(); draw(box); } });

@@ -154,8 +154,8 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
   const sc = V.start(S1, V.init(S1), 0); sc.plan = []; sc.t = V.at(S1, 0, 10); ok(V.clock(S1, sc.t).away && !V.order(S1, sc, 'home'), '在学校还能做家务');
   ok(V.start(S1, V.init(S1), 0).plan.filter(x => x.m === 'clinic').length === 3, '透析不是一周三次');
   const nt = V.start(L, base, 1); nt.plan = [{ at: 0, kind: 'night' }]; nt.t = V.at(L, 2, T.night[1]); nt.well.h = Math.floor(V.abs(L, nt.t));   /* 跳过的两天不补算，不然全家当作两天没吃饭 */ let sec = 0; V.tick(L, nt, .1); while (nt.card && sec < 99) { V.tick(L, nt, .1); sec += .1; if (nt.card) ok(V.clock(L, nt.t).hour < T.day[0], '夜里还没决定天就亮了'); } ok(Math.abs(sec - T.wait.card / T.slow) < 1, '夜里决定的时间和白天不一样长');
-  /* 两种模式的速率九种语言都写得出来，数和真的走法一致 */
-  for (const l in I.names) { I.set(l); const a = V.pace(L), b = G.paceText(60), c = G.paceText(360); ok(!/pace\.|[{}]/.test(a + b + c) && a.includes('10') && a.includes('20') && b.includes('60') && b.includes('168') && c.includes('10') && c.includes('28'), l + ' 速率写得不对：' + a + ' / ' + b); } I.set('zh-CN');
+  /* 平常日子的速率九种语言都写得出来，数和真的走法一致 */
+  for (const l in I.names) { I.set(l); const b = G.paceText(60), c = G.paceText(360); ok(!/pace\.|[{}]/.test(b + c) && b.includes('60') && b.includes('168') && c.includes('10') && c.includes('28'), l + ' 速率写得不对：' + b); } I.set('zh-CN');
   /* 快慢：默认就是标准的 10 秒一小时，写作 1 倍；写给玩家看的速率跟着档位走；慢档下倒计时按真实时间算真的更长；规则和存档不知道有快慢 */
   const speeds = V.speeds(), dflt = CY.ini.get({}, 'ui', 'story_speed'), keptUi = G.cfg.ui, setSpeed = k => { G.cfg.ui = { ...keptUi, story_speed: k }; };
   ok(speeds.length > 2 && dflt === 'standard' && V.speedKey() === dflt && T.hour / V.speed() === 10 && speeds.every(k => V.speed(k) > 0) && speeds.map(V.times).join() === '0.5,1,2', '快慢的档位不对');
@@ -164,7 +164,6 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
   const realCall = k => { setSpeed(k); seed = 5; const r = V.start(L, base, 1); r.plan = [{ at: 0, kind: 'surprise', id: 'rain' }]; let n = 0; do { V.tick(L, r, .1 * V.speed()); n++; } while (r.open.length && n < 9999); return [n, r.log[0].kind, JSON.stringify(r).includes('speed')]; };
   const cd = Object.fromEntries(['slow', 'standard', 'fast'].map(k => [k, realCard(k)])); ok(Math.abs(cd.slow / cd.standard - 2) < .05 && Math.abs(cd.standard / cd.fast - 2) < .05, '做决定的时间没有跟着快慢变：' + JSON.stringify(cd));
   const cl = Object.fromEntries(['slow', 'fast'].map(k => [k, realCall(k)])); ok(cl.slow[0] > cl.fast[0] * 2.5 && !cl.slow[2], '喊声等的时间没有跟着快慢变：' + JSON.stringify(cl));
-  for (const l in I.names) { I.set(l); setSpeed('slow'); const slow = V.pace(L); setSpeed('fast'); const fast = V.pace(L); ok(slow.includes('20') && slow.includes('4') && fast.includes('5') && fast.includes('10') && V.pace(L, 'slow') === slow, l + ' 速率没有跟着档位：' + slow + ' / ' + fast); } I.set('zh-CN');
   setSpeed('没有这一档'); ok(V.times(V.speedKey()) === 1 && V.speedKey() === dflt, '写错的档位没有回到默认'); const back = CY.ini.parse(CY.ini.stringify({ ui: { story_speed: 'slow' } })); ok(back.ui.story_speed === 'slow', '选的快慢没有存进设置'); G.cfg.ui = keptUi;
   /* 这一节只量精力，饭都当吃过了（早饭提前到七点一刻，逻辑表 R5，会打断开头这一小时）。精力：干活掉、歇着和睡觉回；低了一件事更久，歇着不变；见底这一章就失败；年纪大的上限低、回得慢、掉得快；半周存档带着走，坏的补回来 */
   {

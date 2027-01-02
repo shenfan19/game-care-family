@@ -32,9 +32,8 @@
   };
 
   /* 这一章要问的：你是谁，再加至多两件。答过的就是默认，后面的章接着用 */
-  let sure = false;
   const ask = q => { const c = V.chosen(q, L.id); return `<div class="lvrow" role="group" aria-label="${esc(t('q.' + q.id))}"><b>${esc(t('q.' + q.id))}</b><span class="lvopts">${q.options.map(o => `<button data-a="answer,${q.id},${o}" aria-pressed="${o === c}">${esc(t(`opt.${q.id}.${o}`))}</button>`).join('')}</span></div>`; };
-  const knobs = () => { const qs = V.asks(L.id); return qs.length ? `<div class="lvq lvill" role="group" aria-label="${esc(t('knobs_h'))}"><b>${esc(t('knobs_h'))}</b>${qs.map(ask).join('')}</div>` : ''; };
+  const knobs = () => { const qs = V.asks(L.id); return qs.length ? `<div class="lvq lvill" role="group" aria-label="${esc(t('knobs_h'))}">${qs.map(ask).join('')}</div>` : ''; };
 
   /* 家里每个人：点开一个，选他这一周怎么过，也可以让他病一场，你自己也算，每人最多 each 样。默认是章里写好的那样，都好好的 */
   let ill = [], sick = null, sheet = false, shot = null, guide = -1;
@@ -49,7 +48,7 @@
   const folkPick = () => {
     const base = V.get(L.id, undefined, null, null), now = V.get(L.id, undefined, null), can = Q.who(now), D = Q.doc(), folk = Object.keys(base.look.cast).sort((a, b) => base.look.cast[a].age - base.look.cast[b].age);
     const of = k => ill.filter(q => q.who === k), one = folk.find(k => k === sick), opts = one ? Y.options(base, one) : [], ids = one ? (can.find(w => w.k === one) || { ids: [] }).ids : [], full = one && of(one).length >= Q.each(), at = one && wayNow(base, now, one);
-    return `<div class="lvq lvill lvways" role="group" aria-label="${esc(t('ways_h'))}"><b>${esc(t('ways_h'))}</b><span class="mute">${esc(D.closed.includes(L.id) ? t('ways_only') : t('ways_note', { n: Q.each() }))}</span>
+    return `<div class="lvq lvill lvways" role="group" aria-label="${esc(t('ways_h'))}"><b>${esc(t('ways_h'))}</b><span class="mute">${esc(D.closed.includes(L.id) ? t('ways_only') : t('ways_note'))}</span>
       <div class="lvfolk">${folk.map(k => `<button data-a="sick,${k}" class="${wayNow(base, now, k) === 'none' ? 'off' : ''}" aria-expanded="${sick === k}"><span class="av">${U.levelRoom.icon(base, k)}</span><span><span><b>${esc(Y.name(base, k))}</b> <u>${esc(ageOf(base.look.cast[k].age))}</u></span><small>${wayName(base, k, wayNow(base, now, k))}${of(k).length ? ' · ' + of(k).map(q => illName(q.id)).join(' ') : ''}</small></span></button>`).join('')}</div>
       ${!one ? '' : `<div class="lvpick"><div class="lvrow" role="group" aria-label="${esc(t('way_row'))}"><b>${esc(t('way_row'))}</b><span class="lvopts">${opts.map(w => `<button data-a="way,${one},${w}" aria-pressed="${w === at}">${wayName(base, one, w)}${wayHours(base, one, w) ? `<small>${esc(wayHours(base, one, w))}</small>` : ''}</button>`).join('') || `<span class="mute">${wayName(base, one, at)} · ${esc(t('way_fixed'))}</span>`}</span></div>
       ${opts.length ? `<p class="mute">${esc(t((one === 'me' && at !== 'stay' ? 'way_me.' : 'way_n.') + wayOf(base, one, at)))}${wayAfter(now, one, at) ? ' ' + esc(wayAfter(now, one, at)) : ''}</p>` : ''}
@@ -74,29 +73,28 @@
     const a = b.getBoundingClientRect(), p = P.getBoundingClientRect(), gap = 8, x = Math.max(gap, Math.min(p.width - n.offsetWidth - gap, a.left - p.left + a.width / 2 - n.offsetWidth / 2)), up = a.top - p.top - n.offsetHeight - gap;   /* const-ok 像素，居中 */
     n.style.left = x + 'px'; n.style.top = (up > 0 ? up : a.bottom - p.top + gap) + P.scrollTop + 'px';
   };
-  /* 这一章特别的地方，直接写在纸上：什么到头就失败，一天几次，上了年纪，史实 */
+  /* 这一章特别的地方，收在那一行里：什么到头就失败，一天几次，上了年纪，史实 */
   const special = () => `<p class="lvtags"><b>${esc(t('limits_h'))}</b><span>${esc(t('body'))}</span><span>${esc(t('mind'))}</span>${V.showing(L).filter(k => L.meters[k].type !== 'risk').map(k => `<span>${esc(V.good(L, k))}${k === (L.infant || {}).meter && CY.levelInfant.can(L) ? '' : ` · ${amount(k, L.meters[k].limit)}`}</span>`).join('')}</p>${V.sleepsBadly(L) ? `<p>💪 ${esc(t('pep_old'))}</p>` : ''}${L.care ? `<p>${esc(t('how_care'))}</p><p class="lvtags">${V.freq(L).map(f => `<span>${L.care[f.k].icon} ${x('acts.' + f.k)}${f.guess ? ' *' : ''} · ${esc(t('freq', { n: f.n, m: f.min }))}</span>`).join('')}</p><p class="mute">${esc(t('freq_note'))}</p>` : ''}${fact()}`;
   const ageOf = n => (n >= 1 ? t('age', { n }) : t('months', { n: Math.max(1, Math.round(n * 12)) }));   /* const-ok 一年十二个月 */
-  /* 弹出的那张纸：点开一个结就是它。停在半路的先给接着过 */
+  /* 一段话的头一句 */
+  const first = s => (s.match(/^[\s\S]*?(?:[。！？]|[.!?…](?=\s|$))[」”»’"]*/) || [s])[0];
+  /* 弹出的那张纸：点开一个结就是它，只有一句话、几样能选的和开始，别的收在一行里。停在半路的先给接着过 */
   const paper = () => {
-    const u = V.run(L), w = u.week, on = !u.fresh && (w || u.now), P = `weeks.${w}.`, n = V.path().includes(L.id) ? V.nodes()[V.nodeOf(L.id)] : null;
+    const u = V.run(L), w = u.week, on = !u.fresh && (w || u.now), P = `weeks.${w}.`, n = V.path().includes(L.id) ? V.nodes()[V.nodeOf(L.id)] : null, all = V.text(L, 'intro'), lead = first(all), rest = all.slice(lead.length).trim();
     return `<div class="lvsheet"><div class="lvpaper" role="dialog" aria-modal="true" aria-labelledby="lvph"><button class="lvx" data-a="shut" aria-label="${esc(t('shut'))}">×</button>
-      <h2 id="lvph">${x('title')}</h2><p class="mute">${n ? esc(t('age', { n: n.age })) + ' · ' : x('who') + ' · '}${esc(t('hard.' + L.hard))} · ${esc(t(L.weeks.length === 1 ? 'one_week' : 'weeks', { n: L.weeks.length }))}${on && L.weeks.length > 1 ? ` · ${esc(t('at_week', { n: w + 1 }))}` : ''} · ⏱ ${esc(V.pace(L))}</p>
-      <p>${x('intro')}</p>${V.recall(L).map(i => `<p>${x(`life.recall.${i}.text`)}</p>`).join('')}<p><b>${esc(t('week_n', { n: w + 1 }))} · ${x(P + 'title')}</b> ${x(P + 'text')}</p>
-      ${special()}${on ? waysNow() : knobs() + folkPick()}${on ? (L.ills || []).map(q => `<p>${esc(t(q.who === 'me' ? 'ill_now_me' : 'ill_now', { name: Q.name(L, q.who), ill: Q.text(L, `list.${q.id}.name`, q) }))}</p>`).join('') : ''}
+      <h2 id="lvph">${n ? `<u>${esc(t('age', { n: n.age }))}</u> ` : ''}${x('title')}</h2><p>${esc(lead)}${on && L.weeks.length > 1 ? ` · ${esc(t('at_week', { n: w + 1 }))}` : ''}</p>
+      ${on ? waysNow() : knobs() + folkPick()}${on ? (L.ills || []).map(q => `<p>${esc(t(q.who === 'me' ? 'ill_now_me' : 'ill_now', { name: Q.name(L, q.who), ill: Q.text(L, `list.${q.id}.name`, q) }))}</p>`).join('') : ''}
+      <details class="lvmore"><summary>${esc(t('sheet_more'))}</summary>${rest ? `<p>${esc(rest)}</p>` : ''}${V.recall(L).map(i => `<p>${x(`life.recall.${i}.text`)}</p>`).join('')}<p>${x(P + 'text')}</p>${special()}<p class="mute">${esc(t('note'))}</p></details>
       <div class="lvsure">${!on && Y.unwatched(L) ? `<p class="lvwarnbox" role="alert">⚠ ${esc(t('way_alone'))}</p>` : ''}${on ? big('begin', t('restart')) + big('resume', stopped(u) ? t('resume_at', { at: stopped(u) }) : t('resume', { n: w + 1 }), true) : big('begin', t('start'), true, Y.unwatched(L))}</div></div></div>`;
   };
 
   /* ---------- 各页 ---------- */
   const PAGES = {
-    /* 一生是一条往远处去的路，每一站都点得开；旁边是接着过和怎么玩 */
+    /* 一生是一条往远处去的路，铺满一屏，每一站都点得开；别的按钮都浮在天空里 */
     home() {
-      const half = Object.fromEntries(V.halfway().map(([n, w]) => [n, w])), going = Object.keys(half).find(n => V.nodes()[n]), now = going || V.next(), seen = V.life().seen, C = U.album.count();
-      const at = V.life().at, name = now && (V.visit(now), V.text(V.get(now), 'title')); V.life().at = at;
-      const side = `<aside class="lvaside"><h1>${esc(t('path_h'))}</h1><p class="mute">${esc(t('path_note'))}</p>${U.lifeTree.count()}${now ? big('open,' + now, t('next', { title: name }), true) : ''}
-        ${V.free() ? `<button class="lvcard" data-a="days"><b>${esc(CY.t('title.days'))}</b><span class="mute">${esc(CY.t('title.days_note'))}</span></button>` : ''}${big('life', t('life_btn'))}${big('guide,0', t('howto'))}${big('pedia', '📖 ' + t('pedia'))}
-        <p class="mute lvcount">📷 ${C.n} / ${C.all}</p>${Object.keys(seen).length ? big('newlife', t(sure ? 'new_life_sure' : 'new_life')) : ''}</aside>`;
-      L = null; return `<div class="lvhome">${side}<div class="lvmain">${U.lifeTree.html(now, half)}<p class="mute">${esc(t('note'))}</p></div></div>`;
+      const half = Object.fromEntries(V.halfway().map(([n, w]) => [n, w])), going = Object.keys(half).find(n => V.nodes()[n]), now = going || V.next();
+      const pin = (act, icon, k) => `<button class="icon" data-a="${act}" title="${esc(t(k))}" aria-label="${esc(t(k))}">${icon}<span>${esc(t(k))}</span></button>`;
+      L = null; return `<div class="lvmain"><div class="lvsky"><div class="lvname"><h1>${esc(t('path_h'))}</h1>${U.lifeTree.count()}</div><span class="lvtools">${pin('life', '🎞️', 'life_btn')}${pin('guide,0', '<b>?</b>', 'howto')}${pin('pedia', '📖', 'pedia')}${V.free() ? `<button class="icon" data-a="days" title="${esc(CY.t('title.days'))}" aria-label="${esc(CY.t('title.days'))}">🏠</button>` : ''}</span></div>${U.lifeTree.html(now, half)}</div>`;
     },
     album: () => U.album.html(),
     life: () => U.lifeStory.html(),
@@ -142,7 +140,7 @@
   const reveal = () => { const P = el.querySelector('.lvpaper'), n = P && P.querySelector('.lvpick'), b = P && P.querySelector('.lvfolk [aria-expanded=true]'), s = P && P.querySelector('.lvsure'); if (!n || !b) return; const gap = 8, low = n.getBoundingClientRect().bottom - s.getBoundingClientRect().top + gap, high = b.getBoundingClientRect().top - P.getBoundingClientRect().top - gap; if (low > 0) P.scrollTop += Math.min(low, Math.max(0, high)); };   /* const-ok 像素 */
   const draw = still => {
     const body = el.querySelector('.lvbody'), top = el.querySelector('.lvtop'), wrap = el.querySelector('.lvwrap'); if (top.parentNode !== wrap) wrap.prepend(top);
-    body.innerHTML = PAGES[view](); const hud = body.querySelector('.lvhud'); if (hud) hud.append(top);   /* 过日子的那一页，这排按钮也在画面里 */
+    body.innerHTML = PAGES[view](); const hud = body.querySelector('.lvhud, .lvsky'); if (hud) hud.querySelector('.lvname') ? hud.querySelector('.lvname').after(hud.querySelector('.lvtools'), top) : hud.append(top);   /* 路和过日子的那两页，这排按钮也在画面里 */
     if (view === 'home') { U.lifeTree.paint(body); lay(); } if (view === 'end') U.lifeCurve.wire(body);
     if (still) return; if (sheet && view === 'home') { el.scrollTop = 0; return (el.querySelector('.lvsure .primary:not(:disabled)') || el.querySelector('.lvpaper .lvx')).focus({ preventScroll: true }); }
     el.scrollTop = 0; if (view === 'home') { const n = body.querySelector('.stop.now') || body.querySelector('.stop'); return n && n.focus({ preventScroll: true }); } const h = body.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
@@ -154,15 +152,13 @@
   const atEnd = () => { const n = last && last.end && !last.shown && V.path().includes(last.level) && V.nodes()[last.level]; return !!n && !n.to.length && !!V.life().seen[last.level]; };
   const ACTS = {
     /* 走到头的那一章，离开时先把这一生放一遍 */
-    home: () => { if (view === 'end' && atEnd()) return ACTS.life(); sure = false; sheet = false; shot = null; go('home'); }, shut,
-    guide: n => { guide = +n < U.levelGuide.pages ? +n : -1; if (guide < 0) U.levelGuide.read(); lay(); if (guide < 0) { const b = el.querySelector('.lvaside [data-a="guide,0"]'); if (b) b.focus({ preventScroll: true }); } },
+    home: () => { if (view === 'end' && atEnd()) return ACTS.life(); sheet = false; shot = null; go('home'); }, shut,
+    guide: n => { guide = +n < U.levelGuide.pages ? +n : -1; if (guide < 0) U.levelGuide.read(); lay(); if (guide < 0) { const b = el.querySelector('.lvsky [data-a="guide,0"]'); if (b) b.focus({ preventScroll: true }); } },
     tour: n => U.levelGuide.step(el, +n),
     answer: (q, o) => { V.answer(q, o, L.id); ill = ill.filter(p => Q.fits(V.get(L.id, undefined, null), p)); again(`[data-a="answer,${q},${o}"]`); },
     life: () => { if (last) last.shown = true; U.lifeStory.open(); go('life'); U.lifeStory.start(el.querySelector('.lvbody')); },
     lifeAt: n => U.lifeStory.at(+n), lifePlay: () => U.lifeStory.play(), lifeGive: () => U.lifeStory.give(), lifeSave: () => U.lifeStory.save(), lifeNew: () => { if (!U.lifeStory.renew()) return; V.newLife(); last = null; go('home'); },
     carry: () => { V.carryOn(L, last.ending, last.told); const to = V.after(V.nodeOf(L.id)); if (to.length === 1) ACTS.open(to[0]); else if (atEnd()) ACTS.life(); else go('home'); },
-    /* 清空前再问一次：同一个按钮换成说明，再按才算 */
-    newlife: () => { if (sure) { V.newLife(); last = null; sure = false; return go('home'); } sure = true; const y = el.scrollTop; draw(true); el.scrollTop = y; el.querySelector('[data-a=newlife]').focus({ preventScroll: true }); },
     days: () => { if (V.free()) { U.closeLevels(); U.enterDays(); } },
     photo: id => { shot = id; lay(); },
     open: n => { const at = view === 'home'; ill = []; sick = null; if (!at) go('home'); L = V.get(V.visit(n)); sheet = true; lay(); (el.querySelector('.lvsure .primary:not(:disabled)') || el.querySelector('.lvpaper .lvx')).focus({ preventScroll: true }); },
