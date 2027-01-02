@@ -24,14 +24,14 @@
     const l = of(e), k = l.look, box = body => `<svg class="lvpic" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(X.title(e))}">${body}</svg>`;
     if (e.fail) return box(`<rect width="400" height="220" fill="#c9d3d4"/><rect y="165" width="400" height="55" fill="#aab7b8"/><rect x="250" y="35" width="90" height="130" fill="#8fa1a4"/><rect x="262" y="50" width="66" height="50" fill="#f3e3b0"/><rect x="60" y="150" width="130" height="10" fill="#6d7c7f"/><path d="M70 160v25M180 160v25" stroke="#6d7c7f" stroke-width="5"/>${person(125, 152, 78, k.me, true)}`);
     let nx = 262, fx = 36, body = '';
-    for (const p in l.people) { const h = TALL[p] || 88; if (V.isClose(e.people[p])) { body += person(nx, 192, h, k.people[p]); nx += 40; } else { body += person(fx, 172, h * .6, k.people[p]); fx += 34; } }
+    for (const p in l.people) if (p in e.people) { const h = TALL[p] || 88; if (V.isClose(e.people[p])) { body += person(nx, 192, h, k.people[p]); nx += 40; } else { body += person(fx, 172, h * .6, k.people[p]); fx += 34; } }
     const extra = k.extra === 'crib' ? '<rect x="168" y="160" width="46" height="30" rx="6" fill="#f3e9df"/><circle cx="182" cy="160" r="8" fill="#e6bd98"/>' : k.extra === 'dad' ? person(186, 192, 88, '#777d86') : '';
     const table = k.prop === 'table' ? '<rect x="160" y="172" width="190" height="10" fill="#7a5c45"/><path d="M174 182v30M336 182v30" stroke="#7a5c45" stroke-width="6"/><ellipse cx="220" cy="170" rx="16" ry="4" fill="#fffdf8"/><ellipse cx="284" cy="170" rx="16" ry="4" fill="#fffdf8"/>' : '';
     return box(`<rect width="400" height="220" fill="${k.sky}"/><rect y="168" width="400" height="52" fill="${k.ground}"/>${PROP[k.prop]}${extra}${person(232, 192, k.tall || 92, k.me, !V.isClose(e.me))}${body}${table}`);
   };
   /* 这一章最好的一次结局：近处的人最多的那张 */
   const best = id => Object.values(V.data.pics).filter(e => e && e.level === id && good(e) && !e.fail).sort((a, b) => near(b) - near(a))[0], near = e => Object.values(e.people).filter(V.isClose).length + V.isClose(e.me);
-  const good = e => V.ids().includes(e.level) && (e.fail ? V.FALLS.includes(e.fail) || of(e).meters[e.fail] : Object.keys(of(e).people).every(k => k in e.people));
+  const good = e => V.ids().includes(e.level) && (e.fail ? V.FALLS.includes(e.fail) || of(e).meters[e.fail] : ((a, b) => a.every(k => b.includes(k)) || b.every(k => a.includes(k)))(Object.keys(of(e).people), Object.keys(e.people)));   /* 章里后来添了人，从前的照片照认 */
   const got = id => best(id) || (V.life().seen[id] === 'done' || G.DEVTOOLS ? {} : null);   /* 开发者模式里十一张都翻开，不写进存档 */
   X.photo = (id, e) => { const D = X.doc(); if (D.ready.includes(id)) return `<img src="${file(id)}?v=${CY.meta.version}" alt="" loading="lazy">`; const q = e || best(id); return q && q.level ? X.picture(q) : ''; };
   X.count = () => { const all = Object.keys(V.nodes()); return { n: all.filter(got).length, all: all.length }; };

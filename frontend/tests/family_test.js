@@ -8,10 +8,23 @@ const run = (L, r, h, each) => { while (V.abs(L, r.t) < h && !r.over) { V.auto(L
   await G.load(); CY.lmSim = CY.lmSim || await import('../lm/runtime/sim/index.js');
   /* names: nobody is left without one, nobody shares one, whatever the answers; the card and the page say the same */
   for (const id of V.path()) for (const me of ['he', 'she']) for (const baby of ['he', 'she']) for (const two of ['he', 'she']) {
-    const { L } = fresh(id, { me, baby, two, love: me === 'he' ? 'she' : 'he' }), ks = [...Object.keys(L.look.cast), ...Object.keys(L.look.far || {})], names = ks.map(k => CY.levelWays.name(L, k).replace('（你）', ''));
+    const { L } = fresh(id, { me, baby, two, love: me === 'he' ? 'she' : 'he' }), ks = [...new Set([...Object.keys(L.look.cast), ...Object.keys(L.look.far || {})])], names = ks.map(k => CY.levelWays.name(L, k).replace('（你）', ''));
     ok(names.every(n => n && !/[{}]|level\./.test(n)) && new Set(names).size === names.length, `${id} ${me} ${baby} ${two} 称呼空着或重名：${names}`); for (const k of Object.keys(L.people)) ok(V.text(L, `acts.${k}`) === V.text(L, `people.${k}.name`), `${id} ${k} 两处叫法不一样`);
     if (me === 'he' && baby === 'she' && two === 'he') console.log(id, names.join(' '));
   }
+  /* a brother or sister, a second grandchild, the partner of one's own child: everybody has a name, a bed or a visit, and a way through the week */
+  for (const id of ['seven', 'nest', 'retired', 'couple']) for (const baby of ['he', 'she']) for (const a of ['he', 'she']) for (const gkid of ['he', 'she']) {
+    const { L, r } = fresh(id, { baby, gkid, sib: a, gsib: a }), C = L.look.cast, ks = Object.keys(C), names = ks.map(k => CY.levelWays.name(L, k)), extra = id === 'seven' || id === 'nest' ? 'sib' : 'kidb';
+    ok(ks.includes(extra) && C[extra].pronoun === a, `${id} 少了 ${extra}`); ok(names.every(n => n && !/[{}]|level\./.test(n)) && new Set(names).size === names.length, `${id} ${baby} ${a} ${gkid} 称呼空着或重名：${names}`);
+    for (const k in L.people) for (const p of ['far', 'ask.0', 'say.0', 'say.2']) { const x = V.text(L, `people.${k}.${p}`); ok(x && !/[{}]/.test(x), `${id} ${k}.${p} 没填好：${x}`); } if (extra === 'kidb') { ok(C.law.pronoun !== C[id === 'retired' ? 'girl' : 'big'].pronoun, id + ' 一对夫妻同一种称呼'); ok(r.day.visits.some(v => ['kid', 'kidb', 'law'].every(k => k in v.in)), id + ' 一家人没有一起来的一天'); }
+    else ok(new Set(Object.values(L.look.d3.night)).size === ks.length, id + ' 床不够');
+  }
+  for (const id of ['seven', 'nest']) ok(!('sib' in fresh(id, {}).L.look.cast), id + ' 没选也多了一个人');
+  /* one grown-up takes both children to school; two small ones are never both without a grown-up */
+  { const { r } = fresh('seven', { sib: 'he' }), runs = r.day.outs.filter(o => o.why === 'school'); ok(runs.length === 10 && new Set(runs.map(o => Math.floor(o.at))).size === 10, `接送 ${runs.length} 趟`); }
+  { let seen = 0, none = 0; for (const s of [3, 5, 9]) { seed = s * 977; const { L, r } = fresh('retired', { gsib: 'she' }); run(L, r, 167, () => { const m = D.minder(L, r); if (m) { seen++; if (!m.by) none++; } }); } ok(seen > 200 && none / seen < 0.05, `两个小的没人看着 ${none}/${seen}`); }
+  /* a half week from before these people came goes on without them; old pictures stay in the album */
+  for (const [id, gone] of [['retired', ['law']], ['couple', ['big', 'law']]]) { const { L, r } = fresh(id, { ways: { [id]: Object.fromEntries(gone.map(k => [k, 'none'])) } }); ok(gone.every(k => !(k in L.look.cast)), id + ' 去不掉'); run(L, r, 30); const d = V.data.live[id]; d.now = JSON.parse(JSON.stringify(r)); d.state = V.init(L); delete d.ways; d.rev = 1; V.asWas(V.data.live); const M = V.get(id), q = V.run(M); ok(!q.fresh && !!q.now && gone.every(k => !(k in M.look.cast)), id + ' 旧的半周接不上'); if (id === 'couple') ok(CY.levelWays.name(M, 'big') && V.contacts(M).includes('big'), '不来的时候电话也没了'); }
   /* housework */
   for (const id of V.path()) { const { L } = fresh(id); for (const a of ['home', 'cook', 'pot', 'meal', 'wash']) if (a in L.acts) { const on = (L.care && L.care[a] || {}).on; ok(V.cardOf(L, a) === V.HOUSE || on in L.look.cast, `${id} ${a} 不在家务卡里：${V.cardOf(L, a)}`); } }
   /* hospital: the spouse goes, the patient goes too, and both come back */

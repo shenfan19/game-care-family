@@ -93,6 +93,26 @@
         { name: "Some for Everyone", text: "Four grown-ups, and you went to hug them all" },
         { name: "A Duck Like a Duck", text: "Not one line of writing left over" },
       ],
+      variants: [{ set: {
+        title: "Six of Us",
+        intro: "You are in your first year at school, and you live with Mum and Dad and Grandma and Grandpa. Your little {sib:|brother|sister} is five, goes to kindergarten, sleeps in the bed next to yours and copies everything you do. Somebody cooks, somebody ties your laces, and when you kick the quilt off at night somebody comes to put it back. All you have to do is hold out your arms, and somebody picks you up.",
+        acts: {
+          sib: "{sib:|Brother|Sister}",
+        },
+        people: {
+          sib: {
+            name: "{sib:|Brother|Sister}",
+            far: "Your {sib:|brother|sister} puts the blocks away in {sib:|his|her} own box. You are not to play with them.",
+            ask: ["Your {sib:|brother|sister} is running round the house with one of your slippers, waiting to be chased.", "“Tell me the one about the fox.”", "Your {sib:|brother|sister} has built a tower taller than {sib:|himself|herself} and wants you to see.", "{sib:|He|She} wants to write too, and has drawn your name as a circle."],
+            say: ["{sib:|He|She} says you are not friends any more.", "{sib:|He|She} broke a biscuit and gave you the bigger half.", "{sib:|He|She} calls out to you at bedtime, and only sleeps once you have answered."],
+          },
+        },
+        me: {
+          say: {
+            1: "You drew all six of you on the wall. Everybody is round.",
+          },
+        },
+      } }],
     },
     nest: {
       life: {
@@ -218,6 +238,27 @@
         { name: "One Game of Chess", text: "You took Grandpa to have his knee dressed, and played a game when you got back" },
         { name: "Big Letters on the Box", text: "Grandma did not miss a single pill" },
       ],
+      variants: [{ set: {
+        intro: "You are in your second year of high school, still living with Mum and Dad and Grandma and Grandpa. Your {sib:|brother|sister} is fifteen and shares your room. Grandma has high blood pressure and pills three times a day, which she often forgets. Grandpa hurt his knee last year and needs an arm on the stairs. Mum and Dad come home from work and sit on the sofa for a while before they start to cook. You have homework, and it is time you lent a hand.",
+        acts: {
+          sib: "{sib:|Brother|Sister}",
+        },
+        people: {
+          sib: {
+            name: "{sib:|Brother|Sister}",
+            far: "Your {sib:|brother|sister} came in with headphones on and did not say hello.",
+            ask: ["Your {sib:|brother|sister} knocks and asks to borrow your charging cable.", "“Talk to Mum for me. Let me go out at the weekend, will you?”", "{sib:|He|She} has failed a test, and shows it to you first.", "“Stop writing. Two games.”"],
+            say: ["{sib:|He|She} says you are like a grown-up now, and no fun.", "{sib:|He|She} put the last rib in your bowl.", "{sib:|He|She} says this room will be kept for you when you go to university."],
+          },
+        },
+        meters: {
+          home: {
+            ask: {
+              0: "The dishes of six people are soaking in the sink.",
+            },
+          },
+        },
+      } }],
     },
     solo: {
       life: {
@@ -2002,14 +2043,20 @@
       },
       title: "Lending a Hand",
       who: "You are sixty-six",
-      intro: "You are retired, and it is just the two of you at home. Your blood pressure needs taking and your walks need walking. Your eldest is married with a child, and when things get too much, you are the one who gets the call. The little one is four, and is asking why. At home everybody goes by what the little one calls them: you are {me:Grandpa|Grandma}, your eldest is {baby:Dad|Mum}.",
+      intro: "You are retired, and it is just the two of you at home. Your blood pressure needs taking and your walks need walking. Your eldest is married with a child, and when things get too much, you are the one who gets the call. The little one is four, and is asking why. At home everybody goes by what the little one calls them: you are {me:Grandpa|Grandma}, your eldest is {baby:Dad|Mum}, and {baby:his wife is Mum|her husband is Dad}.",
       fact: {
         text: "In Europe, between a quarter and six in ten grandparents look after a grandchild, depending on the country. Grandmothers do it more often than grandfathers.",
         sources: [{ name: "Study of grandparents in Europe, 2023" }],
       },
       slots: ["Mon p.m.", "Tue p.m.", "Wed p.m.", "Thu p.m.", "Fri p.m.", "Sat a.m.", "Sat p.m.", "Sun a.m.", "Sun p.m."],
-      acts: { pa: "{mate:Husband|Wife}", girl: "Eldest", kid: "Little one", self: "Mind myself", cook: "Cook", rest: "Rest" },
+      acts: { law: "{baby:Mum|Dad}", pa: "{mate:Husband|Wife}", girl: "Eldest", kid: "Little one", self: "Mind myself", cook: "Cook", rest: "Rest" },
       people: {
+        law: {
+          name: "{baby:Mum|Dad}",
+          far: "{baby:Mum|Dad} is working this weekend and will not be coming up.",
+          ask: ["“Sit down, {me:Dad|Mum}. I’ll do the dishes.”", "{baby:Mum|Dad} stands at the door with a bag of fruit, taking a long time over {baby:her|his} shoes.", "“How do you pickle these? I’d like to learn.”", "{baby:She|He} wants to tell you something, and takes the rubbish out first."],
+          say: ["{baby:She|He} sat on the very edge of the sofa.", "{baby:She|He} changed every bulb that had gone in your home.", "{baby:She|He} opened the fridge without asking, and asked if you wanted one too."],
+        },
         pa: {
           name: "{mate:Husband|Wife}",
           far: "Your {mate:husband|wife|} is downstairs alone, watching others play chess.",
@@ -2118,6 +2165,20 @@
         { name: "{baby:His|Her} Way", text: "You let {baby:him|her} decide" },
         { name: "Holding a Finger", text: "The little one fell asleep at your side" },
       ],
+      variants: [{ set: {
+        intro: "You are retired, and it is just the two of you at home. Your blood pressure needs taking and your walks need walking. Your eldest is married with a child, and when things get too much, you are the one who gets the call. The little one is four, and is asking why. {gsib:|His|Her} little {gsib:|brother|sister} is two, and is saying no. At home everybody goes by what the little one calls them: you are {me:Grandpa|Grandma}, your eldest is {baby:Dad|Mum}, and {baby:his wife is Mum|her husband is Dad}.",
+        acts: {
+          kidb: "{gsib:|Grandson|Granddaughter}",
+        },
+        people: {
+          kidb: {
+            name: "{gsib:|Grandson|Granddaughter}",
+            far: "{gsib:|He|She} saw you and hid {gsib:|his|her} face.",
+            ask: ["“No!” {gsib:|He|She} has both shoes on the wrong feet.", "{gsib:|He|She} holds up a sock. You are to put it on the bear.", "{gsib:|He|She} copies what {gsib:|his|her} big {gkid:brother|sister} says, and forgets the second half.", "{gsib:|He|She} stands at your feet with both arms up."],
+            say: ["{gsib:|He|She} follows {gsib:|his|her} big {gkid:brother|sister} about and does not look at you.", "{gsib:|He|She} holds up a chewed apple. You are to have a bite too.", "{gsib:|He|She} can say two words together now. The first time, it was to call you."],
+          },
+        },
+      } }],
     },
     couple: {
       phone: { far: { big: { name: "Your eldest" } } },
@@ -2130,13 +2191,13 @@
       },
       title: "The Old Couple",
       who: "You are seventy-six",
-      intro: "Last month you slipped in the bathroom. Your right arm is still in a sling, and you need an arm to walk. Your {mate:husband|wife|} is seventy-seven and has high blood pressure. You have a deal: you look after {mate:his|her|} pills, and {mate:he|she|} looks after your hand. The children are at their busiest and ring every few days. Your {gkid:grandson|granddaughter} is fourteen and often drops in after school. At night there are only the two of you.",
+      intro: "Last month you slipped in the bathroom. Your right arm is still in a sling, and you need an arm to walk. Your {mate:husband|wife|} is seventy-seven and has high blood pressure. You have a deal: you look after {mate:his|her|} pills, and {mate:he|she|} looks after your hand. The children are at their busiest and ring every few days. Your {gkid:grandson|granddaughter} is fourteen and often drops in after school, and on Sundays the whole family comes. At night there are only the two of you.",
       fact: {
         text: "In England about one person in three over sixty-five falls at least once a year, and one in two over eighty. There is no shame in a night light.",
         sources: [{ name: "UK government: falls, applying All Our Health" }],
       },
       slots: ["Mon p.m.", "Tue p.m.", "Wed p.m.", "Thu p.m.", "Fri p.m.", "Sat a.m.", "Sat p.m.", "Sun a.m.", "Sun p.m."],
-      acts: {
+      acts: { law: "{baby:Mum|Dad}", big: "{baby:Dad|Mum}",
         wife: "{mate:Husband|Wife}",
         kid: "{gkid:Grandson|Granddaughter}",
         cook: "Lend a hand cooking",
@@ -2145,6 +2206,18 @@
         rest: "Rest",
       },
       people: {
+        law: {
+          name: "{baby:Mum|Dad}",
+          far: "{baby:Mum|Dad} waited in the car and did not come up.",
+          ask: ["{baby:Mum|Dad} is on the bathroom floor, putting up a handrail for you.", "“{me:Dad|Mum}, are these taken before meals or after?”", "{baby:Mum|Dad} has made a pot of tea, and pours yours first."],
+          say: ["{baby:She|He} said hello and went to take a call on the balcony.", "{baby:She|He} shook the handrail and said it would hold.", "{baby:She|He} remembers that you do not eat coriander."],
+        },
+        big: {
+          name: "{baby:Dad|Mum}",
+          far: "On the way out {baby:Dad|Mum} says next Sunday may not work.",
+          ask: ["{baby:Dad|Mum} opens the fridge and takes out everything that is past its date, one by one.", "“Lift your hand. Let me see how far it goes.”", "{baby:Dad|Mum} sits down next to you. After a while: “I should have come last month.”", "“{me:Dad|Mum}, what would you like for lunch?”"],
+          say: ["{baby:He|She} looked at the time three times.", "{baby:He|She} put a new non-slip mat in the bathroom.", "{baby:He|She} says it will be every Sunday from now on."],
+        },
         wife: {
           name: "{mate:Husband|Wife}",
           far: "Your {mate:husband|wife|} sits by the window and does not call you. You could not get up anyway, {mate:he|she|} says.",
@@ -2267,6 +2340,20 @@
         { name: "The Hallway Light", text: "You never went in the dark at night" },
         { name: "A Laugh", text: "{mate:He|She|} put some food in your bowl" },
       ],
+      variants: [{ set: {
+        intro: "Last month you slipped in the bathroom. Your right arm is still in a sling, and you need an arm to walk. Your {mate:husband|wife|} is seventy-seven and has high blood pressure. You have a deal: you look after {mate:his|her|} pills, and {mate:he|she|} looks after your hand. The children are at their busiest and ring every few days. Your {gkid:grandson|granddaughter} is fourteen and often drops in after school, and on Sundays the whole family comes, with {gkid:his|her} little {gsib:|brother|sister}, who is twelve. At night there are only the two of you.",
+        acts: {
+          kidb: "{gsib:|Grandson|Granddaughter}",
+        },
+        people: {
+          kidb: {
+            name: "{gsib:|Grandson|Granddaughter}",
+            far: "{gsib:|He|She} had a match this Sunday and did not come.",
+            ask: ["“{me:Grandpa|Grandma}, were you a fast runner?”", "{gsib:|He|She} has lost the fight for the television and comes to you for justice.", "{gsib:|He|She} tries a few moves with your stick, then puts it back by your hand.", "“{gkid:He|She} won’t show me how to do this one.”"],
+            say: ["{gsib:|He|She} looked at a phone the whole time.", "{gsib:|He|She} peeled an orange and gave you half.", "{gsib:|He|She} says: “I’m coming next Sunday too.”"],
+          },
+        },
+      } }],
     },
     cared: {
       life: {

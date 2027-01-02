@@ -5,7 +5,7 @@ id: retired
 hard: light
 life:
   needs: {}
-  who: { pa: mate, girl: kid }
+  who: { pa: mate, girl: kid, law: inlaw }
   recall:
     - { did: [afternoon, c], text: 合唱团你还在唱，已经站到了第二排。 }
     - { did: [toddler, b], text: '那年{side:奶奶|外婆}带孩子，你给她揉过腰。现在你知道是哪儿疼了。' }
@@ -13,7 +13,7 @@ life:
     - { fail: afternoon, text: 那年家里太静了，后来你学会了把灯都打开。现在有人一来，就把灯开开关关玩一下午。 }
 title: 搭把手
 who: 你六十六岁
-intro: '你退休了，和{baby+mate:爷爷|奶奶||外公|外婆|}两个人住。血压要自己量，路要自己走。{baby:儿子|女儿}成了家，有了孩子，忙不过来的时候，就找你搭把手。{baby+gkid:孙子|孙女|外孙|外孙女}四岁，正在问为什么。一家人都跟着孩子叫：你是{baby+me:爷爷|奶奶|外公|外婆}，{baby:儿子是爸爸|女儿是妈妈}。'
+intro: '你退休了，和{baby+mate:爷爷|奶奶||外公|外婆|}两个人住。血压要自己量，路要自己走。{baby:儿子|女儿}成了家，有了孩子，忙不过来的时候，就找你搭把手。{baby+gkid:孙子|孙女|外孙|外孙女}四岁，正在问为什么。一家人都跟着孩子叫：你是{baby+me:爷爷|奶奶|外公|外婆}，{baby:儿子是爸爸，儿媳是妈妈|女儿是妈妈，女婿是爸爸}。'
 fact:
   text: 在欧洲，搭手带孙辈的祖辈，各国从两成多到六成不等。奶奶外婆比爷爷外公更常带。
   sources:
@@ -21,8 +21,8 @@ fact:
 weekday: 15
 week_min: 11
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
-acts: { pa: '{baby+mate:爷爷|奶奶||外公|外婆|}', girl: '{baby:爸爸|妈妈}', kid: '{baby+gkid:孙子|孙女|外孙|外孙女}', self: 顾自己, cook: 做饭, rest: 歇着 }
-minutes: { pa: 20, girl: 15, kid: 20, self: 30, cook: 50, rest: 60 }
+acts: { pa: '{baby+mate:爷爷|奶奶||外公|外婆|}', girl: '{baby:爸爸|妈妈}', kid: '{baby+gkid:孙子|孙女|外孙|外孙女}', law: '{baby:妈妈|爸爸}', self: 顾自己, cook: 做饭, rest: 歇着 }
+minutes: { pa: 20, girl: 15, kid: 20, law: 15, self: 30, cook: 50, rest: 60 }
 people:
   pa:
     name: '{baby+mate:爷爷|奶奶||外公|外婆|}'
@@ -53,6 +53,15 @@ people:
     ask: ['「{baby+me:爷爷|奶奶|外公|外婆}，抱。」', 「这个虫子叫什么？它妈妈呢？」, '{gkid:他|她}把米撒了一地，在上面走。', '「{baby+me:爷爷|奶奶|外公|外婆}你有几颗牙？」']
     mins: [10, 10, 15, 5]
     say: ['{gkid:他|她}要{baby:爸爸|妈妈}，不要你。', '{gkid:他|她}把饼干掰了一半给你。', '{gkid:他|她}睡着了，手还抓着你的手指。']
+  law:
+    name: '{baby:妈妈|爸爸}'
+    start: 3
+    hold: 0
+    up: 1
+    far: '{baby:妈妈|爸爸}说，这个周末加班，就不上来了。'
+    ask: ['「{me:爸|妈}，你坐着，碗我来洗。」', '{baby:妈妈|爸爸}提着一袋水果，在门口换了半天鞋。', '「这个是怎么腌的？我也想学。」', '{baby:她|他}想跟你说句话，先去把垃圾倒了。']
+    mins: [5, 5, 15, 10]
+    say: ['{baby:她|他}在沙发边上坐着，只坐了一半。', '{baby:她|他}把你家不亮的灯泡都换了。', '{baby:她|他}自己开了冰箱，问你要不要也来一个。']
 me:
   start: 3
   tire: 1
@@ -137,14 +146,14 @@ look:
   d3:
     room: { walls: ['#eee5cf', '#e8dfca', '#e1dfcd'], floor: '#e9d2b0', bed: '#7f8f78', bed2: '#e6c06a', sofa: '#a5765a', units: '#c9ab7c', curtain: '#b9c79a', rug: ['#a5563f', '#e6c98a', '#7f8f78'], view: yard, props: [flowers, ball, blocks, radio, tv] }
     beds: { bed: pa }
-    home: { pa: [sofa, chair, window, table], girl: [table, sofa], kid: [play, window] }
-    with: { pa: [walk, sit], girl: [sit], kid: [play, sit] }
-    out: { girl: visit, kid: visit }
-    # On some weekdays the child is fetched from kindergarten and its parent comes after work, eats and takes it home; on Saturday they come together.
+    home: { pa: [sofa, chair, window, table], girl: [table, sofa], kid: [play, window], law: [sofa, table, window] }
+    with: { pa: [walk, sit], girl: [sit], kid: [play, sit], law: [sit] }
+    out: { girl: visit, kid: visit, law: visit }
+    # On some weekdays the child is fetched from kindergarten and its parent comes after work, eats and takes it home; on Saturday the whole family comes.
     visit:
-      - { who: { kid: 15.6, girl: 18 }, days: [0, 1, 2, 3, 4], times: 2, to: 19.4, bring: [pa] }
-      - { who: { girl: 10.5, kid: 10.5 }, days: [5], to: 17 }
-    night: { me: night, pa: sleep, girl: couch, kid: bed2lie }
+      - { who: { kid: 15.6, kidb: 15.6, girl: 18 }, days: [0, 1, 2, 3, 4], times: 2, to: 19.4, bring: [pa] }
+      - { who: { girl: 10.5, law: 10.5, kid: 10.5, kidb: 10.5 }, days: [5], to: 17 }
+    night: { me: night, pa: sleep, girl: couch, kid: bed2lie, law: couch }
     net: { 2: table }
     help_act: door
     guest: { age: 45, pronoun: he, hair: black, top: '#3b393c', skin: '#ecc39c', style: bald, bottom: '#d8cfb8', wear: { top: 0.05, len: 0.78, flare: 0.05, sleeve: 0.07, collar: cross, inner: '#e9e2d0', trim: '#2a292c', belt: '#2a292c', hat: chajin, carry: [kasa, zuda], shoe: '#cbb079' } }
@@ -152,5 +161,26 @@ look:
   ground: '#a3ad84'
   prop: tree
   me: '#4a6a85'
-  people: { pa: '#d98a6a', girl: '#e0b04a', kid: '#7fb0a8' }
-  cast: { me: { age: 66, pronoun: me, hair: gray }, pa: { age: 67, pronoun: mate, hair: gray }, girl: { age: 33, pronoun: baby, hair: black }, kid: { age: 4, pronoun: gkid, hair: black } }
+  people: { pa: '#d98a6a', girl: '#e0b04a', kid: '#7fb0a8', law: '#5f86a8' }
+  cast: { me: { age: 66, pronoun: me, hair: gray }, pa: { age: 67, pronoun: mate, hair: gray }, girl: { age: 33, pronoun: baby, hair: black }, kid: { age: 4, pronoun: gkid, hair: black }, law: { age: 34, pronoun: inlaw, hair: black } }
+# A second grandchild, two years younger; both are fetched together.
+variants:
+  - if: { gsib: [he, she] }
+    set:
+      intro: '你退休了，和{baby+mate:爷爷|奶奶||外公|外婆|}两个人住。血压要自己量，路要自己走。{baby:儿子|女儿}成了家，有了孩子，忙不过来的时候，就找你搭把手。{baby+gkid:孙子|孙女|外孙|外孙女}四岁，正在问为什么。{gsib:|弟弟|妹妹}两岁，正在说不要。一家人都跟着孩子叫：你是{baby+me:爷爷|奶奶|外公|外婆}，{baby:儿子是爸爸，儿媳是妈妈|女儿是妈妈，女婿是爸爸}。'
+      acts: { kidb: '{baby+gsib:|孙子|孙女||外孙|外孙女}' }
+      minutes: { kidb: 15 }
+      people:
+        kidb:
+          name: '{baby+gsib:|孙子|孙女||外孙|外孙女}'
+          start: 3
+          hold: 0
+          up: 1
+          far: '{gsib:|他|她}看见你，把脸埋了起来。'
+          ask: ['「不要！」{gsib:|他|她}两只鞋都穿反了。', '{gsib:|他|她}举着一只袜子，要你给小熊穿上。', '{gsib:|他|她}学{gkid:哥哥|姐姐}说话，学到一半忘了。', '{gsib:|他|她}伸着两只手，站在你脚边。']
+          mins: [10, 10, 5, 10]
+          say: ['{gsib:|他|她}只跟着{gkid:哥哥|姐姐}转，不看你。', '{gsib:|他|她}把啃过的苹果递上来，要你也咬一口。', '{gsib:|他|她}会说两个字的话了，头一句是叫你。']
+      look:
+        d3: { home: { kidb: [play, sofa] }, with: { kidb: [play, sit] }, out: { kidb: visit }, night: { kidb: kidbedlie } }
+        people: { kidb: '#c9a0b8' }
+        cast: { kidb: { age: 2, pronoun: gsib, hair: black } }

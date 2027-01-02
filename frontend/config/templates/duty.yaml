@@ -8,6 +8,7 @@ off_kitchen: [newborn, expecting]   # the one who is pregnant or has just given 
 homes:
   seven:
     cook: [{ on: weekend, who: [mom, gran] }, { who: [gran, mom] }]
+    mind: [{ on: weekday, before: 18, who: [gpa, gran] }, { who: [dad, mom, gran, gpa] }]   # a small brother or sister
   nest:
     cook: [{ before: 16, who: [gran, mom] }, { who: [mom, dad, gran] }]
   solo: { cook: [{ who: [me] }], apart: [pal] }
@@ -25,7 +26,7 @@ homes:
     cook: [{ before: 10, who: [man, me] }, { on: weekday, who: [me, man] }, { who: [man, me] }]
   retired:
     cook: [{ before: 10, who: [pa, me] }, { who: [me, pa] }]
-    mind: [{ who: [me, pa, girl] }]
+    mind: [{ who: [me, pa, law, girl] }]
   couple:
     cook: [{ before: 10, who: [wife] }, { who: [me, wife] }]
     send: [{ on: weekday, after: 16, who: [kid, big] }, { on: weekend, who: [big, kid] }]   # the grandchild after school, the eldest at the weekend

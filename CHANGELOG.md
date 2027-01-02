@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.39.0, 2027-01-02
+
+- 开始前的那张纸上，家里的人从小到大排。
+- 七岁和十七岁两章，可以有一个弟弟或妹妹，睡你旁边那张床。七岁时选了，十七岁时还是同一个。
+- 六十六岁，周六一家人都来坐坐，女婿或儿媳也来。七十六岁，周日一家人来吃午饭。谁这一周不来，也可以选。
+- 这两章里，孙辈可以是两个，老二小两岁。
+- 餐桌坐得下六个人。
+
+- On the sheet before a chapter the family is listed from the youngest to the oldest.
+- At seven and at seventeen you can have a younger brother or sister, who sleeps in the bed next to yours. Chosen at seven, it is the same one at seventeen.
+- At sixty-six the whole family comes on Saturday, your child's husband or wife too. At seventy-six they come for Sunday lunch. Anybody can also stay away for the week.
+- In both of those chapters there can be two grandchildren, the second two years younger.
+- The dinner table seats six.
+
 ## 1.38.0, 2027-01-02
 
 - 工作只剩一条：「工作进度」和「作业进度」去掉，留「手上的活」「按时交作业」。平日的活和临时多出来的都算在里面，上班时没顾上的就积着，积满三个钟头掉一格，补上就还回来。旁边写着手上欠几小时。

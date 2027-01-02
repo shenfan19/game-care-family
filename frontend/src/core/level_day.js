@@ -13,7 +13,7 @@
   const within = (x, [a, b]) => (a > b ? x >= a || x < b : x >= a && x < b);
   const outOf = (L, k) => ((L.look.d3 || {}).out || {})[k];
   const visits = (L, k) => outOf(L, k) === 'visit';
-  D.kin = L => [...Object.keys(L.look.cast), ...Object.keys(L.look.far || {}).filter(k => V.contacts(L).includes(k))];
+  D.kin = L => [...Object.keys(L.look.cast), ...Object.keys(L.look.far || {}).filter(k => !(k in L.look.cast) && V.contacts(L).includes(k))];
   const nightOf = (L, r) => { const c = V.clock(L, r.t); return c.fast && !c.away; };
   /* 夜里只有照护和病里的事喊得醒人，别的等天亮 */
   /* 吃着饭也得放下筷子去的：谁的身子等着，不是家里的活 */
@@ -117,8 +117,8 @@
   D.bathing = (L, r) => { const c = V.clock(L, r.t); return !c.fast && !r.cur && !skips(L, r) && washing(L, 'me', c.hour); };
   /* 家里有还小的孩子，醒着的时候总有一个大人带着：先归谁、谁接手写在 duty.yaml 的 mind，前面的人忙着就轮到下一位；来串门的孩子也算 */
   D.minder = (L, r) => {
-    const M = D.doc().mind, C = L.look.cast, h = V.abs(L, r.t), x = h % DAY, up = q => D.around(L, q, h, r) && (visits(L, q) || !within(x, byAge(D.doc().nap, C[q].age) || [0, 0])), small = Object.keys(C).find(q => q !== 'baby' && q !== 'me' && C[q].age < M.under && up(q)); if (!small) return null;
-    const by = onWhom(L, r) === small ? 'me' : CY.levelWays.order(L, 'mind', Math.floor(h / DAY), x, true).find(q => q !== 'me' && C[q].age >= M.from && up(q) && !(r.day.turn[q] && r.day.turn[q].until > h) && onWhom(L, r) !== q && CY.levelIll.fit(L, r, q)) || null; return { small, by };
+    const M = D.doc().mind, C = L.look.cast, h = V.abs(L, r.t), x = h % DAY, up = q => D.around(L, q, h, r) && (visits(L, q) || !within(x, byAge(D.doc().nap, C[q].age) || [0, 0])), on = onWhom(L, r), all = Object.keys(C).filter(q => q !== 'baby' && q !== 'me' && C[q].age < M.under && up(q)), small = all.find(q => q !== on) || all[0]; if (!small) return null;   /* 小的有两个：先看你没带着的那个，没有别人就都归你 */
+    const by = on === small ? 'me' : CY.levelWays.order(L, 'mind', Math.floor(h / DAY), x, true).find(q => q !== 'me' && C[q].age >= M.from && up(q) && !(r.day.turn[q] && r.day.turn[q].until > h) && on !== q && CY.levelIll.fit(L, r, q)) || (all.includes(on) ? 'me' : null); return { small, by };
   };
   const minds = (L, r, k) => { const m = D.minder(L, r); return m && m.by === k ? m.small : null; };
   /* 平日出门的钟点，提前一点往门口走 */

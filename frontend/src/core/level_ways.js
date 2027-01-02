@@ -15,8 +15,8 @@
   const stuck = (L, k) => ((R().fixed || {})[L.id] || []).includes(k);
   /* 刚生完孩子的那位在家坐月子；写在 ways.fixed 里的人，这一章就是这样过 */
   const fixed = (L, k) => stuck(L, k) || lies(L, k);
-  /* 这一章的事离不开的人，可以少在家，不能不来 */
-  const core = (L, k) => Object.values(L.meters).some(m => m.from === k || m.hurt === k) || (!!L.phone && L.phone.by.includes(k)) || Object.values(L.care || {}).some(c => c.on === k) || ((R().story || {})[L.id] || []).includes(k);
+  /* 这一章的事离不开的人，可以少在家，不能不来。只是打电话来的，写在 look.far 里，人不来电话照打 */
+  const core = (L, k) => Object.values(L.meters).some(m => m.from === k || m.hurt === k) || (!!L.phone && L.phone.by.includes(k) && !(k in (L.look.far || {}))) || Object.values(L.care || {}).some(c => c.on === k) || ((R().story || {})[L.id] || []).includes(k);
   const lies = (L, k) => (R().lying || []).includes(L.id) && (L.facts || {}).carry === (k === 'me' ? 'me' : (L.life.who || {})[k]);
   const tends = (L, k) => !!L.infant && L.infant.by === k;
   /* L 是没改过的这一章。只有一种的，就不用选 */

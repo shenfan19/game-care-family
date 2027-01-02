@@ -10,8 +10,8 @@ side: [alone, pair, helpers, adopt, niece, grandpa, house, cared, granny, teen, 
 # The road of a whole life, from the nearest stop to the farthest. One stop is one chapter.
 # to: where life goes on. ask: what the sheet of the chapter asks the player, ids of life.questions; the lead first, then two things at most.
 road:
-  seven: { age: 7, ask: [me], to: [nest] }
-  nest: { age: 17, ask: [me], to: [solo] }
+  seven: { age: 7, ask: [me, sib], to: [nest] }
+  nest: { age: 17, ask: [me, sib], to: [solo] }
   solo: { age: 24, ask: [me, flat, date], to: [ward] }
   ward: { age: 30, ask: [me, op, old], to: [expecting] }
   expecting: { age: 32, ask: [me, nana], to: [newborn] }
@@ -19,8 +19,8 @@ road:
   toddler: { age: 34, ask: [me, side, num], to: [second] }
   second: { age: 38, ask: [me, two], to: [afternoon] }
   afternoon: { age: 56, ask: [me], to: [retired] }
-  retired: { age: 66, ask: [me, gkid], to: [couple] }
-  couple: { age: 76, ask: [me], to: [] }
+  retired: { age: 66, ask: [me, gkid, gsib], to: [couple] }
+  couple: { age: 76, ask: [me, gsib], to: [] }
 # How each person spends the week, picked on the sheet of a chapter: stay at home, desk (working from home), work (out on weekdays, a child at school),
 # visit (lives elsewhere and drops in) or none (away the whole week). A chapter's own hours come first; what is picked is laid over it by src/core/level_ways.js.
 ways:
@@ -36,8 +36,8 @@ ways:
   office: 0.5                # part of the work owed that is left when the lead goes out to work
   least: 2.4                 # when the player goes out or sits at a desk, a counted red line gets at least this many times its limit in calls
   was: { afternoon: { me: stay } }   # how the lead spent the week in chapters whose own way has changed since; a half week saved before goes on like that
-  rev: 1                     # written into a running week; raise it when the way of a chapter changes, and say below what it was
-  before: { 1: { solo: { me: stay }, ward: { me: stay }, expecting: { me: stay } } }   # a half week without that number goes on as it began
+  rev: 2                     # written into a running week; raise it when the way of a chapter changes, and say below what it was
+  before: { 1: { solo: { me: stay }, ward: { me: stay }, expecting: { me: stay } }, 2: { retired: { law: none }, couple: { big: none, law: none } } }   # a half week without that number goes on as it began
   whole: 1                   # with somebody away this week, those at home and the lead take over: all calls together are at least this many times what they are with everybody there
   enough: 1.6                # where unanswered calls are counted, everybody together calls at least this many times the limit
   desk_pace: 0.35            # how fast the lead gets through owed work at the desk with nothing else in hand
@@ -46,7 +46,7 @@ ways:
   only: { solo: { mom: [visit], ta: [visit], pal: [stay, desk, work] } }   # the only ways somebody in a chapter can spend the week; with one there is nothing to pick
   lying: [newborn]           # the one who gave birth stays in
   story: { nest: [mom], afternoon: [friend], retired: [kid], couple: [wife, kid] }   # the chapter is about them: they can come less, not stay away
-  beds: { afternoon: { friend: couch }, retired: { girl: couch, kid: bed2lie }, couple: { kid: bed2lie } }   # where a visitor sleeps when living here
+  beds: { afternoon: { friend: couch }, retired: { girl: couch, law: couch, kid: bed2lie }, couple: { big: couch, law: couch, kid: bed2lie } }   # where a visitor sleeps when living here
   # Who the lead is at home, for a man and for a woman: keys of level.role in the interface text.
   # What everybody in a home is called, on every card, bubble and page. One way of calling for the whole home, not from the lead's side: with a child in the family everybody goes by what the child calls them
   # (grandparents, dad and mum), without one the couple are husband and wife and the older two are their dad and mum. Names not listed here stay as the chapter writes them. The words are level.role.* in the interface text.
@@ -60,8 +60,8 @@ ways:
     toddler: { me: '{me:dad|mum}', ta: '{mate:dad|mum|}' }
     second: { me: '{me:dad|mum}', ta: '{mate:dad|mum|}', kid: '{baby:son|daughter}' }
     afternoon: { me: '{me:dad|mum}', man: '{mate:dad|mum|}', big: '{baby+two:son_big|son|daughter|daughter_big}', small: '{baby+two:son_small|daughter|son|daughter_small}' }
-    retired: { me: '{baby+me:granddad|gran|grandpa|grandma}', pa: '{baby+mate:granddad|gran||grandpa|grandma|}', girl: '{baby:dad|mum}', kid: '{baby+gkid:sons_son|sons_daughter|daughters_son|daughters_daughter}' }
-    couple: { me: '{baby+me:granddad|gran|grandpa|grandma}', wife: '{baby+mate:granddad|gran||grandpa|grandma|}', big: '{baby:dad|mum}', kid: '{baby+gkid:sons_son|sons_daughter|daughters_son|daughters_daughter}' }
+    retired: { me: '{baby+me:granddad|gran|grandpa|grandma}', pa: '{baby+mate:granddad|gran||grandpa|grandma|}', girl: '{baby:dad|mum}', law: '{baby:mum|dad}', kid: '{baby+gkid+gsib:sons_son|sons_son_big|sons_son|sons_daughter|sons_daughter|sons_daughter_big|daughters_son|daughters_son_big|daughters_son|daughters_daughter|daughters_daughter|daughters_daughter_big}', kidb: '{baby+gkid+gsib:|sons_son_small|sons_daughter||sons_son|sons_daughter_small||daughters_son_small|daughters_daughter||daughters_son|daughters_daughter_small}' }
+    couple: { me: '{baby+me:granddad|gran|grandpa|grandma}', wife: '{baby+mate:granddad|gran||grandpa|grandma|}', big: '{baby:dad|mum}', law: '{baby:mum|dad}', kid: '{baby+gkid+gsib:sons_son|sons_son_big|sons_son|sons_daughter|sons_daughter|sons_daughter_big|daughters_son|daughters_son_big|daughters_son|daughters_daughter|daughters_daughter|daughters_daughter_big}', kidb: '{baby+gkid+gsib:|sons_son_small|sons_daughter||sons_son|sons_daughter_small||daughters_son_small|daughters_daughter||daughters_son|daughters_daughter_small}' }
 # Time travellers in the story levels. false leaves them out; what the levels say about them stays in their files.
 travellers: false
 # Free Mode, the everyday household. false closes it: no button leads there and its clock stands still. Its files and saves stay.
@@ -69,7 +69,7 @@ free: false
 # What the player can answer. An answer is kept and is the one already chosen the next time; default is what holds until then.
 # love, child, more and kin are asked nowhere. Only the levels in `side` tell them apart.
 life:
-  default: { me: he, flat: with, date: some, op: dad, old: stay, nana: come, baby: she, side: pa, num: two, two: he, gkid: he, love: other, child: born, more: two, kin: both }   # other is the other sex
+  default: { me: he, flat: with, date: some, op: dad, old: stay, nana: come, baby: she, side: pa, num: two, two: he, gkid: he, sib: none, gsib: none, love: other, child: born, more: two, kin: both }   # other is the other sex
   questions:
     - { id: me, options: [he, she] }
     - { id: flat, options: [with, alone] }       # a flatmate, of the same sex as the lead
@@ -82,6 +82,8 @@ life:
     - { id: num, options: [two, one] }            # both of them or the grandmother alone
     - { id: two, options: [he, she] }             # the second child
     - { id: gkid, options: [he, she] }            # the grandchild
+    - { id: sib, options: [none, he, she] }       # a brother or sister two years younger than the lead
+    - { id: gsib, options: [none, he, she] }      # a second grandchild, two years younger than the first
   # Closeness at the end of a chapter moves the start of the next one with the same person by step, kept between min and max.
   carry: { close: 4, far: 2, step: 1, min: 2, max: 4 }
 # The page that goes through the whole life: real seconds a chapter stays, and a stretch of years not lived yet; up to `few` chapters it only says that

@@ -157,3 +157,25 @@ look:
   me: '#4a6a85'
   people: { mom: '#a5768a', dad: '#7f8f78', gran: '#8d8792', gpa: '#6f8a80' }
   cast: { me: { age: 17, pronoun: me, hair: black }, gran: { age: 70, pronoun: she, hair: gray }, gpa: { age: 72, pronoun: he, hair: white }, mom: { age: 43, pronoun: she, hair: black }, dad: { age: 45, pronoun: he, hair: black } }
+# The brother or sister of the chapter before, now fifteen and in the last year of middle school.
+variants:
+  - if: { sib: [he, she] }
+    set:
+      intro: '你上高二，还跟爸爸妈妈、爷爷奶奶住在一起。{sib:|弟弟|妹妹}上初三，跟你住一间屋。奶奶血压高，药一天三顿，常常忘。爷爷去年伤了膝盖，下楼要人扶。爸妈下班回来，先在沙发上坐一会儿，才去做饭。你要写作业，家里的事，也该搭把手了。'
+      acts: { sib: '{sib:|弟弟|妹妹}' }
+      minutes: { sib: 15 }
+      people:
+        sib:
+          name: '{sib:|弟弟|妹妹}'
+          start: 3
+          hold: 0
+          up: 1
+          far: '{sib:|弟弟|妹妹}戴着耳机进门，没有喊你。'
+          ask: ['{sib:|弟弟|妹妹}敲你的门，问你借充电线。', '「你跟妈妈说说，让我周末出去，行不行？」', '{sib:|他|她}考砸了一张卷子，先塞给你看。', '「别写了，下两局。」']
+          mins: [5, 10, 20, 20]
+          say: ['{sib:|他|她}说，你现在像个大人，没意思。', '{sib:|他|她}把最后一块排骨夹给了你。', '{sib:|他|她}说，等你上了大学，这间屋给你留着。']
+      meters: { home: { ask: { 0: 水池里泡着六个人的碗。 } } }
+      look:
+        d3: { beds: { kidbed: sib }, home: { sib: [kidbed, sofa, table, window] }, with: { sib: [sit, play] }, out: { sib: [8, 16] }, night: { sib: kidbedlie } }
+        people: { sib: '#7fb0a8' }
+        cast: { sib: { age: 15, pronoun: sib, hair: black } }

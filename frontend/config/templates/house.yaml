@@ -210,6 +210,7 @@ sets:
       - { thing: chair, name: table2, at: [1.3, 1.68], by: [[table, sit], [table4, sit]] }
       - { thing: chair, name: table4, at: [2.0, 1.68], by: [[table3, sit], [table2, sit]] }
       - { thing: chair, name: table5, at: [0.7, 2.4], yaw: 90 }
+      - { thing: chair, name: table6, at: [2.6, 2.4], yaw: 270 }
     spots:
       east: { stand: [-0.35, 2.2], yaw: 90, by: [[east2, stand]] }
       east2: { stand: [-0.35, 1.6], yaw: 60 }
@@ -367,7 +368,7 @@ acts:
   balcony: { at: [balcony, window], pose: stand }
   hall: { at: [hall], pose: stand }
   bath: { at: [bath], pose: wash }
-  table: { at: [table, table2, table3, table4, table5], pose: sit }
+  table: { at: [table, table2, table3, table4, table5, table6], pose: sit }
   bed: { at: [bed], pose: bed }
   sleep: { at: [bedlie], pose: lie }
   night: { at: [mybed], pose: lie }

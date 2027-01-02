@@ -34,7 +34,7 @@
     if (o.child === 'born' && !carrier(o)) { if (n.child && !n.child.includes('adopt')) o.love = 'she'; else o.child = 'adopt'; }
     return o;
   };
-  V.facts = (q, needs) => { const o = suit(q || V.answers(), needs); return { ...o, mate: o.love !== 'none', kid: o.child !== 'none', carry: o.child === 'born' ? carrier(o) : null }; };
+  V.facts = (q, needs) => { const o = suit(q || V.answers(), needs); return { ...o, mate: o.love !== 'none', kid: o.child !== 'none', carry: o.child === 'born' ? carrier(o) : null, inlaw: o.baby === 'he' ? 'she' : 'he' }; };   /* inlaw 是自己孩子的伴侣 */
   const meets = (want, f) => Object.keys(want || {}).every(k => [].concat(want[k]).includes(f[k]));
   const isMap = x => !!x && typeof x === 'object' && !Array.isArray(x);
   const lay = (base, over) => { const o = Array.isArray(base) ? [...base] : { ...base }; for (const k in over) { if (over[k] === null) delete o[k]; else o[k] = isMap(over[k]) && o[k] && typeof o[k] === 'object' ? lay(o[k], over[k]) : over[k]; } return o; };

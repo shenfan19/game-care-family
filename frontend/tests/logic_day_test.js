@@ -2,7 +2,7 @@
    things agreed on away from home, nights with somebody who has to get up, nobody wandering about who cannot, long stretches, and body and company that follow what happens.
    Each check carries the number of its rule. Usage: node tests/logic_day_test.js [-v] [part=0/4]    part=i/n runs every n-th chapter, to run the parts side by side */
 const { CY, G } = require('./harness');
-const V = CY.level, D = CY.levelDay, DAY = 24, SEEDS = [1, 2, 3, 4, 5, 6, 7, 8], verbose = process.argv.includes('-v'), [PART, PARTS] = ((process.argv.find(q => /^part=/.test(q)) || 'part=0/1').slice(5)).split('/').map(Number);
+const V = CY.level, D = CY.levelDay, DAY = 24, SEEDS = [1, 2, 3, 4, 5, 6, 7, 8], MORE = [9, 10, 11, 12, 13, 14, 15, 16], verbose = process.argv.includes('-v'), [PART, PARTS] = ((process.argv.find(q => /^part=/.test(q)) || 'part=0/1').slice(5)).split('/').map(Number);
 let failed = 0; const check = (rule, where, good, detail = '') => { if (!good) failed++; if (!good || verbose) console.log(`${good ? '通过' : '失败'} ${rule} ${where}  ${detail}`); };
 let seed; V.rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; V.save = () => {};
 const play = (id, s, pick, o = {}) => {
@@ -21,11 +21,12 @@ const play = (id, s, pick, o = {}) => {
 const spans = (q, k) => q.r.day.log[k].map(([a, w], i, z) => ({ a, b: i + 1 < z.length ? z[i + 1][0] : q.end, w })), avg = a => a.reduce((x, y) => x + y, 0) / a.length;
 (async () => {
   await G.load(); CY.lmSim = CY.lmSim || await import('../lm/runtime/sim/index.js');
+  let more;   /* one week more or less of outings in eight is chance */
   for (const id of V.path().filter((_, i) => i % PARTS === PART)) {
     const Q = SEEDS.map(s => play(id, s)), L = Q[0].L, C = L.look.cast, O = D.doc().outing, home = Object.keys(C).filter(k => k !== 'me' && k !== 'baby' && CY.levelWell.lives(L, k));
     /* R15: a grown-up without a job goes out at least four days a week; R12: with nothing in hand there is always a word for what somebody does */
     for (const k of home) if (C[k].age >= 18) {
-      const n = avg(Q.map(q => new Set(q.r.day.outs.filter(o => o.from !== undefined && o.who.includes(k)).map(o => Math.floor(o.from / DAY))).size)), works = Array.isArray((L.look.d3.out || {})[k]);
+      const n = avg((id === 'retired' ? [...Q, ...(more = more || MORE.map(s => play(id, s)))] : Q).map(q => new Set(q.r.day.outs.filter(o => o.from !== undefined && o.who.includes(k)).map(o => Math.floor(o.from / DAY))).size)), works = Array.isArray((L.look.d3.out || {})[k]);
       if (!works && !(O.indoors[id] || []).includes(k)) check('R15', `${id} ${k} 一周出门几天`, n >= 3.5, n.toFixed(1)); if ((O.indoors[id] || []).includes(k)) check('R29', `${id} ${k} 不独自出门`, Q.every(q => q.r.day.outs.every(o => !o.who.includes(k) || o.who.length > 1)));
     }
     for (const k of home) { const spots = new Set(Q.flatMap(q => spans(q, k).filter(x => /^at:/.test(x.w)).map(x => x.w.slice(3)))); check('R12', `${id} ${k} 空着时说得出在做什么`, [...spots].every(s => Array.from({ length: 24 }, (_, h) => D.pastime(L, k, s, h)).every(p => p && CY.t('level.pt.' + p) !== 'level.pt.' + p)), [...spots].join()); }

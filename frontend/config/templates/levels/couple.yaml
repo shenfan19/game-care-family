@@ -5,14 +5,14 @@ id: couple
 hard: mid
 life:
   needs: {}
-  who: { wife: mate, kid: grandkid }
+  who: { wife: mate, kid: grandkid, big: kid, law: inlaw }
   recall:
     - { did: [retired, a], text: 量血压的小本子，你已经写到第九本了。 }
     - { did: [retired, c], text: '当年抓着你手指睡觉的那个小家伙，手已经比你的大了。' }
     - { did: [nest, c], text: 你十七岁的时候，给奶奶的药盒贴过大字。现在有人给你贴。 }
 title: 老两口
 who: 你七十六岁
-intro: '上个月你在浴室滑了一跤，右手还吊着，走路要扶。{baby+mate:爷爷|奶奶||外公|外婆|}七十七了，血压也高，说好了，你管{mate:他|她|}的药，{mate:他|她|}管你的手。孩子们正是忙的时候，隔几天来个电话。{baby+gkid:孙子|孙女|外孙|外孙女}上初二，放学常来坐坐。夜里，就你们俩。'
+intro: '上个月你在浴室滑了一跤，右手还吊着，走路要扶。{baby+mate:爷爷|奶奶||外公|外婆|}七十七了，血压也高，说好了，你管{mate:他|她|}的药，{mate:他|她|}管你的手。孩子们正是忙的时候，隔几天来个电话。{baby+gkid:孙子|孙女|外孙|外孙女}上初二，放学常来坐坐，周日一家人都来。夜里，就你们俩。'
 fact:
   text: 在英格兰，六十五岁以上的人，大约三个里有一个每年会跌倒一次；过了八十，是两个里一个。夜里开一盏小灯，不丢人。
   sources:
@@ -20,8 +20,8 @@ fact:
 weekday: 16
 week_min: 11
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
-acts: { wife: '{baby+mate:爷爷|奶奶||外公|外婆|}', kid: '{baby+gkid:孙子|孙女|外孙|外孙女}', cook: 搭手做饭, self: 吃药练手, call: 接孩子电话, rest: 歇着 }
-minutes: { wife: 20, kid: 20, cook: 50, self: 15, call: 20, rest: 60 }
+acts: { wife: '{baby+mate:爷爷|奶奶||外公|外婆|}', kid: '{baby+gkid:孙子|孙女|外孙|外孙女}', big: '{baby:爸爸|妈妈}', law: '{baby:妈妈|爸爸}', cook: 搭手做饭, self: 吃药练手, call: 接孩子电话, rest: 歇着 }
+minutes: { wife: 20, kid: 20, big: 15, law: 15, cook: 50, self: 15, call: 20, rest: 60 }
 phone: { act: call, by: [big, big, big], talk: { big: [15, 30] }, brief: { 0: 5 }, at: { 0: [9, 17] }, far: { big: { name: '{baby:爸爸|妈妈}' } } }   # who is calling in each line of the meter; far: people who live elsewhere
 people:
   wife:
@@ -43,6 +43,24 @@ people:
     ask: ['「{baby+me:爷爷|奶奶|外公|外婆}，有没有吃的？什么都行。」', '{gkid:他|她}趴在饭桌上写作业，写着写着在画坦克。', 「手机给我，我给你把字调大。」, '「{baby+me:爷爷|奶奶|外公|外婆}，你十四岁的时候，在干什么？」', '{gkid:他|她}把书包往地上一放，说，我扶你下楼。']
     mins: [20, 20, 10, 15, 30]
     say: [问了一句有没有肉，就不说话了。, '{gkid:他|她}把垃圾带下楼了，没人叫{gkid:他|她}。', '{gkid:他|她}说，以后我来扶，我力气大。']
+  big:
+    name: '{baby:爸爸|妈妈}'
+    start: 3
+    hold: 0
+    up: 1
+    far: '{baby:爸爸|妈妈}走的时候说，下个周日可能来不了。'
+    ask: ['{baby:爸爸|妈妈}打开冰箱，把过期的一样一样往外拿。', '「手抬起来我看看，能到哪儿了？」', '{baby:爸爸|妈妈}在你旁边坐下，半天才说，上个月该来的。', '「{me:爸|妈}，中午想吃什么？」']
+    mins: [10, 10, 15, 5]
+    say: ['{baby:他|她}看了三次表。', '{baby:他|她}给浴室换了新的防滑垫。', '{baby:他|她}说，往后周日都来。']
+  law:
+    name: '{baby:妈妈|爸爸}'
+    start: 3
+    hold: 0
+    up: 1
+    far: '{baby:妈妈|爸爸}在车里等着，没有上楼。'
+    ask: ['{baby:妈妈|爸爸}蹲在浴室里，给你们装扶手。', '「{me:爸|妈}，这盒药是饭前吃，还是饭后吃？」', '{baby:妈妈|爸爸}泡了一壶茶，先给你倒上。']
+    mins: [10, 5, 15]
+    say: ['{baby:她|他}问了声好，就去阳台接电话了。', '{baby:她|他}把扶手摇了摇，说结实了。', '{baby:她|他}记得你不吃香菜。']
 me:
   start: 3
   tire: 1
@@ -143,14 +161,15 @@ look:
   d3:
     room: { walls: ['#efe0c4', '#ead9bd', '#e5dcc6'], floor: '#f0dcc4', bed: '#7f8f78', bed2: '#e0b25e', sofa: '#8c6a52', units: '#b98f68', curtain: '#d9b98a', rug: ['#a5563f', '#7f8f78', '#e0b25e'], props: [radio, cane, walker, flowers] }
     beds: { bed: wife }
-    home: { wife: [chair, table, cook, east], kid: [table, study] }
-    with: { wife: [walk, sit], kid: [sit, walk] }
+    home: { wife: [chair, table, cook, east], kid: [table, study], big: [sofa, table, cook], law: [sofa, window, table] }
+    with: { wife: [walk, sit], kid: [sit, walk], big: [sit], law: [sit] }
     do: { rest: [rest], call: [sofa, window] }
-    out: { kid: visit }
+    out: { kid: visit, big: visit, law: visit }
     visit:
       - { who: { kid: 16.5 }, days: [0, 1, 2, 3, 4], times: 2, to: 19.8 }
-      - { who: { kid: 14.6 }, days: [5], to: 19.5 }
-    night: { me: night, wife: sleep, kid: bed2lie }
+      - { who: { kid: 14.6, kidb: 14.6 }, days: [5], to: 19.5 }
+      - { who: { big: 10.8, law: 10.8, kid: 10.8, kidb: 10.8 }, days: [6], to: 16.5 }   # the whole family for Sunday lunch
+    night: { me: night, wife: sleep, kid: bed2lie, big: couch, law: couch }
     net: { 0: table, 1: table }
     help: { age: 43, pronoun: baby, hair: black, top: '#e0b04a' }
     help_act: cook
@@ -159,6 +178,27 @@ look:
   ground: '#b08f6a'
   prop: table
   me: '#4a6a85'
-  people: { wife: '#d98a6a', kid: '#7fb0a8' }
+  people: { wife: '#d98a6a', kid: '#7fb0a8', big: '#e0b04a', law: '#5f86a8' }
   far: { big: { age: 43, pronoun: baby, hair: black, top: '#e0b04a' } }
-  cast: { me: { age: 76, pronoun: me, hair: white }, wife: { age: 77, pronoun: mate, hair: white }, kid: { age: 14, pronoun: gkid, hair: black } }
+  cast: { me: { age: 76, pronoun: me, hair: white }, wife: { age: 77, pronoun: mate, hair: white }, kid: { age: 14, pronoun: gkid, hair: black }, big: { age: 43, pronoun: baby, hair: black }, law: { age: 44, pronoun: inlaw, hair: black } }
+# The second grandchild of the chapter before.
+variants:
+  - if: { gsib: [he, she] }
+    set:
+      intro: '上个月你在浴室滑了一跤，右手还吊着，走路要扶。{baby+mate:爷爷|奶奶||外公|外婆|}七十七了，血压也高，说好了，你管{mate:他|她|}的药，{mate:他|她|}管你的手。孩子们正是忙的时候，隔几天来个电话。{baby+gkid:孙子|孙女|外孙|外孙女}上初二，放学常来坐坐，周日一家人都来，{gsib:|弟弟|妹妹}也来，上六年级。夜里，就你们俩。'
+      acts: { kidb: '{baby+gsib:|孙子|孙女||外孙|外孙女}' }
+      minutes: { kidb: 15 }
+      people:
+        kidb:
+          name: '{baby+gsib:|孙子|孙女||外孙|外孙女}'
+          start: 3
+          hold: 0
+          up: 1
+          far: '{gsib:|他|她}这个周日有球赛，没有来。'
+          ask: ['「{baby+me:爷爷|奶奶|外公|外婆}，你以前跑得快不快？」', '{gsib:|他|她}跟{gkid:哥哥|姐姐}抢电视，抢不过，来找你评理。', '{gsib:|他|她}拿你的拐杖比划了两下，又放回你手边。', '「这道题，{gkid:哥哥|姐姐}不肯教我。」']
+          mins: [10, 10, 5, 20]
+          say: ['{gsib:|他|她}一直低头看手机。', '{gsib:|他|她}把橘子剥好，分了你一半。', '{gsib:|他|她}说，下个周日还来。']
+      look:
+        d3: { home: { kidb: [sofa, play, table] }, with: { kidb: [sit, walk] }, out: { kidb: visit }, night: { kidb: kidbedlie } }
+        people: { kidb: '#c9a0b8' }
+        cast: { kidb: { age: 12, pronoun: gsib, hair: black } }

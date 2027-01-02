@@ -47,7 +47,7 @@
   const wayHours = (l, k, w) => { const h = Y.hours(l, k, w); return h ? `${U.oclock(h[0])}–${U.oclock(h[1])}` : ''; };
   const wayNow = (l, now, k) => (k in now.look.cast ? Y.of(now, k) : 'none');
   const folkPick = () => {
-    const base = V.get(L.id, undefined, null, null), now = V.get(L.id, undefined, null), can = Q.who(now), D = Q.doc(), folk = Object.keys(base.look.cast);
+    const base = V.get(L.id, undefined, null, null), now = V.get(L.id, undefined, null), can = Q.who(now), D = Q.doc(), folk = Object.keys(base.look.cast).sort((a, b) => base.look.cast[a].age - base.look.cast[b].age);
     const of = k => ill.filter(q => q.who === k), one = folk.find(k => k === sick), opts = one ? Y.options(base, one) : [], ids = one ? (can.find(w => w.k === one) || { ids: [] }).ids : [], full = one && of(one).length >= Q.each(), at = one && wayNow(base, now, one);
     return `<div class="lvq lvill lvways" role="group" aria-label="${esc(t('ways_h'))}"><b>${esc(t('ways_h'))}</b><span class="mute">${esc(D.closed.includes(L.id) ? t('ways_only') : t('ways_note', { n: Q.each() }))}</span>
       <div class="lvfolk">${folk.map(k => `<button data-a="sick,${k}" class="${wayNow(base, now, k) === 'none' ? 'off' : ''}" aria-expanded="${sick === k}"><span class="av">${U.levelRoom.icon(base, k)}</span><span><span><b>${esc(Y.name(base, k))}</b> <u>${esc(ageOf(base.look.cast[k].age))}</u></span><small>${wayName(base, k, wayNow(base, now, k))}${of(k).length ? ' · ' + of(k).map(q => illName(q.id)).join(' ') : ''}</small></span></button>`).join('')}</div>

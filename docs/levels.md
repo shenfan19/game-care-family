@@ -31,6 +31,8 @@ The dialog of a chapter lists everybody. A tap on a person offers the week they 
 
 `ways.only` names the people of a chapter for whom only some of these make sense: the mother and the partner of the first home of one's own only drop in, and the flatmate lives there. With one way left there is nothing to pick. The flatmate is of the same sex as the lead.
 
+- The sheet lists the people of a chapter by age, the youngest first.
+- `sib` asks for a brother or sister two years younger than the lead, in `seven` and `nest`; `gsib` for a second grandchild two years younger than the first, in `retired` and `couple`. Both are `none` until chosen, and the chapters add the person in `variants`. `law` in the last two chapters is the partner of the lead's own child; the pronoun `inlaw` is the other sex of `baby`. The whole family comes on Saturday in `retired` and on Sunday in `couple`. Somebody in `look.far` who stays away for the week still rings.
 - When a chapter's own way changes, `rev` goes up and `before` says what it was; a running week saved without that number goes on as it began.
 - The lead can have `stay`, `desk` or `work`. While the lead is out, an hour takes `live.watch` seconds, nothing can be lined up, and whoever is at home answers the calls. Fixed choices move to after the lead is back. At the desk the lead can get up for a call; tasks of their own wait.
 - With somebody away, their jobs fall to the next in `duty.yaml` and their calls are made by those at home: all calls together are at least `whole` times what they are with everybody there.

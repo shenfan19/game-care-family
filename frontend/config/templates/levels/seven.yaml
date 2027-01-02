@@ -125,3 +125,26 @@ look:
   me: '#e08a4a'
   people: { gran: '#a5768a', gpa: '#6f8a80', mom: '#d98a9a', dad: '#5f86a8' }
   cast: { me: { age: 7, pronoun: me, hair: black }, gran: { age: 60, pronoun: she, hair: gray }, gpa: { age: 62, pronoun: he, hair: gray }, mom: { age: 33, pronoun: she, hair: black }, dad: { age: 35, pronoun: he, hair: black } }
+# A younger brother or sister, two years younger, who sleeps in the second bed of the room of the lead and goes to kindergarten.
+variants:
+  - if: { sib: [he, she] }
+    set:
+      title: 一家六口
+      intro: '你上一年级，跟爸爸妈妈、爷爷奶奶住在一起。{sib:|弟弟|妹妹}五岁，上幼儿园，睡你旁边那张床，什么都要学你。饭有人做，鞋带有人系，夜里被子踢开了，也有人来盖。你只要张开胳膊，就有人抱。'
+      acts: { sib: '{sib:|弟弟|妹妹}' }
+      minutes: { sib: 15 }
+      people:
+        sib:
+          name: '{sib:|弟弟|妹妹}'
+          start: 4
+          hold: 0
+          up: 1
+          far: '{sib:|弟弟|妹妹}把积木收进自己的盒子，说不给你玩。'
+          ask: ['{sib:|弟弟|妹妹}抱着你的一只拖鞋满屋跑，等你去追。', '「给我讲，就讲狐狸那个。」', '{sib:|弟弟|妹妹}把积木搭得比自己还高，喊你来看。', '{sib:|他|她}也要写字，把你的名字画成了一个圈。']
+          mins: [10, 10, 10, 10]
+          say: ['{sib:|他|她}说，以后不跟你好了。', '{sib:|他|她}把饼干掰开，大的那半给了你。', '{sib:|他|她}睡前要喊你一声，你应了才肯睡。']
+      me: { say: { 1: 你在墙上画了一家六口，都是圆的。 } }
+      look:
+        d3: { beds: { kidbed: sib }, home: { sib: [play, sofa, table] }, with: { sib: [play, sit] }, out: { sib: [8, 16] }, night: { sib: kidbedlie } }
+        people: { sib: '#7fb0a8' }
+        cast: { sib: { age: 5, pronoun: sib, hair: black } }
