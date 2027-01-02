@@ -426,7 +426,7 @@
     worn: () => { note(esc(t('worn')), true); CY.sound.sfx('event'); }, badnight: () => note('🌙 ' + esc(t('badnight'))),
     lost: e => { note(x(e.text), true); }, help: e => { note(x('help.label')); const P = plan(); if (P.help_act) spell[L.help.who || 'help'] = { id: 'h' + e.n, act: P.help_act, until: performance.now() + 9000 }; },   /* const-ok 毫秒 */
     done: e => { const k = where(e.act), who = cast().includes(k) ? k : 'me'; fx(who, W.bringTo(e.act) ? 'feed' : FX[e.act] || 'hand'); gain(e); CY.sound.sfx('done'); },
-    mealtime: e => { note(`${icon(cooks())} ${esc(t('mealtime', { at: U.oclock(e.at) }))} · ${esc(t('chore_own', { name: CY.levelWays.name(L, e.who) }))}`); CY.sound.sfx('ask'); },
+    mealtime: e => { note(`${cooks() ? icon(cooks()) : ICON.cook} ${esc(t('mealtime', { at: U.oclock(e.at) }))} · ${esc(t('chore_own', { name: CY.levelWays.name(L, e.who) }))}`); CY.sound.sfx('ask'); },
     meal: e => { if (e.hot) { for (const k of e.here) if (cast().includes(k)) fx(k, 'feed'); } else { note('🍲 ' + esc(t('ate_cold')), true); } },
     sent: e => { note('🍲 ' + esc(t('food_sent', { name: CY.levelWays.name(L, e.who) }))); spell[e.who] = { id: 's' + e.n, act: 'cook', until: performance.now() + 6000 }; CY.sound.sfx('done'); },
     net: e => { note(x(`net.${e.i}.say`)); spell[e.from] = { id: 'n' + e.n, act: e.to ? 'with' : (plan().net || {})[e.i] || 'home', face: e.to, until: performance.now() + 5000 }; if (e.to) near[e.to] = performance.now() + 5000;   /* const-ok 毫秒 */

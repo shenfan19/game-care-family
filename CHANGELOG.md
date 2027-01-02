@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.45.1, 2027-01-02
+
+- 主角自己不做饭的章节，比如七岁那一章，到饭点又会提醒几点开饭、这顿归谁做。
+
+- In chapters where you do not cook, such as age seven, the notice before a meal shows again, with the hour and who cooks.
+
 ## 1.45.0, 2027-01-02
 
 - 做饭、吃饭、洗碗连成一套，清单里能看到后面几步。中途去做了别的，回来从放下的那一步接着做。
