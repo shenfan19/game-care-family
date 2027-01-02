@@ -7,10 +7,11 @@ version: 2
 bed: [{ until: 6, hours: [20, 7] }, { until: 13, hours: [21, 7] }, { until: 18, hours: [22.5, 6.8] }, { until: 60, hours: [23, 6.7] }, { until: 200, hours: [22, 6] }]
 bed_baby: 22         # when the day of the lead ends where a baby lives by the model; 7.2 hours of sleep at 79.7 percent of the time in bed make nine hours (Montgomery-Downs 2010)
 nap: [{ until: 6, hours: [13, 14.5] }, { until: 70 }, { until: 200, hours: [13, 13.75] }]
-# A meal takes minutes. The lead eats as soon as nothing is in hand; after wait hours it is cold and eaten standing.
+# A meal takes minutes. The lead eats as soon as nothing is in hand, however late; the plate is warmed up. The others eat what is cold after wait hours.
+# join: a plate still there this many hours before the next meal is eaten with that one, and up to `extra` of a meal is added to it, so that nobody eats twice in a row.
 # seconds: how long a meal lasts on the screen at the fast speed, so that everybody can be seen at the table.
 # hot, cold and out are the energy a meal gives when the model of fatigue is not loaded, 0 to 1.
-meal: { minutes: 25, seconds: 2.5, wait: 1.5, hot: 0.1, cold: 0.03, out: 0.08 }
+meal: { minutes: 25, seconds: 2.5, wait: 1.5, join: 1.5, extra: 0.5, hot: 0.1, cold: 0.03, out: 0.08 }
 block: 1.5           # hours somebody stays with one thing at home before moving on
 # What grown-ups other than the lead do about a short night. The model of fatigue says when they are sleepy; here is how far that may move the day.
 # early: hours before the usual bedtime at most. nap: between these hours, this long, once a day, when nobody and nothing waits for them; nap_baby: where a baby lives, while it sleeps.
@@ -21,7 +22,8 @@ settle: 0.4          # hours before the lights go out when people lie down
 again: 0.2           # hours it takes the lead to fall asleep again after a night call; set so that a parent who takes every waking sleeps five and a half to six and a half hours, near the 5.9 to 6.4 measured in mothers a month after birth, and close to the 11.7 minutes healthy adults need by day (Iskander 2023). After that sleep restores little by little, see sleep_got in care_carer
 # Sleep lost at night becomes a task of the next day for the lead. least: hours lost from which it is listed; most: hours slept in one go, near the 78 minutes naps last in the survey above.
 # The lead lies down for it without being told when the hands are empty and nobody calls, before the hour `last`, the latest a nap begins with a baby at home above.
-catch: { least: 0.75, most: 1.25, last: 16.5 }
+# Resting by day with sleep owed is sleeping: it makes up the hours too, from `some` hours owed and for `short` hours at least.
+catch: { least: 0.75, most: 1.25, last: 16.5, some: 0.1, short: 0.25 }
 risen: 1             # a lead who got up at night without being called goes back to bed after this many hours with nothing in hand
 leave: 0.33          # hours before the time in `out` when somebody goes to the front door
 back: 0.25          # hours somebody who comes home from work sits down first; the cooking waits for them when it can still be ready in time

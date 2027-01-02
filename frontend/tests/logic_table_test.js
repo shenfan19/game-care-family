@@ -22,8 +22,8 @@ const play = (id, s, mode, ways, ill, pick) => {
 };
 const during = (q, k, a, b, re) => (q.seg[k] || []).reduce((s, x) => (re.test(x.what) ? s + Math.max(0, Math.min(b, x.to) - Math.max(a, x.from)) : s), 0), whatAt = (q, k, h) => ((q.seg[k] || []).find(x => x.from <= h && x.to > h) || { what: '' }).what;
 const lives = (L, k) => k !== 'baby' && (L.look.d3.out || {})[k] !== 'visit', AWAY = /^(out|home|call|)$/, BABY = /^(do|turn):(feed|soothe|nappy)$/, cooksRe = L => new RegExp(`^(turn:(cook|meal)|do:${W.cook(L) || 'none'})$`);
-/* Every meal of the week that is over: its hour, who is at home and awake */
-const tables = q => { const out = []; for (let d = 0; d < 7; d++) W.mealsAt(q.L, d).forEach((m, i) => { const at = d * DAY + m; if (at + 2 < q.end) out.push({ d, i, at, home: Object.keys(q.L.look.cast).filter(k => k !== 'baby' && !/^(out|home|call|sleep|nap|bed|woken|)$/.test(whatAt(q, k, at + 0.05))) }); }); return out.filter(t => t.home.length); };
+/* Every meal of the week that is over: its hour, who is at home and awake. Food the lead has just cooked is eaten when everybody is free, so a meal served early is counted from when it was served */
+const tables = q => { const out = []; for (let d = 0; d < 7; d++) W.mealsAt(q.L, d).forEach((m, i) => { const hour = d * DAY + m, soon = q.meals.find(e => e.hot && e.h < hour - 0.05 && e.h > hour - W.doc().kitchen.early - 0.15), at = soon ? soon.h : hour; if (soon) q.full[at] = true; if (at + 2 < q.end) out.push({ d, i, at, home: Object.keys(q.L.look.cast).filter(k => k !== 'baby' && !/^(out|home|call|sleep|nap|bed|woken|)$/.test(whatAt(q, k, at + 0.05))) }); }); return out.filter(t => t.home.length); };
 const seen_ = r => !!r.done_, share = a => (a.length ? a.filter(Boolean).length / a.length : 1), F = h => `${'一二三四五六日'[Math.floor(h / DAY)]}${String(Math.floor(h % DAY)).padStart(2, '0')}:${String(Math.floor(h % 1 * 60)).padStart(2, '0')}`;
 (async () => {
   await G.load(); CY.lmSim = CY.lmSim || await import('../lm/runtime/sim/index.js'); const road = V.path(), A = {}, I = {};

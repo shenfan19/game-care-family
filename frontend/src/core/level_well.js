@@ -51,7 +51,7 @@
   };
   W.good = (L, w) => !!w && typeof w === 'object' && w.h >= 0 && Number.isFinite(w.pot) && !!w.p && !!w.tr && W.kin(L).every(k => w.p[k] && ['food', 'body', 'mind', 'company'].every(q => Number.isFinite(w.p[k][q])) && Array.isArray(w.tr[k]));
   W.carry = r => ({ well: { p: save(r.well.p), pot: r.well.pot } });
-  const fill = (r, n) => { r.well.pot = Math.min(W.doc().meals.most, r.well.pot + n); };
+  const fill = (r, n) => { delete r.well.prep; r.well.pot = Math.min(W.doc().meals.most, r.well.pot + n); };
   const cook = (L, r, n) => { fill(r, n * (home(L).serves || W.doc().meals.serves)); };
   W.add = fill;
 
@@ -91,7 +91,7 @@
       if (k === 'baby' || early(r.well, k, day * 24 + at)) continue; if (lives(L, k) && CY.levelWays.apart(L, k) && atHome(L, r, k, day, at)) { CY.levelDay.plate(r, k, V.abs(L, r.t), 'hot'); continue; }   /* 室友吃自己的，也坐下来吃 */ if (!atHome(L, r, k, day, at)) { if (k === 'me') CY.levelDay.eatOut(L, r); else { W.fed(L, r, k, 'out'); if (lives(L, k)) CY.levelDay.ate(r, k, 1); } continue; }
       here.push(k); if (k === 'me') { CY.levelDay.serve(r, now, hot); continue; } const left = abed(L, k) && !carried(L, r, k, day, at); r.well.left = { ...r.well.left, [k]: left }; if (left) { alone.push(k); kept = kept || hot; } CY.levelDay.plate(r, k, now, hot && !left ? 'hot' : 'cold');
     }
-    if (!here.length) return; if (hot && (!kept || r.well.kept)) r.well.pot--; r.well.kept = kept;   /* 给躺着的人留的那一份还在锅里；上一顿留的没人端，就不再另外算 */
+    delete r.well.fresh; delete r.well.cooked; if (!here.length) return; if (hot && (!kept || r.well.kept)) r.well.pot--; r.well.kept = kept;   /* 给躺着的人留的那一份还在锅里；上一顿留的没人端，就不再另外算 */
     CY.levelChores.ate(L, r, now, here.length, id % W.mealsAt(L, day).length === W.mealsAt(L, day).length - 1);   /* 碗进了水池 */
     r.well[hot ? 'hot' : 'cold']++; say(r, 'meal', { hot, here });
     if (miss && miss.id <= id) { delete r.well.miss; if (!hot && miss.id === id) tools.unfed(L, r, miss); }   /* 喊了你、你没应，最后吃的是凉的，才算将就了一顿 */
@@ -121,7 +121,7 @@
   const kitchen = (L, r, h, tools) => {
     const D = W.doc(), K = D.kitchen, w = r.well, act = home(L).act, S = act === null ? null : L.care && L.care[act], today = Math.floor(h / 24), day = w.table ? Math.floor(w.table.at / 24) : today, list = W.mealsAt(L, day), i = w.table ? list.findIndex(a => Math.abs(day * 24 + a - w.table.at) < 1e-6) : list.findIndex(a => a > h % 24 && !eaten(w, today * 24 + a));   /* const-ok 一天 24 小时；浮点误差 */
     if (home(L).hand && r.cur && r.cur.act === act) r.day.turn[home(L).hand] = { act: 'cook', until: V.abs(L, r.cur.until) };   /* 搭手的时候，掌勺的是他 */
-    if (w.fire) { const t = r.day.turn[w.fire.who]; if (h >= w.fire.until && !(t && t.act !== 'cook' && t.until > h)) { fill(r, w.fire.n); if (w.fire.n) CY.levelChores.note(r, w.fire.who, h, K.minutes / 60, 'cook'); w.fire = null; w.fh = h; } else { if (t && t.act !== 'cook' && t.until > h) w.fire.until += Math.max(0, h - (w.fh || h)); else r.day.turn[w.fire.who] = { act: 'cook', until: w.fire.until }; w.fh = h; return; } }   /* 中途放下去看孩子的，回来接着做 */
+    if (w.fire) { const t = r.day.turn[w.fire.who]; if (h >= w.fire.until && !(t && t.act !== 'cook' && t.until > h)) { fill(r, w.fire.n); if (w.fire.n) { w.chain = false; CY.levelChores.note(r, w.fire.who, h, K.minutes / 60, 'cook'); } w.fire = null; w.fh = h; } else { if (t && t.act !== 'cook' && t.until > h) w.fire.until += Math.max(0, h - (w.fh || h)); else r.day.turn[w.fire.who] = { act: 'cook', until: w.fire.until }; w.fh = h; return; } }   /* 中途放下去看孩子的，回来接着做 */
     if (i < 0 || lit(L, r)) return; const at = day * 24 + list[i], id = day * list.length + i, left = at - h, quick = i === 0, need = quick ? K.quick : act ? V.hours(L, r, act) : K.minutes / 60, theirs = quick ? K.quick : K.minutes / 60; if (left > K.call || !W.kin(L).some(k => k !== 'baby' && atHome(L, r, k, day, list[i]))) return;   /* const-ok 一小时 60 分钟 */
     /* 锅里还有昨天的：早饭也要有人热好端上桌，归谁还是归谁；先归你的，你不用另外做 */
     const none = nobody(L, r, day, list[i]), short = none && i === list.length - 1 && w.pot < list.length;   /* 家里没人能做饭：傍晚来的人看一眼锅，不够吃到明天这时候的，就再送一锅 */
@@ -130,7 +130,8 @@
     /* 掌勺的人出门了、病倒了，你一只手又不能独自掌勺，家里别人也都病着：外面的人送一锅来，剩的热着吃 */
     if (none) { const from = CY.levelWays.sender(L, r, day, h % 24); if (left > K.slack && !(from && CY.levelVisit.here(r, from))) return; if (from) { fill(r, D.meals.serves); const gone = r.open.filter(o => o.act === act && o.kind !== 'ill' && !(r.cur && r.cur.item === o.id)).map(o => o.id); r.open = r.open.filter(o => !gone.includes(o.id)); r.q = r.q.filter(q => !gone.includes(q.item)); tools.say(r, 'sent', { who: from }); } return; }   /* const-ok 一天 24 小时 */
     const order = CY.levelWays.order(L, 'cook', day, list[i], false, r), home_ = !V.clock(L, r.t).away, others = order.filter(k => k !== 'me'), first = order[0] === 'me' && !!act, sick = CY.levelWays.laidUp(L, r, 'me');
-    const start = at - Math.max(need + K.slack, K.start), ask = until => { if (until <= h || !home_ || V.nightAt(L, h)) return false; w.ask = id; const m = W.meter(L); tools.ring(L, r, act, { until, from: start, ...(quick ? { mins: K.quick * 60, quick: true } : {}) }, m, S); return true; };   /* const-ok 一小时 60 分钟 */
+    const mine = () => !!w.cooked && h - w.cooked <= K.again;   /* 刚做过、还没人吃的一锅，就是这一顿，不再做一回 */
+    const start = at - Math.max(need + K.slack, K.start), ask = until => { if (until <= h || !home_ || V.nightAt(L, h)) return false; if (mine()) { fill(r, 1); w.fresh = w.chain = true; return true; } w.ask = id; const m = W.meter(L); tools.ring(L, r, act, { until, from: start, ...(quick ? { mins: K.quick * 60, quick: true } : {}) }, m, S); return true; };   /* const-ok 一小时 60 分钟 */
     /* 轮到家里别人做的，快到下锅的钟点先说一声归谁；你想做，点家务里的做饭就接过来 */
     if (!first && !quick && w.told !== id && !w.table && left <= theirs + K.slack + K.notice) { w.told = id; if (order[0]) tools.say(r, 'mealtime', { who: order[0], at: list[i] }); }
     if (first && w.ask !== id && !w.table && ask(others.length ? at - Math.max(theirs, need) + K.slack : at + K.hold)) return;
@@ -146,7 +147,8 @@
     /* 开饭按真实的钟点，不等整点。锅里有就开；有人正在做，就等他做完一起吃 */
     const from = w.m >= 0 ? w.m : w.h, today = Math.floor(h / 24); for (const m of W.mealsAt(L, today)) if (today * 24 + m > from && today * 24 + m <= h && !eaten(w, today * 24 + m)) { if (w.table) eat(L, r, Math.floor(w.table.at / 24), w.table.at % 24, tools); w.table = { at: today * 24 + m }; } w.m = Math.max(from, h);   /* const-ok 一天 24 小时；浮点误差 */
     /* 家里有小宝宝的，饭好了、大家手上都空着，就早一点吃 */
-    if (home(L).early && !w.table && w.pot >= 1) { const m = W.mealsAt(L, today).find(a => today * 24 + a > h && !eaten(w, today * 24 + a)), who = m !== undefined && today * 24 + m - h <= home(L).early && W.kin(L).filter(k => k !== 'baby' && atHome(L, r, k, today, m)); if (who && who.length && !CY.levelInfant.stirring(L, r) && !(r.cur || r.q.some(q => !q.at) || r.open.some(o => CY.levelDay.presses(L, o))) && who.every(k => /^(at|idle|mind|wash|here|desk)/.test(CY.levelDay.now(L, r, k)))) { w.table = { at: today * 24 + m }; w.sat = today * 24 + m; } }   /* const-ok 一天 24 小时 */
+    const soon = w.fresh ? Math.max(home(L).early || 0, D.kitchen.early) : home(L).early;   /* 你刚做好的，人齐了就开饭 */
+    if (soon && !w.table && w.pot >= 1) { const m = W.mealsAt(L, today).find(a => today * 24 + a > h && !eaten(w, today * 24 + a)), who = m !== undefined && today * 24 + m - h <= soon && W.kin(L).filter(k => k !== 'baby' && atHome(L, r, k, today, m)); if (who && who.length && !CY.levelInfant.stirring(L, r) && !(r.cur || (!w.fresh && r.q.some(q => !q.at)) || r.open.some(o => CY.levelDay.presses(L, o))) && who.every(k => /^(at|idle|mind|wash|here|desk)/.test(CY.levelDay.now(L, r, k)))) { w.table = { at: today * 24 + m }; w.sat = today * 24 + m; } }   /* const-ok 一天 24 小时 */
     if (from < h) kitchen(L, r, h, tools);
     if (w.table) for (const k of W.kin(L)) if (k !== 'me' && k !== 'baby' && !early(w, k, w.table.at) && L.look.cast[k].age < D.kitchen.age && atHome(L, r, k, Math.floor(h / 24), h % 24) && CY.levelDay.toBed(L, k, h) <= D.kitchen.bed) { w.first = { at: w.table.at, who: [...(w.first && w.first.at === w.table.at ? w.first.who : []), k] }; CY.levelDay.plate(r, k, h, w.pot >= 1 ? 'hot' : 'cold'); }   /* 饭还没上桌，小的快要睡了：先给他弄口吃的；const-ok 一天 24 小时 */
     if (w.table && w.pot < 1 && !lit(L, r) && h - w.table.at < D.kitchen.hold && r.open.some(o => o.act === W.cook(L) && o.from && V.abs(L, o.until) > w.table.at + 1e-6)) return hourly(L, r, h);   /* 只有你能做的这一顿，你还没腾出手：晚一点开饭，不急着吃凉的；const-ok 浮点误差 */
@@ -169,8 +171,8 @@
   W.visit = (L, r, k, n) => { const C = W.doc().company, p = r.well.p[k]; if (!p) return; n *= CY.levelIll.mask(L, k); const up = (L.people[k] || {}).up || C.up; p.company = unit(p.company + n / up * C.visit); p.mind = unit(p.mind + n * C.lift); CY.levelMind.add(r, k, { contact: n * C.up / up, lift: n * C.lift }); const me = r.well.p.me; if (me && me !== p && !CY.levelMind.add(r, 'me', { contact: n * CY.levelMind.doc().back })) me.company = unit(me.company + n * C.back); };   /* 陪着别人，自己也有人陪 */
   W.shift = (r, k, n) => { const p = r.well.p[k]; if (p && !CY.levelMind.add(r, k, { contact: n * W.doc().company.shift })) p.company = unit(p.company + n * W.doc().company.shift); };
   W.cooked = (L, r, act, n = 1) => { if (act && act === W.cook(L)) cook(L, r, n); };
-  W.did = (L, r, act, o) => {
-    if (mineFills(L, act, o)) { if (o && o.quick) fill(r, 1); else cook(L, r, 1); } const k = W.bringTo(act); if (!k || r.well.pot < 1) return; const D = W.doc(), p = r.well.p[k];
+  W.did = (L, r, act, o, lazy) => {
+    if (act && act === W.cook(L) && !lazy) r.well.cooked = V.abs(L, r.t); if (mineFills(L, act, o)) { r.well.fresh = true; if (!lazy) r.well.chain = true; if (o && o.quick) fill(r, 1); else cook(L, r, 1); } const k = W.bringTo(act); if (!k || r.well.pot < 1) return; const D = W.doc(), p = r.well.p[k];
     if (r.well.left && r.well.left[k]) { r.well.left[k] = false; CY.levelDay.warmed(r, k); }   /* 等着端的那一顿，端到了就是热的 */
     r.well.pot--; r.well.kept = false; p.food = unit(p.food + D.meals.bring); CY.levelFatigue.ate(r, k, D.meals.bring); p.mind = unit(p.mind + D.company.bring * D.company.lift); CY.levelMind.add(r, k, { contact: D.company.bring, lift: D.company.bring * D.company.lift }); p.company = unit(p.company + D.company.bring);
   };

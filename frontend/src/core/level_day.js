@@ -28,10 +28,12 @@
   /* 睡不好的那一夜，天没亮就醒了，再没睡着 */
   const early = (L, r) => { if (!r.nap || !r.nap.bad) return false; const [up, bed] = V.dayOf(L), n = up + DAY - bed; return ((V.abs(L, r.t) - bed) % DAY + DAY) % DAY >= n * (1 - V.rules().live.pep.bad_night); };
   D.eating = r => !!(r.day && r.day.eat) && !r.cur;
-  /* 饭在桌上等你，手一空就去吃。自己离了桌的那一份（held）只等着，点了才接着吃 */
-  D.due = r => !!r.day && !!r.day.due && !r.day.due.held;
+  /* 饭在桌上等你，手一空就去吃。自己离了桌的那一份（held）等清单空了再接着吃；离下一顿太近的（join）并到下一顿 */
+  D.due = r => !!r.day && !!r.day.due && !r.day.due.held && !r.day.due.join;
   /* 白天补觉：躺下了，手上没有别的 */
   D.napping = (L, r) => !!r.day && !!lieOf(r, 'me', V.abs(L, r.t)) && !r.cur && !r.card && !r.out && !nightOf(L, r) && !V.clock(L, r.t).away;
+  /* 昨夜还缺的，不管多少、也不管说没说过不补：点了歇着就是去补它 */
+  D.short = r => { const m = CY.levelFatigue.owed(r), n = m === undefined ? r.day.owe || 0 : m; return n >= D.doc().catch.some ? n : 0; };
   /* 昨夜还缺几个小时，由身体模型数；小包没载入时用 tick 里记的。不到 least 就不算缺，说了不补的这一天不再提 */
   D.owes = r => { const d = r.day, m = CY.levelFatigue.owed(r), n = m === undefined ? d.owe : m; return d.nope !== Math.floor(d.h / DAY) && n >= D.doc().catch.least ? n : 0; };
   /* 洗漱、准备睡，你说了不做：这一会儿先放过 */
@@ -85,7 +87,7 @@
   const toMeal = (L, h) => { const x = h % DAY, a = CY.levelWell.mealsAt(L, Math.floor(h / DAY)).find(q => q > x); return a === undefined ? DAY : a - x; };
   /* 第 h 小时正是吃饭的时候 */
   D.table = (L, h) => { const x = h % DAY; return CY.levelWell.mealsAt(L, Math.floor(h / DAY)).some(a => x >= a && x < a + D.doc().meal.minutes / 60); };   /* const-ok 一小时 60 分钟 */
-  D.sitting = (r, k, h) => (k === 'me' ? D.eating(r) : (r.day.sit[k] || 0) > h) || !!r.day.plate[k];
+  D.sitting = (r, k, h) => (k === 'me' ? D.eating(r) || D.due(r) : (r.day.sit[k] || 0) > h) || !!r.day.plate[k];
   /* 现在开始做 n 个小时，赶不赶得上趁热吃下一顿 */
   D.before = (L, r, n) => n <= toMeal(L, V.abs(L, r.t)) + D.doc().meal.wait;
   /* 在家空着的时候：一段时间待一个地方，换着来，同一周里每天不一样。灶台不算歇脚的地方，做饭才站过去 */
@@ -166,8 +168,9 @@
   };
   /* 空着的人手上在做的那一样，没有就是 null；出门的给回为什么出去 */
   D.doing = (L, r, k) => { const w = D.now(L, r, k), q = CY.levelTrips.trip(r, k); const with_ = k !== 'me' && CY.levelMind.talking(r, k); return with_ ? { talk: with_ } : w === 'out' && q ? { trip: q } : /^at:/.test(w) && k !== 'me' ? { pastime: CY.levelTrips && D.pastime(L, k, w.slice(3), V.abs(L, r.t)) } : null; };   /* const-ok 去掉 at: 三个字 */
-  /* 到了饭点，饭留着：手上空了就坐下吃，过了时候就扒两口凉的 */
-  D.serve = (r, at, hot) => { r.day.due = { at, hot }; };
+  /* 到了饭点，饭留着：手上空了就坐下吃 */
+  /* 上一顿还留着的，并进这一顿，多吃一点，不另吃一回 */
+  D.serve = (r, at, hot) => { const q = r.day.due, more = q ? Math.min(D.doc().meal.extra, q.part || 1) : 0; if (q && !q.part) D.ate(r, 'me', 2); r.day.due = { at, hot, ...(more ? { part: 1 + more, whole: true } : {}) }; };
   /* 每人吃了几顿：在家热的、在外面的、凉的或者站着扒的 */
   D.ate = (r, k, i) => { const a = r.day.ate[k] = r.day.ate[k] || [0, 0, 0]; a[i]++; if (k === 'me' && i === 2) (r.day.chill = r.day.chill || []).push(Math.floor(r.day.h / DAY)); };   /* chill：你哪天吃了凉的 */
   /* 当时没人端、只吃到凉的那一顿，后来端到了热的 */
@@ -176,13 +179,14 @@
   const bite = (L, r, kind, n) => { const M = CY.levelWell.doc().meals, p = r.well.p.me; p.food = Math.min(1, p.food + M[kind] * n); if (!CY.levelFatigue.on(r)) r.pep = Math.max(r.pep, Math.min(V.pepTop(L, r.s), r.pep + D.doc().meal[kind] * n)); };
   const rose = (r, kind, n) => CY.levelFatigue.ate(r, 'me', CY.levelWell.doc().meals[kind] * n);
   const count = (r, kind) => D.ate(r, 'me', { hot: 0, out: 1, cold: 2 }[kind]), MEAL = () => D.doc().meal.minutes / 60;   /* const-ok 一小时 60 分钟 */
-  const eatNow = (L, r, kind, q) => { if (!q || !q.part) count(r, kind); const n = q && q.part ? q.part : 1; bite(L, r, kind, n); rose(r, kind, n); };
-  /* 离桌：剩下的留着，点了接着吃，过了时候就是凉的。返回还剩几成 */
-  D.leave = (L, r) => { const d = r.day, e = d.eat, h = V.abs(L, r.t); if (!e) return false; d.eat = null; if (!e.kind) return true; const part = Math.max(0, Math.min(1, (e.until - h) / MEAL())); rose(r, e.kind, Math.max(0, e.all - part)); d.due = { at: Number.isFinite(e.at) ? e.at : h, hot: e.kind === 'hot', part, held: true }; return true; };
+  const fresh = q => !q || !q.part || !!q.whole;   /* 这一顿还没动过筷子 */
+  const eatNow = (L, r, kind, q) => { if (fresh(q)) count(r, kind); const n = q && q.part ? q.part : 1; bite(L, r, kind, n); rose(r, kind, n); };
+  /* 离桌：剩下的留着，手一空接着吃。返回还剩几成 */
+  D.leave = (L, r) => { const d = r.day, e = d.eat, h = V.abs(L, r.t); if (!e) return false; d.eat = null; if (!e.kind) return true; const part = Math.max(0, Math.min(e.all, (e.until - h) / MEAL())); rose(r, e.kind, Math.max(0, e.all - part)); d.due = { at: Number.isFinite(e.at) ? e.at : h, hot: e.kind === 'hot', part, held: true }; return true; };
   /* 桌上还剩几成，没有就是 null；吃到一半去忙的也算 */
-  D.plateLeft = (L, r) => { const d = r.day; return d.due ? d.due.part || 1 : d.eat && r.cur ? Math.max(0, Math.min(1, (d.eat.until - V.abs(L, r.t)) / MEAL())) : null; };
+  D.plateLeft = (L, r) => { const d = r.day; return d.due ? Math.min(1, d.due.part || 1) : d.eat && r.cur ? Math.max(0, Math.min(1, (d.eat.until - V.abs(L, r.t)) / MEAL())) : null; };
   /* 躺下补觉 */
-  D.nap = (L, r) => { const h = V.abs(L, r.t); (r.day.lie = r.day.lie || {}).me = { kind: 'nap', from: h, until: h + Math.min(D.owes(r), D.doc().catch.most) }; };
+  D.nap = (L, r, n = D.owes(r)) => { const h = V.abs(L, r.t); (r.day.lie = r.day.lie || {}).me = { kind: 'nap', from: h, until: h + Math.min(n, D.doc().catch.most) }; };
   D.getUp = (L, r) => { const q = lieOf(r, 'me', V.abs(L, r.t)); if (q) q.until = V.abs(L, r.t); return !!q; };
   D.skip = (L, r) => { r.day.skip = V.abs(L, r.t) + D.doc().settle; };
   D.eatOut = (L, r) => eatNow(L, r, 'out');
@@ -196,13 +200,13 @@
     const d = r.day, h = V.abs(L, r.t), M = D.doc().meal, night = nightOf(L, r), was = d.h; d.h = h;
     CY.levelVisit.tick(L, r, h); CY.levelTrips.tick(L, r, h); for (const k in d.sit) if (d.sit[k] > was && /^(turn|with):/.test(D.now(L, r, k))) d.sit[k] += h - was;   /* 吃到一半起来的，回来接着吃 */
     lieDown(L, r, h); if (!night) plates(L, r, h);
-    if (lieOf(r, 'me', was)) { if (D.napping(L, r) || !lieOf(r, 'me', h)) d.owe = Math.max(0, (d.owe || 0) - (Math.min(h, d.lie.me.until) - was)); else D.getUp(L, r); }   /* 起来做别的了，剩下的还欠着 */
+    if (lieOf(r, 'me', was)) { if (D.napping(L, r) || !lieOf(r, 'me', h)) { const n = Math.max(0, Math.min(h, d.lie.me.until) - was); d.owe = Math.max(0, (d.owe || 0) - n); V.rested(L, r, n); } else D.getUp(L, r); }   /* 起来做别的了，剩下的还欠着 */
     if (d.eat && r.cur) d.eat.until += h - was; else if (d.eat && d.eat.kind) bite(L, r, d.eat.kind, Math.max(0, Math.min(h, d.eat.until) - was) / MEAL());
     if (d.eat && (d.eat.until <= h || r.out || V.clock(L, r.t).away || night)) { if (d.eat.kind && d.eat.until > h) bite(L, r, d.eat.kind, (d.eat.until - h) / MEAL()); if (d.eat.kind) rose(r, d.eat.kind, d.eat.all); d.eat = null; }   /* 要出门了，剩下的带着吃 */
     if (d.due && !night) {
       if (V.clock(L, r.t).away) { eatNow(L, r, d.due.hot ? 'out' : 'cold', d.due); d.due = null; }   /* 到点要出门，拿着路上吃 */
-      else if (h - d.due.at > M.wait && !agreed(r)) { eatNow(L, r, 'cold', d.due); d.due = null; say(r, 'skipped', {}); }
-      else if (!r.cur && !r.out && !d.due.held && !D.napping(L, r)) { const kind = d.due.hot ? 'hot' : 'cold'; if (!d.due.part) { count(r, kind); if (!d.due.hot) say(r, 'atecold', {}); } const all = d.due.part || 1; d.eat = { until: h + all * MEAL(), at: d.due.at, kind, all }; d.due = null; }
+      else if (h - d.due.at > M.wait && CY.levelWell.toEat(L, r, h) <= M.join) { if (!d.due.join) { d.due.join = true; if (fresh(d.due)) say(r, 'skipped', {}); } }   /* 耽误到快下一顿了：一起吃 */
+      else if (!r.cur && !r.out && !d.due.held && !D.napping(L, r)) { const kind = d.due.hot ? 'hot' : 'cold'; if (fresh(d.due)) { count(r, kind); if (!d.due.hot) say(r, 'atecold', {}); } const all = d.due.part || 1; d.eat = { until: h + all * MEAL(), at: d.due.at, kind, all }; d.due = null; }
     }
     /* 这一夜睡了几小时、起来几次；天亮了说一声 */
     if (night) { if (r.cur && !r.cur.sure) d.busy = true; else if (d.busy) { d.busy = false; d.back = h + D.doc().again; }

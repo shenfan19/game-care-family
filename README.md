@@ -119,6 +119,7 @@ node tests/day_test.js
 node tests/life_test.js
 node tests/well_test.js
 node tests/chores_test.js
+node tests/meal_chain_test.js
 node tests/ill_test.js
 node tests/logic_table_test.js
 node tests/logic_day_test.js
@@ -128,7 +129,7 @@ cd ..
 python frontend/tests/backend_compare.py 1 3
 ```
 
-`logic_test.js` covers loading, characters, rules, time, dialogue, saves and language completeness. `level_test.js` checks the chapters, `ways_test.js` how everybody spends the week, `day_test.js` sleep, meals and the calendar, `well_test.js` body and mind, `chores_test.js` the housework, `ill_test.js` the illnesses. `logic_table_test.js` checks that the day of a household looks like one, `logic_day_test.js` who goes out, who gets up at night and how strength returns after an operation, and `logic_idle_test.js` that a week left alone fails in every chapter; these three take longer. The other files in `frontend/tests` cover single parts. `sim_eval.js` runs a household for a few virtual days with a simple attention strategy and checks invariants. No test opens the pages in a browser.
+`logic_test.js` covers loading, characters, rules, time, dialogue, saves and language completeness. `level_test.js` checks the chapters, `ways_test.js` how everybody spends the week, `day_test.js` sleep, meals and the calendar, `well_test.js` body and mind, `chores_test.js` the housework, `meal_chain_test.js` cooking, eating and washing up as one chain and rest as sleep, `ill_test.js` the illnesses. `logic_table_test.js` checks that the day of a household looks like one, `logic_day_test.js` who goes out, who gets up at night and how strength returns after an operation, and `logic_idle_test.js` that a week left alone fails in every chapter; these three take longer. The other files in `frontend/tests` cover single parts. `sim_eval.js` runs a household for a few virtual days with a simple attention strategy and checks invariants. No test opens the pages in a browser.
 
 ### Check before a commit
 

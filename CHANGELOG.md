@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.45.0, 2027-01-02
+
+- 做饭、吃饭、洗碗连成一套，清单里能看到后面几步。中途去做了别的，回来从放下的那一步接着做。
+- 你做好了饭，在家的人手一空就坐下吃，不用干等到钟点。碗归你的话，吃完接着洗。
+- 错过的那一顿并进下一顿，多吃一点。刚做好还没吃的一锅就当下一顿，不会连着喊你做两回。
+- 歇着和补觉合成一件事：昨夜没睡够，白天歇着就是在睡，睡多久补多久。夜里点歇着就是上床。
+- 「这一生」改成弹窗，铺在路上，点旁边、点叉或按 Esc 关掉。
+- 选关卡的那一页左上角有「回到首页」，Esc 也一样。
+
+- Cooking, eating and washing up go together, and the list shows the steps to come. Do something else in between and you come back to the step you left.
+- When you have cooked, everybody at home sits down as soon as their hands are free, without waiting for the hour. If the dishes are yours, they follow.
+- A meal you missed is eaten with the next one, with a little more on the plate. A pan nobody has touched yet does for the next meal, so you are not asked to cook twice in a row.
+- Resting and catching up on sleep are now one thing: after a short night, resting by day is sleeping and makes up what you sleep. At night, rest means going to bed.
+- "This life" is now a sheet over the road. Click beside it, tap the cross or press Esc to close it.
+- The page with the chapters has "Back to the title page" at the top left, and Esc does the same.
+
 ## 1.44.0, 2027-01-02
 
 - 开始一章之前，可以选「自己来」或「帮我一把」。后一样就是打开「自动」，下次记得你选的。

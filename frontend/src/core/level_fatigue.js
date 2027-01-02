@@ -54,7 +54,7 @@
     if (night) { const cost = L.care || !r.watch ? 0 : Math.max(0, L.nights[r.watch].me || 0), x = h % DAY < V.rules().live.day[0] ? h % DAY + DAY : h % DAY, up = CY.levelDay.doc().night_up[L.id] ? false : x >= D.watch.from && x < D.watch.from + cost * D.watch.hours; return CY.levelDay.asleep(L, r) && !up ? { asleep: 1, met: M.sleep, doze: 0 } : { asleep: 0, met: M.idle, doze: 0 }; }
     if (c.away) return { asleep: 0, met: M.out, doze: 0 }; if (CY.levelDay.napping(L, r)) return { asleep: 1, met: M.sleep, doze: 0 }; if (CY.levelDay.eating(r)) return { asleep: 0, met: M.eat, doze: 0 };
     if (CY.levelWays.desk(L, 'me', c)) return { asleep: 0, met: M.desk, doze: 0 };
-    const lazy = V.idling(L, r), pace = V.rules().live.idle.pace; return lazy ? { asleep: 0, met: lazy === 'rest' ? M.acts.rest : M.idle + (metOf(L, lazy) - M.idle) * pace, doze: lazy === 'rest' ? D.doze_idle : 0 } : { asleep: 0, met: M.idle, doze: 0 };
+    const lazy = V.idling(L, r), pace = V.rules().live.idle.pace; if (lazy === 'rest' && CY.levelDay.short(r)) return { asleep: 1, met: M.sleep, doze: 0 };   /* 还缺觉，歇着就是在补 */ return lazy ? { asleep: 0, met: lazy === 'rest' ? M.acts.rest : M.idle + (metOf(L, lazy) - M.idle) * pace, doze: lazy === 'rest' ? D.doze_idle : 0 } : { asleep: 0, met: M.idle, doze: 0 };
   };
   /* 家里别人这一步在做什么：推的是刚过去的那一段，所以照日历刚记下的那一条，不照此刻。此刻再问，夜里起来带宝宝的那几分钟已经过了，会当成一直睡着 */
   const theirs = (L, r, k, h) => {

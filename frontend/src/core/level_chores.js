@@ -43,13 +43,17 @@
   const until = (L, h) => V.tOf(L, h + C.doc().lapse);
   /* 冒出一件活。同样的活还放着，就并成一件更久的 */
   const come = (L, r, h, job, n, tools) => {
-    const was = waiting(r).find(o => o.job === job && !o.by && !C.taken(r).includes(o.id)); if (was) { was.mins += C.job(job).mins[1] * n; return; }
+    const was = waiting(r).find(o => o.job === job && !o.by && !(r.cur && r.cur.item === o.id)); if (was) { const q = r.q.find(c => c.item === was.id), old = was.mins; was.mins += C.job(job).mins[1] * n; if (q && q.part) q.part *= old / was.mins; return; }
     const m = C.meter(L), say = (home(L).say || {})[job], owner = C.owner(L, r, job), end = until(L, h);
     r.open.push({ kind: KIND, act: ACT, job, owner, mins: mins(L, job, n), born: h, look: h, mood: {}, ...(m ? { m, debt: V.part(L, m) } : {}), ...(m && say !== undefined ? { line: say } : {}), id: ++r.uid, life: end - r.t, until: end });
     if (m) r.meters[m] += V.part(L, m); tools.say(r, 'chore', { item: r.uid, job, owner });
   };
   /* 几个人在家吃了，都吃完了碗才进水池 */
-  C.ate = (L, r, h, n, last) => { if (!C.on(L, r) || !n) return; r.chores.plates += n; if (r.chores.plates >= C.doc().plates || last) { r.chores.sink = { at: h + C.doc().clear, n: r.chores.plates }; r.chores.plates = 0; } };
+  C.ate = (L, r, h, n, last) => { if (!C.on(L, r) || !n) return; r.chores.plates += n; if (r.chores.plates >= C.doc().plates || last) { r.chores.sink = { at: h + C.doc().clear, n: r.chores.plates + (r.chores.sink ? r.chores.sink.n : 0) }; r.chores.plates = 0; } };
+  /* 你做的这一顿吃完了，碗又归你：接着就洗，不用等喊。× 掉的不再自己排 */
+  C.after = (L, r) => (C.on(L, r) && r.well.chain ? waiting(r).find(o => o.job === 'dishes' && o.owner === ME && !o.by && !o.passed && !C.taken(r).includes(o.id)) : null) || null;
+  /* 都离桌了，碗马上就进水池：先别去忙别的 */
+  C.clearing = (L, r, h) => C.on(L, r) && !!r.well.chain && !!r.chores.sink && r.chores.sink.at <= h && C.owner(L, r, 'dishes') === ME && !folk(L).some(k => CY.levelDay.sitting(r, k, h));
   const hours = (r, k, h) => (r.chores && r.chores.done[k] || []).filter(q => h - q[0] < DAY).reduce((a, q) => a + q[1], 0);
   C.note = (r, k, h, n, job) => { const X = r.chores; if (!X) return; X.done[k] = [...(X.done[k] || []).filter(q => h - q[0] < DAY), [h, n]]; const T = X.tally[job] = X.tally[job] || {}; T[k] = (T[k] || 0) + 1; };
   /* 做完一件：欠着的划掉，洗好的衣服过一会儿要晾 */
