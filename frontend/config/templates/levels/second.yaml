@@ -7,11 +7,11 @@ life:
   needs: {}
   who: { kid: kid, ta: mate }
   recall:
-    - { did: [toddler, d], text: '老大头两步，是朝着你走的。现在{baby:他|她}能绕着婴儿床跑十圈。' }
-    - { fail: newborn, text: 老大那时候的月子，你们手忙脚乱。这一回，尿布放在哪儿，闭着眼都摸得到。 }
+    - { did: [toddler, d], text: '{baby:儿子|女儿}头两步，是朝着你走的。现在{baby:他|她}能绕着婴儿床跑十圈。' }
+    - { fail: newborn, text: '{baby:儿子|女儿}那时候的月子，你们手忙脚乱。这一回，尿布放在哪儿，闭着眼都摸得到。' }
 title: 老二来了
 who: 你三十八岁
-intro: '家里多了一个小的，两个月，嗓门很大。老大五岁，说小的长得像土豆。这个月你和{mate:丈夫|妻子|}一个休产假，一个休陪产假，都在家。喂奶换尿布还是按钟点来，只是现在，有两个人一起喊你。'
+intro: '家里多了一个宝宝，两个月，嗓门很大。{baby:儿子|女儿}五岁，说宝宝长得像土豆。这个月你和{mate:爸爸|妈妈|}一个休产假，一个休陪产假，都在家。喂奶换尿布还是按钟点来，只是现在，有两个人一起喊你。'
 fact:
   text: 在美国，跟两位家长同住的孩子里，约八成五家里还有兄弟姐妹。先来的那个，都当过一阵子独生的。
   sources:
@@ -20,7 +20,7 @@ weekday: 17
 week_min: 10.5
 queue: 5
 slots: [周一傍晚, 周二傍晚, 周三傍晚, 周四傍晚, 周五傍晚, 周六上午, 周六下午, 周日上午, 周日下午]
-acts: { feed: 喂奶, nappy: 换尿布, soothe: 抱着哄, meal: 做饭, wash: 洗涮, kid: 老大, ta: '{mate:丈夫|妻子|}', rest: 躺一会儿 }
+acts: { feed: 喂奶, nappy: 换尿布, soothe: 抱着哄, meal: 做饭, wash: 洗涮, kid: '{baby:儿子|女儿}', ta: '{mate:爸爸|妈妈|}', rest: 躺一会儿 }
 minutes: { kid: 20, ta: 15, rest: 60 }
 # Feeding, changing and settling follow the model named under infant; the counts stand in when it is not loaded, times in 24 hours. guess: true marks our estimates.
 infant: { person: infant_two_months, by: ta, meter: baby }
@@ -37,7 +37,7 @@ care:
     pull: { nappy: 2 }
     share: { who: ta, base: 0.38, step: 0.04 }
     late: { add: { baby: 0.25 } }
-    ask: [小的咂着嘴，到处找奶。, 小的饿哭了。, 小的把拳头塞进了嘴里。]
+    ask: ['宝宝咂着嘴，到处找奶。', '宝宝饿哭了。', '宝宝把拳头塞进了嘴里。']
   nappy:
     on: baby
     icon: "\U0001F9F7"
@@ -49,7 +49,7 @@ care:
     keep: true
     share: { who: ta, base: 0.38, step: 0.04 }
     late: { add: { baby: 0.125 } }
-    ask: ['「{two:他|她}臭了！」老大捏着鼻子来报告。', 小的尿布鼓起来了。, 刚换的，又湿了。]
+    ask: ['「{two:他|她}臭了！」{baby:儿子|女儿}捏着鼻子来报告。', '宝宝尿布鼓起来了。', 刚换的，又湿了。]
   soothe:
     on: baby
     icon: "\U0001F931"
@@ -61,7 +61,7 @@ care:
     keep: true
     share: { who: ta, base: 0.38, step: 0.04 }
     late: { me: 0.05 }
-    ask: [喂过了，换过了，还是哭。, 一放下就醒。, '老大给{two:他|她}唱歌，{two:他|她}哭得更响了。']
+    ask: [喂过了，换过了，还是哭。, 一放下就醒。, '{baby:儿子|女儿}给{two:他|她}唱歌，{two:他|她}哭得更响了。']
   meal:
     on: cook
     icon: "\U0001F372"
@@ -71,7 +71,7 @@ care:
     wait: 3
     late: { add: { mess: 0.25 } }
     see: { 0: kid, 2: kid }
-    ask: [该做饭了，老大在啃手指。, 锅还是凉的。, 「今天吃什么？不要胡萝卜。」]
+    ask: ['该做饭了，{baby:儿子|女儿}在啃手指。', 锅还是凉的。, 「今天吃什么？不要胡萝卜。」]
   wash:
     on: home
     icon: "\U0001F9FA"
@@ -84,30 +84,30 @@ care:
     ask: [干净的奶瓶一个不剩。, 两个孩子的袜子，凑不出一双。, 小衣服泡了一盆。]
 people:
   kid:
-    name: 老大
+    name: '{baby:儿子|女儿}'
     start: 3
     hold: 2
     up: 3
-    far: 老大把自己的小椅子，搬到了离婴儿床最远的角落。
-    ask: [「我也要抱。」, 老大钻进了婴儿床，说自己也是宝宝。, '「{two:他|她}什么时候能陪我玩？」', 老大把画贴在你背上，等你发现。, 「你先听我说，我先叫的。」]
+    far: '{baby:儿子|女儿}把自己的小椅子，搬到了离婴儿床最远的角落。'
+    ask: [「我也要抱。」, '{baby:儿子|女儿}钻进了婴儿床，说自己也是宝宝。', '「{two:他|她}什么时候能陪我玩？」', '{baby:儿子|女儿}把画贴在你背上，等你发现。', 「你先听我说，我先叫的。」]
     mins: [5, 10, 10, 5, 10]
     say: ['{baby:他|她}问，土豆能不能退。', '{baby:他|她}把旧玩具挑了三个，说这些可以借给土豆。', '{baby:他|她}跟邻居介绍，这是我的土豆。']
   ta:
-    name: '{mate:丈夫|妻子|}'
+    name: '{mate:爸爸|妈妈|}'
     start: 3
     hold: 1
     up: 2
-    far: '{mate:丈夫|妻子|}抱着小的站在窗边，半天没说话。'
-    ask: ['「我们上一次坐着吃饭，是哪天？」', '{mate:他|她|}左手奶瓶，右手一只小鞋，在找第三只手。', '「老大今天问我，{baby:他|她}是不是旧的。」', 「你坐下，喝口热的。」]
+    far: '{mate:爸爸|妈妈|}抱着宝宝站在窗边，半天没说话。'
+    ask: ['「我们上一次坐着吃饭，是哪天？」', '{mate:他|她|}左手奶瓶，右手一只小鞋，在找第三只手。', '「{baby:儿子|女儿}今天问我，{baby:他|她}是不是旧的。」', 「你坐下，喝口热的。」]
     mins: [10, 5, 10, 15]
     see: { 1: ta }
-    say: ['{mate:他|她|}靠着洗衣机睡着了。', '{mate:他|她|}一手抱一个，头发乱得像鸟窝。', '{mate:他|她|}说，再累两年，就有人陪老大玩了。']
+    say: ['{mate:他|她|}靠着洗衣机睡着了。', '{mate:他|她|}一手抱一个，头发乱得像鸟窝。', '{mate:他|她|}说，再累两年，就有人陪{baby:儿子|女儿}玩了。']
 me:
   start: 2
   tire: 2
   gain: { rest: 2 }
-  lost: 你抱着小的，靠着老大，一起睡过去了
-  say: [你把老大叫成了小的，把小的叫成了水壶。, 你学会了用脚摇婴儿床。, 两个孩子同时睡着了四十分钟。你坐着，什么也没干。]
+  lost: '你抱着宝宝，靠着{baby:儿子|女儿}，一起睡过去了'
+  say: ['你把{baby:儿子|女儿}叫成了宝宝，把宝宝叫成了水壶。', 你学会了用脚摇婴儿床。, 两个孩子同时睡着了四十分钟。你坐着，什么也没干。]
 meters:
   baby:
     name: 漏喂漏换
@@ -115,25 +115,25 @@ meters:
     unit: 次
     limit: 3
     type: count
-    end: { title: 夜里的急诊, text: '小的不肯吃，也不太醒。医生留{two:他|她}观察了两天。{two:他|她}会好的。老大把{baby:他|她}的兔子塞进了住院的包里。' }
+    end: { title: 夜里的急诊, text: '宝宝不肯吃，也不太醒。医生留{two:他|她}观察了两天。{two:他|她}会好的。{baby:儿子|女儿}把{baby:他|她}的兔子塞进了住院的包里。' }
   mess:
     name: 冷锅和脏衣服
     good: 热饭和干净衣服
     unit: 份
     limit: 3
     type: count
-    end: { title: 三天饼干, text: '老师打来电话，说老大三天的午饭都是饼干。{baby:他|她}自己觉得挺好的。{side:奶奶|外婆}连夜拎着锅来了。' }
+    end: { title: 三天饼干, text: '老师打来电话，说{baby:儿子|女儿}三天的午饭都是饼干。{baby:他|她}自己觉得挺好的。{side:奶奶|外婆}连夜拎着锅来了。' }
   jealous:
-    name: 老大喊了没人应
-    good: 应着老大
-    ask: [「我刚才叫你三遍了。」, '老大不肯自己穿鞋，{baby:他|她}昨天还会。', 老大把积木推倒了，又推倒一次。]
+    name: '{baby:儿子|女儿}喊了没人应'
+    good: '应着{baby:儿子|女儿}'
+    ask: [「我刚才叫你三遍了。」, '{baby:儿子|女儿}不肯自己穿鞋，{baby:他|她}昨天还会。', '{baby:儿子|女儿}把积木推倒了，又推倒一次。']
     mins: [10, 10, 15]
     unit: 次
     limit: 3
     type: count
     from: kid
     hurt: kid
-    end: { title: '{baby:他|她}收拾了行李', text: '老大背着书包，说要搬去楼下的滑梯住。你陪{baby:他|她}在滑梯上坐到天黑。家里请了人来，每天帮三个小时。' }
+    end: { title: '{baby:他|她}收拾了行李', text: '{baby:儿子|女儿}背着书包，说要搬去楼下的滑梯住。你陪{baby:他|她}在滑梯上坐到天黑。家里请了人来，每天帮三个小时。' }
   down:
     name: 你累垮了
     unit: 周
@@ -142,16 +142,16 @@ meters:
     of: me
     by: worn
     at: 1
-    end: { title: 三个人一张床, text: '你发烧了。老大把小毯子盖在你身上，又把土豆的奶嘴递给你，说这个管用。{side:奶奶|外婆}当晚就来了。' }
-night_name: 这一周，夜里小的醒了谁起？
+    end: { title: 三个人一张床, text: '你发烧了。{baby:儿子|女儿}把小毯子盖在你身上，又把土豆的奶嘴递给你，说这个管用。{side:奶奶|外婆}当晚就来了。' }
+night_name: '这一周，夜里宝宝醒了谁起？'
 nights:
   me: { label: 都是我起, me: 0.5, cover: 0 }
   turns: { label: 一人一轮, cover: 0.5, who: { ta: 0.5 } }
   ta: { label: '{mate:他|她|}来', cover: 1, who: { ta: 2 }, need: ta }
 help: { label: '请{side:奶奶|外婆}来住一天，做饭洗衣', cover: { items: [meal, wash, soothe], hours: 24 } }
 net:
-  - { from: ta, to: kid, min: 3, say: '{mate:他|她|}和老大下楼骑车去了，就两个人，小的不许跟。' }
-  - { from: kid, min: 4, me: 1, say: 老大踮着脚，给你盖了一条洗碗的毛巾。 }
+  - { from: ta, to: kid, min: 3, say: '{mate:他|她|}和{baby:儿子|女儿}下楼骑车去了，就两个人，宝宝不许跟。' }
+  - { from: kid, min: 4, me: 1, say: '{baby:儿子|女儿}踮着脚，给你盖了一条洗碗的毛巾。' }
 guest:
   week: 0
   card: da_vinci
@@ -159,33 +159,33 @@ guest:
   bye: 「大的那个，一直在看你有没有往这边看。」
 weeks:
   - title: 土豆
-    text: '老大说，{baby:他|她}本来要的是一只狗。'
+    text: '{baby:儿子|女儿}说，{baby:他|她}本来要的是一只狗。'
     need: { jealous: 4 }
     events:
       - slot: 2
         at: 16   # over before dinner
-        note: 周三放学后：老大在幼儿园演一棵树，只演这一次。小的正好到了闹的时候，不去的话，家里能清静些。
+        note: '周三放学后：{baby:儿子|女儿}在幼儿园演一棵树，只演这一次。宝宝正好到了闹的时候，不去的话，家里能清静些。'
         opts:
           - { label: 去，坐第一排看树, act: kid, mins: 60, out: true, bond: { kid: 1 }, add: { mess: 0.5 } }
           - { label: 留在家里，请人录下来, act: soothe, mins: 60, cover: { items: [wash], hours: 12 }, miss: { kid: 1 } }
       - name: 退货
         hour: [16.5, 19.5]   # back from kindergarten
         near: [kid]
-        note: '老大说：「{two:他|她}住够了，把{two:他|她}送回去吧。」'
+        note: '{baby:儿子|女儿}说：「{two:他|她}住够了，把{two:他|她}送回去吧。」'
         opts:
           - { label: '说今天先不退，请{baby:他|她}给土豆挑双袜子', bond: { kid: 1 } }
           - { label: '说你是{baby:哥哥|姐姐}，要懂事', me: 0.5, miss: { kid: 1 } }
-done: { title: 四十分钟, text: '小的抓着老大的手指，抓得很紧。老大不敢动，小声说，别吵，{mate:爸爸|妈妈|}在睡觉。' }
+done: { title: 四十分钟, text: '宝宝抓着{baby:儿子|女儿}的手指，抓得很紧。{baby:儿子|女儿}不敢动，小声说，别吵，{mate:爸爸|妈妈|}在睡觉。' }
 moment:
-  - { text: '下午两点，{mate:丈夫|妻子|}在里屋补觉。小的醒了，没有哭。老大守在床边，借给{two:他|她}一根手指头。', dark: 0.6, stay: 5 }
+  - { text: '下午两点，{mate:爸爸|妈妈|}在里屋补觉。宝宝醒了，没有哭。{baby:儿子|女儿}守在床边，借给{two:他|她}一根手指头。', dark: 0.6, stay: 5 }
   - { text: 没有人喊你。, dark: 0.45, stay: 4 }
-  - { text: 真的没有人喊你。, dark: 0.3, label: 就这么坐着, yes: 你坐着，听冰箱响。, late: 你刚想站起来，老大冲你摇了摇头。 }
+  - { text: 真的没有人喊你。, dark: 0.3, label: 就这么坐着, yes: 你坐着，听冰箱响。, late: '你刚想站起来，{baby:儿子|女儿}冲你摇了摇头。' }
   - { text: 整整四十分钟。, dark: 0.1, stay: 5 }
 badges:
-  - { id: a, name: 一只脚摇床, text: 小的几乎没有久等, if: { meter_max: { baby: 0.5 } } }
+  - { id: a, name: 一只脚摇床, text: '宝宝几乎没有久等', if: { meter_max: { baby: 0.5 } } }
   - { id: b, name: 第一排, text: 你去看了那棵树, if: { choice: [0, 0, 0] } }
-  - { id: c, name: 我先叫的, text: 老大每次喊，你都去了, if: { meter_zero: jealous } }
-  - { id: d, name: 不退了, text: 老大跟邻居说，这是我的土豆, if: { person_min: { kid: 4 } } }
+  - { id: c, name: 我先叫的, text: '{baby:儿子|女儿}每次喊，你都去了', if: { meter_zero: jealous } }
+  - { id: d, name: 不退了, text: '{baby:儿子|女儿}跟邻居说，这是我的土豆', if: { person_min: { kid: 4 } } }
 look:
   d3:
     room: { nursery: true, walls: ['#f2e4d4', '#ece0d0', '#e3e6da'], bed: '#c58f78', sofa: '#8ba08a', units: '#dcc7a0', curtain: '#f0c79c', rug: ['#e0a86a', '#f1e0b8', '#93ad98'], props: [mat, blocks, ball] }

@@ -31,7 +31,7 @@ const playOut = (L, how) => {
   return { fail: null, s, days };
 };
 /* 所有给人看的文字路径 */
-const TEXT = /^(title|who|intro|ask|night_name|name|far|say|text|lost|unit|label|note|come|bye|yes|late|early|good|\d+)$/, SKIP = ['near', 'look', 'need', 'needs', 'if', 'quirks', 'id', 'hard', 'card', 'gain', 'cover', 'share', 'did', 'fail', 'over', 'facts', 'by', 'see'];
+const TEXT = /^(title|who|intro|ask|night_name|name|far|say|text|lost|unit|label|note|come|bye|yes|late|early|good|\d+)$/, SKIP = ['with', 'near', 'look', 'need', 'needs', 'if', 'quirks', 'id', 'hard', 'card', 'gain', 'cover', 'share', 'did', 'fail', 'over', 'facts', 'by', 'see'];
 const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; if (SKIP.includes(k) || (k === 'who' && (typeof o[k] !== 'string' || up === 'help' || up === 'life'))) continue; const q = [...p, k]; if (typeof o[k] === 'string') { if (TEXT.test(k) || up === 'acts') out.push(q.join('.')); } else if (o[k] && typeof o[k] === 'object') paths(o[k], q, out); } return out; };
 
 (async () => {
@@ -63,7 +63,7 @@ const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; 
       ok(Object.keys(L.acts).every(a => fine(V.hours(L, { pep: 1 }, a) * 60) && (L.minutes[a] || CY.levelWell.bringTo(a) || CY.levelIll.needOf(L, a) || (L.care || {})[a])), say('有的事没写多久')); const off = asks.filter(([k, q]) => (q.mins ? q.mins.length !== q.ask.length || !q.mins.every(fine) : k in L.people)); ok(!off.length, say('喊的话和分钟数对不上：' + off.map(q => q[0])));   /* 红线的喊声没写就是那件事平常的时长 */
       ok(L.weeks.every(w => (w.events || []).every(e => (e.opts || []).every(o => !o.act || fine(o.mins)))), say('约定没写多久')); }
     if (L.phone) { const from = Object.values(L.meters).filter(m => m.from === L.phone.act)[0]; ok(A(L.phone.act) && V.contacts(L).length && L.phone.by.every(k => V.contacts(L).includes(k) || k in V.raw(id).look.cast) && from && from.ask.length === L.phone.by.length, say('电话写错了')); }
-    ok(Object.keys(L.acts).every(a => { const k = V.cardOf(L, a); return k === a || k in L.look.cast; }), say('有的事不知道放进谁的卡')); ok(!['work', 'study', 'rest', 'self'].some(a => A(a) && V.cardOf(L, a) !== 'me'), say('工作和歇着不在自己的卡里'));
+    ok(Object.keys(L.acts).every(a => { const k = V.cardOf(L, a); return k === a || k === V.HOUSE || k in L.look.cast; }), say('有的事不知道放进谁的卡')); ok(!['work', 'study', 'rest', 'self'].some(a => A(a) && V.cardOf(L, a) !== 'me'), say('工作和歇着不在自己的卡里'));
     ok(Object.values(L.meters).every(m => ['count', 'debt', 'streak'].includes(m.type) && (!m.from || A(m.from)) && (!m.hurt || P(m.hurt)) && (m.type !== 'streak' || m.of === 'me' || P(m.of))), say('红线引用不对'));
     const bag = o => Object.keys(o.add || {}).every(M) && Object.keys(o.sup || {}).every(M) && ['bond', 'miss', 'who', 'cost'].every(f => typeof o[f] !== 'object' || Object.keys(o[f]).every(P)) && (!o.reset || M(o.reset));
     ok([...Object.values(L.nights || {}), ...(L.help ? [L.help] : []), ...(L.quirks || [])].every(bag), say('夜里、开口或特例引用不对'));

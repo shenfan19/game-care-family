@@ -20,7 +20,7 @@ fact:
 weekday: 15
 week_min: 11
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
-acts: { sick: '{op:爸爸|妈妈}', kin: '{op:妈妈|爸爸}', ta: '{mate:丈夫|妻子|}', run: 跑医院, work: 工作, rest: 歇着 }
+acts: { sick: '{op:爸爸|妈妈}', kin: '{op:妈妈|爸爸}', ta: '{mate:丈夫|妻子|}', run: 去办医院手续, work: 工作, rest: 歇着 }
 minutes: { sick: 15, kin: 15, ta: 20, gran: 15, gpa: 15, run: 90, work: 120, rest: 60 }
 of: { run: sick }   # jobs that belong to somebody: found on their card
 people:
@@ -72,7 +72,8 @@ meters:
   form:
     name: 没跑的手续
     good: 医院手续
-    ask: [医院打来电话，要补一张表。, 药只剩明天的了。, 报销的单子要补一个章。]
+    ask: ['医生让{op:他|她}回去一趟，当面看看伤口。', 药只剩明天的了。, 报销的单子要补一个章。]
+    with: [sick, null, null]   # which of these the patient has to come along for
     mins: [60, 45, 60]
     unit: 趟
     limit: 2
@@ -102,7 +103,7 @@ nights:
   me: { label: 我来, me: 1, beds: { me: kidbedlie, kin: elderbedlie } }
   turns: { label: '和{mate:他|她|}轮流', need: ta, beds: { me: kidbedlie, kin: elderbedlie }, who: { ta: 1 } }
   kin: { label: '{op:妈妈|爸爸}陪', who: { kin: 1 } }
-help: { once: true, label: '请{mate:丈夫|妻子|}替你陪{op:爸爸|妈妈}走一趟、跑一次医院', sup: { walk: 1, form: 1 }, who: ta }
+help: { once: true, label: '请{mate:丈夫|妻子|}替你陪{op:爸爸|妈妈}走一趟、跑一次医院', sup: { walk: 1, form: 1 }, who: ta, trip: { who: [ta, sick], why: clinic, hours: 2.5 } }
 net:
   - { from: ta, to: kin, say: '{mate:他|她|}拉着{op:妈妈|爸爸}下楼，去吃了一碗馄饨。' }
   - { from: kin, to: sick, say: '{op:妈妈给爸爸剪指甲，一个一个剪。|爸爸给妈妈梳头，梳得歪歪的。}' }
@@ -118,10 +119,10 @@ weeks:
     need: { walk: 4, form: 3, job: 4 }
     events:
       - slot: 3
-        note: '周四下午：{op:爸爸|妈妈}要拆线。公司也在这个时候开会。'
+        note: '周四下午：{op:爸爸|妈妈}要拆线。公司也在这个时候开会。你不去，就由{op:妈妈|爸爸}陪着去。'
         opts:
           - { act: sick, mins: 90, out: true, bond: { sick: 1 }, add: { job: 1 } }
-          - { act: work, mins: 120, miss: { sick: 1 } }
+          - { act: work, mins: 120, miss: { sick: 1 }, trip: { who: [kin, sick], why: clinic, hours: 2 } }
       - name: '{op:他|她}问你'
         when: [0.6, 0.72]
         hour: [18.5, 20.5]

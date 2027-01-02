@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.36.0, 2027-01-02
+
+- 全家一个叫法。家里有孩子，就都跟着孩子叫：爷爷奶奶或外公外婆、爸爸妈妈、儿子女儿；没有孩子，就是丈夫妻子和他们的爸爸妈妈。九种语言的人物名牌都统一了。
+- 做饭、洗碗、洗衣服、打扫、晾衣服收进一张「家务」卡，点开挑一件。锅里还剩几顿、谁正在做哪件，都在里面看。
+- 有班上的大人多一条「本周工作」。上班时往上涨，累了涨得慢。每做完五分之一，心情好一点；你做满了，还抵掉下一件新冒出来的活。
+- 去医院真的要出门。请丈夫或妻子陪爸爸去，两个人一起出门、一起回来；医生要当面看伤口的那趟，你带着他一起去；拆线那天你去上班，就由另一位老人陪着去。
+- 家里别的人夜里也会醒。老人起夜多半自己去，身子弱的有时喊人扶一把。一岁的宝宝会醒来哭，你和另一位隔一夜轮一次；你没起来，别人会去。
+- 夜里点一件已经排到早上的事，现在马上去做。
+
+- Everybody in a home goes by one set of names. With a child in the family they are what the child calls them: grandparents, dad and mum, son and daughter. Without one they are husband and wife and their own dad and mum. Name tags follow this in all nine languages.
+- Cooking, dishes, washing, sweeping and hanging out are on one card, Housework. Tap it to choose one, and to see how many meals are left and who is doing what.
+- Grown-ups with a job have a new bar, work this week. It rises during working hours, more slowly when they are tired. Every fifth done lifts the mind a little, and when yours is full the next new piece of work is already covered.
+- Going to the hospital means leaving home. When your husband or wife takes your father, both go and both come back. When the doctor wants to see the wound you take him along, and if you work on the day of the stitches the other parent goes with him.
+- Others wake at night too. Older people mostly go to the toilet alone; the frail sometimes ask for an arm. The one-year-old wakes and cries, and you and the other parent take turns. If you stay in bed, somebody else goes.
+- At night, a tap on something already put off until the morning starts it at once.
+
 ## 1.35.1, 2027-01-01
 
 - 夜里点家里睡着的人，马上过去叫醒 TA，不再排到早上。照顾病人、陪孩子也一样。

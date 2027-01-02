@@ -13,7 +13,7 @@ life:
     - { fail: afternoon, text: 那年家里太静了，后来你学会了把灯都打开。现在有人一来，就把灯开开关关玩一下午。 }
 title: 搭把手
 who: 你六十六岁
-intro: '你退休了，和老伴两个人住。血压要自己量，路要自己走。老大成了家，有了孩子，忙不过来的时候，就找你搭把手。小家伙四岁，正在问为什么。'
+intro: '你退休了，和{baby+mate:爷爷|奶奶||外公|外婆|}两个人住。血压要自己量，路要自己走。{baby:儿子|女儿}成了家，有了孩子，忙不过来的时候，就找你搭把手。{baby+gkid:孙子|孙女|外孙|外孙女}四岁，正在问为什么。一家人都跟着孩子叫：你是{baby+me:爷爷|奶奶|外公|外婆}，{baby:儿子是爸爸|女儿是妈妈}。'
 fact:
   text: 在欧洲，搭手带孙辈的祖辈，各国从两成多到六成不等。奶奶外婆比爷爷外公更常带。
   sources:
@@ -21,35 +21,35 @@ fact:
 weekday: 15
 week_min: 11
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
-acts: { pa: 老伴, girl: 老大, kid: 小家伙, self: 顾自己, cook: 做饭, rest: 歇着 }
+acts: { pa: '{baby+mate:爷爷|奶奶||外公|外婆|}', girl: '{baby:爸爸|妈妈}', kid: '{baby+gkid:孙子|孙女|外孙|外孙女}', self: 顾自己, cook: 做饭, rest: 歇着 }
 minutes: { pa: 20, girl: 15, kid: 20, self: 30, cook: 50, rest: 60 }
 people:
   pa:
-    name: 老伴
+    name: '{baby+mate:爷爷|奶奶||外公|外婆|}'
     start: 3
     hold: 1
     up: 3
-    far: 老伴一个人在楼下看人下棋。
-    ask: ['「我的老花镜呢？」在{mate:他|她|}头上。', 「出去走走？」, 老伴的药，数来数去少一颗。, 老伴在跟电视里的人吵架。]
+    far: '{baby+mate:爷爷|奶奶||外公|外婆|}一个人在楼下看人下棋。'
+    ask: ['「我的老花镜呢？」在{mate:他|她|}头上。', 「出去走走？」, '{baby+mate:爷爷|奶奶||外公|外婆|}的药，数来数去少一颗。', '{baby+mate:爷爷|奶奶||外公|外婆|}在跟电视里的人吵架。']
     mins: [5, 40, 10, 10]
     see: { 0: pa, 1: pa, 3: pa }
-    say: ['{mate:他|她|}说，你眼里只有那个小家伙。', '{mate:他|她|}把你的水杯也倒满了。', '{mate:他|她|}买了两张去海边的票。']
+    say: ['{mate:他|她|}说，你眼里只有那个小不点。', '{mate:他|她|}把你的水杯也倒满了。', '{mate:他|她|}买了两张去海边的票。']
   girl:
-    name: 老大
+    name: '{baby:爸爸|妈妈}'
     start: 3
     hold: 0
     up: 2
-    far: '老大说，{me:爸|妈}，我自己能行。'
-    ask: ['「{me:爸|妈}，{gkid:他|她}发烧三十八度，要不要紧？」', '「{me:爸|妈}，你那个红烧肉怎么做的？」', 老大靠在门框上，眼睛闭着。, 「我是不是不会带孩子？」]
+    far: '{baby:爸爸|妈妈}说，{me:爸|妈}，我自己能行。'
+    ask: ['「{me:爸|妈}，{gkid:他|她}发烧三十八度，要不要紧？」', '「{me:爸|妈}，你那个红烧肉怎么做的？」', '{baby:爸爸|妈妈}靠在门框上，眼睛闭着。', 「我是不是不会带孩子？」]
     mins: [10, 10, 15, 20]
     remote: [0, 1, 3]   # lines of ask said on the phone
     say: ['{baby:他|她}说，现在不这样带孩子了。', '{baby:他|她}在你家沙发上，睡着了。', '{baby:他|她}说，{me:爸|妈}，你当年是怎么过来的？']
   kid:
-    name: 小家伙
+    name: '{baby+gkid:孙子|孙女|外孙|外孙女}'
     start: 3
     hold: 1
     up: 2
-    far: '小家伙躲在{baby:爸爸|妈妈}的腿后面。'
+    far: '{baby+gkid:孙子|孙女|外孙|外孙女}躲在{baby:爸爸|妈妈}的腿后面。'
     ask: ['「{baby+me:爷爷|奶奶|外公|外婆}，抱。」', 「这个虫子叫什么？它妈妈呢？」, '{gkid:他|她}把米撒了一地，在上面走。', '「{baby+me:爷爷|奶奶|外公|外婆}你有几颗牙？」']
     mins: [10, 10, 15, 5]
     say: ['{gkid:他|她}要{baby:爸爸|妈妈}，不要你。', '{gkid:他|她}把饼干掰了一半给你。', '{gkid:他|她}睡着了，手还抓着你的手指。']
@@ -69,18 +69,18 @@ meters:
     limit: 2
     type: count
     from: self
-    end: { title: 换他们来, text: 你头晕，在菜市场坐到了地上。老大抱着孩子赶来，三个人挤在一张病床边上，小家伙给你吹了吹。 }
+    end: { title: 换他们来, text: '你头晕，在菜市场坐到了地上。{baby:爸爸|妈妈}抱着孩子赶来，三个人挤在一张病床边上，{baby+gkid:孙子|孙女|外孙|外孙女}给你吹了吹。' }
   meal:
     name: 没做的饭
     good: 一家人的饭
-    ask: [米还没有下锅。, 老伴拿着碗，在厨房门口站着。, 老大说，晚上带孩子来吃饭。]
+    ask: [米还没有下锅。, '{baby+mate:爷爷|奶奶||外公|外婆|}拿着碗，在厨房门口站着。', '{baby:爸爸|妈妈}说，晚上带孩子来吃饭。']
     mins: [45, 45, 75]
     see: { 1: pa }
     unit: 顿
     limit: 2
     type: debt
     from: cook
-    end: { title: 冷锅, text: 老伴吃了三天剩饭，胃疼得直不起腰。老大说，往后请个人来做饭吧。 }
+    end: { title: 冷锅, text: '{baby+mate:爷爷|奶奶||外公|外婆|}吃了三天剩饭，胃疼得直不起腰。{baby:爸爸|妈妈}说，往后请个人来做饭吧。' }
   down:
     name: 你累垮了
     unit: 周
@@ -90,11 +90,11 @@ meters:
     by: worn
     at: 1
     end: { title: '{baby:他|她}不让你来了', text: '{baby:他|她}说，{me:爸|妈}，你歇着。你坐在家里，听着钟响。周末，{baby:他|她}带着孩子和菜，来你家歇着。' }
-help: { once: true, label: '叫老伴去接孩子，顺路带两个菜回来', sup: { meal: 1 }, bond: { kid: 1 }, who: pa }
+help: { once: true, label: '叫{baby+mate:爷爷|奶奶||外公|外婆|}去接孩子，顺路带两个菜回来', sup: { meal: 1 }, bond: { kid: 1 }, who: pa, trip: { who: [pa], why: market, hours: 1.2 } }
 net:
-  - { from: girl, to: kid, min: 3, say: '老大给孩子讲故事。那本书，是你给{baby:他|她}讲过的。' }
-  - { from: pa, to: kid, say: '老伴趴在地上，给小家伙当大马，起来花了五分钟。' }
-  - { from: girl, min: 4, me: 1, say: 老大给你买了一双软底鞋，尺码正好。 }
+  - { from: girl, to: kid, min: 3, say: '{baby:爸爸|妈妈}给孩子讲故事。那本书，是你给{baby:他|她}讲过的。' }
+  - { from: pa, to: kid, say: '{baby+mate:爷爷|奶奶||外公|外婆|}趴在地上，给{baby+gkid:孙子|孙女|外孙|外孙女}当大马，起来花了五分钟。' }
+  - { from: girl, min: 4, me: 1, say: '{baby:爸爸|妈妈}给你买了一双软底鞋，尺码正好。' }
 guest:
   week: 0
   card: basho
@@ -102,11 +102,11 @@ guest:
   bye: 「慢慢走，路边都有东西看。」
 weeks:
   - title: 退休以后
-    text: 早上七点，你醒了，想起来不用上班。电话响了，是老大，问你这几天有没有空。
+    text: '早上七点，你醒了，想起来不用上班。电话响了，是{baby:爸爸|妈妈}，问你这几天有没有空。'
     need: { body: 2, meal: 2 }
     events:
       - slot: 3
-        note: '周四下午：小家伙的幼儿园放学早，{gkid:他|她}{baby:爸爸|妈妈}走不开。老伴约了你去跳舞。'
+        note: '周四下午：{baby+gkid:孙子|孙女|外孙|外孙女}的幼儿园放学早，{gkid:他|她}{baby:爸爸|妈妈}走不开。{baby+mate:爷爷|奶奶||外公|外婆|}约了你去跳舞。'
         opts:
           - { act: kid, mins: 90, bond: { kid: 1, girl: 1 } }
           - { act: pa, mins: 120, out: true, bond: { pa: 1 }, miss: { girl: 1 } }
@@ -114,25 +114,25 @@ weeks:
         when: [0.6, 0.72]
         hour: [9.5, 19]
         near: [girl, kid]
-        note: '小家伙发烧了，老大两个晚上没睡。{baby:他|她}退烧的办法，跟你当年的不一样。'
+        note: '{baby+gkid:孙子|孙女|外孙|外孙女}发烧了，{baby:爸爸|妈妈}两个晚上没睡。{baby:他|她}退烧的办法，跟你当年的不一样。'
         opts:
           - { label: '照{baby:他|她}的来，你去洗毛巾', bond: { girl: 1 } }
           - { label: 说「听我的」, me: 0.5, miss: { girl: 1 } }
       - slot: 6
-        note: '周六下午：老大在补觉。小家伙退了烧，要你陪{gkid:他|她}折一盏莲花灯，中秋夜里放到河上去。你自己也走不动了。'
+        note: '周六下午：{baby:爸爸|妈妈}在补觉。{baby+gkid:孙子|孙女|外孙|外孙女}退了烧，要你陪{gkid:他|她}折一盏莲花灯，中秋夜里放到河上去。你自己也走不动了。'
         opts:
           - { label: '陪{gkid:他|她}折灯', act: kid, mins: 60, bond: { kid: 1, girl: 1 }, me: -1 }
           - { label: 你先歇一会儿, act: rest, mins: 60, miss: { kid: 1 } }
-done: { title: 两张票, text: 海边风大，老伴给你系紧了围巾。手机响了一下，是小家伙的照片，门牙上沾着米饭。 }
+done: { title: 两张票, text: '海边风大，{baby+mate:爷爷|奶奶||外公|外婆|}给你系紧了围巾。手机响了一下，是{baby+gkid:孙子|孙女|外孙|外孙女}的照片，门牙上沾着米饭。' }
 moment:
-  - { text: 小家伙睡着了，抓着你的一根手指。, dark: 0.94 }
-  - { text: 水开了，在厨房里响。, label: 把手抽出来, yes: '{gkid:他|她}抓得更紧了。', late: 你没有动。老伴去把火关了。 }
+  - { text: '{baby+gkid:孙子|孙女|外孙|外孙女}睡着了，抓着你的一根手指。', dark: 0.94 }
+  - { text: 水开了，在厨房里响。, label: 把手抽出来, yes: '{gkid:他|她}抓得更紧了。', late: '你没有动。{baby+mate:爷爷|奶奶||外公|外婆|}去把火关了。' }
   - { text: 电话也响了两声，停了。, label: 再试一次, yes: '算了。这只手，先借给{gkid:他|她}。', late: 你一动也没动。手有点麻，挺好的。 }
   - { text: 窗外的天，慢慢暗下来。, dark: 0.97, stay: 5 }
 badges:
   - { id: a, name: 血压正常, text: 你没有忘了自己, if: { meter_zero: body } }
   - { id: b, name: '照{baby:他|她}的来', text: '你把主意让给了{baby:他|她}', if: { choice: [0, 1, 0] } }
-  - { id: c, name: 抓着手指, text: 小家伙在你手边睡着了, if: { person_min: { kid: 4 } } }
+  - { id: c, name: 抓着手指, text: '{baby+gkid:孙子|孙女|外孙|外孙女}在你手边睡着了', if: { person_min: { kid: 4 } } }
 look:
   d3:
     room: { walls: ['#eee5cf', '#e8dfca', '#e1dfcd'], floor: '#e9d2b0', bed: '#7f8f78', bed2: '#e6c06a', sofa: '#a5765a', units: '#c9ab7c', curtain: '#b9c79a', rug: ['#a5563f', '#e6c98a', '#7f8f78'], view: yard, props: [flowers, ball, blocks, radio, tv] }

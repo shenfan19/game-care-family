@@ -97,8 +97,10 @@
     const own_ = Y.duty(L, job, day, hour), kitchen = job === 'cook', rest = Object.keys(L.look.cast).filter(k => k !== 'me' && k !== 'baby' && !own_.includes(k) && ageOf(L, k) >= R().grown && !stuck(L, k) && !(U(L).apart || []).includes(k) && (guests || outOf(L, k) !== 'visit'));
     const all = [...own_, ...rest].filter(k => k === 'me' || !(kitchen && spared(L, k))), last = all.includes('me') && ((kitchen && spared(L, 'me')) || (r && Y.laidUp(L, r, 'me'))); return last ? [...all.filter(k => k !== 'me'), 'me'] : all;
   };
-  /* 你在这个家里是谁：「爸爸（你）」。写在 ways.role，不在路上的章只写「你」 */
-  Y.me = L => { const a = (R().role || {})[L.id], f = L.facts; if (!a || !f) return CY.t('level.you'); return CY.t('level.me_name', { role: CY.t('level.role.' + a[f.me === 'she' ? 1 : 0]) }); };
-  /* 屋里每个人写给玩家看的名字：主角带着身份，住在别处的在 phone.far 里 */
+  /* 家里每个人叫什么，全家一个叫法，写在 ways.names；没写的照章里的。给回的是写给玩家看的字 */
+  Y.called = (L, k) => { const a = ((R().names || {})[L.id] || {})[k], w = a && L.facts ? V.fill(L, a) : ''; return w ? CY.t('level.role.' + w) : null; };
+  /* 主角带着「你」；不在路上的章只写「你」 */
+  Y.me = L => { const role = Y.called(L, 'me'); return role ? CY.t('level.me_name', { role }) : CY.t('level.you'); };
+  /* 屋里每个人写给玩家看的名字：住在别处的在 phone.far 里 */
   Y.name = (L, k) => (k === 'me' ? Y.me(L) : k === 'baby' ? CY.t('level.baby') : k in L.look.cast || !L.look.far || !(k in L.look.far) ? V.text(L, k in L.people ? `people.${k}.name` : `acts.${k}`) : V.text(L, `phone.far.${k}.name`));
 })(globalThis.CY = globalThis.CY || {});

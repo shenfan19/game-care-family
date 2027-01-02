@@ -19,6 +19,9 @@ mind: { hours: 26, alone: 0.7, hunger: 0.35, body: 0.3, meter: 0.25 }
 # One visit fills company by 1 / up of the person times visit and lifts the mind at once by lift; an hour alone empties it. shift is one step of a decision.
 # home, hours: people awake in the same home keep each other company, up to `home`, closing the gap in `hours`; more takes somebody who sits down with them. back: what the player gets of a visit given.
 company: { visit: 0.95, lift: 0.16, back: 0.25, home: 0.6, hours: 20, empties: 0.0036, shift: 0.14, up: 2, bring: 0.12 }
+# The week's work of a grown-up with hours out or at the desk: full at `share` of those hours, since nobody works every minute. Each of `steps` parts done lifts the mind by lift, the whole by full more;
+# the whole of the lead also covers one more piece of work in advance. Direction from Amabile and Kramer 2011, The Progress Principle: in close to 12,000 work diaries the best days were most often days of progress. The sizes are set for the game.
+work: { share: 0.9, steps: 5, lift: 0.03, full: 0.06 }
 weak: 0.4            # a body below this at the end of a week costs a step of closeness, or of the player's own state
 out: 0.2             # a body this low ends the week in hospital; it is the empty end of the bar
 out_mind: 0.22       # the same for the mind

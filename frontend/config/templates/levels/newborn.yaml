@@ -33,7 +33,7 @@ weekday: 19
 week_min: 11.5
 queue: 5
 slots: [周一晚, 周二晚, 周三晚, 周四晚, 周五晚, 周六上午, 周六下午, 周日上午, 周日下午]
-acts: { feed: 喂奶, nappy: 换尿布, soothe: 抱着哄, pill: 吃药, wound: 护理伤口, meal: 吃口热的, wash: 洗涮, ta: '{mate:丈夫|妻子|}', work: 办手续, rest: 躺一会儿 }
+acts: { feed: 喂奶, nappy: 换尿布, soothe: 抱着哄, pill: 吃药, wound: 护理伤口, meal: 吃口热的, wash: 洗涮, ta: '{mate:爸爸|妈妈|}', work: 办手续, rest: 躺一会儿 }
 minutes: { ta: 15, work: 60, rest: 60 }
 # Feeding, changing and settling follow the model named under infant; see infant.yaml. by: the other grown-up who takes rounds.
 # The counts under per_day stand in when the model is not loaded: times in 24 hours; minutes: how long one takes; wait: hours before it is late.
@@ -113,11 +113,11 @@ care:
     ask: [干净的奶瓶一个不剩。, 小衣服攒成一大盆，就端不动了。, 小衣服泡了一盆。]
 people:
   ta:
-    name: '{mate:丈夫|妻子|}'
+    name: '{mate:爸爸|妈妈|}'
     start: 3
     hold: 1
     up: 2
-    far: '{mate:丈夫|妻子|}睡在沙发上，手里还攥着一块口水巾。'
+    far: '{mate:爸爸|妈妈|}睡在沙发上，手里还攥着一块口水巾。'
     ask: [「你躺着，我来抱。」, '「你觉得{baby:他|她}像谁？」', '{mate:他|她|}举着尿布，分不清前后。', 「我给你洗个头吧。」, '{mate:他|她|}抱着宝宝，站得笔直，一动不敢动。', '「{baby:他|她}刚才是不是笑了？」', 「你也吃一口。」]
     mins: [5, 5, 5, 20, 5, 5, 10]
     see: { 2: ta, 4: ta }

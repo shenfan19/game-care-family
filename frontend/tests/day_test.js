@@ -5,7 +5,7 @@ const check = (name, ok, detail = '') => { if (!ok) failed++; if (!ok || process
 let seed = 7; V.rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; V.save = () => {};
 const blank = life => { V.data = { version: 1, runs: {}, live: {}, pics: {}, badges: {}, gifts: {}, defs: {}, said: {}, life: { seen: {}, bonds: {}, did: {}, ...life } }; };
 const week = (L, act, each) => { const r = V.start(L, V.init(L), 0); while (!r.over) { if (act) act(r); V.tick(L, r, 0.1); if (each) each(r); } return r; };
-const empty = (L, day, hour) => { const r = V.start(L, V.init(L), 0); r.plan = []; r.open = []; r.t = V.at(L, day, hour); r.well.h = 9999; r.day.h = V.abs(L, r.t); if (r.infant) r.infant.h = 9999; for (const k in r.care || {}) r.care[k].due = 9999; if (r.body) r.body.h = V.abs(L, r.t); return r; };
+const empty = (L, day, hour) => { const r = V.start(L, V.init(L), 0); r.plan = []; r.open = []; r.t = V.at(L, day, hour); r.well.h = 9999; r.day.h = V.abs(L, r.t); r.day.nights = []; if (r.infant) r.infant.h = 9999; for (const k in r.care || {}) r.care[k].due = 9999; if (r.body) r.body.h = V.abs(L, r.t); return r; };
 (async () => {
   await G.load(); CY.lmSim = CY.lmSim || await import('../lm/runtime/sim/index.js');
   /* 每一章用自动过一周，自动偶尔过不去，换一周再来，最多四回：日历连得上、每个人都有，夜里大家在睡，一天三顿，主角每晚睡得着 */
@@ -13,7 +13,7 @@ const empty = (L, day, hour) => { const r = V.start(L, V.init(L), 0); r.plan = [
     blank(); V.begin(V.get(id)); const L = V.get(id), heavy = !!L.infant, full = n => { const r = week(L, r => V.auto(L, r)); return r.over.fail && n ? full(n - 1) : r; }, r = full(3), end = V.abs(L, r.t), log = r.day.log;
     check(id + ' 每个人都有日历', D.kin(L).every(k => Array.isArray(log[k]) && log[k].length > (k === 'me' || (L.look.d3.home || {})[k] && (L.look.d3.out || {})[k] !== 'visit' ? 3 : 0)) && Object.keys(L.look.cast).every(k => k in log), Object.keys(log).join());
     check(id + ' 日历按钟点往后走', Object.values(log).every(a => a.every((q, i) => !i || q[0] >= a[i - 1][0])));
-    check(id + ' 半夜三点家里人都在睡', D.kin(L).every(k => D.daysOf(log[k], end).slice(1).every(d => { const q = d.find(x => x.from <= 3 && x.to > 3); return !q || !/^(at|eat|wash|idle|with:(?!ill))/.test(q.what) || heavy; })), D.kin(L).map(k => D.daysOf(log[k], end).slice(1).map(d => (d.find(x => x.from <= 3 && x.to > 3) || {}).what).join()).join(' | '));
+    check(id + ' 半夜三点家里人都在睡', D.kin(L).every(k => D.daysOf(log[k], end).slice(1).every(d => { const q = d.find(x => x.from <= 3 && x.to > 3); return !q || !/^(at|eat|idle|with:(?!ill))/.test(q.what) || heavy; })), D.kin(L).map(k => D.daysOf(log[k], end).slice(1).map(d => (d.find(x => x.from <= 3 && x.to > 3) || {}).what).join()).join(' | '));
     const n = D.nights(log.me, end), avg = a => a.reduce((s, q) => s + q.h, 0) / a.length, own = avg(n), more = () => { const q = week(L, z => V.auto(L, z)); return D.nights(q.day.log.me, V.abs(L, q.t)); }, mean = own > 6 || heavy ? own : avg([...n, ...more(), ...more()]);   /* 睡不好的夜是抽出来的，一周偏少时多看两周 */ check(id + ' 主角一晚睡得像样', heavy ? mean > 3 && mean < 8 : mean > 6 && mean <= 11, mean.toFixed(1));
     check(id + ' 一周三顿都记着', (r.day.ate.me || [0]).reduce((a, b) => a + b, 0) >= 19, JSON.stringify(r.day.ate));
     check(id + ' 没有一件事占去四个小时以上', !log.me.some(([a, w], i) => /^(do|idle)/.test(w) && (i + 1 < log.me.length ? log.me[i + 1][0] : end) - a > 5 && !/rest|work|study/.test(w)), JSON.stringify(log.me.filter(([a, w], i) => /^do/.test(w) && !/work|study/.test(w) && (log.me[i + 1] || [end])[0] - a > 5)));

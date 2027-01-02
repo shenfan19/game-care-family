@@ -1,0 +1,31 @@
+/* One way of calling everybody in a home, housework on one card, hospital trips that take the patient along, the week's work of a grown-up, and the others waking at night.
+   Usage: node tests/family_test.js */
+const { CY, G } = require('./harness'); const V = CY.level, D = CY.levelDay, T = CY.levelTrips, K = CY.levelWork; let seed = 7, failed = 0; V.rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; V.save = () => {};
+const ok = (v, s) => { if (!v) { failed++; console.log('失败 ' + s); } };
+const fresh = (id, life) => { V.data = { version: 1, runs: {}, live: {}, pics: {}, badges: {}, gifts: {}, defs: {}, said: {}, life: { seen: {}, bonds: {}, did: {}, told: {}, ...(life || {}) } }; V.begin(V.get(id, undefined, null), null); const L = V.get(id); return { L, r: V.start(L, V.init(L), 0) }; };
+const run = (L, r, h, each) => { while (V.abs(L, r.t) < h && !r.over) { V.auto(L, r); V.tick(L, r, .1); if (each) each(); } };
+(async () => {
+  await G.load(); CY.lmSim = CY.lmSim || await import('../lm/runtime/sim/index.js');
+  /* names: nobody is left without one, nobody shares one, whatever the answers; the card and the page say the same */
+  for (const id of V.path()) for (const me of ['he', 'she']) for (const baby of ['he', 'she']) for (const two of ['he', 'she']) {
+    const { L } = fresh(id, { me, baby, two, love: me === 'he' ? 'she' : 'he' }), ks = [...Object.keys(L.look.cast), ...Object.keys(L.look.far || {})], names = ks.map(k => CY.levelWays.name(L, k).replace('（你）', ''));
+    ok(names.every(n => n && !/[{}]|level\./.test(n)) && new Set(names).size === names.length, `${id} ${me} ${baby} ${two} 称呼空着或重名：${names}`); for (const k of Object.keys(L.people)) ok(V.text(L, `acts.${k}`) === V.text(L, `people.${k}.name`), `${id} ${k} 两处叫法不一样`);
+    if (me === 'he' && baby === 'she' && two === 'he') console.log(id, names.join(' '));
+  }
+  /* housework */
+  for (const id of V.path()) { const { L } = fresh(id); for (const a of ['home', 'cook', 'pot', 'meal', 'wash']) if (a in L.acts) { const on = (L.care && L.care[a] || {}).on; ok(V.cardOf(L, a) === V.HOUSE || on in L.look.cast, `${id} ${a} 不在家务卡里：${V.cardOf(L, a)}`); } }
+  /* hospital: the spouse goes, the patient goes too, and both come back */
+  { const { L, r } = fresh('ward'); run(L, r, 10); ok(V.canHelp(L, r) && V.askHelp(L, r), '开不了口'); let out = 0, apart = 0; run(L, r, 60, () => { const a = T.out(r, 'sick'), b = T.out(r, 'ta'); if (a && b) { out++; if (D.now(L, r, 'sick') !== 'out') apart++; } else if (a !== b) apart++; }); ok(out > 0 && !apart, `请人陪去医院：一起在外面 ${out}，对不上 ${apart}`); ok(!T.out(r, 'sick'), '病人没有回来'); }
+  { let seen = 0; for (let s = 1; s < 9 && !seen; s++) { seed = s * 101; const { L, r } = fresh('ward'); run(L, r, 33); r.open = r.open.filter(o => o.act !== 'run'); r.cur = null; r.card = null; r.q = []; if (V.clock(L, r.t).hour > 17) continue; r.open.push({ kind: 'task', m: 'form', line: 0, act: 'run', id: ++r.uid, life: 200, until: r.t + 200 }); V.order(L, r, 'run', r.uid);
+      for (let i = 0; i < 400 && !r.over; i++) { V.tick(L, r, .1); if (r.cur && r.cur.act === 'run') { seen++; ok((r.cur.with || [])[0] === 'sick' && D.outside(L, r.cur) && D.now(L, r, 'sick').startsWith('with'), '要本人到场的那趟，病人没有一起去'); break; } } } ok(seen, '那一趟一直没去成'); }
+  /* work: fills over the week, never falls, pays the mind */
+  for (const id of ['solo', 'ward', 'expecting', 'toddler', 'afternoon']) { const { L, r } = fresh(id), who = K.who(L), was = {}; ok(who.includes('me'), id + ' 主角没有工作条'); let fell = 0; run(L, r, 130, () => { for (const k of who) { const v = K.part(L, r, k); if (v < (was[k] || 0)) fell++; was[k] = v; } }); ok(!fell && who.every(k => was[k] > .4), `${id} 工作条 ${JSON.stringify(was)}`); console.log(id, '工作', JSON.stringify(was), r.over ? '中途结束 ' + r.over.fail : ''); }
+  for (const id of ['second', 'retired', 'couple', 'seven']) { const { L } = fresh(id); ok(!K.who(L).includes('me'), id + ' 不上班的也有工作条'); }
+  /* an older half week without the two new records goes on */
+  { const { L, r } = fresh('toddler'); run(L, r, 20); delete r.work; delete r.day.nights; D.mend(L, r); ok(Array.isArray(r.day.nights), '旧的半周没有补上夜里的'); run(L, r, 30); ok(r.work && r.work.h > 0, '旧的半周工作没接上'); }
+  /* nights */
+  for (const id of ['seven', 'nest', 'expecting', 'toddler', 'retired', 'couple']) { let rise = 0, came = 0, other = 0, alone = 0, cry = 0, n = 0, stuck = 0; for (let s = 1; s < 5; s++) { seed = s * 977; const { L, r } = fresh(id); run(L, r, 160); if (!r.day) continue; n++; for (const q of r.day.nights) { if (q.from === undefined) continue; if (q.kind === 'cry') cry++; else rise++; if (q.came) came++; else if (q.by) other++; else if (q.alone) alone++; if (!q.done && V.abs(L, r.t) > q.at + 3) stuck++; if (q.kind === 'cry' && !q.came && !q.by) stuck++; } } ok(!stuck && rise + cry > 0, `${id} 夜里有没了结的 ${stuck}`); console.log(id, `四周夜里：起夜 ${rise} 哭 ${cry}；你去 ${came} 别人去 ${other} 自己慢慢来 ${alone}`); }
+  /* a tap answers the call at once */
+  { const { L, r } = fresh('toddler'); run(L, r, 20); r.day.nights = [{ who: 'kid', kind: 'cry', at: 49.5, hours: .25 }]; run(L, r, 49.4); V.auto = () => {}; let o; for (let i = 0; i < 2000 && !(o = r.open.find(q => q.help)); i++) V.tick(L, r, .02); ok(o && !D.asleep(L, r), '宝宝夜里哭，没有喊醒你'); if (o) { V.order(L, r, 'kid', o.id); ok(r.cur && r.cur.act === 'kid', '夜里点了哄宝宝，没有马上去'); } }
+  console.log(failed ? `${failed} 处失败` : '全部通过'); process.exit(failed ? 1 : 0);
+})();

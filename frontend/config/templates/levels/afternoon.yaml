@@ -8,11 +8,11 @@ life:
   who: { man: mate, friend: pal }
   recall:
     - { did: [second, b], text: '当年演一棵树的那个孩子，现在上班了。你坐在第一排的照片，还压在玻璃板底下。' }
-    - { did: [solo, b], text: 二十四岁那年，你跟妈妈说过有点想家。现在轮到孩子跟你说挺好的。 }
+    - { did: [solo, b], text: '二十四岁那年，你跟家里说过有点想家。现在轮到孩子跟你说挺好的。' }
     - { fail: second, text: 两个孩子一起喊你的那几周，你没撑住过。现在没有人喊了，你倒睡不着。 }
 title: 空下来的下午
 who: 你五十六岁
-intro: '老大工作了，老二今年秋天也去外地上了大学。{mate:丈夫|妻子|}还没退休，你从上个月起只上半天班。下午三点，家里很安静，冰箱也不响。体检单上，头一回有了三个箭头。'
+intro: '{baby+two:大儿子|儿子|女儿|大女儿}工作了，{baby+two:小儿子|女儿|儿子|小女儿}今年秋天也去外地上了大学。{mate:爸爸|妈妈|}还没退休，你从上个月起只上半天班。下午三点，家里很安静，冰箱也不响。体检单上，头一回有了三个箭头。'
 fact:
   text: 全世界大约每六个人里，就有一个感到孤独。常和人来往，对身体也好。
   sources:
@@ -22,16 +22,16 @@ week_min: 10
 away: [8.5, 12]
 awayPace: 2          # one hour in seconds while the lead is at work
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
-acts: { home: 家务, ask: 接孩子电话, man: '{mate:丈夫|妻子|}', friend: 老同学, self: 出去动一动, rest: 歇着 }
+acts: { home: 家务, ask: 接孩子电话, man: '{mate:爸爸|妈妈|}', friend: 老同学, self: 出去动一动, rest: 歇着 }
 minutes: { home: 40, ask: 10, man: 20, friend: 45, self: 45, rest: 60 }
-phone: { act: ask, by: [big, small, small, big], far: { big: { name: 老大 }, small: { name: 老二 } } }   # who is calling in each line of the meter; far: people who live elsewhere
+phone: { act: ask, by: [big, small, small, big], far: { big: { name: '{baby+two:大儿子|儿子|女儿|大女儿}' }, small: { name: '{baby+two:小儿子|女儿|儿子|小女儿}' } } }   # who is calling in each line of the meter; far: people who live elsewhere
 people:
   man:
-    name: '{mate:丈夫|妻子|}'
+    name: '{mate:爸爸|妈妈|}'
     start: 3
     hold: 1
     up: 2
-    far: '{mate:丈夫|妻子|}还在接电话。'
+    far: '{mate:爸爸|妈妈|}还在接电话。'
     ask: [「今天公司出了点事。」, '{mate:他|她|}坐在沙发上，手机扣着。', 「出去走走？」, 「我那件蓝衬衫在哪？」, '{mate:他|她|}在阳台上站着，没开灯。', 「就我们两个人，煮碗云吞面分着吃？」]
     mins: [20, 15, 40, 5, 10, 30]
     say: ['{mate:他|她|}回来得很晚，倒头就睡。', '{mate:他|她|}问你今天怎么样，没等你答完。', '{mate:他|她|}洗了碗，坐下来听你说。']
@@ -64,13 +64,13 @@ meters:
   missed:
     name: 没接到的电话
     good: 接到电话
-    ask: [「鸡蛋要煮几分钟？」老大问。, 「这边下雪了，你看！」, 老二打来视频，镜头对着天花板。, 「没事，就是下班路上无聊。」]
+    ask: ['「鸡蛋要煮几分钟？」{baby+two:大儿子|儿子|女儿|大女儿}问。', 「这边下雪了，你看！」, '{baby+two:小儿子|女儿|儿子|小女儿}打来视频，镜头对着天花板。', 「没事，就是下班路上无聊。」]
     mins: [5, 10, 15, 15]
     unit: 个
     limit: 2
     type: count
     from: ask
-    end: { title: 门口的生鸡蛋, text: '你好几天没接电话。老大买了张票，周五晚上出现在门口，手里拎着一袋生鸡蛋，说，正好，你教我煮。' }
+    end: { title: 门口的生鸡蛋, text: '你好几天没接电话。{baby+two:大儿子|儿子|女儿|大女儿}买了张票，周五晚上出现在门口，手里拎着一袋生鸡蛋，说，正好，你教我煮。' }
   body:
     name: 没顾的身体
     good: 顾着身体
@@ -115,9 +115,9 @@ weeks:
         opts:
           - { act: self, mins: 90, out: true, bond: { friend: 1 } }
           - { act: man, mins: 60, out: true, bond: { man: 1 } }
-      - name: 爸爸又走丢了一次
+      - name: '{me:爷爷|外公}又走丢了一次'
         hour: [15, 20.5]
-        note: 妈妈打来电话，说爸爸出门买盐，两个小时才回来。她八十二了，声音压得很低。
+        note: '{me:奶奶|外婆}打来电话，说{me:爷爷|外公}出门买盐，两个小时才回来。她八十二了，声音压得很低。'
         opts:
           - { label: 晚上开车过去一趟, me: -0.5, add: { pile: 0.5 } }
           - { label: '跟{mate:他|她|}商量，接他们来住', bond: { man: 1 }, me: -0.5, add: { pile: 1 } }

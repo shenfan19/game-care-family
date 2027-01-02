@@ -571,7 +571,7 @@
         form: {
           name: "Errands not run",
           good: "Hospital errands",
-          ask: ["The hospital rang. One more form to fill in.", "Only one day of pills left.", "The claim needs one more stamp."],
+          ask: ["The doctor wants to see {op:Dad|Mum}’s wound in person.", "Only one day of pills left.", "The claim needs one more stamp."],
           unit: "walks",
           end: {
             title: "A Day without Pills",
@@ -608,7 +608,7 @@
           title: "Waiting for the Results",
           text: "The nurse gave you a long list, and it is all in your phone. One more test result will not be in until the weekend. Nobody mentions it.",
           events: [
-            { note: "Thursday afternoon: {op:Dad|Mum} has the stitches out. The meeting at work is at the same time." },
+            { note: "Thursday afternoon: {op:Dad|Mum} has the stitches out. The meeting at work is at the same time. If you do not go, {op:Mum|Dad} goes along." },
             {
               name: "{op:He|She} asks you",
               note: "“It’s bad, isn’t it? Tell me the truth.”",
@@ -989,7 +989,7 @@
         wound: "Wound",
         meal: "Hot meal",
         wash: "Wash",
-        ta: "{mate:Husband|Wife|}",
+        ta: "{mate:Dad|Mum|}",
         work: "Paperwork",
         rest: "Lie down",
       },
@@ -1012,8 +1012,8 @@
       },
       people: {
         ta: {
-          name: "{mate:Husband|Wife|}",
-          far: "Your {mate:husband|wife|} is asleep on the sofa, still holding a dribble cloth.",
+          name: "{mate:Dad|Mum|}",
+          far: "{mate:Dad|Mum|} is asleep on the sofa, still holding a dribble cloth.",
           ask: ["“Lie down. I’ll hold {baby:him|her}.”", "“Who do you think {baby:he|she} looks like?”", "{mate:He|She|} is holding up a nappy, trying to tell front from back.", "“Let me wash your hair for you.”", "{mate:He|She|} is holding the baby, standing perfectly straight and not daring to move.", "“Was that a smile just now?”", "“You have a bite too.”"],
           say: ["{mate:He|She|} asked what was wrong. You said nothing was.", "{mate:He|She|} says it is a little tiring, and asks you the time.", "{mate:He|She|} rocked the baby and hummed half a song."],
         },
@@ -1082,7 +1082,7 @@
       weeks: [
         {
           title: "Home from Hospital",
-          text: "The baby weighs 3.1 kilos and frowns even when asleep. Your {mate:husband|wife|} has a week of leave and is studying the buckle of the car seat. You say you are fine. At night you turn on the tap and sit in the bathroom for a long time.",
+          text: "The baby weighs 3.1 kilos and frowns even when asleep. {mate:Dad|Mum|} has a week of leave and is studying the buckle of the car seat. You say you are fine. At night you turn on the tap and sit in the bathroom for a long time.",
           events: [
             {
               note: "Tuesday evening: the baby is asleep at last. The dishes are soaking, and {mate:he|she|} is sitting in the dark living room.",
@@ -1332,13 +1332,13 @@
       },
       title: "First Birthday",
       who: "You are thirty-four",
-      intro: "The baby is one, and walks along the sofa but will not let go of it. You have a job too, your {mate:husband|wife|} leaves in the morning and is back in the evening, and {side:his parents have|her parents have} moved in to look after the baby. More people, more hands, and more opinions.",
+      intro: "The baby is one, and walks along the sofa but will not let go of it. You have a job too, {mate:Dad|Mum|} leaves in the morning and is back in the evening, and {side:his parents have|her parents have} moved in to look after the baby. More people, more hands, and more opinions.",
       fact: {
         text: "Healthy children start walking on their own at very different ages. Some do it at just over eight months, some at over seventeen, and neither is out of the ordinary.",
         sources: [{ name: "World Health Organization, motor development study, 2006" }],
       },
       slots: ["Mon eve", "Tue eve", "Wed eve", "Thu eve", "Fri eve", "Sat a.m.", "Sat p.m.", "Sun a.m.", "Sun p.m."],
-      acts: { kid: "Baby", nai: "Grandma", ye: "Grandpa", ta: "{mate:Husband|Wife|}", work: "Work", rest: "Rest" },
+      acts: { kid: "Baby", nai: "Grandma", ye: "Grandpa", ta: "{mate:Dad|Mum|}", work: "Work", rest: "Rest" },
       people: {
         kid: {
           name: "Baby",
@@ -1359,8 +1359,8 @@
           say: ["The vegetable patch at home must be all weeds by now, he says.", "He is teaching the baby about cars. He got two of them wrong.", "He pushes the pram and tells the whole estate: walking, any day now."],
         },
         ta: {
-          name: "{mate:Husband|Wife|}",
-          far: "After work your {mate:husband|wife|} sat in the car for twenty minutes before coming up.",
+          name: "{mate:Dad|Mum|}",
+          far: "After work {mate:Dad|Mum|} sat in the car for twenty minutes before coming up.",
           ask: ["“Could you have a word with Grandma? About all the feeding.”", "{mate:He|She|} filmed the baby standing, and has shown you three times.", "“Tonight, just the two of us, once around the block?”"],
           say: ["{mate:He|She|} is caught in the middle and says nothing to either side.", "It is your turn to tell the story tonight, {mate:he|she|} says.", "{mate:He|She|} and Grandma made the baby’s dinner into a little bear."],
         },
@@ -1431,7 +1431,7 @@
               opts: [{ label: "Take half a day off tomorrow, and make her lie down" }, { label: "Sit down and rub it for her" }, { label: "Say nothing" }],
             },
             {
-              note: "Saturday afternoon: the first birthday. {side:Grandma|Granny} wants a big table and the old custom, where the baby picks one thing from a tray. Your {mate:husband|wife|} wants a cake, and only the family.",
+              note: "Saturday afternoon: the first birthday. {side:Grandma|Granny} wants a big table and the old custom, where the baby picks one thing from a tray. {mate:Dad|Mum|} wants a cake, and only the family.",
               opts: [{ label: "The big table and the tray" }, { label: "Just a cake" }],
             },
           ],
@@ -1447,7 +1447,7 @@
           text: "The other hand lets go too.",
           label: "Crouch down and hold out your hands",
           yes: "A step. Another step. {baby:He|She} falls into your arms.",
-          late: "Before you know it, {baby:he|she} has taken two steps. Your {mate:husband|wife|} filmed it, and you have watched it many times since.",
+          late: "Before you know it, {baby:he|she} has taken two steps. {mate:Dad|Mum|} filmed it, and you have watched it many times since.",
         },
         { text: "Not a sound in the room." },
         { text: "Then everybody shouts at once." },
@@ -1461,7 +1461,7 @@
       variants: [
         {
           set: {
-            intro: "The baby is one, and walks along the sofa but will not let go of it. You have a job too, your {mate:husband|wife|} leaves in the morning and is back in the evening, and {side:his mother has|her mother has} moved in on her own to look after the baby. One more pair of hands, and one more opinion.",
+            intro: "The baby is one, and walks along the sofa but will not let go of it. You have a job too, {mate:Dad|Mum|} leaves in the morning and is back in the evening, and {side:his mother has|her mother has} moved in on her own to look after the baby. One more pair of hands, and one more opinion.",
             net: [
               { say: "Grandma got the baby to sleep with a very, very old song." },
               { say: "{mate:He|She|} bought Grandma a back support, and said it was a free one from work." },
@@ -1480,13 +1480,13 @@
       },
       title: "The Second One",
       who: "You are thirty-eight",
-      intro: "There is a new one at home, two months old and very loud. Your eldest is five, and says the baby looks like a potato. This month you and your {mate:husband|wife|} are both at home, one on maternity leave and one on paternity leave. Feeds and nappies still come by the clock, only now there are two people calling you at once.",
+      intro: "There is a new one at home, two months old and very loud. Your eldest is five, and says the baby looks like a potato. This month you and {mate:Dad|Mum|} are both at home, one on maternity leave and one on paternity leave. Feeds and nappies still come by the clock, only now there are two people calling you at once.",
       fact: {
         text: "In the United States, about 85% of children living with two parents also live with a brother or sister. Whoever came first was an only child for a while.",
         sources: [{ name: "US Census Bureau, 2020" }],
       },
       slots: ["Mon eve", "Tue eve", "Wed eve", "Thu eve", "Fri eve", "Sat a.m.", "Sat p.m.", "Sun a.m.", "Sun p.m."],
-      acts: { feed: "Feed", nappy: "Nappy", soothe: "Soothe", meal: "Cook", wash: "Wash", kid: "Eldest", ta: "{mate:Husband|Wife|}", rest: "Lie down" },
+      acts: { feed: "Feed", nappy: "Nappy", soothe: "Soothe", meal: "Cook", wash: "Wash", kid: "Eldest", ta: "{mate:Dad|Mum|}", rest: "Lie down" },
       care: {
         feed: {
           ask: ["The little one is smacking {two:his|her} lips, looking for milk.", "The little one is crying with hunger.", "The little one has {two:his|her} whole fist in {two:his|her} mouth."],
@@ -1508,8 +1508,8 @@
           say: ["{baby:He|She} asks if the potato can be returned.", "{baby:He|She} picked out three old toys that the potato may borrow.", "{baby:He|She} tells the neighbours: this is my potato."],
         },
         ta: {
-          name: "{mate:Husband|Wife|}",
-          far: "Your {mate:husband|wife|} stands at the window with the little one, and has not spoken for a while.",
+          name: "{mate:Dad|Mum|}",
+          far: "{mate:Dad|Mum|} stands at the window with the little one, and has not spoken for a while.",
           ask: ["“When did we last eat sitting down?”", "A bottle in one hand, a small shoe in the other. {mate:He|She|} is looking for a third hand.", "“Your eldest asked me today if {baby:he|she} is the old one.”", "“Sit down. Drink something hot.”"],
           say: ["{mate:He|She|} fell asleep against the washing machine.", "{mate:He|She|} has one on each arm, and hair like a bird’s nest.", "Two more tired years, {mate:he|she|} says, and they will play with each other."],
         },
@@ -1592,7 +1592,7 @@
         text: "The little one has hold of a finger and will not let go. Your eldest does not dare to move. “Shh,” {baby:he|she} whispers. “{mate:Dad|Mum|}’s asleep.”",
       },
       moment: [
-        { text: "Two in the afternoon. Your {mate:husband|wife|} is catching up on sleep in the next room. The little one is awake and not crying. Your eldest keeps watch by the bed, with one finger on loan to {two:him|her}." },
+        { text: "Two in the afternoon. {mate:Dad|Mum|} is catching up on sleep in the next room. The little one is awake and not crying. Your eldest keeps watch by the bed, with one finger on loan to {two:him|her}." },
         { text: "Nobody is calling you." },
         {
           text: "Really nobody.",
@@ -1864,17 +1864,17 @@
       },
       title: "The Empty Afternoon",
       who: "You are fifty-six",
-      intro: "Your eldest has a job, and this autumn the younger one left for university. Your {mate:husband|wife|} has not retired yet; since last month you only work mornings. At three in the afternoon the house is very quiet, and even the fridge has stopped humming. For the first time there are three arrows on your medical report.",
+      intro: "Your eldest has a job, and this autumn the younger one left for university. {mate:Dad|Mum|} has not retired yet; since last month you only work mornings. At three in the afternoon the house is very quiet, and even the fridge has stopped humming. For the first time there are three arrows on your medical report.",
       fact: {
         text: "About one person in six in the world is lonely. Seeing other people often is good for the body too.",
         sources: [{ name: "World Health Organization, 2025" }],
       },
       slots: ["Mon p.m.", "Tue p.m.", "Wed p.m.", "Thu p.m.", "Fri p.m.", "Sat a.m.", "Sat p.m.", "Sun a.m.", "Sun p.m."],
-      acts: { home: "Chores", ask: "Answer the children", man: "{mate:Husband|Wife|}", friend: "Old classmate", self: "Get moving", rest: "Rest" },
+      acts: { home: "Chores", ask: "Answer the children", man: "{mate:Dad|Mum|}", friend: "Old classmate", self: "Get moving", rest: "Rest" },
       people: {
         man: {
-          name: "{mate:Husband|Wife|}",
-          far: "Your {mate:husband|wife|} is still on the phone.",
+          name: "{mate:Dad|Mum|}",
+          far: "{mate:Dad|Mum|} is still on the phone.",
           ask: ["“Something happened at work today.”", "{mate:He|She|} is on the sofa, phone face down.", "“Shall we go for a walk?”", "“Where’s my blue shirt?”", "{mate:He|She|} is standing on the balcony with the light off.", "“Just the two of us. Shall we share a bowl of wonton noodles?”"],
           say: ["{mate:He|She|} came home late and went straight to sleep.", "{mate:He|She|} asked how your day was, and did not wait for the answer.", "{mate:He|She|} did the dishes, then sat down to listen to you."],
         },
@@ -2002,7 +2002,7 @@
       },
       title: "Lending a Hand",
       who: "You are sixty-six",
-      intro: "You are retired, and it is just the two of you at home. Your blood pressure needs taking and your walks need walking. Your eldest is married with a child, and when things get too much, you are the one who gets the call. The little one is four, and is asking why.",
+      intro: "You are retired, and it is just the two of you at home. Your blood pressure needs taking and your walks need walking. Your eldest is married with a child, and when things get too much, you are the one who gets the call. The little one is four, and is asking why. At home everybody goes by what the little one calls them: you are {me:Grandpa|Grandma}, your eldest is {baby:Dad|Mum}.",
       fact: {
         text: "In Europe, between a quarter and six in ten grandparents look after a grandchild, depending on the country. Grandmothers do it more often than grandfathers.",
         sources: [{ name: "Study of grandparents in Europe, 2023" }],

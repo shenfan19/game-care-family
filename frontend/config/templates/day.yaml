@@ -41,6 +41,7 @@ outing:
   late: 1.5
   late_school: 0.75
   before: 0.8
+  wait: 3            # hours a trip somebody was asked to make waits for both to be free before it is put off to the next day
   slots: [{ why: market, from: [8.6, 9.5], hours: [0.6, 1.4] }, { why: walk, from: [15, 16], hours: [0.5, 1] }]
   school: { until: 8, hours: 0.33, who: { seven: [gpa, gran], second: [ta] } }
   own:
@@ -54,6 +55,18 @@ bound: { ward: [sick], newborn: [ta] }   # keep to the places written in `home`;
 night_up:
   ward: { who: sick, at: [[25, 26.2], [28.2, 29.3]], hours: 0.3, twice: 0.5, swap: [turns] }
   couple: { who: me, at: [[24.8, 26], [28, 29.2]], hours: 0.25, twice: 0.6 }
+# Everybody else waking at night. rise: getting up for the toilet, times a night by age; they go and come back alone unless they lean on somebody.
+# Set between the ranges of Bosch and Weiss 2010 (J Urol 184:440): one or more in 11 to 44 of 100 aged 20 to 40, in 69 to 93 of 100 over 70, two or more in 28 to 62 of 100 over 70.
+# help: the part of those times somebody has to come. By age around the 6 of 100 over 65 at home who need help in the toilet (Lee and others 2006), frail for a body or energy under `weak` (45 of 100 of the frail, Carey and others 2008).
+# cry: a child under `until` who wakes and cries; fewer than the three times a night that Paavonen and others 2020 (Sleep Med 69:145) give as a reason to ask for advice. A baby with a body model of its own is not in this list.
+# at: between which hours, counted on past midnight. wait: hours the lead has to get up; then another grown-up goes, or they manage slowly alone. Grown-ups take it in turns, every other night.
+night_rise:
+  at: [23.6, 28.8]
+  minutes: 8
+  rise: [{ until: 40, times: 0.25 }, { until: 60, times: 0.5 }, { until: 70, times: 0.9 }, { until: 200, times: 1.3 }]
+  help: { by: [{ until: 65, part: 0.02 }, { until: 75, part: 0.06 }, { until: 200, part: 0.15 }], weak: 0.35, frail: 0.45, minutes: 10 }
+  cry: { until: 3, times: 1.2, minutes: 15 }
+  wait: 0.2
 # What somebody does with nothing in hand, by the place and the age; the names are level.pt.* in the interface text.
 pastime:
   sofa: [{ until: 4, do: [toys, picture] }, { until: 13, do: [read, toys] }, { until: 60, do: [phone, read, rest] }, { until: 200, do: [radio, rest, phone] }]

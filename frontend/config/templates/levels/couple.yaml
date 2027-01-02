@@ -12,7 +12,7 @@ life:
     - { did: [nest, c], text: 你十七岁的时候，给奶奶的药盒贴过大字。现在有人给你贴。 }
 title: 老两口
 who: 你七十六岁
-intro: '上个月你在浴室滑了一跤，右手还吊着，走路要扶。老伴七十七了，血压也高，说好了，你管{mate:他|她|}的药，{mate:他|她|}管你的手。孩子们正是忙的时候，隔几天来个电话。{baby+gkid:孙子|孙女|外孙|外孙女}上初二，放学常来坐坐。夜里，就你们俩。'
+intro: '上个月你在浴室滑了一跤，右手还吊着，走路要扶。{baby+mate:爷爷|奶奶||外公|外婆|}七十七了，血压也高，说好了，你管{mate:他|她|}的药，{mate:他|她|}管你的手。孩子们正是忙的时候，隔几天来个电话。{baby+gkid:孙子|孙女|外孙|外孙女}上初二，放学常来坐坐。夜里，就你们俩。'
 fact:
   text: 在英格兰，六十五岁以上的人，大约三个里有一个每年会跌倒一次；过了八十，是两个里一个。夜里开一盏小灯，不丢人。
   sources:
@@ -20,16 +20,16 @@ fact:
 weekday: 16
 week_min: 11
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
-acts: { wife: 老伴, kid: '{baby+gkid:孙子|孙女|外孙|外孙女}', cook: 搭手做饭, self: 吃药练手, call: 接孩子电话, rest: 歇着 }
+acts: { wife: '{baby+mate:爷爷|奶奶||外公|外婆|}', kid: '{baby+gkid:孙子|孙女|外孙|外孙女}', cook: 搭手做饭, self: 吃药练手, call: 接孩子电话, rest: 歇着 }
 minutes: { wife: 20, kid: 20, cook: 50, self: 15, call: 10, rest: 60 }
-phone: { act: call, by: [big, big, big], far: { big: { name: 老大 } } }   # who is calling in each line of the meter; far: people who live elsewhere
+phone: { act: call, by: [big, big, big], far: { big: { name: '{baby:爸爸|妈妈}' } } }   # who is calling in each line of the meter; far: people who live elsewhere
 people:
   wife:
-    name: 老伴
+    name: '{baby+mate:爷爷|奶奶||外公|外婆|}'
     start: 3
     hold: 1
     up: 2
-    far: '老伴坐在窗边，没有喊你。{mate:他|她|}说，喊了你也起不来。'
+    far: '{baby+mate:爷爷|奶奶||外公|外婆|}坐在窗边，没有喊你。{mate:他|她|}说，喊了你也起不来。'
     ask: ['「手抬起来，给你扣扣子。」', '{mate:他|她|}把锅坐上了，叫你来搭把手，说左手也行。', 「你的药吃了没有？别哄我。」, '{mate:他|她|}扶着你，你扶着{mate:他|她|}，走到了窗边。', '「收音机里唱的，是那年那段越剧吧？」']
     mins: [5, 30, 5, 10, 20]
     see: { 0: wife, 1: wife, 3: wife }   # lines that show somebody up and at home; another one is said when that person is out or in bed
@@ -60,7 +60,7 @@ meters:
     limit: 3
     type: count
     from: cook
-    end: { title: 冰箱空了, text: '{baby+gkid:孙子|孙女|外孙|外孙女}回去说，那边冰箱里只有一根葱。老大当晚就来了，把你们俩接回家，吃了一个月的饭。' }
+    end: { title: 冰箱空了, text: '{baby+gkid:孙子|孙女|外孙|外孙女}回去说，那边冰箱里只有一根葱。{baby:爸爸|妈妈}当晚就来了，把你们俩接回家，吃了一个月的饭。' }
   body:
     name: 没顾自己身体
     good: 顾着身体
@@ -70,7 +70,7 @@ meters:
     limit: 2
     type: count
     from: self
-    end: { title: 又住了院, text: '血压太高，你在沙发上坐下，没有站起来。你会好的。病房里两张床，老伴说，另一张给{mate:他|她|}留着。' }
+    end: { title: 又住了院, text: '血压太高，你在沙发上坐下，没有站起来。你会好的。病房里两张床，{baby+mate:爷爷|奶奶||外公|外婆|}说，另一张给{mate:他|她|}留着。' }
   slip:
     name: 夜里自己摸黑
     good: 夜里有人扶
@@ -81,23 +81,23 @@ meters:
   missed:
     name: 没接的电话
     good: 接到电话
-    ask: [老大在开会，躲到走廊里给你打的。, 电话响了，你用左手，按了三次才接上。, 「没事，就问问。你那手怎么样了？」]
+    ask: ['{baby:爸爸|妈妈}在开会，躲到走廊里给你打的。', 电话响了，你用左手，按了三次才接上。, 「没事，就问问。你那手怎么样了？」]
     mins: [5, 10, 10]
     unit: 个
     limit: 2
     type: count
     from: call
-    end: { title: 半夜的敲门声, text: 电话没人接，老大半夜开车过来，在门口一边敲一边喊。你们俩都睡着了。第二天，门口多了一把备用钥匙，在邻居那儿。 }
+    end: { title: 半夜的敲门声, text: '电话没人接，{baby:爸爸|妈妈}半夜开车过来，在门口一边敲一边喊。你们俩都睡着了。第二天，门口多了一把备用钥匙，在邻居那儿。' }
 night_name: 你夜里要起来
 nights:
   wife: { label: '叫醒{mate:他|她|}，扶你去', who: { wife: 1 } }
   half: { label: 开着小灯，自己慢慢去, add: { slip: 1 } }
   none: { label: '摸黑去，不吵醒{mate:他|她|}', me: 1, add: { slip: 2 } }
-help: { once: true, label: 给老大打电话，请孩子们轮着来两天，只能一次, sup: { meal: 2 }, bond: { wife: 1 } }
+help: { once: true, label: '给{baby:爸爸|妈妈}打电话，请孩子们轮着来两天，只能一次', sup: { meal: 2 }, bond: { wife: 1 } }
 net:
   - { from: wife, me: 1, say: '{mate:他|她|}把你的药和一杯水，一起推到你面前，看着你咽下去。' }
   - { from: wife, to: kid, say: '{mate:他|她|}教{baby+gkid:孙子|孙女|外孙|外孙女}认老照片，指着抱孩子的那个人说，这是你{baby+me:爷爷|奶奶|外公|外婆}。' }
-  - { from: kid, to: wife, min: 3, say: '{baby+gkid:孙子|孙女|外孙|外孙女}给老伴捶腿，数到了两百，睡着了，是{gkid:他|她}自己睡着了。' }
+  - { from: kid, to: wife, min: 3, say: '{baby+gkid:孙子|孙女|外孙|外孙女}给{baby+mate:爷爷|奶奶||外公|外婆|}捶腿，数到了两百，睡着了，是{gkid:他|她}自己睡着了。' }
 guest:
   week: 0
   card: hokusai
@@ -105,13 +105,13 @@ guest:
   bye: 「七十六岁？我也是过了七十，才刚会画一点。」
 weeks:
   - title: 夜灯
-    text: '老大在电话里问家里怎么样，过一会儿老二也打来问。他们都请不出假，托{baby+gkid:孙子|孙女|外孙|外孙女}带来一盏夜灯。{gkid:他|她}踩着凳子，给你们装在走廊里。'
+    text: '{baby:爸爸|妈妈}在电话里问家里怎么样，过一会儿另一个孩子也打来问。他们都请不出假，托{baby+gkid:孙子|孙女|外孙|外孙女}带来一盏夜灯。{gkid:他|她}踩着凳子，给你们装在走廊里。'
     need: { meal: 3, body: 2, missed: 2 }
     events:
       - name: 说不说
         when: [0.1, 0.25]
         hour: [8, 11]
-        note: 你昨晚又差点滑倒。老大正好打来电话。
+        note: '你昨晚又差点滑倒。{baby:爸爸|妈妈}正好打来电话。'
         opts:
           - { label: 说都好, miss: { wife: 1 }, add: { slip: 1 } }
           - { label: 说实话, bond: { wife: 1 }, me: 0.5 }
@@ -124,7 +124,7 @@ weeks:
           - { label: '低下头，让{mate:他|她|}洗', bond: { wife: 1 } }
           - { label: 说自己能行, me: 0.5, add: { slip: 0.5 } }
       - slot: 6
-        note: '周六下午：{baby+gkid:孙子|孙女|外孙|外孙女}想学包馄饨，皮和馅都备好了。老伴的几个老朋友在公园等着，想叫你们俩都去。'
+        note: '周六下午：{baby+gkid:孙子|孙女|外孙|外孙女}想学包馄饨，皮和馅都备好了。{baby+mate:爷爷|奶奶||外公|外婆|}的几个老朋友在公园等着，想叫你们俩都去。'
         opts:
           - { label: 包馄饨, act: kid, mins: 90, bond: { kid: 1 } }
           - { label: 去公园, act: wife, mins: 120, out: true, bond: { wife: 1 }, miss: { kid: 1 } }
@@ -133,13 +133,13 @@ moment:
   - { text: '天黑了。{baby+gkid:孙子|孙女|外孙|外孙女}说，我来开灯。', dark: 0.85 }
   - { text: 厨房的灯亮了。, dark: 0.65 }
   - { text: 客厅的灯亮了。, dark: 0.45 }
-  - { text: '走廊那一盏最后亮。{gkid:他|她}踮着脚问，这盏，睡觉的时候关不关？', dark: 0.25, label: 留一盏, yes: 「好，留一盏。」, late: 老伴说，留着吧。你也是这么想的。 }
+  - { text: '走廊那一盏最后亮。{gkid:他|她}踮着脚问，这盏，睡觉的时候关不关？', dark: 0.25, label: 留一盏, yes: 「好，留一盏。」, late: '{baby+mate:爷爷|奶奶||外公|外婆|}说，留着吧。你也是这么想的。' }
   - { text: 走廊里那一盏，亮着。, dark: 0 }
 badges:
   - { id: a, name: 拨出去的电话, text: 你开口请孩子们帮忙了, if: { helped: true } }
   - { id: b, name: 说了实话, text: 你没有说都好, if: { choice: [0, 0, 1] } }
   - { id: c, name: 走廊的灯, text: '夜里，你没有摸黑', if: { meter_max: { slip: 1 } } }
-  - { id: d, name: 老伴笑了, text: '{mate:他|她|}夹了一筷子菜，放进你碗里', if: { person_min: { wife: 4 } } }
+  - { id: d, name: '{baby+mate:爷爷|奶奶||外公|外婆|}笑了', text: '{mate:他|她|}夹了一筷子菜，放进你碗里', if: { person_min: { wife: 4 } } }
 look:
   d3:
     room: { walls: ['#efe0c4', '#ead9bd', '#e5dcc6'], floor: '#f0dcc4', bed: '#7f8f78', bed2: '#e0b25e', sofa: '#8c6a52', units: '#b98f68', curtain: '#d9b98a', rug: ['#a5563f', '#7f8f78', '#e0b25e'], props: [radio, cane, walker, flowers] }
