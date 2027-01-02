@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.44.0, 2027-01-02
+
+- 开始一章之前，可以选「自己来」或「帮我一把」。后一样就是打开「自动」，下次记得你选的。
+- 一章没撑住，可以点「开着自动再来」。
+
+- Before a chapter you can choose "On my own" or "Help me along". The second turns Auto on, and your choice is remembered.
+- When a chapter is lost, there is now "Try again with Auto on".
+
 ## 1.43.0, 2027-01-02
 
 - 上班时心情会往下走一点，最多百分之七点五，数来自一项英国研究。作业和家务不这样算。

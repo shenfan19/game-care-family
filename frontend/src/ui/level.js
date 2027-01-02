@@ -35,6 +35,10 @@
   const ask = q => { const c = V.chosen(q, L.id); return `<div class="lvrow" role="group" aria-label="${esc(t('q.' + q.id))}"><b>${esc(t('q.' + q.id))}</b><span class="lvopts">${q.options.map(o => `<button data-a="answer,${q.id},${o}" aria-pressed="${o === c}">${esc(t(`opt.${q.id}.${o}`))}</button>`).join('')}</span></div>`; };
   const knobs = () => { const qs = V.asks(L.id); return qs.length ? `<div class="lvq lvill" role="group" aria-label="${esc(t('knobs_h'))}">${qs.map(ask).join('')}</div>` : ''; };
 
+  /* 自己来，还是开着自动：就是屋里那个开关，在这里先说一声，记住上次选的 */
+  const autoOn = () => CY.ini.bool(CY.game.cfg, 'ui', 'story_auto'), setAuto = on => { const c = CY.game.cfg; c.ui = c.ui || {}; c.ui.story_auto = String(on); CY.game.saveCfg(); };
+  const hands = () => { const on = autoOn(); return `<div class="lvq lvill" role="group" aria-label="${esc(t('hands_h'))}"><div class="lvrow"><b>${esc(t('hands_h'))}</b><span class="lvopts">${[false, true].map(k => `<button data-a="hands,${k}" aria-pressed="${k === on}">${esc(t(k ? 'hands_auto' : 'hands_own'))}</button>`).join('')}</span></div><p class="mute">${esc(t(on ? 'hands_auto_note' : 'hands_own_note'))}</p></div>`; };
+
   /* 家里每个人：点开一个，选他这一周怎么过，也可以让他病一场，你自己也算，每人最多 each 样。默认是章里写好的那样，都好好的 */
   let ill = [], sick = null, sheet = false, shot = null, guide = -1;
   const Q = CY.levelIll;
@@ -84,6 +88,7 @@
     return `<div class="lvsheet"><div class="lvpaper" role="dialog" aria-modal="true" aria-labelledby="lvph"><button class="lvx" data-a="shut" aria-label="${esc(t('shut'))}">×</button>
       <h2 id="lvph">${n ? `<u>${esc(t('age', { n: n.age }))}</u> ` : ''}${x('title')}</h2><p>${esc(lead)}${on && L.weeks.length > 1 ? ` · ${esc(t('at_week', { n: w + 1 }))}` : ''}</p>
       ${on ? waysNow() : knobs() + folkPick()}${on ? (L.ills || []).map(q => `<p>${esc(t(q.who === 'me' ? 'ill_now_me' : 'ill_now', { name: Q.name(L, q.who), ill: Q.text(L, `list.${q.id}.name`, q) }))}</p>`).join('') : ''}
+      ${hands()}
       <details class="lvmore"><summary>${esc(t('sheet_more'))}</summary>${rest ? `<p>${esc(rest)}</p>` : ''}${V.recall(L).map(i => `<p>${x(`life.recall.${i}.text`)}</p>`).join('')}<p>${x(P + 'text')}</p>${special()}<p class="mute">${esc(t('note'))}</p></details>
       <div class="lvsure">${!on && Y.unwatched(L) ? `<p class="lvwarnbox" role="alert">⚠ ${esc(t('way_alone'))}</p>` : ''}${on ? big('begin', t('restart')) + big('resume', stopped(u) ? t('resume_at', { at: stopped(u) }) : t('resume', { n: w + 1 }), true) : big('begin', t('start'), true, Y.unwatched(L))}</div></div></div>`;
   };
@@ -119,7 +124,7 @@
         ${r.fail ? '' : `<div class="card">${near(r.state)}${meters().filter(k => L.meters[k].type === 'debt').map(k => `<div class="lvrow"><b>${x('acts.' + L.meters[k].from)}</b><span>${r.state.meters[k] ? esc(t('owed', { amount: t('amount', { n: U.lvNum(r.state.meters[k]), unit: V.text(L, `meters.${k}.unit`) }) })) : esc(t('paid'))}</span></div>`).join('')}</div>`}
         ${books(r, U.lifeCurve.html({ L, curve: r.curve, from: r.from, meals: r.meals, name: k => esc(CY.levelWays.name(L, k)), icon: k => U.levelRoom.icon(L, k) }) + week(r) + tally(r))}${r.bonds.length ? `<h2>${esc(t('bonds_h'))}</h2><div class="card">${r.bonds.map(i => `<p>${x(`net.${i}.say`)}</p>`).join('')}</div>` : ''}
         ${r.badges.length ? `<h2>${esc(t('weeks_h'))}</h2><div class="card">${r.badges.map(b => { const i = L.badges.indexOf(b); return `<p><b>${x(`badges.${i}.name`)}</b> ${x(`badges.${i}.text`)}</p>`; }).join('')}</div>` : ''}
-        ${fact()}${(L.ills || []).map(q => illFact(L, q)).join('')}${r.fail ? big('resume', t('retry'), true) + (on ? big('carry', t('carry_on')) : '') : ''}${r.fail && on ? '' : `${nx.map(([n, name]) => big('open,' + n, t('next', { title: name }), !r.fail)).join('')}${on && !nx.length ? big('life', t('life_btn'), true) : ''}`}${big('home', t('others'))}`;
+        ${fact()}${(L.ills || []).map(q => illFact(L, q)).join('')}${r.fail ? big('resume', t('retry'), true) + (autoOn() ? '' : big('ease', t('retry_auto'))) + (on ? big('carry', t('carry_on')) : '') : ''}${r.fail && on ? '' : `${nx.map(([n, name]) => big('open,' + n, t('next', { title: name }), !r.fail)).join('')}${on && !nx.length ? big('life', t('life_btn'), true) : ''}`}${big('home', t('others'))}`;
     },
   };
 
@@ -168,6 +173,8 @@
     ill: (who, id) => { const had = ill.findIndex(q => q.who === who && q.id === id); if (had >= 0) ill.splice(had, 1); else if (ill.filter(q => q.who === who).length < Q.each()) ill.push({ who, id, level: Q.doc().levels[0] }); const s = `[data-a="ill,${who},${id}"]`; again(s); tip(el.querySelector(s)); },
     illLevel: (who, id, k) => { ill.find(q => q.who === who && q.id === id).level = k; again(`[data-a="illLevel,${who},${id},${k}"]`); },
     begin: () => { V.begin(L, ill); L = V.get(L.id); last = null; ACTS.go(); },
+    hands: k => { setAuto(k === 'true'); lay(); el.querySelector(`[data-a="hands,${k}"]`).focus({ preventScroll: true }); },
+    ease: () => { setAuto(true); ACTS.resume(); },
     /* 停在半周的接着过，时间先停着 */
     resume: () => { const u = V.run(L); if (u.now) live(u.now, true); else ACTS.go(); },
     go: () => { const u = V.run(L); live(V.start(L, u.state, u.week), false); },
