@@ -77,6 +77,8 @@
     if (k === 'me') return !r.out && (r.cur ? K.does(L, k, r.cur.act) && now(L, r) > V.abs(L, r.cur.from) + 1e-6 : idles(L, r) ? true : !!c.away || (CY.levelWays.desk(L, 'me', c) && /^(desk|idle:)/.test(CY.levelDay.now(L, r, 'me'))));
     return !CY.levelTrips.out(r, k) && !CY.levelVisit.trip(r, k) && (V.isOut(L, k, c) || CY.levelDay.now(L, r, k) === 'desk');
   };
+  /* 此刻在上班：只算大人有报酬的那份，路上和家里的书桌也算，作业不算 */
+  K.paid = (L, r, k) => K.who(L).includes(k) && !lesson(L, k) && busy(L, r, k, V.clock(L, r.t));
   K.tick = (L, r, say) => {
     const X = book(L, r), h = now(L, r), dt = h - X.h, c = V.clock(L, r.t), D = doc(); X.h = h; if (!(dt > 0)) return;
     for (const k of K.who(L)) {

@@ -1,0 +1,56 @@
+{
+ "mind_child": {
+  "overrides": {
+   "bore_rise_h": 2.0,
+   "bore_seek": 0.4,
+   "lone_grow_h": 12.0,
+   "lone_seek": 0.35,
+   "w_bored": 0.45,
+   "w_lonely": 0.5
+  },
+  "seed": null,
+  "source": "games/care/people/mind_child"
+ },
+ "mind_old": {
+  "overrides": {
+   "bore_rise_h": 8.0,
+   "lone_grow_h": 20.0,
+   "lone_seek": 0.4,
+   "w_bored": 0.25,
+   "w_lonely": 0.6
+  },
+  "seed": null,
+  "source": "games/care/people/mind_old"
+ },
+ "mind_small": {
+  "overrides": {
+   "bore_rise_h": 1.5,
+   "bore_seek": 0.4,
+   "lone_grow_h": 10.0,
+   "lone_seek": 0.35,
+   "w_bored": 0.45
+  },
+  "seed": null,
+  "source": "games/care/people/mind_small"
+ },
+ "mind_teen": {
+  "overrides": {
+   "bore_rise_h": 3.5,
+   "bore_seek": 0.45,
+   "lone_grow_h": 18.0,
+   "lone_seek": 0.4,
+   "w_bored": 0.38
+  },
+  "seed": null,
+  "source": "games/care/people/mind_teen"
+ },
+ "mind_young": {
+  "overrides": {
+   "bore_rise_h": 5.0,
+   "lone_grow_h": 22.0,
+   "w_bored": 0.33
+  },
+  "seed": null,
+  "source": "games/care/people/mind_young"
+ }
+}

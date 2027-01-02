@@ -1,5 +1,5 @@
 /* 每个人的心情，由 LM 的小包 care_mind 一步一步算：无聊、孤独、没做完的活怎样攒起来，怎样压着心情，各个年纪差多少，都在模型里。
-   这里只做两件事：把此刻的处境告诉它（睡没睡、手上的事占不占心、身边有没有人、活欠了多少、饿不饿、身子和家里怎样、累不累），再把结果读回来写进 r.well.p 的 mind 和 company；
+   这里只做两件事：把此刻的处境告诉它（睡没睡、手上的事占不占心、身边有没有人、活欠了多少、是不是正在上班、饿不饿、身子和家里怎样、累不累），再把结果读回来写进 r.well.p 的 mind 和 company；
    还有谁去找谁说话：模型说他孤单了、闷了，手上又空着，就去找另一个也空着的人坐一会儿。
    存在 r.heart：{ h, snap: { 谁: 快照 }, out: { 谁: 读数 }, add: { 谁: { contact, lift } }, talk: [{ a, b, until }], went: { 谁: 上回几点 } }。数在 config/templates/mind.yaml。没有小包时照 well.yaml 的老算法 */
 (function (CY) {
@@ -42,7 +42,7 @@
     const b = r.heart; if (!M.on(r)) return; const D = M.doc(), h = V.abs(L, r.t), hop = D.step_minutes / 60; if (b.h + hop > h) return; chat(L, r, h);   /* const-ok 一小时 60 分钟 */
     const c = coreOf(L, r), all = folk(L).map(k => {
       const [engaged, together] = scene(L, r, k), is = CY.levelDay.now(L, r, k), own = !CY.levelWell.lives(L, k), asleep = is === 'sleep' || is === 'nap' || ((is === '' || is === 'home') && !CY.levelDay.toBed(L, k, h)) ? 1 : 0, w = CY.levelWell.pull(L, r, k), tired = k === 'me' ? (CY.levelFatigue.on(r) ? r.body.out.fatigue : 1 - r.pep) : CY.levelFatigue.kinTired(r, k) || 0;
-      return { k, v: { asleep, engaged, together, behind: own ? 0 : CY.levelWork.behind(L, r, k), hunger: w.hunger, unwell: w.unwell, worry: w.worry, tired: unit((tired - D.tired.from) / D.tired.span) } };
+      return { k, v: { asleep, engaged, together, behind: own ? 0 : CY.levelWork.behind(L, r, k), hunger: w.hunger, unwell: w.unwell, worry: w.worry, at_work: !own && !asleep && CY.levelWork.paid(L, r, k) ? 1 : 0, tired: unit((tired - D.tired.from) / D.tired.span) } };
     });
     let first = true, o; while (b.h + hop <= h) {
       o = c.step({ v: CY.packs.CONTRACT, kind: 'step', minutes: D.step_minutes, subjects: all.map(({ k, v }) => ({ id: k, writes: Object.entries({ ...v, contact: first ? (b.add[k] || {}).contact || 0 : 0, lift: first ? (b.add[k] || {}).lift || 0 : 0 }).map(([n, value]) => ({ var: n, value, source: 'event' })) })) }).subjects; first = false; b.h += hop;

@@ -38,7 +38,8 @@ const store_write_cfg = () => CY.store.write('settings.ini', CY.ini.stringify(G.
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
   for (const f of walk(path.join(root, 'src'))) {
     const s = fs.readFileSync(f, 'utf8');
-    for (const m of s.matchAll(/\bt\('([a-z_]+\.[A-Za-z0-9_.]+)'/g)) used.add(m[1]);
+    const own = /\bt = \(k, v\) => CY\.t\('level\.' \+ k/.test(s) ? 'level.' : '';   /* 故事页自己的 t 会补上 level. */
+    for (const m of s.matchAll(/(CY\.)?\bt\('([a-z_]+\.[A-Za-z0-9_.]+)'/g)) used.add((m[1] ? '' : own) + m[2]);
     for (const m of s.matchAll(/\bt\([^()]*\? '([a-z_]+\.[A-Za-z0-9_.]+)' : '([a-z_]+\.[A-Za-z0-9_.]+)'/g)) { used.add(m[1]); used.add(m[2]); }
     for (const m of s.matchAll(/\btOr\('([a-z_]+\.[A-Za-z0-9_.]+)'/g)) dataOnly.add(m[1]);
   }
@@ -58,7 +59,7 @@ const store_write_cfg = () => CY.store.write('settings.ini', CY.ini.stringify(G.
   ['short', 'long', 'bob', 'ponytail', 'bun', 'curly', 'bald'].forEach(k => used.add('hair.' + k));
   ['zip', 'empty', 'newer'].forEach(k => used.add('import.err_' + k));
   ['about', 'privacy', 'credits', 'version'].forEach(k => used.add('about.tab_' + k));
-  for (const i of [1, 2, 3, 6, 7, 8, 9, 10]) used.add('priv.p' + i);
+  for (const i of [1, 2, 6, 9, 10, 11]) used.add('priv.p' + i);
   used.add('player.title'); used.add('player.name');
   ['reality', 'story', 'paused'].forEach(m => { used.add('mode.' + m); used.add('mode.' + m + '_tip'); used.add('mode.hint_' + m); used.add('mode.switched_' + m); });
   CY.content.TRAITS.forEach(k => { used.add('trait.' + k); used.add('trait.' + k + '_tip'); });

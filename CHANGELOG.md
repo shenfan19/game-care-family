@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.43.0, 2027-01-02
+
+- 上班时心情会往下走一点，最多百分之七点五，数来自一项英国研究。作业和家务不这样算。
+- 百科的「身体」「心情」「上班」写明每条规则从哪里来：有研究的给链接，游戏自己定的标「游戏设定」。
+- 关于页精简：简介缩短，去掉早期版本说明，数据与隐私只留现在有的，贡献写明版权仍归提供的人，免责声明添上各地法律这一条。
+
+- Being at paid work lowers the mood a little, by 7.5 percent at most, a figure from a British study. Homework and housework do not count this way.
+- The pages on energy, mood and work in the encyclopedia say where each rule comes from, with a link to the study or the note "Set for the game".
+- A shorter About: a brief introduction, no section on early versions, only what holds today on data and privacy, contributors keep their copyright, and a line on local law in the disclaimer.
+
 ## 1.42.0, 2027-01-02
 
 - 夜里没事还是快进。有人起夜、宝宝哭了，时间就慢回来；喊你的那一声也留得久一些，来得及点。

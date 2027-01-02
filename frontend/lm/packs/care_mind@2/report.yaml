@@ -1,0 +1,47 @@
+pack_id: care_mind@2
+status: draft
+checks:
+- name: runs
+  result: pass
+  detail: 1440 minutes on lm-sim
+- name: parity
+  result: pass
+  detail: lm-sim against the engine over a day, 26 variables, within 1e-06
+- name: parity mind_child
+  result: pass
+  detail: lm-sim against the engine over a day, 26 variables, within 1e-06
+- name: parity mind_old
+  result: pass
+  detail: lm-sim against the engine over a day, 26 variables, within 1e-06
+- name: parity mind_small
+  result: pass
+  detail: lm-sim against the engine over a day, 26 variables, within 1e-06
+- name: parity mind_teen
+  result: pass
+  detail: lm-sim against the engine over a day, 26 variables, within 1e-06
+- name: parity mind_young
+  result: pass
+  detail: lm-sim against the engine over a day, 26 variables, within 1e-06
+sources:
+- path: games/care/care_mind
+  sha256: 7ef44ac1ba68fa0f0b84d254193c2d18661e63e604133f53b53089ba3519dd27
+- path: games/care/components/mind_boredom
+  sha256: 3c994627ab23739ccfbf2ace2d9e27c9f9daae44d4c8e47050eb236aa9f23d42
+- path: games/care/components/mind_company
+  sha256: e44c8f47f295558c5e3644e21eaed7923de11f368717a19e043693cc31ba38da
+- path: games/care/components/mind_load
+  sha256: d046fface21ccaf75d859d6bb318536ed800292227ac2eb596fb480500ed16fd
+- path: games/care/components/mind_mood
+  sha256: 76a6d55dd887c3874b840b63a07955a51f226e197e897a40bea7b1139ac38694
+- path: games/care/people/mind_child
+  sha256: badba7a628b79d2fcbf62fe5b77eb80484e799a13db4eaf4366cb2b4aca6f95e
+- path: games/care/people/mind_old
+  sha256: f76c6c9f36d3445a6e97c81506480baaea0971d6c72239f7e345b729bf3ee148
+- path: games/care/people/mind_small
+  sha256: deeb9a39f4e6ee2b8d233c6eaf06ef727d47dd40b916d3a0bdfe0cf344f029b0
+- path: games/care/people/mind_teen
+  sha256: e3d681919063a4edf142456cc44daad8bb728c945ce40e9dd280ce6977479bbe
+- path: games/care/people/mind_young
+  sha256: 8d93f43e390e05acee86a71f1e863fec69429e80d39bf47c90af129bdfc1f3f5
+note: 'draft: made from library files that have not been reviewed; the checks say
+  only that the pack runs as the engine does.'

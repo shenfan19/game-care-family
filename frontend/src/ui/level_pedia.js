@@ -17,9 +17,11 @@
     for (const id in I.list) out.push({ id: ILL + id, group: CY.t('pedia.g_conds'), icon: I.list[id].icon, name: Q().wiki(id, 'name') });
     return out;
   };
+  /* 条里的规则和数从哪里来：有研究的跟着链接，游戏自己定的写明是设定 */
+  const basis = (id, a) => (a.basis ? head(t('pedia_basis')) + `<ul class="pfacts">${a.basis.map((q, i) => `<li>${esc(tx(`list.${id}.basis.${i}`, q.say))} ${q.from ? q.from.map(k => `<a href="${esc(X.doc().sources[k].url)}" target="_blank" rel="noopener noreferrer">${esc(tx(`sources.${k}.name`, X.doc().sources[k].name))}</a>`).join(' · ') : `<b class="pset">${esc(t('pedia_set'))}</b>`}</li>`).join('')}</ul>` : '');
   const article = id => {
     const D = X.doc(), a = D.list[id], of = k => (a[k] || []).map((p, i) => tx(`list.${id}.${k}.${i}`, p)), game = [...of('game'), ...(a.say || []).map(k => t(k))], M = CY.levelFatigue.doc().met, met = a.met && (a.at ? M.levels[a.at] : M.acts)[a.met];
-    return (a.real ? head(CY.t('pedia.f_real')) + paras(of('real')) : '') + head(CY.t('pedia.f_game')) + paras(game) + (met ? `<p class="mute">${esc(t('pedia_met', { n: new Intl.NumberFormat(CY.i18n.lang).format(met) }))}</p>` : '') + (a.see ? head(t('pedia_doctor')) + paras(of('see')) + `<p class="mute">${esc(t('ill_not_advice'))}</p>` : '') + links((a.from || []).map(k => ({ name: tx(`sources.${k}.name`, D.sources[k].name), url: D.sources[k].url })));
+    return (a.real ? head(CY.t('pedia.f_real')) + paras(of('real')) : '') + head(CY.t('pedia.f_game')) + paras(game) + (met ? `<p class="mute">${esc(t('pedia_met', { n: new Intl.NumberFormat(CY.i18n.lang).format(met) }))}</p>` : '') + (a.see ? head(t('pedia_doctor')) + paras(of('see')) + `<p class="mute">${esc(t('ill_not_advice'))}</p>` : '') + basis(id, a) + links((a.from || []).map(k => ({ name: tx(`sources.${k}.name`, D.sources[k].name), url: D.sources[k].url })));
   };
   const illness = id => {
     const d = Q().doc().list[id], w = k => Q().wiki(id, k);

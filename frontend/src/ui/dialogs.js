@@ -148,17 +148,17 @@
     const ISSUES = 'https://github.com/shenfan19/game-care-family/issues', GH = 'https://github.com/shenfan19/game-care-family';
     const releases = () => `<div class="release-notes">${CY.releaseHistory.slice(0, 3).map(({ version, date, notes }) =>
       `<section><h4>v${esc(version)} · ${esc(date)}</h4><pre>${esc(notes)}</pre></section>`).join('')}</div>`;
-    const PAGE = 'https://shenfan19.github.io/', SITE = 'https://careforyou.dev/', ITCH = 'https://shenfan19.itch.io/care-for-you', DOI = '10.5281/zenodo.23984050', LMSITE = 'https://lifematters.dev', MAIL = 'mailto:shenfan19@gmail.com';
+    const PAGE = 'https://shenfan19.github.io/', SITE = 'https://careforyou.dev/', DOI = '10.5281/zenodo.23984050', LMSITE = 'https://lifematters.dev', MAIL = 'mailto:shenfan19@gmail.com';
     const mailed = text => esc(text).replace(/\[(.+?)\]/, (_, words) => `<a href="${MAIL}">${words}</a>`);   /* 方括号里的字链到邮箱 */
     const title = t('about.title');
     const aboutTitle = ['zh-CN', 'zh-TW', 'ja', 'ko'].includes(CY.i18n.lang)
       ? title.replace(M.app, name => name + '（' + M.chineseTitle + '）') : title;
     const body = {
       /* 关于：简介，免责声明（第二项） */
-      about: `<h3>${esc(t('about.h_intro'))}</h3>${CY.level.free() ? para(['about.p1', 'about.how', 'about.p3']) : `<p><strong>${esc(t('level.about_q'))}</strong></p>` + para(['level.about_play', 'level.about_why', 'level.how', 'level.how_well'])}<h3>${esc(t('priv.h4'))}</h3>${para(['priv.p9', 'priv.p10'])}<h4>${esc(t('about.preview_title'))}</h4>${para(['about.preview_changes'])}`,
-      data: `<h3>${esc(t('priv.h1'))}</h3>${para(['priv.p1', 'priv.p2', 'priv.count', 'priv.p3'])}<h3>${esc(t('priv.h3'))}</h3>${para(['priv.p6', 'priv.p7', 'priv.p8'])}`,
-      author: `<h3>${esc(t('author.h_author'))}</h3><p>${esc(t('author.intro')).replace('Fan Shen', link(PAGE, 'Fan Shen'))}</p><p>${[link(SITE, t('author.main_site')), link(ITCH, t('author.itch')), link(GH, t('author.code')), link('https://doi.org/' + DOI, 'DOI'), link(ISSUES, t('about.feedback')), link(MAIL, t('au.mail'))].join(' · ')}</p><p>${esc(t('author.lm')).replace('Life Matters', link(LMSITE, 'Life Matters'))}</p><p>${mailed(t('author.join'))}</p>
-        <h3>${esc(t('au.contrib'))}</h3>${para(['au.contrib_p1', 'au.contrib_p2', 'au.contrib_p3'])}<h3>${esc(t('au.credits'))}</h3><p>${esc(t('cred.p3'))}</p>`,
+      about: `<h3>${esc(t('about.h_intro'))}</h3>${CY.level.free() ? para(['about.p1', 'about.how', 'about.p3']) : `<p><strong>${esc(t('level.about_q'))}</strong></p>` + para(['level.about_play', 'level.about_why'])}<h3>${esc(t('priv.h4'))}</h3>${para(['priv.p9', 'priv.p10'])}<p>${mailed(t('priv.p11'))}</p>`,
+      data: `<h3>${esc(t('priv.h1'))}</h3>${para(['priv.p1', 'priv.p2', 'priv.count', 'priv.p6'])}`,
+      author: `<h3>${esc(t('author.h_author'))}</h3><p>${esc(t('author.intro')).replace('Fan Shen', link(PAGE, 'Fan Shen'))}</p><p>${esc(t('author.lm')).replace('Life Matters', link(LMSITE, 'Life Matters'))}</p><p>${mailed(t('author.join'))}</p><p>${[link(SITE, t('author.main_site')), link(GH, t('author.code')), link('https://doi.org/' + DOI, 'DOI'), link(ISSUES, t('about.feedback')), link(MAIL, t('au.mail'))].join(' · ')}</p>
+        <h3>${esc(t('au.contrib'))}</h3>${para(['au.contrib_p2', 'au.contrib_p3'])}<h3>${esc(t('au.credits'))}</h3><p>${esc(t('cred.p3'))}</p>`,
     };
     const dlg = U.dialog(`<h2 style="margin:0 0 2px">${esc(aboutTitle)}</h2>${tab === 'about' ? `<div class="mute" style="font-size:12px;margin-bottom:8px">${esc(t('ver.line', { app: M.app, v: M.version, schema: M.schema, date: M.released }))}</div>` : ''}<div class="chips">${tabs.map(k => `<button class="chip ${k === tab ? 'on' : ''}" data-t="${k}">${esc(t('about.tab_' + k))}</button>`).join('')}</div>
       <div class="aboutbody">${tab === 'updates' ? releases() : body[tab]}</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button id="aclose">${esc(t('btn.close'))}</button></div>`, true);
