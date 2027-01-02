@@ -111,6 +111,7 @@ live:
   streak_warn: 0.5   # part of the week gone before a streak limit warns that the week is heading for failure
   hour: 5           # one hour while the home is awake
   fast: 1           # one hour at night, or while the lead is away at school
+  call_night: 4     # a call that wakes the lead at night lasts at least this long; while anybody is up the clock runs as by day
   watch: 2          # one hour while the lead is out at work, when the player can only look on
   speeds: { slow: 0.25, standard: 0.5, fast: 1 }   # what the player can pick: real seconds are multiplied by this before they reach the rules, so every number here stays as written. The page writes them against standard: 0.5, 1 and 2
   day: [7, 23]      # hours the home is awake

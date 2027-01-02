@@ -119,6 +119,8 @@
       if (h >= q.until) q.done = true;
     }
   };
+  /* 夜里有没有人起来了 */
+  T.astir = (L, r) => nightly(r).some(awake) || !!T.up(L, r, V.abs(L, r.t));
   T.upNow = (L, r, k, h) => { const q = T.up(L, r, h); return q && (q.who === k || q.by === k) ? q : null; };
   /* 别的人这会儿醒着在做什么，写法和 D.now 一样；没有就是 null */
   T.stir = (r, k) => { const q = nightly(r).find(o => awake(o) && (o.who === k || o.by === k)); return !q ? null : q.by === k ? 'turn:' + q.who : q.kind === 'cry' || (q.need && !q.alone) ? 'bed' : 'wash'; };

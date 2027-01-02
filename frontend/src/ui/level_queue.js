@@ -17,10 +17,10 @@
       const w = CY.levelDay.now(L, r, 'me'), is = V.doing(L, r), lazy = V.idling(L, r), name = lazy ? room.label(lazy) : esc(t('st_' + (is || w))), cut = is ? `<button class="qx" data-a="stop" aria-label="${esc(t('stop'))}${esc(t('comma'))}${name}">×</button>` : '';
       if (is === 'idle') return line(room.icon(lazy), name, t('idle_h'), cut); if (is) return line(FACE[is], name, '', cut); if (w in FACE) return line(FACE[w], name, '', '<i class="qx">🔒</i>');
       { const d = CY.levelWays.atWork(L, r); if (d) return line(d.act ? room.icon(d.act) : '💻', d.act ? room.label(d.act) : esc(t('way.desk')), t('until', { at: U.oclock(d.until) })); }   /* 被喊走又坐回来的，也写着在工作 */
-      if (r.day.risen && V.clock(L, r.t).fast) return line('🌙', esc(t('st_risen')), ''); return r.still ? line('…', esc(t('idle_short')), t('idle_again'), '', 'goon') : line('…', esc(t('idle_short')), t(V.idleOff(L) ? 'idle_off' : 'idle_h'));
+      if (r.day.risen && V.clock(L, r.t).fast) return line('🌙', esc(t('st_risen')), '', `<button class="qx" data-a="stop" aria-label="${esc(t('need_sleep'))}">×</button>`); return r.still ? line('…', esc(t('idle_short')), t('idle_again'), '', 'goon') : line('…', esc(t('idle_short')), t(V.idleOff(L) ? 'idle_off' : 'idle_h'));
     };
-    /* 你自己欠着的：没吃完的饭、没睡够的觉。点了就去，× 是算了 */
-    const need = q => { const night = q.what === 'sleep' && !q.n, name = esc(t('need_' + q.what)), note = esc(q.what === 'eat' ? t('need_left', { n: pct(q.n) }) : night ? t('need_after') : t('need_short', { n: U.lvNum(Math.round(q.n * 2) / 2) })); return `<div class="qrow" data-a="self,${q.what}" tabindex="0" role="button" aria-label="${name} · ${note}" title="${name} · ${note}"><span class="qi">${FACE[q.what]}</span><span class="qn">${name}<small>${note}</small></span>${night ? '' : `<button class="qx" data-a="forgo,${q.what}" aria-label="${esc(t('drop'))}${esc(t('comma'))}${name}">×</button>`}</div>`; };   /* const-ok 半小时一格 */
+    /* 你自己欠着的：没吃完的饭、没睡够的觉。手空了自己会去，不用点；× 是算了 */
+    const need = q => { const night = q.what === 'sleep' && !q.n, name = esc(t('need_' + q.what)), note = esc(q.what === 'eat' ? `${t('need_left', { n: pct(q.n) })} · ${t('need_soon')}` : night ? t('need_after') : t('need_short', { n: U.lvNum(Math.round(q.n * 2) / 2) }) + ' · ' + t('need_soon')); return `<div class="qrow idle" role="group" aria-label="${name} · ${note}" title="${name} · ${note}"><span class="qi">${FACE[q.what]}</span><span class="qn">${name}<small>${note}</small></span>${night ? '' : `<button class="qx" data-a="forgo,${q.what}" aria-label="${esc(t('drop'))}${esc(t('comma'))}${name}">×</button>`}</div>`; };   /* const-ok 半小时一格 */
     /* 排着却还不动手的：早应了的做饭等到钟点下锅，不急的等吃完饭 */
     const waits = (L, r, c) => (c.meal && c.at > V.abs(L, r.t) ? t('wait_pan', { at: U.oclock(c.at % 24) }) : V.waits(L, r, c) ? t('wait_meal') : ''), group = (L, r, c) => (waits(L, r, c) ? 'q_wait' : urgent(c) ? 'q_in' : 'q_own');   /* const-ok 一天 24 小时 */
     const row = (L, r, f, i) => {
@@ -44,7 +44,7 @@
       if (a === 'drop') { const c = [r.cur, ...r.q].find(q => q && q.k === k); if (c && V.cancel(L, r, k)) tell(room.label(c.act, c), esc(t('put_down'))); }
       else if (a === 'place') { if (V.move(L, r, k, { index: args[1] })) { const f = V.forecast(L, r).find(q => q.k === k); if (f) tell(room.label(f.act, r.q.find(q => q.k === k)), esc(U.oclock(V.clock(L, f.start).hour))); } else tell(esc(t('over_hint'))); }
       else if (a === 'now') { const c = r.q.find(q => q.k === k); if (c && V.now(L, r, k)) tell(room.label(c.act, c)); else if (c) { const w = `${room.label(c.act, c)} · ${esc(waits(L, r, c) || U.oclock(V.clock(L, V.forecast(L, r).find(q => q.k === k).start).hour))}`; tell(w); room.note(w); } }
-      else if (a === 'stop') { if (V.stop(L, r)) tell(esc(t('put_down'))); } else if (a === 'goon') V.goOn(r); else if (a === 'self') { if (!V.self(L, r, args[0])) tell(esc(t('over_hint'))); } else if (a === 'forgo') V.forgo(L, r, args[0]);
+      else if (a === 'stop') { if (V.stop(L, r)) tell(esc(t('put_down'))); } else if (a === 'goon') V.goOn(r); else if (a === 'forgo') V.forgo(L, r, args[0]);
       else return a === 'row' || a === 'cur';
       return true;
     };
@@ -60,7 +60,7 @@
     };
     const wire = () => {
       const f = $('.lvqueue'); f.querySelector('.qlist').addEventListener('scroll', more, { passive: true });
-      /* 你自己欠着的那几行，和停着的「空着」：整行都点得动 */
+      /* 停着的「空着」：整行都点得动 */
       const own = ev => { const b = ev.target.closest('.qrow[role=button]'); if (!b || ev.target.closest('button') || !room.ready()) return; const [a, ...args] = b.dataset.a.split(','); room.act(a, args); };
       f.addEventListener('click', own);
       f.addEventListener('pointerdown', ev => {

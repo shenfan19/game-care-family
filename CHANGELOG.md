@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.42.0, 2027-01-02
+
+- 夜里没事还是快进。有人起夜、宝宝哭了，时间就慢回来；喊你的那一声也留得久一些，来得及点。
+- 昨夜缺的觉，手空了自己去补，不用点。不想补就点 ×，这一天不再提。放下的饭也一样，忙完别的自己接着吃。
+- 「做完手上的再去」并进每件事的右边，成了一小块「排队」按钮。
+- 开着自动，你亲手点的事不会被挤掉。只有宝宝、病人这样等不得的会插进来，做完接着做你的。
+
+- Nights still run fast while nothing happens. When somebody gets up or the baby cries, time slows down again, and a call for you lasts longer, so that there is time to tap it.
+- Sleep missed at night is made up by itself when your hands are free, without a tap. The cross calls it off for the day. A meal you left is taken up again the same way.
+- "After this one" is now a small Queue button at the right of each task.
+- With Auto on, what you chose yourself is never pushed out. Only a call that cannot wait, a baby or somebody ill, goes first, and then you carry on.
+
 ## 1.41.0, 2027-01-02
 
 - 首页的相册是一个弹窗，点叉叉、点旁边或按 Esc 就回到首页。
