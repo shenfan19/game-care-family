@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.38.0, 2027-01-02
+
+- 工作只剩一条：「工作进度」和「作业进度」去掉，留「手上的活」「按时交作业」。平日的活和临时多出来的都算在里面，上班时没顾上的就积着，积满三个钟头掉一格，补上就还回来。旁边写着手上欠几小时。
+- 一格作业是一晚上的量，连着三晚没交才失败。
+- 打电话和当面聊天一样花时间：妈妈十五到三十分钟，恋人半小时到一小时。恋人打来的次数也多了。
+- 电话不再在你上班、吃饭时打来，平日多在午休和晚上。
+- 爸爸术后和老两口两章，夜里谁起来，第一晚就说好；你出门办事时，病人身边总有人。
+
+- Work has one bar: “Work kept up” and “Homework kept up” are gone, the limits for work and homework stay. The day's work and whatever is added count together. What you do not get to in working hours piles up; every three hours of it cost a piece of the limit, and making it up brings it back. The hours owed stand beside it.
+- A piece of the homework limit is one evening's worth; three evenings missed end the chapter.
+- A phone call takes as long as a talk: 15 to 30 minutes with your mum, half an hour to an hour with your partner, who also calls more often.
+- Nobody rings while you are at work or at table; on weekdays calls come mostly at noon and in the evening.
+- After Dad's operation and with the old couple, the family settles on the first evening who gets up at night. When you go out on errands, somebody stays with the patient.
+
 ## 1.37.0, 2027-01-02
 
 - 停着的时候一眼看得出来：屋子变灰，正中一个大播放键，点它或按空格接着过。停着点了事，它会闪一下提醒你。

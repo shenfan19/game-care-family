@@ -14,7 +14,7 @@ const play = (id, s, pick, o = {}) => {
     if (r.card && r.card.kind === 'event' && pick !== undefined) { const o = V.options(L, r); V.choose(L, r, o[Math.min(pick, o.length - 1)].k); } V.auto(L, r); V.tick(L, r, 0.1); const h = V.abs(L, r.t), w = k => D.now(L, r, k);
     if (r.cur && r.cur.out) away.push(D.outside(L, r.cur));
     /* who needs a grown-up and has none */
-    for (const k of Object.keys(L.look.cast)) if ((k === 'baby' || L.look.cast[k].age < 6 || (D.doc().outing.watched[id] || []).includes(k)) && k !== 'me' && !/^(out|home|)$/.test(w(k)) && !Object.keys(L.look.cast).some(o => o !== k && L.look.cast[o].age >= 18 && (o === 'me' ? !V.clock(L, r.t).away && !D.outside(L, r.cur) : !/^(out|home|)$/.test(w(o)))) && !(D.outside(L, r.cur) && D.whom(L, r) === k)) alone.push(k + (h % DAY).toFixed(1));
+    for (const k of Object.keys(L.look.cast)) if ((k === 'baby' || L.look.cast[k].age < 6 || (D.doc().outing.watched[id] || []).includes(k)) && k !== 'me' && !/^(out|home|)$/.test(w(k)) && !Object.keys(L.look.cast).some(o => o !== k && L.look.cast[o].age >= 18 && (o === 'me' ? !V.clock(L, r.t).away && !D.outside(L, r.cur) : !/^(out|home|)$/.test(w(o)))) && !(D.outside(L, r.cur) && (D.whom(L, r) === k || CY.levelTrips.beside(r, k)))) alone.push(k + (h % DAY).toFixed(1));
   }
   return { L, r, first, alone, away, cards, dawn, end: V.abs(L, r.t), fail: r.over.fail };
 };

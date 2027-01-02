@@ -94,7 +94,7 @@ meters:
     good: 按时交作业
     ask: [数学卷子还有两道大题。, 英语单词抄到一半。, 作文只写了题目。]
     unit: 份
-    limit: 1
+    limit: 3
     type: debt
     from: study
     end: { title: 老师打来电话, text: 妈妈接的。她说，知道了，然后给你热了杯牛奶。 }

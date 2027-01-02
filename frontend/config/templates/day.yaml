@@ -83,3 +83,5 @@ turn: 30             # minutes somebody else at home takes for a thing without m
 # What the calendar of the week counts as work and as rest; every other thing done is company and care.
 sorts: { work: [work, study, run, home, cook, pot, meal, wash, dishes, sweep, laundry, hang], home: [rest, self, play] }
 note: 0.1            # shortest entry of the calendar, hours
+# When somebody rings up who lives elsewhere: they work too, so at noon and in the evening on weekdays, and the call ends within those hours. Not while the lead is at work or at table. `phone.at` of a chapter gives a line hours of its own. Ours.
+ring: { weekday: [[12, 13], [18.5, 22]], weekend: [[9.5, 22]] }

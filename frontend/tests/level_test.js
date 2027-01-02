@@ -31,7 +31,7 @@ const playOut = (L, how) => {
   return { fail: null, s, days };
 };
 /* 所有给人看的文字路径 */
-const TEXT = /^(title|who|intro|ask|night_name|name|far|say|text|lost|unit|label|note|come|bye|yes|late|early|good|\d+)$/, SKIP = ['with', 'near', 'look', 'need', 'needs', 'if', 'quirks', 'id', 'hard', 'card', 'gain', 'cover', 'share', 'did', 'fail', 'over', 'facts', 'by', 'see'];
+const TEXT = /^(title|who|intro|ask|night_name|name|far|say|text|lost|unit|label|note|come|bye|yes|late|early|good|beside|\d+)$/, SKIP = ['with', 'near', 'look', 'need', 'needs', 'if', 'quirks', 'id', 'hard', 'card', 'gain', 'cover', 'share', 'did', 'fail', 'over', 'facts', 'by', 'see'];
 const paths = (o, p, out) => { for (const k in o) { const up = p[p.length - 1]; if (SKIP.includes(k) || (k === 'who' && (typeof o[k] !== 'string' || up === 'help' || up === 'life'))) continue; const q = [...p, k]; if (typeof o[k] === 'string') { if (TEXT.test(k) || up === 'acts') out.push(q.join('.')); } else if (o[k] && typeof o[k] === 'object') paths(o[k], q, out); } return out; };
 
 (async () => {

@@ -21,11 +21,12 @@ mind: { hours: 26, alone: 0.7, hunger: 0.35, body: 0.3, meter: 0.25 }
 # home, hours: people awake in the same home keep each other company, up to `home`, closing the gap in `hours`; more takes somebody who sits down with them. back: what the player gets of a visit given.
 company: { visit: 0.95, lift: 0.16, back: 0.25, home: 0.6, hours: 20, empties: 0.0036, shift: 0.14, up: 2, bring: 0.12 }
 # Work of grown-ups with hours out or at the desk, and homework of a lead who goes to school. Each day brings its part, work when the day begins, homework after school; what is not done stays and adds up.
-# share: part of the hours that is work to be done. hold: days of work left undone that empty the bar. catch_up: another grown-up at home this many days late sits down to it in those hours of a weekday evening.
+# Work of a day is due little by little over its hours; what is undone by then is late. For the lead a cell of the limit goes for every `cell` hours that are late, about half a day, or for an evening of homework, and comes back when they are made up. extra: a request in office hours adds `hours`, `times` of them for each 1 of `need` in a week, wanted the same day when it comes `notice` hours before the end, else the next.
+# share: part of the hours that is work to be done. catch_up: another grown-up at home this many days late sits down to it in those hours of a weekday evening.
 # homework: hours a day by age, ours; 15-year-olds in the OECD did almost 5 hours a week in 2012 (PISA). homework_by: when that of the day should be done; that of Friday, on Sunday.
-# Each of `steps` parts of the week done lifts the mood by lift, the whole by full more; the whole of the lead also covers one more piece of work in advance. Direction from Amabile and Kramer 2011, The Progress Principle: in close to 12,000 work diaries the best days were most often days of progress.
+# Each of `steps` parts of the week done lifts the mood by lift, the whole by full more. Direction from Amabile and Kramer 2011, The Progress Principle: in close to 12,000 work diaries the best days were most often days of progress.
 # What late work does to the mood is in the LM model care_mind.
-work: { share: 0.95, steps: 5, lift: 0.03, full: 0.06, hold: 2, homework: [{ until: 9, hours: 0.33 }, { until: 13, hours: 0.7 }, { until: 18, hours: 1 }], homework_by: 20, catch_up: { late: 0.1, at: [19.5, 21] } }
+work: { share: 0.95, steps: 5, lift: 0.03, full: 0.06, cell: 3, extra: { hours: 1, times: 2, notice: 8 }, homework: [{ until: 9, hours: 0.33 }, { until: 13, hours: 0.7 }, { until: 18, hours: 1 }], homework_by: 20, catch_up: { late: 0.1, at: [19.5, 21] } }
 weak: 0.4            # a body below this at the end of a week costs a step of closeness, or of the player's own state
 out: 0.2             # a body this low ends the week in hospital; it is the empty end of the bar
 out_mind: 0.22       # the same for the mind

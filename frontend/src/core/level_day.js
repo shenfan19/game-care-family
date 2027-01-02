@@ -131,6 +131,13 @@
     const [bed, up] = bedOf(L, k, h, r); return !lieOf(r, k, h) && !within(x, [bed - D.doc().settle, up]) && !CY.levelWays.busy(L, k, c) && !going(L, k, c) && !(h <= r.day.h && CY.levelVisit.trip(r, k)) && !CY.levelTrips.at(r, k, h);
   };
   /* 一个人想说的话，挪到最近的、说得上的时候 */
+  /* 电话几点打来：别人也要上班，平日在午休和晚上，周末白天也打。line 在 L.phone.at 里写了钟点的照那个。later 是往后推，不然在同一天里挑。说完也要落在那一段里，不拖进上班和睡觉 */
+  D.ring = (L, h, line, later) => {
+    const P = D.doc().ring, own = line !== undefined && line !== null && ((L.phone || {}).at || {})[line], first = V.dayOf(L)[0], STEP = 0.25, len = V.talkOf(L, line) / 60, spans = d => (own ? (d < 5 ? [own] : []) : d < 5 ? P.weekday : P.weekend);   /* const-ok 周一到周五，一刻钟一刻钟地找，一小时 60 分钟 */
+    const fine = q => q >= first && !V.nightAt(L, q) && spans(Math.floor(q / DAY)).some(([a, b]) => q % DAY >= a && q % DAY + len <= b) && !CY.levelWays.meOut(L, q) && !CY.levelWays.desk(L, 'me', { day: Math.floor(q / DAY), hour: q % DAY }) && !D.table(L, q); if (fine(h)) return h;
+    if (!later) { const d = Math.floor(h / DAY), all = []; for (let x = 0; x < DAY; x += STEP) if (fine(d * DAY + x)) all.push(d * DAY + x); if (all.length) return all[Math.floor(V.rnd() * all.length)]; }
+    for (let q = h; q < 7 * DAY; q += STEP) if (fine(q)) return q; if (!later) for (let q = h; q > first; q -= STEP) if (fine(q)) return q; return h;   /* const-ok 一周七天 */
+  };
   D.fit = (L, k, h, r) => {
     const fine = q => D.around(L, k, q, r) && !CY.levelWays.meOut(L, q) && !D.table(L, q); if (fine(h)) return h; const STEP = 0.25, end = V.abs(L, V.length(L)), first = V.dayOf(L)[0], can = q => q >= first && q < end - 1 && !V.nightAt(L, q) && fine(q);   /* const-ok 一刻钟一刻钟地找 */
     for (let d = STEP; d < 7 * DAY; d += STEP) for (const s of [1, -1]) if (can(h + s * d)) { const far = h + s * (d + V.rnd() * D.doc().block); return can(far) ? far : h + s * d; }   /* const-ok 一周七天 */

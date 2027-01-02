@@ -118,7 +118,7 @@ live:
   take: 10          # one job in the levels of `side`, which have no minutes of their own; every chapter on the road writes `minutes`
   least: 1          # real seconds something takes at least: while a short thing is in hand the clock runs slower, so that it can be seen
   ramp_show: 0.95   # the page writes how fast the lead is while below this part of full pace, and how far sleep has settled
-  owes: 0.05           # hours of work left that no longer show
+  owes: 0.25           # hours of work owed that no longer show
   arrive: { wait: 9, slow: 0.12 }   # a thing begins when the lead has got there. On the way the clock runs at `slow` of its pace and the thing does not go on; after `wait` real seconds it begins anyhow. The page says when the lead is there, without a page everybody is there at once
   out: 20           # how long somebody who breaks down can do nothing
   queue: 5          # how many things can wait in the list

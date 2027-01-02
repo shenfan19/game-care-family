@@ -67,7 +67,8 @@
     }
   };
   /* 你要出门办事：家里有离不开人的，别的大人都还没回来，就等到有人进门 */
-  T.covered = (L, r, h) => !(O().watched[L.id] || []).some(k => k in cast(L)) || Object.keys(cast(L)).some(k => k !== 'me' && k !== 'baby' && !stays(L, k) && grown(L, k) && !T.at(r, k, h) && !CY.levelWays.busy(L, k, { day: Math.floor(h / DAY), hour: h % DAY }) && !CY.levelVisit.is(L, k)) || !all(r).some(q => going(q, q.who[0]) && h < q.until);
+  const works = (L, k, h) => CY.levelWays.busy(L, k, { day: Math.floor(h / DAY), hour: h % DAY });   /* 正要去上班的也不算在家 */
+  T.covered = (L, r, h) => !(O().watched[L.id] || []).some(k => k in cast(L)) || Object.keys(cast(L)).some(k => k !== 'me' && k !== 'baby' && !stays(L, k) && grown(L, k) && !T.at(r, k, h) && !works(L, k, h) && !works(L, k, h + D.doc().leave) && !CY.levelVisit.is(L, k)) || !all(r).some(q => going(q, q.who[0]) && h < q.until);
   T.good = a => Array.isArray(a) && a.every(q => q && Array.isArray(q.who) && q.at >= 0 && q.hours > 0 && q.last >= q.at);
 
   /* ---------- 空着的时候在做什么：看坐在哪、多大年纪，一段时间换一样 ---------- */

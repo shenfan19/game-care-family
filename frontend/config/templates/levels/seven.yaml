@@ -68,7 +68,7 @@ meters:
     good: 写生字
     ask: [「大」字写了三遍，还差两遍。, 生字本翻开着，铅笔滚到了床底下。]
     unit: 行
-    limit: 6
+    limit: 3
     type: debt
     from: study
     end: { title: 一朵小红花, text: 老师说，没写完也不要紧，明天补上。妈妈牵着你的手，一路走回家。 }

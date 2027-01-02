@@ -23,8 +23,8 @@ away: [8.5, 12]
 awayPace: 2          # one hour in seconds while the lead is at work
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
 acts: { home: 家务, ask: 接孩子电话, man: '{mate:爸爸|妈妈|}', friend: 老同学, self: 出去动一动, rest: 歇着 }
-minutes: { home: 40, ask: 10, man: 20, friend: 45, self: 45, rest: 60 }
-phone: { act: ask, by: [big, small, small, big], far: { big: { name: '{baby+two:大儿子|儿子|女儿|大女儿}' }, small: { name: '{baby+two:小儿子|女儿|儿子|小女儿}' } } }   # who is calling in each line of the meter; far: people who live elsewhere
+minutes: { home: 40, ask: 25, man: 20, friend: 45, self: 45, rest: 60 }
+phone: { act: ask, by: [big, small, small, big], talk: { big: [15, 35], small: [15, 35] }, brief: { 0: 5 }, at: { 3: [17.5, 19.5] }, far: { big: { name: '{baby+two:大儿子|儿子|女儿|大女儿}' }, small: { name: '{baby+two:小儿子|女儿|儿子|小女儿}' } } }   # who is calling in each line of the meter; far: people who live elsewhere
 people:
   man:
     name: '{mate:爸爸|妈妈|}'
@@ -65,7 +65,6 @@ meters:
     name: 没接到的电话
     good: 接到电话
     ask: ['「鸡蛋要煮几分钟？」{baby+two:大儿子|儿子|女儿|大女儿}问。', 「这边下雪了，你看！」, '{baby+two:小儿子|女儿|儿子|小女儿}打来视频，镜头对着天花板。', 「没事，就是下班路上无聊。」]
-    mins: [5, 10, 15, 15]
     unit: 个
     limit: 2
     type: count

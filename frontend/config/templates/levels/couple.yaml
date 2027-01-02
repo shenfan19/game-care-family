@@ -21,8 +21,8 @@ weekday: 16
 week_min: 11
 slots: [周一下午, 周二下午, 周三下午, 周四下午, 周五下午, 周六上午, 周六下午, 周日上午, 周日下午]
 acts: { wife: '{baby+mate:爷爷|奶奶||外公|外婆|}', kid: '{baby+gkid:孙子|孙女|外孙|外孙女}', cook: 搭手做饭, self: 吃药练手, call: 接孩子电话, rest: 歇着 }
-minutes: { wife: 20, kid: 20, cook: 50, self: 15, call: 10, rest: 60 }
-phone: { act: call, by: [big, big, big], far: { big: { name: '{baby:爸爸|妈妈}' } } }   # who is calling in each line of the meter; far: people who live elsewhere
+minutes: { wife: 20, kid: 20, cook: 50, self: 15, call: 20, rest: 60 }
+phone: { act: call, by: [big, big, big], talk: { big: [15, 30] }, brief: { 0: 5 }, at: { 0: [9, 17] }, far: { big: { name: '{baby:爸爸|妈妈}' } } }   # who is calling in each line of the meter; far: people who live elsewhere
 people:
   wife:
     name: '{baby+mate:爷爷|奶奶||外公|外婆|}'
@@ -82,7 +82,6 @@ meters:
     name: 没接的电话
     good: 接到电话
     ask: ['{baby:爸爸|妈妈}在开会，躲到走廊里给你打的。', 电话响了，你用左手，按了三次才接上。, 「没事，就问问。你那手怎么样了？」]
-    mins: [5, 10, 10]
     unit: 个
     limit: 2
     type: count
