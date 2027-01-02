@@ -23,7 +23,7 @@
   };
   const illness = id => {
     const d = Q().doc().list[id], w = k => Q().wiki(id, k);
-    return `<p>${esc(w('about'))}</p>${head(t('pedia_life'))}<p>${esc(w('life'))}</p>${d.isolate ? `<p>🚪 ${esc(t('ill_iso'))}</p>` : ''}
+    return `<p>${esc(w('about'))}</p>${head(t('pedia_numbers'))}<ul class="pfacts">${d.facts.map((f, i) => `<li>${esc(w(`facts.${i}.say`))} <a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(w(`facts.${i}.name`))}</a></li>`).join('')}</ul>${head(t('pedia_life'))}<p>${esc(w('life'))}</p>${d.isolate ? `<p>🚪 ${esc(t('ill_iso'))}</p>` : ''}
       ${head(t('pedia_needs'))}<ul>${Object.keys(d.needs).map(k => `<li>${d.needs[k].icon} ${esc(w(`needs.${k}.name`))} · ${esc(U.lasts(d.needs[k].minutes / 60))}</li>`).join('')}</ul>
       ${head(t('ill_signs'))}<ul>${d.signs.map((_, i) => `<li>${esc(w(`signs.${i}`))}</li>`).join('')}</ul><p class="mute">${esc(t('ill_not_advice'))}</p>${links(d.sources.map((s, i) => ({ name: w(`sources.${i}.name`), url: s.url })))}`;   /* const-ok 一小时 60 分钟 */
   };

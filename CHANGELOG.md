@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.41.0, 2027-01-02
+
+- 首页的相册是一个弹窗，点叉叉、点旁边或按 Esc 就回到首页。
+- 首页有「百科」。游戏里右上角是百科、关于、音乐和设置。
+- 百科里十七种病都有统计数据，每条后面就是出处。
+- 俯视时可以平移画面：手机两指一起移，电脑按住右键拖，或按住 Shift 拖。
+- 在书桌前上班时，清单和你头上都写着「工作」，被打断后坐回来也一样。
+- 家里别人做饭，快到点时会说归谁，你想做可以接过来。每顿吃完都有碗要洗，等人都离桌才冒出来。
+- 修正：屏幕矮的手机上，俯视时看不到房子。
+
+- The album opens over the title page; the cross, a click beside it or Esc closes it.
+- The title page has the encyclopedia. In the game the encyclopedia, About, music and settings are at the top right.
+- All seventeen illnesses in the encyclopedia have figures, each followed by its source.
+- The view from above can be moved: two fingers together on a phone, the right button or Shift and drag with a mouse.
+- While you work at the desk, the list and the line over your head say so, also after an interruption.
+- When somebody else is to cook, you are told who shortly before, and you can do it instead. There are dishes after every meal, once everybody has left the table.
+- Fixed: on short phones the home could not be seen from above.
+
 ## 1.40.0, 2027-01-02
 
 - 「一生」那条路铺满整个屏幕，按钮都在画面里，手机竖着就能看全十一站。

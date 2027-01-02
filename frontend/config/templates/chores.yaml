@@ -10,7 +10,7 @@ due: 24              # hours a meal counts as having waited, so that somebody al
 lapse: 24            # hours until a job left by everybody is counted as put off once more
 machine: 1           # hours the washing machine runs before there is something to hang
 morning: [8.5, 11]   # hour at which cleaning and washing come up
-clear: 0.3           # hours after a meal begins until the dishes stand in the sink
+clear: 0.3           # hours after a meal begins before the dishes can stand in the sink; they wait until everybody has finished
 mess: { after: 6, full: 4 }   # a job that has waited `after` hours counts as mess; `full` of them are as bad as it gets
 # met: energy cost, from the 2011 Compendium of Physical Activities (05041 wash dishes, 05010 sweeping, 05090 laundry, fold or hang). focus of all is in fatigue.yaml.
 # mins: a base and so much for each person at home (dishes: for each who ate). from: the least age. spot: where it is done.
@@ -19,7 +19,7 @@ jobs:
   sweep: { icon: "\U0001F9F9", met: 3.3, mins: [15, 3], from: 6, spot: home, act: sweep }
   laundry: { icon: "\U0001F9FA", met: 2, mins: [8, 2], from: 12, spot: home, act: bath }
   hang: { icon: "\U0001F455", met: 2, mins: [6, 3], from: 10, spot: home, act: hang }
-plates: 3            # dishes come up once so many people have eaten, or after dinner
+plates: 1            # dishes come up once so many people have eaten: after every meal, when everybody has left the table
 # main: the one the home rests on, who is responsible for every job without a name in `own`. usual: who else is used to a job. cannot: kept from it by an illness or a belly. every: days between two rounds.
 # say: the sentence of the chapter's own meter for that job, by its place in the list; the others use the common ones.
 # at: hours at which a job comes up in this home, when not in the morning; the spouse who does the washing is at work by day.

@@ -10,6 +10,9 @@ const used = new Set(Object.values(D.list).flatMap(a => a.from || [])); check('�
 check('费力的数都有', Object.values(D.list).every(a => !a.met || CY.levelFatigue.doc().met.acts[a.met] > 0 && (!a.at || CY.levelFatigue.doc().met.levels[a.at][a.met] > 0)));
 const want = [['who'], ...Object.entries(D.list).flatMap(([k, a]) => [['list', k, 'name'], ...(a.real || []).map((_, i) => ['list', k, 'real', i]), ...(a.game || []).map((_, i) => ['list', k, 'game', i]), ...(a.see || []).map((_, i) => ['list', k, 'see', i])]), ...Object.keys(D.sources).map(k => ['sources', k, 'name'])].map(p => 'pedia.' + p.join('.'));
 for (const lang of ['en', 'zh-TW']) { const miss = want.filter(k => k !== 'pedia.who' && !(k in CY.i18n.packs[lang])); check('译文齐全 ' + lang, !miss.length, miss.slice(0, 5).join()); const have = Object.keys(CY.i18n.packs[lang]).filter(k => /^pedia\.(list|sources|who)/.test(k) && !want.includes(k)); check('没有多余的译文 ' + lang, !have.length, have.slice(0, 5).join()); }
+/* 每样病都有统计数据，每条都有出处，九种语言齐全 */
+for (const [id, d] of Object.entries(I.list)) { check(id + ' 有统计数据和出处', (d.facts || []).length > 0 && d.facts.every(f => f.say && f.name && /^https:/.test(f.url)));
+  for (const lang of ['zh-TW', 'en', 'fr', 'es', 'de', 'ja', 'ko', 'ru']) check(`${id} 的数据有 ${lang} 译文`, d.facts.every((_, i) => ['say', 'name'].every(q => CY.i18n.packs[lang][`illness.list.${id}.facts.${i}.${q}`]))); }
 const was = CY.i18n.lang;
 for (const lang of ['zh-CN', 'zh-TW', 'en', 'fr', 'es', 'de', 'ja', 'ko', 'ru']) {
   CY.i18n.lang = lang; const all = X.list(); check('目录 ' + lang, all.length === grouped.length + Object.keys(I.list).length && all.every(e => e.name && e.icon), String(all.length));

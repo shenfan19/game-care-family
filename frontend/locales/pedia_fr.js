@@ -32,6 +32,7 @@ CY.i18n.register('fr', {
   "pedia.list.home.game.0": "La vaisselle, le balayage, la lessive et l’étendage sont quatre tâches distinctes. Chacune indique à qui elle revient. Si tu laisses la tienne en attente, quelqu’un à la maison finit par prendre le relais, parfois après quelques heures. Les autres tâches reviennent le plus souvent à la personne qui fait tourner la maison. En cas de fatigue, elle les remet un peu à plus tard.",
   "pedia.list.home.game.1": "Trois choses déterminent qui s’en charge. À qui revient la tâche ? Qu’a déjà fait chacun aujourd’hui ? Combien d’énergie lui restera-t-il ensuite ?",
   "pedia.list.home.game.2": "Le désordre pèse un peu sur la santé de tous. Les gros travaux épuisent plus vite l’énergie.",
+  "pedia.list.home.game.3": "La vaisselle vient après chaque repas, quand la dernière personne a quitté la table. Si quelqu’un d’autre doit cuisiner, on te dit qui un peu avant. Tu peux t’en charger à sa place.",
   "pedia.list.work.name": "Aller au travail",
   "pedia.list.work.real.0": "Par rapport à une semaine de 35 à 40 heures, travailler 55 heures ou plus est associé à une hausse estimée de 35 % du risque d’AVC.",
   "pedia.list.work.game.0": "Au travail, tu n’entends pas ce qui se passe à la maison. Même en position assise, les heures d’éveil fatiguent. Chaque jour de travail apporte sa part, et parfois un peu plus. Ce qui n’est pas fait en fin de journée s’accumule : trois heures de retard coûtent une case de la limite du travail, et la rattraper la rend.",

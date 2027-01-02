@@ -47,17 +47,23 @@ export function open(canvas, { plan, life, view = 'top', child = '', rest = null
   }
 
   /* three cameras over one scene */
-  let yaw = canvas.clientWidth > canvas.clientHeight * 1.3 ? 0.4 : 0.72, pitch = canvas.clientWidth > canvas.clientHeight * 1.3 ? 0.68 : 0.78, zoom = 1, hand = 0, lookYaw = 0, lookPitch = 0.12, cut = true; const eye = new THREE.Vector3(4.3, 9, 14), aim = new THREE.Vector3(plan.w / 2, 0.5, plan.d / 2), goal = new THREE.Vector3(), mark = new THREE.Vector3(), deck = plan.rooms.balcony, corner = [[0, 0], [plan.w, 0], [0, plan.d + 0.5], [plan.w, plan.d], [deck.x, deck.z + deck.d], [deck.x + deck.w, deck.z + deck.d]].flatMap(([x, z]) => [-0.1, z ? 0.5 : 2.3].map((y) => new THREE.Vector3(x, y, z)));
+  let yaw = canvas.clientWidth > canvas.clientHeight * 1.3 ? 0.4 : 0.72, pitch = canvas.clientWidth > canvas.clientHeight * 1.3 ? 0.68 : 0.78, zoom = 1, spot = null, hand = 0, lookYaw = 0, lookPitch = 0.12, cut = true; const eye = new THREE.Vector3(4.3, 9, 14), aim = new THREE.Vector3(plan.w / 2, 0.5, plan.d / 2), goal = new THREE.Vector3(), mark = new THREE.Vector3(), deck = plan.rooms.balcony, corner = [[0, 0], [plan.w, 0], [0, plan.d + 0.5], [plan.w, plan.d], [deck.x, deck.z + deck.d], [deck.x + deck.w, deck.z + deck.d]].flatMap(([x, z]) => [-0.1, z ? 0.5 : 2.3].map((y) => new THREE.Vector3(x, y, z)));
   function overhead() {
-    const dir = goal.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)), rt = v.set(Math.cos(yaw), 0, -Math.sin(yaw)), up = w.copy(dir).cross(rt), ty = Math.tan(cam.fov * Math.PI / 360) * 0.98 * (1 - (foot + head) / (canvas._h || 1)), tx = Math.tan(cam.fov * Math.PI / 360) * 0.98 * cam.aspect; let far = 0; const c = mark.set(plan.w / 2, 0.4, plan.d / 2 + 0.3);
+    const dir = goal.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)), rt = v.set(Math.cos(yaw), 0, -Math.sin(yaw)), up = w.copy(dir).cross(rt), ty = Math.tan(cam.fov * Math.PI / 360) * 0.98 * Math.max(0.42, 1 - (foot + head) / (canvas._h || 1)), tx = Math.tan(cam.fov * Math.PI / 360) * 0.98 * cam.aspect; let far = 0; const c = mark.set(plan.w / 2, 0.4, plan.d / 2 + 0.3);
     for (const p of corner) { const a = p.clone().sub(c), dd = a.dot(dir); far = Math.max(far, Math.abs(a.dot(rt)) / tx + dd, Math.abs(a.dot(up)) / ty + dd); } far *= zoom;
-    if (zoom < 0.98) c.lerp(new THREE.Vector3(me.f.root.position.x, 0.8, me.f.root.position.z), clamp((1 - zoom) * 1.9)); return dir.multiplyScalar(far).add(c);
+    if (spot) c.set(spot[0], 0.6, spot[1]); else if (zoom < 0.98) c.lerp(new THREE.Vector3(me.f.root.position.x, 0.8, me.f.root.position.z), clamp((1 - zoom) * 1.9)); return dir.multiplyScalar(far).add(c);
+  }
+  /* the picture from above goes with the fingers, and stays over the home: the nearer it is, the further it may go. It stays there until the view is chosen again or the whole home is in sight */
+  function slide(dx, dy) {
+    if (view !== 'top') return; const s = 2 * Math.tan(cam.fov * Math.PI / 360) * eye.distanceTo(aim) / (canvas.clientHeight || 1), up = dy * s / Math.sin(pitch), a = spot || [aim.x, aim.z], k = clamp(0.25 + (1 - zoom) * 1.8, 0.25, 1), in_ = (q, l) => clamp(q, l / 2 * (1 - k), l / 2 * (1 + k));
+    spot = [in_(a[0] - dx * s * Math.cos(yaw) - up * Math.sin(yaw), plan.w), in_(a[1] + dx * s * Math.sin(yaw) - up * Math.cos(yaw), plan.d)]; hand = 2.5;
   }
   /* the camera stays on this side of the walls */
   const { reach } = globalThis.CY.housePlan, near3 = (from, to, gap) => { const dx = to.x - from.x, dz = to.z - from.z, l = Math.hypot(dx, dz); return l < 1e-4 ? 1 : reach(plan, from.x, from.z, dx / l, dz / l, l, gap) / l; };
   function camera(dt) {
     const fov = view === 'top' ? 26 : view === 'third' ? 58 : 74; if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); } hand = Math.max(0, hand - dt);
-    if (view === 'top') { overhead(); const k = cut ? 1 : 1 - Math.exp(-9 * dt); eye.lerp(goal, k); aim.lerp(mark, k); }
+    if (view === 'top') { overhead(); const deep = Math.max(80, Math.ceil(goal.distanceTo(mark) / 10) * 10 + 40); if (cam.far !== deep) { cam.far = deep; cam.updateProjectionMatrix(); }   /* a short, narrow screen stands far back: the far end of the picture goes with it */
+      const k = cut ? 1 : 1 - Math.exp(-9 * dt); eye.lerp(goal, k); aim.lerp(mark, k); }
     else {
       const S = life.state, walking = mp.path.length > 0; if (!hand && !steer && !mp.free) { let want = mp.yaw + (view === 'third' && !walking ? 0.55 : 0); const o = !walking && S && S.meFace && (S.meFace === 'baby' ? baby.root.position : people[S.meFace] && people[S.meFace].f.root.position); if (o && view === 'first') want = Math.atan2(o.x - me.f.root.position.x, o.z - me.f.root.position.z); lookYaw = turnTo(lookYaw, want, Math.min(1, dt * (view === 'first' ? 5 : 2.6))); lookPitch = mix(lookPitch, view === 'first' ? (mp.pose === 'stand' || walking ? 0.1 : ['change', 'cook', 'wash', 'squat', 'teach'].includes(mp.pose) ? 0.66 : 0.42) : 0.26, Math.min(1, dt * 2.5)); }
       const h = me.f.height, lying = mp.lie ? mp.settle : 0; dirOf(goal);
@@ -81,17 +87,18 @@ export function open(canvas, { plan, life, view = 'top', child = '', rest = null
   const air = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, shadowSide: THREE.DoubleSide });
   function ghost(g, on) { if (g.userData.ghost === on) return; g.userData.ghost = on; g.traverse((o) => { if (!o.isMesh) return; o.userData.paint = o.userData.paint || o.material; o.material = on ? air : o.userData.paint; o.userData.hidden = on; }); }
 
-  /* the hand: drag looks round, wheel and two fingers go nearer, a tap picks */
-  const touches = new Map(); let down = null, span = 0; const ray = new THREE.Raycaster();
+  /* the hand: drag looks round, wheel and two fingers go nearer, two fingers together or the right button slide the picture from above, a tap picks */
+  const touches = new Map(); let down = null, span = 0, mid = null, pull = false; const ray = new THREE.Raycaster();
   const on = (n, f, o) => { canvas.addEventListener(n, f, o); return () => canvas.removeEventListener(n, f, o); };
   const off = [
-    on('pointerdown', (ev) => { touches.set(ev.pointerId, [ev.clientX, ev.clientY]); try { canvas.setPointerCapture(ev.pointerId); } catch { /* a made-up pointer */ } down = touches.size === 1 ? [ev.clientX, ev.clientY, performance.now()] : null; span = 0; }),
-    on('pointermove', (ev) => { const a = touches.get(ev.pointerId); if (!a) return hover(ev); const dx = ev.clientX - a[0], dy = ev.clientY - a[1]; touches.set(ev.pointerId, [ev.clientX, ev.clientY]); if (touches.size === 2) { const [p, r] = [...touches.values()], l = Math.hypot(p[0] - r[0], p[1] - r[1]); if (span) near(span / l); span = l; return; }
+    on('pointerdown', (ev) => { touches.set(ev.pointerId, [ev.clientX, ev.clientY]); try { canvas.setPointerCapture(ev.pointerId); } catch { /* a made-up pointer */ } pull = ev.button === 2 || ev.button === 1 || ev.shiftKey; down = touches.size === 1 && !pull ? [ev.clientX, ev.clientY, performance.now()] : null; span = 0; mid = null; }), on('contextmenu', (ev) => ev.preventDefault()),
+    on('pointermove', (ev) => { const a = touches.get(ev.pointerId); if (!a) return hover(ev); const dx = ev.clientX - a[0], dy = ev.clientY - a[1]; touches.set(ev.pointerId, [ev.clientX, ev.clientY]); if (touches.size === 2) { const [p, r] = [...touches.values()], l = Math.hypot(p[0] - r[0], p[1] - r[1]); if (span) near(span / l); span = l; const m = [(p[0] + r[0]) / 2, (p[1] + r[1]) / 2]; if (mid) slide(m[0] - mid[0], m[1] - mid[1]); mid = m; return; }
+      if (pull) return slide(dx, dy);
       if (down && Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) < 7) return; down = null; hand = 2.5; canvas.style.cursor = ''; if (view === 'top') { yaw -= dx * 0.006; pitch = clamp(pitch + dy * 0.004, 0.42, 1.2); } else { lookYaw -= dx * 0.005; lookPitch = clamp(lookPitch + dy * 0.004, view === 'first' ? -0.9 : -0.1, 1.1); } }),
     on('pointerup', (ev) => { touches.delete(ev.pointerId); if (down && performance.now() - down[2] < 700) pick(ev); down = null; }), on('pointercancel', (ev) => { touches.delete(ev.pointerId); down = null; }),
     on('wheel', (ev) => { if (page && !ev.ctrlKey) return; ev.preventDefault(); near(ev.deltaY > 0 ? 1.08 : 0.926); }, { passive: false }),
   ];
-  const near = (k) => { zoom = clamp(zoom * k, view === 'top' ? 0.42 : 0.5, view === 'top' ? 1.25 : 1.5); };
+  const near = (k) => { if (zoom < 0.98 && zoom * k >= 0.98) spot = null; zoom = clamp(zoom * k, view === 'top' ? 0.42 : 0.5, view === 'top' ? 1.25 : 1.5); };
   /* walk to a place on the floor, and show where that is */
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.13, 0.17, 40), new THREE.MeshBasicMaterial({ color: '#fff4dc', transparent: true, opacity: 0, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; ring.renderOrder = 5; ring.userData.hidden = true; scene.add(ring);
   const walkTo = (x, z) => { if (onTap({ floor: true })) return; if (!life.idle) return onTap({ busy: true }); life.stroll([x, z]); const to = life.people.me.spot.stand; ring.position.set(to[0], 0.03, to[1]); ring.material.opacity = 0.95; };
@@ -133,7 +140,7 @@ export function open(canvas, { plan, life, view = 'top', child = '', rest = null
 
   return {
     get view() { return view; },
-    setView(n) { if (!VIEWS.includes(n)) return; view = n; zoom = 1; cut = true; hand = 0; steer = 0; lookYaw = mp.yaw; lookPitch = n === 'first' ? 0.12 : 0.26; },
+    setView(n) { if (!VIEWS.includes(n)) return; view = n; zoom = 1; spot = null; cut = true; hand = 0; steer = 0; lookYaw = mp.yaw; lookPitch = n === 'first' ? 0.12 : 0.26; },
     pause(on) { frozen = on; },
     /* opened while it is stopped: one picture with everybody where they are now */
     set() { once = true; },
@@ -157,7 +164,7 @@ export function open(canvas, { plan, life, view = 'top', child = '', rest = null
       return { x: (x0 + x1) / 2, top, bottom, wide: Math.max(Math.abs(x0 - x1) + pad * 2, (bottom - top) * 0.55), near, behind, off: (x0 + x1) / 2 < -20 || (x0 + x1) / 2 > W + 20 || bottom < -10 || top > h + 10 };
     },
     get me() { return me; },
-    probe: { people, cam, scene, gl, baby, H, look(y, p, z) { yaw = y; pitch = p; if (z) zoom = z; cut = true; } },
+    probe: { get spot() { return spot; }, people, cam, scene, gl, baby, H, look(y, p, z) { yaw = y; pitch = p; if (z) zoom = z; cut = true; } },
     close() { dead = true; stop(); off.forEach((f) => f()); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) { if (m.map) m.map.dispose(); m.dispose(); } }); gl.dispose(); gl.forceContextLoss(); },
   };
 }

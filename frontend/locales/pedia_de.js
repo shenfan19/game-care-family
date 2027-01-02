@@ -32,6 +32,7 @@ CY.i18n.register('de', {
   "pedia.list.home.game.0": "Abwaschen, Fegen, Wäschewaschen und Aufhängen sind eigene Aufgaben. Bei jeder steht, wer zuständig ist. Bleibt deine liegen, dauert es eine Weile, manchmal ein paar Stunden, bis jemand zu Hause einspringt. Für die anderen Aufgaben sorgt meist die Person, die den Haushalt trägt. Ist sie müde, lässt sie die Arbeit erst einmal liegen.",
   "pedia.list.home.game.1": "Wer die Arbeit übernimmt, hängt von drei Dingen ab. Wer ist zuständig? Wie viel hat jeder heute schon erledigt? Wie viel Energie bliebe danach übrig?",
   "pedia.list.home.game.2": "Unordnung zu Hause schadet der Gesundheit aller ein wenig. Schwere Arbeit verbraucht schneller Energie.",
+  "pedia.list.home.game.3": "Der Abwasch kommt nach jeder Mahlzeit, sobald die letzte Person vom Tisch aufgestanden ist. Kocht jemand anderes, erfährst du kurz vorher, wer. Du kannst es auch selbst übernehmen.",
   "pedia.list.work.name": "Zur Arbeit gehen",
   "pedia.list.work.real.0": "Im Vergleich zu 35 bis 40 Wochenstunden geht eine Arbeitszeit von mindestens 55 Stunden mit einem schätzungsweise 35 Prozent höheren Schlaganfallrisiko einher.",
   "pedia.list.work.game.0": "Bei der Arbeit hörst du nicht, was zu Hause geschieht. Auch Sitzen macht müde, weil du die ganze Zeit wach bist. Jeder Arbeitstag bringt seinen Teil, manchmal etwas mehr. Was nach Feierabend übrig ist, sammelt sich an: Je drei Stunden Rückstand kosten ein Feld der Arbeitsgrenze, und nachgeholt kommt es zurück.",

@@ -1,4 +1,4 @@
-/* 启动界面：打开游戏先到这里，选故事、相册、设置或关于。自由模式开着时（templates/levels.yaml 的 free）在路的旁边，家里的时钟照走，网址带 onboard=0 时直接进房间。 */
+/* 启动界面：打开游戏先到这里，选故事、相册、百科、设置或关于。自由模式开着时（templates/levels.yaml 的 free）在路的旁边，家里的时钟照走，网址带 onboard=0 时直接进房间。 */
 (function (CY) {
   const G = CY.game, I = CY.i18n, U = CY.ui = CY.ui || {};
   const t = (k, v) => CY.t(k, v), esc = U.esc;
@@ -16,7 +16,7 @@
     el.setAttribute('aria-label', CY.meta.app);
     el.innerHTML = `<main class="tiart"><h1>Care <em>for</em> You${sub}</h1><p>${esc(t('tag.' + (U.tagN + 1)))}</p>
       <nav><button class="begin" data-ti="stories"><b>${esc(t('level.btn'))}</b><small>${esc(running() || t('level.path_h') + (CY.level.free() ? ' · ' + t('title.days') : ''))}</small></button>
-        <button data-ti="album">${esc(t('level.album_h'))}</button><button data-ti="settings">${esc(t('hdr.settings'))}</button><button data-ti="about">${esc(t('hdr.about'))}</button></nav></main>
+        <button data-ti="album">${esc(t('level.album_h'))}</button><button data-ti="pedia">${esc(t('level.pedia'))}</button><button data-ti="settings">${esc(t('hdr.settings'))}</button><button data-ti="about">${esc(t('hdr.about'))}</button></nav></main>
       <select id="tilang" aria-label="${esc(t('set.lang'))}">${Object.keys(I.names).map(l => `<option value="${l}"${l === I.lang ? ' selected' : ''}>${esc(I.names[l])}</option>`).join('')}</select>
       <span class="tiver">v${esc(CY.meta.version)}</span>`;
     el.querySelector('#tilang').onchange = async e => { G.cfg.ui = G.cfg.ui || {}; G.cfg.ui.language = e.target.value; await G.saveCfg(); await U.applyLang(); const s = el && el.querySelector('#tilang'); if (s) s.focus(); };
@@ -34,7 +34,7 @@
     else if (!G.world.intro_done) U.introDialog();
     else if (U.afterStart) U.afterStart();
   };
-  const ACTS = { stories: () => U.openLevels('home'), album: () => U.openLevels('album'), settings: () => U.settingsDialog(), about: () => U.aboutDialog() };
+  const ACTS = { stories: () => U.openLevels('home'), album: () => U.openLevels('album'), pedia: () => U.storyPedia(), settings: () => U.settingsDialog(), about: () => U.aboutDialog() };
   U.openTitle = async () => {
     if (el) return;
     U.closePopover(); U.closeDialog();

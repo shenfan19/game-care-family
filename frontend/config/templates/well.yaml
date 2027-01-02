@@ -11,10 +11,11 @@ meals: { at: [7.25, 12.5, 18.5], weekend: 1, serves: 3, most: 4, hot: 0.42, cold
 # The kitchen. A meal is made before its hour. Somebody at home needs minutes and makes `serves` meals; breakfast takes quick hours, whoever makes it.
 # call: the player is asked this many hours ahead and starts so that it is done slack hours early. When the player has not begun in time, the next in duty.yaml does it.
 # start: hours before the meal when the player puts the pan on, earlier when it takes longer. gather: with food ready, how long lunch and dinner wait for somebody who has their hands full.
+# notice: hours before somebody else puts the pan on that the page says whose turn it is.
 # bring_wait: hours the call lasts to take the portion left in the pot to somebody who cannot leave the bed.
 # bed: a child this many hours from going to bed eats something first when the meal is late.
 # Everybody waits at the table for a pan already on the stove, for the player's at most hold hours.
-kitchen: { call: 3, start: 1, gather: 0.5, minutes: 40, quick: 0.3, slack: 0.25, hold: 0.75, serves: 1, bring_minutes: 10, bring_wait: 2.5, age: 18, bed: 0.5 }
+kitchen: { call: 3, notice: 0.25, start: 1, gather: 0.5, minutes: 40, quick: 0.3, slack: 0.25, hold: 0.75, serves: 1, bring_minutes: 10, bring_wait: 2.5, age: 18, bed: 0.5 }
 body: { hours: 52, starve: 36, sleep: 0.25, tidy: 0.12, ill: 0.55, meter: 0.25 }   # hours to close most of the gap, starve when it falls for want of food; how much each cause can take away
 mind: { hours: 26, alone: 0.7, hunger: 0.35, body: 0.3, meter: 0.25 }
 # One visit fills company by 1 / up of the person times visit and lifts the mind at once by lift; an hour alone empties it. shift is one step of a decision.

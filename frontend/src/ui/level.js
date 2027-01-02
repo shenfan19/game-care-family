@@ -94,9 +94,9 @@
     home() {
       const half = Object.fromEntries(V.halfway().map(([n, w]) => [n, w])), going = Object.keys(half).find(n => V.nodes()[n]), now = going || V.next();
       const pin = (act, icon, k) => `<button class="icon" data-a="${act}" title="${esc(t(k))}" aria-label="${esc(t(k))}">${icon}<span>${esc(t(k))}</span></button>`;
-      L = null; return `<div class="lvmain"><div class="lvsky"><div class="lvname"><h1>${esc(t('path_h'))}</h1>${U.lifeTree.count()}</div><span class="lvtools">${pin('life', '🎞️', 'life_btn')}${pin('guide,0', '<b>?</b>', 'howto')}${pin('pedia', '📖', 'pedia')}${V.free() ? `<button class="icon" data-a="days" title="${esc(CY.t('title.days'))}" aria-label="${esc(CY.t('title.days'))}">🏠</button>` : ''}</span></div>${U.lifeTree.html(now, half)}</div>`;
+      L = null; return `<div class="lvmain"><div class="lvsky"><div class="lvname"><h1>${esc(t('path_h'))}</h1>${U.lifeTree.count()}</div><span class="lvtools">${pin('life', '🎞️', 'life_btn')}${pin('guide,0', '<b>?</b>', 'howto')}${V.free() ? `<button class="icon" data-a="days" title="${esc(CY.t('title.days'))}" aria-label="${esc(CY.t('title.days'))}">🏠</button>` : ''}</span></div>${U.lifeTree.html(now, half)}</div>`;
     },
-    album: () => U.album.html(),
+    album: () => `<button class="lvx" data-a="leave" aria-label="${esc(t('shut'))}">×</button>${U.album.html()}`,
     life: () => U.lifeStory.html(),
     /* 一周的开头：上一周怎么样，这一周是什么事。点了才开始走时间 */
     brief() {
@@ -123,10 +123,10 @@
     },
   };
 
-  /* 右上角每页都有声音和设置，回首页在设置里，和平常日子是同一个对话框、同一个小下拉 */
+  /* 右上角每页都有百科、关于、声音和设置，回首页在设置里，和平常日子是同一个对话框、同一个小下拉 */
   const shell = () => {
     const gear = CY.t('hdr.settings'); el.setAttribute('aria-label', t('path_h'));
-    el.querySelector('.lvtop').innerHTML = `<span class="lvtools"><button class="icon" data-a="sound" id="lvSound"></button><button class="icon" data-a="settings" title="${esc(gear)} · Esc" aria-label="${esc(gear)}">⚙</button></span>`;
+    el.querySelector('.lvtop').innerHTML = `<span class="lvtools"><button class="icon" data-a="pedia" title="${esc(t('pedia'))}" aria-label="${esc(t('pedia'))}">📖</button><button class="icon" data-a="about" title="${esc(CY.t('hdr.about'))}" aria-label="${esc(CY.t('hdr.about'))}">ℹ️</button><button class="icon" data-a="sound" id="lvSound"></button><button class="icon" data-a="settings" title="${esc(gear)} · Esc" aria-label="${esc(gear)}">⚙</button></span>`;
     U.soundIcon(el.querySelector('#lvSound'));
   };
   /* 把那张纸铺上或收起；开着时底下的树点不到 */
@@ -151,6 +151,7 @@
   const week2 = (a, v) => { if (view === 'live') return U.levelRoom.act(a, [v]); U.lifeWeek.act(a, [v]); const n = el.querySelector('.lvwkin'); n.outerHTML = week(last); const b = el.querySelector(`.lvwkin [data-a="${a},${v}"]`); if (b) b.focus({ preventScroll: true }); };
   const atEnd = () => { const n = last && last.end && !last.shown && V.path().includes(last.level) && V.nodes()[last.level]; return !!n && !n.to.length && !!V.life().seen[last.level]; };
   const ACTS = {
+    leave: () => U.closeLevels(),
     /* 走到头的那一章，离开时先把这一生放一遍 */
     home: () => { if (view === 'end' && atEnd()) return ACTS.life(); sheet = false; shot = null; go('home'); }, shut,
     guide: n => { guide = +n < U.levelGuide.pages ? +n : -1; if (guide < 0) U.levelGuide.read(); lay(); if (guide < 0) { const b = el.querySelector('.lvsky [data-a="guide,0"]'); if (b) b.focus({ preventScroll: true }); } },
@@ -173,7 +174,7 @@
     def: a => { if (view === 'live') return U.levelRoom.act('def', [a]); V.setDef(L, a); draw(true); const b = el.querySelector(`[data-a="def,${a}"]`); if (b) b.focus({ preventScroll: true }); },
     wkwho: k => week2('wkwho', k), wkday: d => week2('wkday', d), wkonly: k => week2('wkonly', k),
     momentTap: () => U.moment.tap(), momentSkip: () => U.moment.skip(),
-    settings: () => U.settingsDialog(), pedia: id => U.storyPedia(id),
+    settings: () => U.settingsDialog(), about: () => U.aboutDialog(), pedia: id => U.storyPedia(id),
     sound: () => U.soundPopover(el.querySelector('#lvSound'), true),
   };
   /* 对话框开着时故事关在它下面：时间停住，键盘只在对话框里；关掉以后和打开之前一样，原来就停着的还停着 */
@@ -197,6 +198,7 @@
     el.innerHTML = `<div class="lvwrap"><div class="lvtop"></div><div class="lvbody"></div></div>`; shell();
     sheet = false; document.body.appendChild(el); document.body.classList.add('lvopen'); U.titleInert(true);
     el.addEventListener('click', ev => {
+      if (view === 'album' && U.outside(el, ev)) return U.closeLevels();   /* 相册是铺在首页上的一张纸，点旁边就收起 */
       const b = ev.target.closest('button[data-a]'); if (ev.target.classList.contains('lvsheet')) return U.outside(ev.target, ev) && (view === 'live' ? U.levelRoom.esc() : shut()); if (ev.target.closest('.lvtour') && !ev.target.closest('.lvsay')) return U.levelGuide.end(); if (!b) return U.levelRoom.tap(ev); if (b.disabled) return;
       const act = b.dataset.a, [a, ...args] = act.split(',');
       if (ACTS[a]) ACTS[a](...args); else U.levelRoom.act(a, args);
@@ -210,7 +212,7 @@
   document.addEventListener('keyup', e => { if (el && view === 'live' && e.code === 'Space' && !typing() && !U.dialogOpen()) e.preventDefault(); });
   document.addEventListener('keydown', e => {
     if (!el || e.defaultPrevented || U.dialogOpen()) return;   /* 对话框和小下拉先接 Esc，见 header.js */
-    if (e.key === 'Escape') { e.preventDefault(); if (U.levelGuide.touring()) U.levelGuide.end(); else if (sheet || shot || guide >= 0) shut(); else if (!(view === 'live' && U.levelRoom.esc())) U.settingsDialog(); }   /* 没有开着的小窗了，就打开设置，回首页也在那里 */
+    if (e.key === 'Escape') { e.preventDefault(); if (U.levelGuide.touring()) U.levelGuide.end(); else if (sheet || shot || guide >= 0) shut(); else if (view === 'album') U.closeLevels(); else if (!(view === 'live' && U.levelRoom.esc())) U.settingsDialog(); }   /* 没有开着的小窗了，就打开设置，回首页也在那里 */
     else if (view === 'live' && (e.key === 'p' || e.code === 'Space') && !typing()) { e.preventDefault(); if (!e.repeat) U.levelRoom.act('pause', []); }
     else if (e.key === 'v' && view === 'live') U.levelRoom.turn();
     else if (e.key === 'Tab') { const f = [...(el.querySelector('.lvsheet:not([hidden]), .lvtour') || el).querySelectorAll('button:not(:disabled), a[href], input, summary')].filter(q => q.getClientRects().length), i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }

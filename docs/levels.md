@@ -138,6 +138,7 @@ A level with `care` calls things out as often as they really come round. "The Fi
 The 3D and the 2D picture show the same home with the same people in the same places. A level with a `look.d3` section, which all of them have, is drawn in 3D unless the setting `ui.story_view` is `2d`, the page was opened as a local file, or the module fails to load; then the 2D picture is used. Both share the rules, the calls, the names and the task cards.
 
 - `config/templates/house.yaml` is the floor plan, in metres: rooms, doors, windows, furniture, places to stand and sit (`spots`) and what an act looks like (`acts`). There are two bedrooms or three, each with or without a guest room. `sets` in the file holds furniture for rooms where more people sleep; a level picks it with `look.d3.room.sets`, for example `{ elder: [elder_two] }` for two beds in the room of the grandparents.
+- From above, two fingers moved together, or a drag with the right button or with Shift, slide the picture (`slide` in `src/world3d/room.js`). The nearer the camera, the further it goes, never past the home; the whole home in sight or another view puts it back.
 - `look.d3.room.size` is `two` or `three`; without it, up to three people in `look.cast` get two bedrooms and more get three. `look.d3.room.guest: true|false` decides about the guest room; without it, a level with a `look.d3.guest` has one. A baby in `look.cast` makes the bedroom of the parents wider and puts the cot, the changing table and the feeding chair there (`with_baby` in `house.yaml`).
 - Rooms: `living`, `study` (with the desk), `kitchen`, `bedroom`, `kids`, `elder`, `guest`, `toilet`, `hall`, `balcony`. In a home with two bedrooms, `kids` is the second one. `room.study: false` leaves the study out, and the desk stands in the living room.
 - `src/world/house.js` turns the file into walls, doors, furniture, spots and paths. `src/world/house_life.js` walks the people and opens the doors: a door opens when somebody is near and means to pass, and closes behind them. It knows no rule. A job shorter than the walk is still shown for a moment, so the picture may trail the rules by a second or two.
@@ -194,6 +195,7 @@ During a running week the home fills the whole window, at least 240 px high, and
 
 - Every chapter on the road has one photo, for its ending. A chapter that is not finished is an empty sheet with its age and name. The small things done are written on the last page of the chapter.
 - `config/templates/album.yaml` lists in `ready` the chapters whose photo exists as `assets/album/<chapter>.webp`. For the others `level_album.js` draws a simple picture. Photos are 3:2.
+- The album opens from the title page and lies over it. The cross, a click outside and Esc close it.
 - With `?devtools` in the address the album shows every photo. Nothing is saved.
 - Pictures of a chapter that did not work out, and those from levels no longer on the page, are at the end under "Other pictures".
 
@@ -269,6 +271,7 @@ A stop opens one dialog: the text of the chapter and of its week, who is there (
 `U.storyPedia(id)` opens it in a dialog, and time stands still while it is open. Entries are on the left, the open one on the right; on a narrow screen the list comes first. It opens from the road, from the list of tasks, from an illness picked for a chapter and from the card of somebody who is ill.
 
 - `config/templates/pedia.yaml` holds the entries on the body and on what there is to do. `real` is what is known outside the game and needs `from`, the keys of its sources; `game` says how the game treats it; `say` adds lines of `level_ui.js`; `met` shows the energy cost of an act from `fatigue.yaml`.
+- Each illness in `illness.yaml` has `facts`: a sentence with a figure, the name of the source and its address. They are shown with the source behind every figure; translations are in `locales/illness_*.js` and `tests/pedia_test.js` requires all nine languages.
 - The pages of the illnesses are made from `illness.yaml`: what it is, how the days change, what there is to do, when to get medical help, sources. An illness added there gets its page by itself.
 - Chinese, traditional Chinese and English are written out in full; the other six languages have nearly all entries and show English for the rest. `tests/pedia_test.js` checks sources and translations.
 
@@ -279,6 +282,8 @@ A stop opens one dialog: the text of the chapter and of its week, who is there (
 ## Body and mind
 
 `src/core/level_well.js` works out two values from 0 to 1 for everybody in `look.cast`, hour by hour; every number is in `config/templates/well.yaml`. The sizes are set for the game and are not measurements.
+
+A meal is cooked by one person. When it falls to somebody else, `kitchen.notice` hours before the pan goes on the page says who. The dishes of a meal come up when nobody is at the table any more (`chores.yaml`, `plates` and `clear`).
 
 - **Meals**: at the hours in `meals.at`, breakfast `weekend` hours later on Saturday and Sunday, everybody at home eats from one pot. One cooking adds `serves` meals, at most `most`. With an empty pot a meal counts as `cold`; people who are out eat out. `homes` says which act fills the pot, the meal times of a home that keeps its own (`at`) and who has to stand at the stove with the lead (`hand`). Chapters without a cooking act get `pot`; `act: null` means the player never cooks there.
 - **Who does it**: `config/templates/duty.yaml` lists for every chapter who cooks and who minds a small child, first the one it falls to, then who takes over; a line may hold for weekdays, weekends or the hours before `before`. Somebody who is away, asleep, ill or busy with something urgent is passed over, then come the other grown-ups at home. In a home with a `hand`, when nobody can stand at the stove, `send` says who brings a pot from outside. `CY.levelWays.order` works it out. Among those who can stand at the stove the decision pack below picks the cook.

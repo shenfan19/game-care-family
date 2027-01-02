@@ -7,6 +7,7 @@ step_minutes: 5      # the step of the model
 each: 3              # illnesses one person can have in a chapter; everybody at home can be ill, the lead too
 limit: 4             # boxes of the bar that ends in hospital; the model's risk of 1 empties it
 warn: 0.6            # risk from which the signs are written out
+# facts: figures shown on the page of the illness in the encyclopedia, each with the source it was read in.
 levels: [mild, advanced]   # names of the presets in the pack
 # Chapters without illnesses: the first weeks after a birth, and the first chapter, where nothing can go wrong.
 closed: [seven, helpers, newborn]
@@ -45,6 +46,8 @@ list:
       comfort: { out: comfort_level, relief: relief_comfort, name: 陪着躺会儿, icon: "\U0001F9F8", minutes: 30, wait: 3, gap: 6, at: 0.45, night: 0.2, ask: [「你别走。」, '{name}睡一会儿醒一会儿，要你在旁边。', 「讲个故事，讲短的。」] }
     end: { title: 半夜去了医院, text: '{name}叫不太醒，你抱起{he:他|她}就走。医生说来得对，挂了水，要住两天。{he:他|她}醒来第一句话是问，明天还用不用上学。' }
     signs: [叫不太醒，或者蔫得不像平时, 喘得费力，肋骨下面一吸一凹, 八小时以上没有尿，嘴很干, 出了按下去不褪色的疹子]
+    facts:
+      - { say: "荷兰有一项研究，跟了四百多个因为发烧夜里去看医生、没有别的毛病的孩子：从头到尾，烧的时间中位数是四天。", name: "荷兰 463 个发烧的孩子，2013", url: 'https://pubmed.ncbi.nlm.nih.gov/23833160/' }
     sources:
       - { name: 英国国民保健署，孩子发烧, url: 'https://www.nhs.uk/symptoms/fever-in-children/' }
       - { name: 美国疾控中心，流感的征兆, url: 'https://www.cdc.gov/flu/signs-symptoms/index.html' }
@@ -77,6 +80,9 @@ list:
       comfort: { out: comfort_level, relief: relief_comfort, name: 隔着口罩陪一会儿, icon: "\U0001F637", minutes: 20, wait: 3, gap: 7, at: 0.45, night: 0.15, ask: [「外面在吃什么？好香。」, '{name}咳完一阵，问了一句几点了。', 「你站远点说话，我听得见。」] }
     end: { title: 退了烧又烧起来, text: '{name}前一天刚好一点，夜里又烧起来，喘得厉害。医生留{he:他|她}住几天。{he:他|她}戴着口罩冲你摆手，让你站远一点。' }
     signs: [喘不上气，或者胸口一直疼, 一直糊涂，或者叫不醒, 没有尿，嘴很干, 烧和咳好了一些，又重起来, 一周了还不见好]
+    facts:
+      - { say: "全世界每年大约有十亿例季节性流感，其中三百万到五百万例是重的。", name: "世界卫生组织，季节性流感", url: 'https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)' }
+      - { say: "多数人一周以内自己就好了，不用看医生。", name: "世界卫生组织，季节性流感", url: 'https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)' }
     sources:
       - { name: 英国国民保健署，流感, url: 'https://www.nhs.uk/conditions/flu/' }
       - { name: 美国疾控中心，流感的征兆, url: 'https://www.cdc.gov/flu/signs-symptoms/index.html' }
@@ -105,6 +111,8 @@ list:
       breath: { out: breath_level, relief: relief_breath, name: 扶着坐起来, icon: "\U0001F32C️", minutes: 5, wait: 1.5, gap: 4, at: 0.45, night: 0.35, shows: true, ask: ['{name}在咳，一声接一声。', '「我胸口紧。」', '{name}坐在床上，肩膀一耸一耸。'] }
     end: { title: 喘不上来, text: '急用的那支药吸过了，{name}还是喘。你叫了急救。{he:他|她}在医院戴着面罩，冲你比了个大拇指。' }
     signs: [喘得说不完一句话, 嘴唇发紫, 急用的药吸了也不见好, 喘得越来越没力气，人发困]
+    facts:
+      - { say: "2023 年，全世界大约有 3.63 亿人有哮喘，44.2 万人因为它去世。", name: "世界卫生组织，哮喘", url: 'https://www.who.int/news-room/fact-sheets/detail/asthma' }
     sources:
       - { name: 美国国家医学图书馆 MedlinePlus，哮喘发作的征兆, url: 'https://medlineplus.gov/ency/patientinstructions/000062.htm' }
       - { name: 英国国民保健署，哮喘, url: 'https://www.nhs.uk/conditions/asthma/' }
@@ -132,6 +140,8 @@ list:
       lift: { out: lift_level, relief: relief_lift, name: 扶着起身, icon: "\U0001F9AF", minutes: 10, wait: 2, gap: 4, at: 0.45, night: 0.2, ask: ['拐杖倒在地上，{name}够不着。', '{name}想上厕所，忍了好一会儿了。', '「我自己能行。」{name}单脚站着，晃了一下。'] }
     end: { title: 石膏里越来越疼, text: '{name}说石膏里越来越疼，脚趾也凉了。医生拆开看了看，重新打了一个，留{he:他|她}住几天。新石膏上，{he:他|她}让你第一个签名。' }
     signs: [石膏里越来越疼, 脚趾肿了、发麻，或者发青发白, 石膏有怪味，里面发湿, 发高烧，或者一阵阵发冷, 小腿或胸口疼，突然喘不上气，马上叫急救]
+    facts:
+      - { say: "2019 年，全世界新增了 1.78 亿例骨折。老人更容易骨折，老年女性尤其是。", name: "世界卫生组织，脆性骨折", url: 'https://www.who.int/news-room/fact-sheets/detail/fragility-fractures' }
     sources:
       - { name: 英国国民保健署，腿骨折, url: 'https://www.nhs.uk/conditions/broken-leg/' }
       - { name: 英国白金汉郡国民保健信托，石膏怎么照看, url: 'https://www.buckshealthcare.nhs.uk/pifs/plaster-cast-advice-for-patients/' }
@@ -159,6 +169,8 @@ list:
       dizzy: { out: dizzy_level, relief: relief_dizzy, name: 扶着坐下歇歇, icon: "\U0001FA91", minutes: 10, wait: 2, gap: 6, at: 0.45, night: 0, ask: ['{name}扶着桌子站住了。', 「等一下，眼前黑了一下。」, '{name}上楼上到一半，停下来不动了。'] }
     end: { title: 叫不应的那一会儿, text: '{name}脸白得像纸，叫了几声都没有应。你没往{he:他|她}嘴里喂东西，先叫了急救。{he:他|她}在医院醒过来，手里还攥着一颗糖。' }
     signs: [叫不醒，或者答非所问，别喂东西，马上叫急救, 吃了甜的还不见好, 低血糖三天两头地来，或者夜里也来, 没有糖尿病，也老是手抖、冒冷汗、心慌]
+    facts:
+      - { say: "二型糖尿病人里，45% 有过轻到中度的低血糖，6% 有过严重的。用胰岛素的人更多，分别是 50% 和 21%。", name: "53 万二型糖尿病人的低血糖，汇总研究，2015", url: 'https://doi.org/10.1371/journal.pone.0126427' }
     sources:
       - { name: 英国国民保健署，低血糖, url: 'https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/' }
       - { name: 美国国家医学图书馆 MedlinePlus，低血糖, url: 'https://medlineplus.gov/ency/article/000386.htm' }
@@ -186,6 +198,8 @@ list:
       light: { out: light_level, relief: relief_light, name: 陪着出去晒太阳, icon: "\U00002600️", minutes: 30, wait: 4, gap: 9, at: 0.45, night: 0, ask: ['{name}一天没出门，窗帘也没拉开。', '{name}打了第七个哈欠。', '{name}靠在沙发上，头一点一点。'] }
     end: { title: 下楼踩空了一级, text: '{name}几夜没合眼，下楼时一脚踩空，摔了一下。医生留{he:他|她}住两天，也问了问睡觉的事。{he:他|她}在病房里打起了呼噜，护士没舍得叫。' }
     signs: [好几个月都睡不好, 作息改了，还是睡不着, 白天撑不住，平常的事做不下去, 睡着时憋气、大口喘，旁边的人听见了]
+    facts:
+      - { say: "大约每六个成年人里有一个失眠，算下来有 8.5 亿人。各个年纪都是女性比男性多。", name: "全世界有多少人失眠，汇总研究，2025", url: 'https://pubmed.ncbi.nlm.nih.gov/40627924/' }
     sources:
       - { name: 英国国民保健署，失眠, url: 'https://www.nhs.uk/conditions/insomnia/' }
       - { name: 英国国民保健署，老是累, url: 'https://www.nhs.uk/symptoms/tiredness-and-fatigue/' }
@@ -213,6 +227,9 @@ list:
       talk: { out: talk_level, relief: relief_talk, name: 坐下听着, icon: "\U0001F4AC", minutes: 15, wait: 4, gap: 8, at: 0.45, night: 0.2, ask: ['{name}站在窗边，叹了一口气。', 「我刚才要说什么来着？」, '{name}把同一件衣服叠了三遍。'] }
     end: { title: 撑到了头, text: '{name}在厨房蹲下去，半天没站起来。医生听{he:他|她}说了很久，留{he:他|她}住几天，好好睡，好好吃。{he:他|她}说，医院的枕头，还是没有家里的好。' }
     signs: [累了几周，说不出原因, 平常的事应付不来，自己想的办法也没用, 低落，对什么都提不起兴趣，两周了还不见好, 觉得活着没意思，或者想伤害自己，马上找人陪着，去急诊或叫急救]
+    facts:
+      - { say: "大约每五个成年人里有一个觉得疲劳，每十个里有一个累了半年以上。", name: "全世界有多少人觉得累，91 项研究的汇总，2023", url: 'https://pubmed.ncbi.nlm.nih.gov/37575103/' }
+      - { say: "老是累也可能是抑郁。2023 年，全世界大约 5.2% 的成年人有抑郁。", name: "世界卫生组织，抑郁", url: 'https://www.who.int/news-room/fact-sheets/detail/depression' }
     sources:
       - { name: 英国国民保健署，老是累, url: 'https://www.nhs.uk/symptoms/tiredness-and-fatigue/' }
       - { name: 英国国民保健署，压力, url: 'https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/stress/' }
@@ -241,6 +258,8 @@ list:
       attack: { out: attack_level, relief: relief_attack, name: 递药和水, icon: "\U0001F48A", minutes: 5, wait: 2, gap: 6, at: 0.45, night: 0.2, shows: true, ask: ['{name}按着一边太阳穴，不说话。', 「眼前有一道亮的，弯弯曲曲。」, '{name}把抽屉翻了一遍，找那盒止疼药。'] }
     end: { title: 疼到了第四天, text: '{name}疼到第四天，喝口水都吐。医院给挂了水，把灯调暗了。{he:他|她}睡醒了，说想吃碗白粥，不要配辣椒。' }
     signs: [头疼来得特别突然，疼得特别厉害, 说话不清，看不清东西，或者一边手脚没力气，马上叫急救, 头疼还发高烧，人发蒙, 刚碰过头, 一次疼过了三天还不停]
+    facts:
+      - { say: "全世界大约 14% 的人有偏头痛。随便哪一天，每六个人里就有一个在头痛。", name: "全世界有多少人头痛，357 份文献，2022", url: 'https://pubmed.ncbi.nlm.nih.gov/35410119/' }
     sources:
       - { name: 英国国民保健署，偏头痛, url: 'https://www.nhs.uk/conditions/migraine/' }
     me:
@@ -267,6 +286,9 @@ list:
       stretch: { out: stretch_level, relief: relief_stretch, name: 陪着慢慢走, icon: "\U0001F6B6", minutes: 20, wait: 4, gap: 9, at: 0.45, night: 0, ask: ['{name}躺了一上午，越躺越僵。', '{name}坐一会儿站一会儿，怎么都不对。', 「走两步倒好些，你陪我。」] }
     end: { title: 腰直不起来了, text: '{name}早上起来两条腿都是麻的，站不住。你叫了车，医生让住几天查一查。{he:他|她}躺在推床上还在交代，那袋米谁也别搬。' }
     signs: [两条腿都疼、发麻或者没力气，马上去急诊, 下身发麻，解不出小便，或者憋不住，马上去急诊, 出了车祸这样的大事故以后开始疼, 腰疼还发烧发冷, 几周了还不见好]
+    facts:
+      - { say: "2020 年，全世界有 6.19 亿人腰痛。让人做不了事的毛病里，它排第一。", name: "世界卫生组织，腰痛", url: 'https://www.who.int/news-room/fact-sheets/detail/low-back-pain' }
+      - { say: "刚疼起来的腰痛，满分一百的疼，平均从 56 分开始，六周降到 26 分。", name: "腰痛怎样好起来，47 组病人的汇总，2024", url: 'https://www.cmaj.ca/content/196/2/E29' }
     sources:
       - { name: 英国国民保健署，腰背痛, url: 'https://www.nhs.uk/conditions/back-pain/' }
     me:
@@ -294,6 +316,9 @@ list:
       calm: { out: calm_level, relief: relief_calm, name: 陪着走走, icon: "\U0001F6B6", minutes: 30, wait: 4, gap: 12, at: 0.4, night: 0, ask: ['{name}坐了一上午，没挪地方。', '{name}跟电视里的人生气。', 「下楼走走？你陪我我就去。」] }
     end: { title: 血压冲上去了, text: '{name}说头疼得厉害，胸口也闷。医生量了两遍，把{he:他|她}留下了。床头卡上写着，按时吃药。' }
     signs: [胸口疼，喘不上气, 一边手脚没力气，说话不清, 看东西突然模糊, 血压高过 180/120，而且人不舒服]
+    facts:
+      - { say: "2024 年，全世界 30 到 79 岁的人里，三个有一个血压高，一共 14 亿人。", name: "世界卫生组织，高血压", url: 'https://www.who.int/news-room/fact-sheets/detail/hypertension' }
+      - { say: "血压高的人里，44% 不知道自己高。", name: "世界卫生组织，高血压", url: 'https://www.who.int/news-room/fact-sheets/detail/hypertension' }
     sources:
       - { name: 美国心脏协会，血压多高要叫急救, url: 'https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/when-to-call-911-for-high-blood-pressure' }
     me:
@@ -321,6 +346,9 @@ list:
       pill: { out: pill_level, relief: relief_pill, name: 陪着吃药, icon: "\U0001F48A", minutes: 5, wait: 3, gap: 10, at: 0.45, night: 0, ask: [「我吃过了吧？吃过了。」药还在桌上。, '{name}把药盒拿起来，又放下了。', '今天那一格药，{name}还没动。'] }
     end: { title: 血糖冲得太高, text: '{name}渴得一直喝水，后来话也说不清了。医生留{he:他|她}住几天，把血糖慢慢降下来。{he:他|她}说，以后那个本子，我自己记。' }
     signs: [特别渴，尿特别多，还越来越没精神, 人发蒙，或者一直昏睡, 低血糖，吃了甜的还是叫不太醒]
+    facts:
+      - { say: "2022 年，全世界有 8.3 亿人有糖尿病，成年人里占 14%。1990 年是 7%。", name: "世界卫生组织，糖尿病", url: 'https://www.who.int/news-room/fact-sheets/detail/diabetes' }
+      - { say: "30 岁以上有糖尿病的人里，59% 没有在吃药。", name: "世界卫生组织，糖尿病", url: 'https://www.who.int/news-room/fact-sheets/detail/diabetes' }
     sources:
       - { name: 英国国民保健署，二型糖尿病并发症, url: 'https://www.nhs.uk/conditions/type-2-diabetes/complications/' }
       - { name: 英国国民保健署，低血糖, url: 'https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/' }
@@ -348,6 +376,8 @@ list:
       move: { out: move_level, relief: relief_move, name: 陪着活动, icon: "\U0001F6B6", minutes: 20, wait: 4, gap: 10, at: 0.4, night: 0, ask: ['{name}在椅子里坐了半天，站起来直咧嘴。', '「我不动就不疼。」', '{name}想去够柜子上的茶叶，胳膊抬到一半。'] }
     end: { title: 膝盖肿起来了, text: '{name}的膝盖肿得裤腿都卷不下来，还发起烧。医生说要住几天查一查。{he:他|她}让你把拐杖带上，出院要自己走。' }
     signs: [一个关节突然又红又热又肿, 关节疼，人还发烧, 摔了以后站不起来]
+    facts:
+      - { say: "2019 年，全世界有 5.28 亿人有骨关节炎，73% 过了 55 岁。最常见的是膝盖。", name: "世界卫生组织，骨关节炎", url: 'https://www.who.int/news-room/fact-sheets/detail/osteoarthritis' }
     sources:
       - { name: 英国国民保健署，关节疼, url: 'https://www.nhs.uk/symptoms/joint-pain/' }
     me:
@@ -375,6 +405,9 @@ list:
       breath: { out: breath_level, relief: relief_breath, name: 垫高枕头, icon: "\U0001F6CF️", minutes: 5, wait: 2, gap: 6, at: 0.4, night: 0.3, ask: ['{name}走到厨房，扶着门框喘。', '{name}夜里坐在床边，不肯躺下。', 「帮我把脚垫高点。」] }
     end: { title: 水肿到了腿上, text: '{name}夜里喘得躺不下，腿按下去一个坑。医院要住几天，把水排掉。{he:他|她}说想吃咸菜，医生和你一起摇头。' }
     signs: [躺下就喘，或者夜里憋醒, 一天重了一公斤以上，或者一周重了两公斤以上, 脚和腿越来越肿, 胸口疼，或者昏过去]
+    facts:
+      - { say: "全世界有六千四百多万人心衰。活得久的人多了，心衰的人也在变多。", name: "全世界的心衰，综述，2023", url: 'https://pubmed.ncbi.nlm.nih.gov/35150240/' }
+      - { say: "心衰的人，一年以后 86.5% 还在，五年以后 56.7%。", name: "心衰以后，60 项研究的汇总，2019", url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6919428/' }
     sources:
       - { name: 英国国民保健署，心衰, url: 'https://www.nhs.uk/conditions/heart-failure/' }
       - { name: 美国国家医学图书馆 MedlinePlus，心衰在家怎么看, url: 'https://medlineplus.gov/ency/patientinstructions/000114.htm' }
@@ -404,6 +437,9 @@ list:
       remind: { out: remind_level, relief: relief_remind, name: 提醒吃喝, icon: "\U0001F35A", minutes: 5, wait: 3, gap: 6, at: 0.45, night: 0, ask: ['饭还在桌上，{name}说吃过了。', '水烧开了，{name}在旁边想自己要干什么。', '{name}把钥匙放进了冰箱。'] }
     end: { title: 走丢了半天, text: '{name}自己出了门，天黑才找到，人又冷又渴，医院留{he:他|她}观察。{he:他|她}口袋里有一颗糖，说是给你带的。' }
     signs: [几个小时或一两天里突然糊涂很多, 碰了头以后叫不太醒, 碰了头以后吐了]
+    facts:
+      - { say: "记性变差不一定是失智症。2021 年，全世界有 5700 万人有失智症，每年差不多新增一千万。", name: "世界卫生组织，失智症", url: 'https://www.who.int/news-room/fact-sheets/detail/dementia' }
+      - { say: "照顾失智家人的钟点里，七成是女性在出。", name: "世界卫生组织，失智症", url: 'https://www.who.int/news-room/fact-sheets/detail/dementia' }
     sources:
       - { name: 英国国民保健署，突然糊涂, url: 'https://www.nhs.uk/symptoms/confusion/' }
       - { name: 英国国民保健署，碰了头, url: 'https://www.nhs.uk/conditions/head-injury-and-concussion/' }
@@ -432,6 +468,9 @@ list:
       steady: { out: steady_level, relief: relief_steady, name: 扶着走一段, icon: "\U0001F9AF", minutes: 10, wait: 3, gap: 5, at: 0.5, night: 0.25, ask: ['{name}站在门槛前，脚像粘住了。', '{name}想从沙发上起来，试了三次。', 「你喊个一二一，我就迈得动。」] }
     end: { title: 摔在门槛上, text: '{name}转身的时候摔了，胳膊要打石膏。在医院里{he:他|她}还惦记着，药是四点那一次，护士别给晚了。' }
     signs: [摔了，尤其是碰到头, 喝水吃饭总呛，还发烧, 药突然断了，人僵得动不了, 突然糊涂，或者看见不存在的东西]
+    facts:
+      - { say: "2019 年，全世界有 850 多万人有帕金森，二十五年里翻了一倍。", name: "世界卫生组织，帕金森病", url: 'https://www.who.int/news-room/fact-sheets/detail/parkinson-disease' }
+      - { say: "帕金森病人里，三个月内跌倒过的有 46%。", name: "帕金森和跌倒，6 项研究的汇总，2007", url: 'https://eprints.soton.ac.uk/47932/' }
     sources:
       - { name: 英国国民保健署，跌倒, url: 'https://www.nhs.uk/conditions/falls/' }
       - { name: 美国国家医学图书馆 MedlinePlus，左旋多巴和卡比多巴, url: 'https://medlineplus.gov/druginfo/meds/a601068.html' }
@@ -461,6 +500,9 @@ list:
       swallow: { out: swallow_level, relief: relief_swallow, name: 看着吃饭, icon: "\U0001F963", minutes: 25, wait: 2, gap: 5, at: 0.4, night: 0, ask: ['{name}喝了一口汤，咳了好一阵。', '米饭在{name}嘴里，半天没咽下去。', '{name}要躺着吃，说坐着累。'] }
     end: { title: 又回了医院, text: '{name}呛进了肺里，发起烧，又住回那间病房。护士认得{he:他|她}，说床还给你留着呢。' }
     signs: [脸歪了，胳膊抬不起，说话不清，马上叫急救, 吃东西呛了以后发烧、喘, 一条腿突然肿了、疼, 皮肤有一块红，按了不褪]
+    facts:
+      - { say: "全世界每年差不多有 1200 万人第一次中风。", name: "世界卒中组织，2025", url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11786524/' }
+      - { say: "刚中风的人里，42% 吞咽有困难。这些人得肺炎的机会也大得多，所以吃饭要坐直。", name: "中风以后吞咽困难，42 项研究的汇总，2022", url: 'https://pubmed.ncbi.nlm.nih.gov/35562660/' }
     sources:
       - { name: 英国国民保健署，中风的征兆, url: 'https://www.nhs.uk/conditions/stroke/symptoms/' }
       - { name: 英国国民保健署，吞咽困难, url: 'https://www.nhs.uk/symptoms/swallowing-problems-dysphagia/' }
@@ -495,6 +537,9 @@ list:
       comfort: { out: comfort_level, relief: relief_comfort, name: 隔着口罩陪一会儿, icon: "\U0001F637", minutes: 20, wait: 3, gap: 7, at: 0.45, night: 0.15, ask: [「别进来，别传给你。」, '{name}浑身疼，翻来翻去。', '{name}敲了两下墙，问你在不在。'] }
     end: { title: 住进了隔离病房, text: '{name}喘得厉害，救护车把{he:他|她}接走了，要吸几天氧。你在窗外举着一张纸，写着：回家喝汤。{he:他|她}在里面点了点头。' }
     signs: [歇着也喘不上气, 胸口一直疼或者闷, 突然糊涂，或者叫不醒, 嘴唇、指甲发灰发紫, 血氧一直偏低]
+    facts:
+      - { say: "从 2019 年底到现在，各国报上来的新冠将近 7.8 亿例，710 多万人去世。真正的数更大。", name: "世界卫生组织，新冠", url: 'https://www.who.int/news-room/fact-sheets/detail/coronavirus-disease-(covid-19)' }
+      - { say: "大约 6% 的人好了以后还留着毛病：累、记性差、喘。", name: "世界卫生组织，新冠", url: 'https://www.who.int/news-room/fact-sheets/detail/coronavirus-disease-(covid-19)' }
     sources:
       - { name: 世界卫生组织，新冠, url: 'https://www.who.int/zh/news-room/fact-sheets/detail/coronavirus-disease-(covid-19)' }
       - { name: 美国疾控中心，新冠的征兆, url: 'https://www.cdc.gov/covid/signs-symptoms/index.html' }

@@ -72,6 +72,8 @@
   Y.deskEnd = (L, h) => { const o = d3Of(L).desk.me, x = h % 24, [a] = R().lunch; return h - x + (x < a ? Math.min(a, o[1]) : o[1]); };   /* const-ok 一天 24 小时 */
   /* 桌前也能做的事 */
   Y.deskAct = act => R().desk_acts.includes(act);
+  /* 你坐在书桌前上着班：{ act: 这一章的工作叫哪件事, until: 坐到几点 }，不在就是 null */
+  Y.atWork = (L, r) => { if (CY.levelDay.now(L, r, 'me') !== 'desk') return null; const d = (L.look.d3 || {}).desk.me, noon = R().lunch, x = CY.level.clock(L, r.t).hour; return { act: R().desk_acts.find(a => a in L.acts) || null, until: x < noon[0] && noon[0] < d[1] ? noon[0] : d[1] }; };
   /* 不在家，或者在忙工作，此刻腾不出手 */
   Y.busy = (L, k, c) => V.isOut(L, k, c) || Y.desk(L, k, c);
   /* 主角不在的时候，家里谁接着：先找手上空的大人，再找在家办公的那位。刚做完手术的不接，坐月子的不做饭。没有就是 null */

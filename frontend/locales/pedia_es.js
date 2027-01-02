@@ -32,6 +32,7 @@ CY.i18n.register('es', {
   "pedia.list.home.game.0": "Fregar los platos, barrer, lavar la ropa y tenderla son tareas distintas. Cada una indica a quién le toca. Si dejas la tuya pendiente, pasa un tiempo, a veces varias horas, hasta que alguien de casa la asume. Las demás suele hacerlas quien lleva la casa, aunque si le faltan fuerzas las deja para más tarde.",
   "pedia.list.home.game.1": "Quién se encarga depende de tres cosas. ¿A quién le toca? ¿Cuánto ha hecho hoy cada persona? ¿Cuánta energía le quedaría al terminar?",
   "pedia.list.home.game.2": "El desorden en casa resta un poco de salud a todos. Las tareas pesadas consumen energía más deprisa.",
+  "pedia.list.home.game.3": "Los platos llegan después de cada comida, cuando se levanta la última persona. Si cocina otra persona, se te avisa poco antes de a quién le toca. Puedes hacerlo tú.",
   "pedia.list.work.name": "Ir al trabajo",
   "pedia.list.work.real.0": "En comparación con trabajar de 35 a 40 horas semanales, trabajar 55 o más se asocia con un riesgo de ictus un 35 % mayor, según las estimaciones.",
   "pedia.list.work.game.0": "En el trabajo no oyes lo que pasa en casa. Incluso sentarte cansa porque sigues en vela. Cada día laborable trae su parte y, a veces, algo más. Lo que queda sin hacer al acabar la jornada se acumula: cada tres horas de retraso cuestan una casilla del límite del trabajo, y al recuperarlas vuelve.",

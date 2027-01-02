@@ -231,7 +231,7 @@
   const html = l => { const deep = want3d(l); return `<div class="lvframe${deep ? ' d3' : ''}">
     <div class="room iso hasscene lvroom${deep ? ' d3' : ''}">${deep ? `<canvas aria-hidden="true"></canvas><p class="lvload">${esc(t('loading'))}</p>` : ''}<div class="scene"></div><div class="stage"></div></div><div class="lvwho" role="dialog" hidden></div>
     <div class="lvover"><div class="lvhud"><div class="lvctl"><button data-a="auto" class="lvauto"></button><div class="lvstep lvspeed" role="group"></div>${deep ? '<div class="lvstep lvviews" role="group"></div>' : ''}</div></div>
-      <div class="lvmid"><div class="lvside">${dial.html()}<div class="lvnext"><div class="lvwhen"></div>${list.html()}<div class="lvbooks"><button data-a="week" class="lvwk"></button><button data-a="pedia" class="lvpd"></button></div></div></div>
+      <div class="lvmid"><div class="lvside">${dial.html()}<div class="lvnext"><div class="lvwhen"></div>${list.html()}<div class="lvbooks"><button data-a="week" class="lvwk"></button></div></div></div>
         <div class="lvsay2"><p class="lvaway" role="status" hidden></p></div>
         <div class="lvright"><p class="lvkeys"></p></div></div></div>
     <button data-a="pause" class="lvplay" hidden></button><div class="lvfeed" role="log" aria-live="polite"></div><div class="lvdock"><div class="lvmeters" role="group"></div><div class="lvacts"></div></div><div class="lvcardbox" aria-live="assertive"></div></div><div class="lvsheet lvweekbox" hidden></div>`; };
@@ -245,7 +245,7 @@
   };
 
   /* 不随时间变的几处字，换语言时重写 */
-  const labels = () => { for (const [s, k] of [['.lvviews', 'level.view'], ['.lvspeed', 'set.story_speed'], ['.lvqueue', 'level.queue'], ['.lvmeters', 'level.bars']]) if ($(s)) $(s).setAttribute('aria-label', CY.t(k)); const w = t('keys'); put($('.lvkeys'), w === 'level.keys' ? '' : esc(w)); put($('.lvwk'), `🗓️ ${esc(t('wk_open'))}`); put($('.lvpd'), `📖 ${esc(t('pedia'))}`); };
+  const labels = () => { for (const [s, k] of [['.lvviews', 'level.view'], ['.lvspeed', 'set.story_speed'], ['.lvqueue', 'level.queue'], ['.lvmeters', 'level.bars']]) if ($(s)) $(s).setAttribute('aria-label', CY.t(k)); const w = t('keys'); put($('.lvkeys'), w === 'level.keys' ? '' : esc(w)); put($('.lvwk'), `🗓️ ${esc(t('wk_open'))}`); };
   /* 快慢：各档的倍数在 YAML 里，选了哪档写进设置 */
   const auto = () => CY.ini.bool(G.cfg, 'ui', 'story_auto');
   const speeds = () => { put($('.lvauto'), esc(t('auto'))); $('.lvauto').setAttribute('aria-pressed', auto()); $('.lvauto').title = t('auto_note'); const all = V.speeds(), at = all.indexOf(V.speedKey()), now = CY.t('story_speed.' + all[at]), word = t(paused ? 'go_on' : 'pause'), go = (n, s) => { const k = all[at + n], name = k ? CY.t('story_speed.' + k) : ''; return `<button class="lvarrow" data-a="pace,${n}"${k ? '' : ' disabled'} aria-label="${esc(CY.t('set.story_speed'))} ${esc(name)}" title="${k ? esc(`${name} · ${V.times(k)}×`) : ''}">${s}</button>`; };
@@ -293,7 +293,7 @@
     }
   };
   /* 你头上写着正在做什么、做了多少 */
-  const doing = () => { const c = r.cur; if (!c) return ''; const p = Math.round((CY.levelInfant.part(r) ?? V.doneOf(L, c, r.t)) * 100); const v = V.paceOf(L, r); return `<span class="lvdoing"><span class="qi">${icon(c.job || c.act)}</span><span>${label(c.act, c)} ${p}%${v < T().ramp_show ? ` · ${esc(t('ramp', { n: pct(v) }))}` : ''}</span><i><b style="width:${p}%"></b></i></span>`; };   /* const-ok 百分比 */
+  const doing = () => { const c = r.cur, d = c ? null : CY.levelWays.atWork(L, r); if (d) return `<span class="lvdoing"><span class="qi">${d.act ? icon(d.act) : '💻'}</span><span>${d.act ? label(d.act) : esc(t('way.desk'))}</span></span>`; if (!c) return ''; const p = Math.round((CY.levelInfant.part(r) ?? V.doneOf(L, c, r.t)) * 100); const v = V.paceOf(L, r); return `<span class="lvdoing"><span class="qi">${icon(c.job || c.act)}</span><span>${label(c.act, c)} ${p}%${v < T().ramp_show ? ` · ${esc(t('ramp', { n: pct(v) }))}` : ''}</span><i><b style="width:${p}%"></b></i></span>`; };   /* const-ok 百分比 */
   /* 每人两条线，身体和心情；身体是精力和健康里低的那样。满是好，见底这一章就失败，三处画的都是它：头上、头像下、点开的小卡里 */
   const low = v => v <= T().hot, pct = v => Math.round(v * 100) + '%';   /* const-ok 百分比 */
   const lines = k => (V.barsOf(L, r, k) || []).map((v, i) => ({ v, q: i ? 'mind' : 'body' }));
@@ -424,6 +424,7 @@
     worn: () => { note(esc(t('worn')), true); CY.sound.sfx('event'); }, badnight: () => note('🌙 ' + esc(t('badnight'))),
     lost: e => { note(x(e.text), true); }, help: e => { note(x('help.label')); const P = plan(); if (P.help_act) spell[L.help.who || 'help'] = { id: 'h' + e.n, act: P.help_act, until: performance.now() + 9000 }; },   /* const-ok 毫秒 */
     done: e => { const k = where(e.act), who = cast().includes(k) ? k : 'me'; fx(who, W.bringTo(e.act) ? 'feed' : FX[e.act] || 'hand'); gain(e); CY.sound.sfx('done'); },
+    mealtime: e => { note(`${icon(cooks())} ${esc(t('mealtime', { at: U.oclock(e.at) }))} · ${esc(t('chore_own', { name: CY.levelWays.name(L, e.who) }))}`); CY.sound.sfx('ask'); },
     meal: e => { if (e.hot) { for (const k of e.here) if (cast().includes(k)) fx(k, 'feed'); } else { note('🍲 ' + esc(t('ate_cold')), true); } },
     sent: e => { note('🍲 ' + esc(t('food_sent', { name: CY.levelWays.name(L, e.who) }))); spell[e.who] = { id: 's' + e.n, act: 'cook', until: performance.now() + 6000 }; CY.sound.sfx('done'); },
     net: e => { note(x(`net.${e.i}.say`)); spell[e.from] = { id: 'n' + e.n, act: e.to ? 'with' : (plan().net || {})[e.i] || 'home', face: e.to, until: performance.now() + 5000 }; if (e.to) near[e.to] = performance.now() + 5000;   /* const-ok 毫秒 */

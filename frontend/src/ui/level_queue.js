@@ -16,6 +16,7 @@
     const rest = (L, r) => {
       const w = CY.levelDay.now(L, r, 'me'), is = V.doing(L, r), lazy = V.idling(L, r), name = lazy ? room.label(lazy) : esc(t('st_' + (is || w))), cut = is ? `<button class="qx" data-a="stop" aria-label="${esc(t('stop'))}${esc(t('comma'))}${name}">×</button>` : '';
       if (is === 'idle') return line(room.icon(lazy), name, t('idle_h'), cut); if (is) return line(FACE[is], name, '', cut); if (w in FACE) return line(FACE[w], name, '', '<i class="qx">🔒</i>');
+      { const d = CY.levelWays.atWork(L, r); if (d) return line(d.act ? room.icon(d.act) : '💻', d.act ? room.label(d.act) : esc(t('way.desk')), t('until', { at: U.oclock(d.until) })); }   /* 被喊走又坐回来的，也写着在工作 */
       if (r.day.risen && V.clock(L, r.t).fast) return line('🌙', esc(t('st_risen')), ''); return r.still ? line('…', esc(t('idle_short')), t('idle_again'), '', 'goon') : line('…', esc(t('idle_short')), t(V.idleOff(L) ? 'idle_off' : 'idle_h'));
     };
     /* 你自己欠着的：没吃完的饭、没睡够的觉。点了就去，× 是算了 */

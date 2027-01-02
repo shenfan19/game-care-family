@@ -48,7 +48,7 @@
     r.open.push({ kind: KIND, act: ACT, job, owner, mins: mins(L, job, n), born: h, look: h, mood: {}, ...(m ? { m, debt: V.part(L, m) } : {}), ...(m && say !== undefined ? { line: say } : {}), id: ++r.uid, life: end - r.t, until: end });
     if (m) r.meters[m] += V.part(L, m); tools.say(r, 'chore', { item: r.uid, job, owner });
   };
-  /* 几个人在家吃完了，碗在水池里 */
+  /* 几个人在家吃了，都吃完了碗才进水池 */
   C.ate = (L, r, h, n, last) => { if (!C.on(L, r) || !n) return; r.chores.plates += n; if (r.chores.plates >= C.doc().plates || last) { r.chores.sink = { at: h + C.doc().clear, n: r.chores.plates }; r.chores.plates = 0; } };
   const hours = (r, k, h) => (r.chores && r.chores.done[k] || []).filter(q => h - q[0] < DAY).reduce((a, q) => a + q[1], 0);
   C.note = (r, k, h, n, job) => { const X = r.chores; if (!X) return; X.done[k] = [...(X.done[k] || []).filter(q => h - q[0] < DAY), [h, n]]; const T = X.tally[job] = X.tally[job] || {}; T[k] = (T[k] || 0) + 1; };
@@ -82,7 +82,7 @@
 
   C.tick = (L, r, h, tools) => {
     if (!C.on(L, r)) return; const X = r.chores, D = C.doc(), n = folk(L).length, was = X.h; X.h = h;
-    if (X.sink && X.sink.at <= h) { const q = X.sink; delete X.sink; come(L, r, h, 'dishes', q.n, tools); }
+    if (X.sink && X.sink.at <= h && !folk(L).some(k => CY.levelDay.sitting(r, k, h))) { const q = X.sink; delete X.sink; come(L, r, h, 'dishes', q.n, tools); }
     for (const job of ['sweep', 'laundry']) if (X.next[job] <= h) { X.next[job] = (Math.floor(h / DAY) + home(L).every[job]) * DAY + when(L, job); come(L, r, h, job, n, tools); }
     if (X.next.hang <= h) { delete X.next.hang; come(L, r, h, 'hang', n, tools); }
     for (const o of waiting(r)) {
