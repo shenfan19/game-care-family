@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.36.1, 2027-01-02
+
+- 家里人出门、去接人，或者正和你一起在外面时，屋里不再留着他喊你的气泡。一起出门和去接人的，不算你没应。
+- 「本周工作」要把排班的钟点差不多都做够才满。白天常起身照顾人的，晚上或周末得补一点。
+- 起夜和宝宝夜哭每晚次数不一样了，有的夜里一回也没有。
+- 有人正在照看宝宝时，不会同时被推出门散步。
+- 刚开口叫你的人不会转身就去睡；要人拿主意的事，不再对着小睡的人说。
+- 打开网页时不再先闪一下旧的房间界面，直接到首页。
+
+- Nobody calls from home any more while they are out, fetching somebody, or out with you. When they are out with you or fetching somebody it does not count as a call you missed.
+- Work this week fills only when close to all the scheduled hours are done. If you keep getting up for others by day, you catch up in the evening or at the weekend.
+- Getting up at night and the baby's crying now differ from night to night, and some nights have none.
+- A child somebody is looking after is not taken out for a walk at the same moment.
+- Somebody who has just called you does not lie down for a nap at once, and a decision that needs somebody no longer comes up while they are napping.
+- Opening the page no longer flashes the old room before the home page.
+
 ## 1.36.0, 2027-01-02
 
 - 全家一个叫法。家里有孩子，就都跟着孩子叫：爷爷奶奶或外公外婆、爸爸妈妈、儿子女儿；没有孩子，就是丈夫妻子和他们的爸爸妈妈。九种语言的人物名牌都统一了。

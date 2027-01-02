@@ -330,7 +330,7 @@
     task(L, r, x) {
       const M = L.meters[x.m], k = part(L, x.m);
       if (M.from === CY.levelWell.cook(L) && CY.levelWays.laidUp(L, r, 'me')) { const c = V.clock(L, r.t), who = CY.levelWays.order(L, 'cook', c.day, c.hour, false, r).find(q => q !== 'me' && CY.levelDay.idleHands(L, r, q)); if (who) { CY.levelDay.turn(L, r, who, M.from); return say(r, 'cover', { act: M.from, who }); } if (CY.levelWays.order(L, 'cook', c.day, c.hour).length > 1 && abs(L, r.t) + 2 < abs(L, V.length(L))) { r.plan.push({ ...x, at: tOf(L, abs(L, r.t) + 1) }); return r.plan.sort((a, b) => a.at - b.at); } }   /* 你病着，这一顿家里别人做 */
-      if (M.from in L.look.cast && CY.levelTrips.out(r, M.from)) { const h = abs(L, r.t) + 1; if (h < abs(L, V.length(L)) - 1) { r.plan.push({ ...x, at: tOf(L, h) }); r.plan.sort((a, b) => a.at - b.at); } return; }   /* 人出门了，回来再说 */
+      if (M.from in L.look.cast && (CY.levelTrips.out(r, M.from) || CY.levelTrips.withMe(L, r, M.from))) { const h = abs(L, r.t) + 1; if (h < abs(L, V.length(L)) - 1) { r.plan.push({ ...x, at: tOf(L, h) }); r.plan.sort((a, b) => a.at - b.at); } return; }   /* 人出门了，回来再说 */
       if (r.bank[x.m] >= k) { r.bank[x.m] -= k; return; }
       const far = V.isPhone(L, M.from) && L.phone.by[x.line], h = abs(L, r.t) + 1; if (far && CY.levelDay.now(L, r, far) === 'here') { if (h < abs(L, V.length(L)) - 1) { r.plan.push({ ...x, at: tOf(L, h) }); r.plan.sort((a, b) => a.at - b.at); } return; }   /* 人就在你家，过一会儿再打 */
       if (M.type === 'debt') { r.meters[x.m] += k; say(r, 'more', { m: x.m, line: seen(L, r, M, x.line) }); return; }
@@ -345,7 +345,7 @@
     event(L, r, x) {
       const e = L.weeks[r.w].events[x.i], W = V.rules().live.card_wait, h = abs(L, r.t), fine = !(e.near || []).some(k => k in L.look.cast && !CY.levelDay.around(L, k, h, r)) && !(e.hush && CY.levelInfant.on(L, r) && !CY.levelInfant.asleep(r)); if (fine) return card(L, r, { kind: 'event', i: x.i });
       const day = Math.floor(h / 24), last = x.last || (e.hour ? day * 24 + e.hour[1] : h + W.most), again = at => { r.plan.push({ ...x, last, at: tOf(L, at) }); r.plan.sort((a, b) => a.at - b.at); }; if (h + W.step < last) return again(h + W.step);   /* const-ok 一天 24 小时 */
-      if (e.hour && day < (e.weekday ? 4 : 6)) { delete x.last; r.plan.push({ kind: 'event', i: x.i, at: tOf(L, (day + 1) * 24 + e.hour[0]) }); return r.plan.sort((a, b) => a.at - b.at); } card(L, r, { kind: 'event', i: x.i });   /* const-ok 周五，周日，一天 24 小时 */
+      if (e.hour && day < (e.weekday ? 4 : 6)) { delete x.last; r.plan.push({ kind: 'event', i: x.i, at: tOf(L, (day + 1) * 24 + e.hour[0]) }); return r.plan.sort((a, b) => a.at - b.at); } for (const k of e.near || []) CY.levelDay.stirred(r, k, h); card(L, r, { kind: 'event', i: x.i });   /* const-ok 周五，周日，一天 24 小时 */
     },
     night(L, r) { card(L, r, { kind: 'night' }); },
     guest(L, r) { card(L, r, { kind: 'guest' }); },
@@ -742,6 +742,7 @@
     if (r.cur && (own(r.cur) || (chore && CY.levelDay.due(r))) && ((CY.levelDay.due(r) && !r.cur.over) || r.q.some(q => q.meal && ready(L, r, q, r.t) <= r.t))) putBy(L, r);   /* 开饭了，或者该下锅了：自己排的先放一放 */
     for (const o of r.open) if (V.stands(L, r, o) === 'meal') o.until += r.t - t0;   /* 吃饭的时候，不急的喊声停着，吃完再去 */
     if (r.cur && own(r.cur) && (V.clock(L, r.t).away || (atDesk(L, r) && !r.cur.tap && !CY.levelWays.deskAct(r.cur.act)))) putBy(L, r);   /* 到点出门或坐到桌前，手上的先放下 */
+    { const met = r.open.filter(o => o.kind === 'wish' && !o.far && !(r.cur && r.cur.item === o.id) && (CY.levelTrips.withMe(L, r, o.p) || CY.levelVisit.trip(r, o.p))).map(o => o.id); if (met.length) { r.open = r.open.filter(o => !met.includes(o.id)); r.q = r.q.filter(c => !met.includes(c.item)); } }   /* 正和你一起在外面，想说的话路上就说了；去接人的，话先不说了。都不算你没应 */
     for (const o of r.open) if (o.kind === 'wish' && !o.far && !(r.cur && r.cur.item === o.id) && CY.levelDay.left(L, r, o.p, abs(L, r.t))) o.until = Math.min(o.until, r.t);   /* 人走了，话也带走了 */
     if (r.cur && r.cur.until <= r.t) finish(L, r);
     for (const o of r.open.filter(o => o.until <= r.t && !(r.cur && r.cur.item === o.id))) { const held = o.act === CY.levelWell.cook(L) && r.cur && CY.levelDay.presses(L, r.open.find(q => q.id === r.cur.item)); if (isPan(L, o)) { if (!held) r.well.miss = { id: r.well.ask, kind: o.kind, act: o.act, ...(o.m ? { m: o.m } : {}) }; } else if (o.kind === 'care' && careLate(L, r, o)) continue; else if (o.kind === 'chore' && r.t < V.length(L)) { CY.levelChores.lapse(L, r, o, say); continue; }   /* 抱着孩子、守着病人，没做成这顿饭，不算你没应 */

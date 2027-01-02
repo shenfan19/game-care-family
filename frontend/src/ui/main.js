@@ -4,7 +4,10 @@
   const $ = id => document.getElementById(id);
   const t = (k, v) => CY.t(k, v);
 
-  async function run() {
+  /* 首页盖好之前，后面的房间照样排版，但不露出来 */
+  const starting = on => document.body.classList.toggle('starting', on);
+  async function run() { starting(true); try { await open(); } finally { starting(false); } }
+  async function open() {
     $('gate').style.display = 'none';
     $('app').style.display = 'block';
     /* Resolve direct frontend/lm exports before the first tick. */
@@ -59,9 +62,9 @@
     let state;
     /* 语言包要在存储之前能用，所以先按浏览器语言设一次 */
     CY.i18n.set(CY.i18n.detect('auto'));
-    try { state = await store.init(); } catch (e) { $('gate').style.display = 'block'; $('gate').innerHTML = '<h1>' + t('gate.fail') + '</h1><p class="mute">' + e.message + '</p>'; return; }
+    try { state = await store.init(); } catch (e) { starting(false); $('gate').style.display = 'block'; $('gate').innerHTML = '<h1>' + t('gate.fail') + '</h1><p class="mute">' + e.message + '</p>'; return; }
     if (state === 'need-permission') {
-      const g = $('gate'); g.style.display = 'block';
+      starting(false); const g = $('gate'); g.style.display = 'block';
       g.innerHTML = `<h1>Care for You</h1><p>${t('gate.perm', { name: store.pendingHandle.name })}</p>
         <div class="row"><button id="g1" class="primary">${t('gate.continue')}</button><button id="g2">${t('gate.browser')}</button></div>`;
       $('g1').onclick = async () => { try { await store.restoreFolder(); run(); } catch (e) { alert(e.message); } };

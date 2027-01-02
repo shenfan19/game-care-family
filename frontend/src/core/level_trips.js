@@ -39,7 +39,9 @@
   const guests = (L, r) => Object.keys(cast(L)).filter(k => CY.levelVisit.is(L, k) && CY.levelVisit.here(r, k)), hosted = (L, r, left) => guests(L, r).some(k => grown(L, k)) || !V.clock(L, r.t).away || kept(L, r, left);
   /* 小的是谁接来的，人在的时候谁就不自己出门 */
   const brought = (L, r, k) => ((r.day && r.day.visits) || []).some(v => !v.left && Object.keys(v.by).some(g => g !== k && v.by[g] === k && !grown(L, g)));
-  const ready = (L, r, q, h) => q.who.every(k => (cast(L)[k].age < CY.levelWays.doc().mind ? D.upright(L, r, k) && !D.sitting(r, k, h) && D.whom(L, r) !== k : (D.idleHands(L, r, k) || (q.must && quits(L, r, k))) && !D.sitting(r, k, h) && D.whom(L, r) !== k)
+  /* 家里有人正弄着 TA，弄完再出门 */
+  const held = (r, k, h) => Object.keys(r.day.turn).some(p => p !== k && r.day.turn[p].act === k && r.day.turn[p].until > h);
+  const ready = (L, r, q, h) => q.who.every(k => !held(r, k, h)) && q.who.every(k => (cast(L)[k].age < CY.levelWays.doc().mind ? D.upright(L, r, k) && !D.sitting(r, k, h) && D.whom(L, r) !== k : (D.idleHands(L, r, k) || (q.must && quits(L, r, k))) && !D.sitting(r, k, h) && D.whom(L, r) !== k)
     && (q.must || !r.open.some(o => o.who === k || o.act === k || (L.care && L.care[o.act] && L.care[o.act].on === k))));
   /* ---------- 陪着去医院 ----------
      你自己去的那一趟，喊声里写着要本人到场的（红线的 with），那个人跟你一起出门；
@@ -49,8 +51,10 @@
   const openFrom = (h, n) => { const [a, b] = D.doc().errand, x = h % DAY; return x < a ? h - x + a : x + n <= b ? h : h - x + DAY + a; };
   T.arrange = (L, r, x) => { const h = V.abs(L, r.t), at = openFrom(h, x.hours), who = x.who.filter(k => k in cast(L)); if (who.length < x.who.length || at >= WEEK * DAY || !r.day) return false; r.day.outs.push({ who, why: x.why, at, last: at + O().wait, hours: x.hours, must: true, ask: true }); return true; };
   const asked = (L, r, q) => q.who.every(k => !T.out(r, k) && D.whom(L, r) !== k && !/^(sleep|nap|with|turn)/.test(D.now(L, r, k)));
+  /* 正和你一起在外面 */
+  T.withMe = (L, r, k) => D.outside(L, r.cur) && (T.beside(r, k) || D.whom(L, r) === k);
   /* 陪着的人在跟前，身上要人帮的，路上就帮了 */
-  T.tended = (L, r, k) => (all(r).some(q => going(q, k) && q.who.length > 1)) || (D.outside(L, r.cur) && (T.beside(r, k) || D.whom(L, r) === k));
+  T.tended = (L, r, k) => (all(r).some(q => going(q, k) && q.who.length > 1)) || T.withMe(L, r, k);
   T.tick = (L, r, h) => {
     rouse(L, r, h);
     for (const q of all(r)) {
@@ -81,7 +85,8 @@
   /* ---------- 别的人夜里醒来 ----------
      上了年纪的起夜，多半自己去、自己回来；身子弱的、年纪大的，有时要人扶一下。小的醒了哭，总得有个大人起来。
      一周的开周时排好，存在 r.day.nights，一回一条：{ who, at: 几点, kind: rise 或 cry, hours, from, until, by: 谁起来管, item: 喊你的那一声, done } */
-  const NR = () => D.doc().night_rise, times = a => Math.floor(a) + (V.rnd() < a % 1 ? 1 : 0), byAge = (list, age) => list.find(q => age < q.until);
+  const NR = () => D.doc().night_rise, times = a => { let n = 0, p = V.rnd(); for (const q = Math.exp(-a); p > q; n++) p *= V.rnd(); return n; }, byAge = (list, age) => list.find(q => age < q.until);
+  /* times 是平均几回，每一夜自己抽，有的夜里一回也没有 */
   T.nights = L => {
     if (!V.path().includes(L.id)) return []; const Q = NR(), out = [];
     for (const k of Object.keys(cast(L))) {

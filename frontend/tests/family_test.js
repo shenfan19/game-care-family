@@ -21,6 +21,10 @@ const run = (L, r, h, each) => { while (V.abs(L, r.t) < h && !r.over) { V.auto(L
   /* work: fills over the week, never falls, pays the mind */
   for (const id of ['solo', 'ward', 'expecting', 'toddler', 'afternoon']) { const { L, r } = fresh(id), who = K.who(L), was = {}; ok(who.includes('me'), id + ' 主角没有工作条'); let fell = 0; run(L, r, 130, () => { for (const k of who) { const v = K.part(L, r, k); if (v < (was[k] || 0)) fell++; was[k] = v; } }); ok(!fell && who.every(k => was[k] > .4), `${id} 工作条 ${JSON.stringify(was)}`); console.log(id, '工作', JSON.stringify(was), r.over ? '中途结束 ' + r.over.fail : ''); }
   for (const id of ['second', 'retired', 'couple', 'seven']) { const { L } = fresh(id); ok(!K.who(L).includes('me'), id + ' 不上班的也有工作条'); }
+  /* nobody calls from home while out, alone or with the lead; the one tick in which they leave is let pass */
+  for (const id of ['expecting', 'afternoon', 'retired', 'toddler', 'solo']) { let n = 0, was = new Set(); const { L, r } = fresh(id); run(L, r, 167, () => { const now = new Set(); for (const o of r.open) if (o.kind === 'wish' && !o.far && !o.help && !(r.cur && r.cur.item === o.id) && (['', 'out'].includes(D.now(L, r, o.p)) || T.withMe(L, r, o.p))) { now.add(o.id); if (was.has(o.id)) n++; } was = now; }); ok(!n, `${id} 人不在家，喊声还留着 ${n}`); }
+  /* crying and getting up fall on different nights in different numbers */
+  { const per = []; for (let s = 1; s < 9; s++) { seed = s * 313; const { L } = fresh('toddler'), q = T.nights(L).filter(o => o.kind === 'cry'); for (let d = 0; d < 6; d++) per.push(q.filter(o => Math.floor((o.at - 12) / 24) === d).length); } const mean = per.reduce((a, b) => a + b, 0) / per.length; ok(per.includes(0) && per.some(n => n > 1) && mean > .8 && mean < 1.7, `夜哭每晚 ${per.join('')}，平均 ${mean}`); }
   /* an older half week without the two new records goes on */
   { const { L, r } = fresh('toddler'); run(L, r, 20); delete r.work; delete r.day.nights; D.mend(L, r); ok(Array.isArray(r.day.nights), '旧的半周没有补上夜里的'); run(L, r, 30); ok(r.work && r.work.h > 0, '旧的半周工作没接上'); }
   /* nights */

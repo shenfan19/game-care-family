@@ -65,8 +65,8 @@
     const h = V.abs(L, t), can = q => (!who || D.around(L, who, q, r)) && (!out || (q % DAY >= a && q % DAY < b && !CY.levelWays.meOut(L, q) && (with_.length ? with_.every(k => D.around(L, k, q, r)) : CY.levelTrips.covered(L, r, q)))); if (can(h)) return t;
     for (let q = Math.ceil(h / STEP) * STEP; q < h + 2 * DAY; q += STEP) if (can(q)) return V.tOf(L, q); return t;
   };
-  /* 来串门的回去了，或者出门上班了 */
-  D.left = (L, r, k, h) => k in L.look.cast && (visits(L, k) ? !CY.levelVisit.here(r, k) : V.isOut(L, k, { day: Math.floor(h / DAY), hour: h % DAY }));
+  /* 来串门的回去了，往门口走了，或者已经出门了 */
+  D.left = (L, r, k, h) => k in L.look.cast && (visits(L, k) ? !CY.levelVisit.here(r, k) : CY.levelTrips.out(r, k) || ((c, [is]) => V.isOut(L, k, c) || (is === 'out' && going(L, k, c)))({ day: Math.floor(h / DAY), hour: h % DAY }, [D.now(L, r, k)]));
 
   /* 这个人此刻在家、醒着，手上没有事 */
   D.free = (L, r, k) => k === 'me' || !(k in L.look.cast) || /^(at|eat|wash|mind|here)/.test(D.now(L, r, k));
@@ -95,13 +95,15 @@
      什么时候想睡由身体模型说（level_fatigue.js 的 sleepy）：昨夜没睡够的，晚上早一点上床，白天得空躺一会儿。走不走得开在这里看，数在 day.yaml 的 body。
      存在 r.day.lie，每人一条：{ kind: sleep 或 nap, from: 几点躺下, until, day: 哪天睡过午觉 }，钟点从周一零点数起 */
   const lieOf = (r, k, h) => { const q = ((r.day && r.day.lie) || {})[k]; return q && h < q.until ? q : null; };
+  /* 有话非现在说不可：在小睡的醒来 */
+  D.stirred = (r, k, h) => { const q = lieOf(r, k, h); if (q && q.kind === 'nap') q.until = h; };
   const babyUp = (L, r) => CY.levelInfant.on(L, r) && !CY.levelInfant.asleep(r);
   const lieDown = (L, r, h) => {
     const B = D.doc().body, all = r.day.lie = r.day.lie || {}, x = h % DAY, N = L.infant ? B.nap_baby : B.nap;
     for (const k of CY.levelFatigue.bodies(r, L)) {
       if (visits(L, k)) continue; const q = lieOf(r, k, h);
       if (q) { const m = q.kind === 'nap' && D.minder(L, r); if (q.kind === 'nap' && ((babyUp(L, r) && CY.levelInfant.crying(r) && onWhom(L, r) !== 'baby') || (m && !m.by))) q.until = h; continue; }   /* 宝宝哭了、小的没人带了：起来 */
-      if (!/^at:/.test(D.now(L, r, k)) || r.open.some(o => o.owner === k || D.presses(L, o))) continue;
+      if (!/^at:/.test(D.now(L, r, k)) || r.open.some(o => o.owner === k || (o.kind === 'wish' && !o.far && o.p === k) || D.presses(L, o))) continue;   /* 正叫着你的人先不躺下 */
       const end = bedOf(L, k)[0] - D.doc().settle, left = end - x;
       if (left > 0 && left <= B.early && CY.levelFatigue.sleepy(r, k, 'bed')) all[k] = { ...all[k], kind: 'sleep', from: h + Math.min(left, D.doc().wash), until: h + left };
       else if (x >= N.from[0] && x < N.from[1] && (all[k] || {}).day !== Math.floor(h / DAY) && CY.levelFatigue.sleepy(r, k, 'nap') && !babyUp(L, r) && toMeal(L, h) > N.hours && D.around(L, k, h + N.hours, r)) all[k] = { kind: 'nap', from: h, until: h + N.hours, day: Math.floor(h / DAY) };
